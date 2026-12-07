@@ -33,6 +33,10 @@ running.
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
   first message: about 1.8 s instead of 5.5 s.
+- **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
+  frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
+  over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
+  (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
 
 Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,
 and other quality-of-life fixes picked from what players have asked for over the years.

@@ -78,6 +78,7 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_skip_intro::MOD,
     &grim_mod_escape_back::MOD,
     &grim_mod_quick_text::MOD,
+    &grim_mod_smooth_turn::MOD,
     &grim_mod_selftest::MOD,
 ];
 

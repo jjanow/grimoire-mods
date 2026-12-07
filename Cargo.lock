@@ -1434,7 +1434,7 @@ dependencies = [
 
 [[package]]
 name = "grim-manager"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "dirs",
  "eframe",
@@ -1454,7 +1454,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-escape-back"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1462,21 +1462,21 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fast-blit"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-music-fix"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-quick-text"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1484,14 +1484,22 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-selftest"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-skip-intro"
-version = "0.1.0"
+version = "1.0.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
+name = "grim-mod-smooth-turn"
+version = "1.0.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1499,7 +1507,7 @@ dependencies = [
 
 [[package]]
 name = "grim-proxy"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "grim-mod-escape-back",
  "grim-mod-fast-blit",
@@ -1507,13 +1515,14 @@ dependencies = [
  "grim-mod-quick-text",
  "grim-mod-selftest",
  "grim-mod-skip-intro",
+ "grim-mod-smooth-turn",
  "grim-runtime",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "grim-runtime"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "iced-x86",
  "sha2",

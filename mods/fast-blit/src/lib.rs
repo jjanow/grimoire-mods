@@ -26,7 +26,9 @@ pub static MOD: ModDef = ModDef {
     about: "Smoother play under Proton: sends only the changed part of each frame to the screen.",
     enabled: true,
     defaults: "# Developers: log frame counts and how much of the screen was sent every N seconds (0 = off).\n\
-               stats_secs = 0",
+               stats_secs = 0\n\
+               # Developers: log every frame (time, and the changed area in DIB columns and memory rows).\n\
+               trace_frames = false",
     init,
 };
 
@@ -43,6 +45,9 @@ static N_OTHER: AtomicU32 = AtomicU32::new(0);
 static FORCE_FULL: AtomicBool = AtomicBool::new(true);
 /// The first call passed through is logged once, to see what the game sends.
 static LOGGED: AtomicBool = AtomicBool::new(false);
+
+/// `trace_frames`: one log line per frame.
+static TRACE: AtomicBool = AtomicBool::new(false);
 
 static N_FULL: AtomicU32 = AtomicU32::new(0);
 static N_PART: AtomicU32 = AtomicU32::new(0);
@@ -356,6 +361,15 @@ extern "system" fn set_dib_detour(
         || Plan::Pass,
     );
     let asked = w as u64 * h as u64;
+    if TRACE.load(Ordering::Relaxed) {
+        let what = match p {
+            Plan::Pass => "pass".to_string(),
+            Plan::Full => format!("full {w}x{h}"),
+            Plan::Nothing => "same".to_string(),
+            Plan::Part { c0, c1, r0, r1 } => format!("part cols {c0}..{c1} rows {r0}..{r1}"),
+        };
+        grim_runtime::log(&format!("{ID}: frame {what}"));
+    }
     match p {
         Plan::Pass => {
             N_PASS.fetch_add(1, Ordering::Relaxed);
@@ -431,6 +445,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         STRETCH_DIB_ORIG.store(o, Ordering::Relaxed);
     }
     ctx.log("screen updates limited to the changed area");
+    TRACE.store(ctx.bool("trace_frames"), Ordering::Relaxed);
     let secs = ctx.int("stats_secs").unwrap_or(0).clamp(0, 3600) as u64;
     if secs > 0 {
         std::thread::Builder::new()
