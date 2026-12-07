@@ -11,6 +11,14 @@
 //!   `Sleep` time is summed too.
 //!
 //! Every `report_secs` / 24 seconds it logs the counts since the last line, for `report_secs` seconds.
+//!
+//! - `shop_npc = N` (-1 = off): Ctrl + left-click on a character's action icon opens NPC N's shop (BUY ITEM /
+//!   IDENTIFY / EXIT BUY) through the game's own shop entry 0x5E0FF0, for that character, instead of the action.
+//!   Shopkeepers are only met through story scripts, so this is how the shop code (and game-fixes' shop hooks) is
+//!   reached on a test party. Spellbook sellers: NPC 4 (Crowl Archives), NPC 6 (Crusader Temple); more in
+//!   docs/re/items.md. Without Ctrl the action runs as usual.
+
+#![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
@@ -22,7 +30,9 @@ pub static MOD: ModDef = ModDef {
     id: "selftest",
     about: "Loader self-test for developers: logs music checks, Sleep calls and screen blits. Leave it off.",
     enabled: false,
-    defaults: "skip_music_restart = false\nreport_secs = 120",
+    defaults: "skip_music_restart = false\nreport_secs = 120\n\
+               # Ctrl + left-click on an action icon opens this NPC's shop (-1 = off).\n\
+               shop_npc = -1",
     init,
 };
 
@@ -183,7 +193,91 @@ extern "C" fn check_detour() {
     )
 }
 
+// ---- shop shortcut (addresses at 0x400000, build 4388404) ----
+
+/// Runs a character's selected action (thiscall: exploring screen object, character; `ret 4`). The screen object
+/// is the one the shop code reads the NPC from (+0x27E) and the NPC table (+0x222).
+const DO_ACTION: u32 = 0x0059_4370;
+/// `push ebp; mov ebp, esp; sub esp, 0xC`
+const DO_ACTION_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x0C];
+/// The shop entry (thiscall: screen object, character; `ret 4`), as the meeting's trade action 0x58EFA0 calls it.
+const SHOP_ENTRY: u32 = 0x005E_0FF0;
+/// Screen object: the NPC met (dword).
+const MET_NPC: usize = 0x27E;
+
+static SHOP_NPC: AtomicU32 = AtomicU32::new(u32::MAX);
+static DO_ACTION_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static SHOP_ENTRY_VA: AtomicUsize = AtomicUsize::new(0);
+
+#[cfg(target_arch = "x86")]
+mod shop {
+    use super::*;
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn GetAsyncKeyState(key: i32) -> i16;
+    }
+    const VK_CONTROL: i32 = 0x11;
+
+    type ActionFn = unsafe extern "thiscall" fn(*mut u8, u32);
+
+    pub unsafe extern "thiscall" fn do_action_detour(screen: *mut u8, character: u32) {
+        let npc = SHOP_NPC.load(Ordering::Relaxed);
+        // SAFETY: a plain Win32 call.
+        let ctrl = grim_runtime::guard::call_or(
+            "selftest",
+            || unsafe { GetAsyncKeyState(VK_CONTROL) } < 0,
+            || false,
+        );
+        // SAFETY: the screen object the game passed; +0x27E is a dword field of it. The shop entry has the
+        // action's own signature and is called as the meeting's trade action calls it.
+        unsafe {
+            if ctrl {
+                let at = screen.add(MET_NPC) as *mut u32;
+                let was = at.read_unaligned();
+                at.write_unaligned(npc);
+                grim_runtime::log(&format!(
+                    "selftest: shop of NPC {npc} for character {character}"
+                ));
+                let f: ActionFn = std::mem::transmute(SHOP_ENTRY_VA.load(Ordering::Relaxed));
+                f(screen, character);
+                at.write_unaligned(was);
+            } else {
+                let f: ActionFn = std::mem::transmute(DO_ACTION_TRAMP.load(Ordering::Relaxed));
+                f(screen, character);
+            }
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+fn hook_shop(ctx: &mut ModCtx, npc: u32) -> Result<(), String> {
+    SHOP_NPC.store(npc, Ordering::Relaxed);
+    SHOP_ENTRY_VA.store(ctx.va(SHOP_ENTRY), Ordering::Relaxed);
+    // SAFETY: thiscall detour with the action's signature; trampoline stored before the game runs.
+    let t = unsafe {
+        ctx.hook(
+            DO_ACTION,
+            &DO_ACTION_PROLOGUE,
+            shop::do_action_detour as *const () as usize,
+        )?
+    };
+    DO_ACTION_TRAMP.store(t, Ordering::Relaxed);
+    ctx.log(&format!(
+        "Ctrl + click on an action icon opens the shop of NPC {npc}"
+    ));
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_shop(_: &mut ModCtx, _: u32) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
+    if let Some(npc) = ctx.int("shop_npc").filter(|n| (0..1000).contains(n)) {
+        hook_shop(ctx, npc as u32)?;
+    }
     // SAFETY: `Sleep` is `void WINAPI Sleep(DWORD)`, matched by `sleep_detour`.
     let orig =
         unsafe { ctx.hook_import("KERNEL32.dll", "Sleep", sleep_detour as *const () as usize)? };

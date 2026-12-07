@@ -25,7 +25,7 @@
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
 use grim_runtime::{ModCtx, ModDef, guard};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 
 const ID: &str = "game-fixes";
 
@@ -92,6 +92,10 @@ static SHOP_KNOWN_CALL_VA: AtomicUsize = AtomicUsize::new(0);
 static USE_ITEM_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static WORKSHOP_STACK_VA: AtomicUsize = AtomicUsize::new(0);
 static WORKSHOP_RECIPE_VA: AtomicUsize = AtomicUsize::new(0);
+/// Shop "type known?" tests run with the item's id (counted by the stub), and whether the first shop IDENTIFY was
+/// logged: one line per game run shows both shop hooks ran.
+static SHOP_KNOWN_TESTS: AtomicU32 = AtomicU32::new(0);
+static SHOP_ID_LOGGED: AtomicBool = AtomicBool::new(false);
 
 /// A party or shop item (8 bytes).
 #[repr(C)]
@@ -139,7 +143,14 @@ extern "C" fn shop_identified(slot: u32, list: *const Item) {
         || {
             if !list.is_null() && slot < 0x100 {
                 // SAFETY: the shop's item list and slot the menu is about to mark.
-                learn_type(unsafe { (*list.add(slot as usize)).id });
+                let id = unsafe { (*list.add(slot as usize)).id };
+                learn_type(id);
+                if !SHOP_ID_LOGGED.swap(true, Ordering::Relaxed) {
+                    grim_runtime::log(&format!(
+                        "{ID}: first shop IDENTIFY this run: item type {id} recorded as known ({} type test(s) by id)",
+                        SHOP_KNOWN_TESTS.load(Ordering::Relaxed)
+                    ));
+                }
             }
         },
         || (),
@@ -221,6 +232,8 @@ mod detours {
     #[unsafe(naked)]
     pub extern "C" fn shop_known_stub() {
         core::arch::naked_asm!(
+            // Counted for the log (flags are free here: the next instructions set none that are read).
+            "lock inc dword ptr [{n}]",
             "mov ecx, dword ptr [ebp - 0x58]",
             "mov eax, dword ptr [ebp + 0xc]",
             "movzx ecx, word ptr [eax + ecx*8]",
@@ -228,6 +241,7 @@ mod detours {
             "mov eax, dword ptr [{g}]",
             "mov ecx, dword ptr [eax]",
             "jmp dword ptr [{back}]",
+            n = sym SHOP_KNOWN_TESTS,
             g = sym GAME_PTR_VA,
             back = sym SHOP_KNOWN_CALL_VA,
         )

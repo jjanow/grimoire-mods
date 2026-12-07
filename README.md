@@ -3,8 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.1.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.2.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the nine mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -47,16 +47,16 @@ running.
     it works as labelled (`keyword_setting`).
   - A spellbook identified in a shop and then bought could never be scribed ("FAILED TO ID ?SPELLBOOK?"): the
     shop marked only that copy as identified, not the kind of item. Now it records both, and a book bought
-    before the fix is put right the next time it is used (`shop_identify`; unreleased).
+    before the fix is put right the next time it is used (`shop_identify`, since v1.2.0).
   - MERGE in the Inventory Workshop ignored recipes made from two identical items, such as two 25 ft fishing
     lines making a 50 ft one; only the item bar knew them. Now the workshop does too, which also lets it
-    brew MegaBrew potions into the next one, with the skill the recipe asks for (`workshop_recipes`;
-    unreleased).
+    brew MegaBrew potions into the next one, with the skill the recipe asks for (`workshop_recipes`,
+    since v1.2.0).
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
   (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
-- **fast-combat** (on, unreleased): combat plays out faster. The pause after each combat message, attack and
+- **fast-combat** (on, since v1.2.0): combat plays out faster. The pause after each combat message, attack and
   spell animations, missiles and screen shakes all run at `speed_percent` of the game's pace (default 400 =
   four times as fast, the most; 100 to 400, 100 = the game's own pace; a round of eight characters against three
   worms took 12 to 18 s instead of 38 s).

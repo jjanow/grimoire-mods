@@ -1434,7 +1434,7 @@ dependencies = [
 
 [[package]]
 name = "grim-manager"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "dirs",
  "eframe",
@@ -1454,7 +1454,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-escape-back"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1462,14 +1462,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fast-blit"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-fast-combat"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1477,7 +1477,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fit-screen"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1485,7 +1485,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-game-fixes"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1493,14 +1493,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-music-fix"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-quick-text"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1508,14 +1508,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-selftest"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-skip-intro"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1523,7 +1523,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-smooth-turn"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1531,7 +1531,7 @@ dependencies = [
 
 [[package]]
 name = "grim-proxy"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "grim-mod-escape-back",
  "grim-mod-fast-blit",
@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "grim-runtime"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "iced-x86",
  "sha2",

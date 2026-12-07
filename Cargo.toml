@@ -7,7 +7,7 @@ members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", 
 default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/escape-back", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes"]
 
 [workspace.package]
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/jjanow/grimoire-mods"

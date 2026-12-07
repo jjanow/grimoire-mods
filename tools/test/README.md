@@ -61,3 +61,8 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   (`orders.sh`), then click BATTLE and time each round (`round.py`) until the fight ends. Needs sudo for `mem.py`.
 - `world.py PID CMD` (sudo, read-only) — NPC records, a shop NPC's live stock, the cells of an area and the
   party's position, for finding a shop to warp to (`WARP x y` in the console; `docs/re/items.md`, s18).
+- `shop.py PID CMD` (sudo, writes) — party gold (`gold [N]`), known item types (`known`, `learn ID...`) and NPC
+  flag bits (`npcflag N BIT 0|1`). Shop check (s19): set `[selftest] enabled = true` and `shop_npc = 4` in the
+  scratch settings, `qstart.sh`, `keys.sh Return` ×8, `shop.py PID gold 50000`, then hold Ctrl and click Agatha's
+  action icon (`xdotool keydown ctrl`, click at game 170,231, `keyup ctrl`): the shop list is at game 370,540
+  (first item, 45 px a row), BUY ITEM 652,645, IDENTIFY 652,685, EXIT BUY 652,723.
