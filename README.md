@@ -24,9 +24,10 @@ running.
 - **skip-intro** (on): cuts the fixed 10-second wait on the splash screen and the loading screen's 3-second
   minimum (`skip_splash`, `skip_loading_screen`). The main menu comes up in about 11 s instead of 36 s under Proton.
 - **escape-back** (on): Escape backs out. The game's own windows (map, quest notes, inventory workshop, character
-  review, game menu, settings) already close on Escape; this adds the two places that ignored it. Escape closes a
+  review, game menu, settings) already close on Escape; this adds the places that ignored it. Escape closes a
   pop-up list, such as the action list you get by right-clicking a character's action icon, without picking
-  anything (`close_popups`). On the exploring screen, Escape opens the game menu, as the dice icon does
+  anything (`close_popups`), and the equipment screen you get by clicking a character's hand slot, as its EXIT
+  button does (`close_equipment`). On the exploring screen, Escape opens the game menu, as the dice icon does
   (`open_game_menu`).
 
 Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,

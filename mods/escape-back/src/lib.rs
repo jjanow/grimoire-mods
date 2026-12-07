@@ -6,6 +6,8 @@
 //!   outside. `close_popups` makes Escape close it the same way, with nothing picked.
 //! - the exploring screen itself: Escape does nothing there. `open_game_menu` makes a fresh Escape press open the
 //!   game menu, as the dice icon at the lower right does.
+//! - the equipment screen (a click on a hand slot of a character panel): only its EXIT button closes it.
+//!   `close_equipment` makes a fresh Escape press close it the same way.
 //!
 //! Key input: every pump pass (0x4BA180) translates at most one key message once (0x4B8730); the translated key
 //! is the byte at 0x6C3438 (Escape = 1) and 0x6C3434 says 1 for a fresh press, 2 for auto-repeat. A window opened
@@ -23,10 +25,12 @@ const ID: &str = "escape-back";
 
 pub static MOD: ModDef = ModDef {
     id: "escape-back",
-    about: "Escape closes pop-up lists and, while exploring, opens the game menu.",
+    about: "Escape closes pop-up lists and the equipment screen and, while exploring, opens the game menu.",
     enabled: true,
     defaults: "# Escape closes a pop-up list (such as the action list on right-click) without picking anything.\n\
                close_popups = true\n\
+               # Escape closes the equipment screen (opened by a click on a character's hand slot), as EXIT does.\n\
+               close_equipment = true\n\
                # Escape on the exploring screen opens the game menu (as the dice icon does).\n\
                open_game_menu = true",
     init,
@@ -53,6 +57,17 @@ const EXPLORE_READY: usize = 0x2E2;
 const ICON_ACTION: u32 = 0x0059_8BE0;
 const ICON_GAME_MENU: u32 = 3;
 
+/// The equipment screen's per-pass update (thiscall, the screen object): returns 1..10 for a slot clicked, -2 for
+/// its second button `[?]`, -1 for EXIT, 0 for nothing. Both loops that run the screen (0x5915A0 from a hand slot,
+/// 0x4EE4C0) end on -1 and do nothing else with it.
+const EQUIP_UPDATE: u32 = 0x004A_85E0;
+/// `push ebp; mov ebp, esp; push ecx; mov dword [ebp-4], 0xCCCCCCCC`
+const EQUIP_UPDATE_PROLOGUE: [u8; 11] = [
+    0x55, 0x8B, 0xEC, 0x51, 0xC7, 0x45, 0xFC, 0xCC, 0xCC, 0xCC, 0xCC,
+];
+const EQUIP_NOTHING: i32 = 0;
+const EQUIP_EXIT: i32 = -1;
+
 /// `FPopUpMenu`'s per-pass update (vtable +0x0C, thiscall): closes the list on a click outside.
 const POPUP_UPDATE: u32 = 0x004B_F6B0;
 /// `push ebp; mov ebp, esp; sub esp, 0x48`
@@ -68,6 +83,7 @@ const MENU_DEPTH: u32 = 0x006C_33A0;
 static KEY_TRANSLATE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static POPUP_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static EQUIP_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static ICON_ACTION_VA: AtomicUsize = AtomicUsize::new(0);
 static KEY_BYTE_VA: AtomicUsize = AtomicUsize::new(0);
 static KEY_KIND_VA: AtomicUsize = AtomicUsize::new(0);
@@ -117,6 +133,22 @@ mod detours {
     type ExploreFn = unsafe extern "thiscall" fn(*mut u8) -> u64;
     type IconFn = unsafe extern "thiscall" fn(*mut u8, u32);
     type PopupFn = unsafe extern "thiscall" fn(*mut u8);
+    type EquipFn = unsafe extern "thiscall" fn(*mut u8) -> i32;
+
+    pub unsafe extern "thiscall" fn equip_detour(screen: *mut u8) -> i32 {
+        // SAFETY: the trampoline runs the original update with the same `this`.
+        let r = unsafe {
+            let orig: EquipFn = std::mem::transmute(EQUIP_TRAMP.load(Ordering::Relaxed));
+            orig(screen)
+        };
+        // Only when nothing was clicked; the key byte is this pass's (the loop pumps right before the update).
+        if r == EQUIP_NOTHING && guard::call_or(ID, fresh_escape, || false) {
+            // Consumed, so the screen behind doesn't act on the same press.
+            write_u8(&KEY_BYTE_VA, 0);
+            return EQUIP_EXIT;
+        }
+        r
+    }
 
     pub unsafe extern "thiscall" fn explore_detour(game: *mut u8) -> u64 {
         let before = SEQ.load(Ordering::Relaxed);
@@ -181,7 +213,7 @@ mod detours {
 }
 
 #[cfg(target_arch = "x86")]
-fn hook_game(ctx: &mut ModCtx, popups: bool, menu: bool) -> Result<(), String> {
+fn hook_game(ctx: &mut ModCtx, popups: bool, equip: bool, menu: bool) -> Result<(), String> {
     if popups {
         // SAFETY: thiscall detour with the update's signature; trampoline stored before the game runs.
         let t = unsafe {
@@ -193,6 +225,18 @@ fn hook_game(ctx: &mut ModCtx, popups: bool, menu: bool) -> Result<(), String> {
         };
         POPUP_TRAMP.store(t, Ordering::Relaxed);
         ctx.log("Escape closes pop-up lists");
+    }
+    if equip {
+        // SAFETY: thiscall detour with the update's signature (returns EAX).
+        let t = unsafe {
+            ctx.hook(
+                EQUIP_UPDATE,
+                &EQUIP_UPDATE_PROLOGUE,
+                detours::equip_detour as *const () as usize,
+            )?
+        };
+        EQUIP_TRAMP.store(t, Ordering::Relaxed);
+        ctx.log("Escape closes the equipment screen");
     }
     if menu {
         // SAFETY: as above, for the exploring pass (thiscall, returns EDX:EAX).
@@ -210,15 +254,16 @@ fn hook_game(ctx: &mut ModCtx, popups: bool, menu: bool) -> Result<(), String> {
 }
 
 #[cfg(not(target_arch = "x86"))]
-fn hook_game(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
+fn hook_game(_: &mut ModCtx, _: bool, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let popups = ctx.bool("close_popups");
+    let equip = ctx.bool("close_equipment");
     let menu = ctx.bool("open_game_menu");
-    if !popups && !menu {
-        ctx.log("both options off");
+    if !popups && !equip && !menu {
+        ctx.log("all options off");
         return Ok(());
     }
     KEY_BYTE_VA.store(ctx.va(KEY_BYTE), Ordering::Relaxed);
@@ -236,7 +281,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         };
         KEY_TRANSLATE_TRAMP.store(t, Ordering::Relaxed);
     }
-    hook_game(ctx, popups, menu)
+    hook_game(ctx, popups, equip, menu)
 }
 
 #[cfg(test)]
@@ -247,6 +292,7 @@ mod tests {
     fn defaults_parse() {
         let t: toml::Table = MOD.defaults.parse().unwrap();
         assert_eq!(t["close_popups"].as_bool(), Some(true));
+        assert_eq!(t["close_equipment"].as_bool(), Some(true));
         assert_eq!(t["open_game_menu"].as_bool(), Some(true));
     }
 }
