@@ -3,8 +3,9 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **in development, not released yet.** The loader, the manager app and the five mods below are built and
-tested under Proton; the first release follows once the rest of the planned fixes are in.
+Status: **v1.0.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the six mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+list).
 
 ## The loader
 
@@ -78,6 +79,10 @@ patch any other build.
 ## What this repo doesn't contain
 
 No game files, extracted assets or game text. Tools read them from your own install.
+
+`tools/scrape/` holds the script used to collect public player posts (Steam discussions and reviews, the GOG
+forum) to find what players most want fixed; it fetches slowly and only posts from the game's release on. The
+collected posts themselves are not in this repo.
 
 ## License
 
