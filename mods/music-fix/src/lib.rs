@@ -1,0 +1,512 @@
+//! music-fix: the Wine/Proton "slow mouse" (docs/findings/music-stall.md).
+//!
+//! Wine's `IDirectMusicPerformance::IsPlaying` always answers `S_FALSE`, so the game's per-frame sound update
+//! restarts the music every frame, and each restart sleeps 200 ms. This mod:
+//! - hooks the exe's `ole32!CoCreateInstance`; when it creates the DirectMusic performance, it wraps the
+//!   performance's `PlaySegment`, `Stop` and `IsPlaying` (vtable swap);
+//! - remembers when the last segment started and how long it lasts (`GetLength` x (`GetRepeats` + 1), converted
+//!   with `MusicToReferenceTime`, or at 120 bpm if that fails);
+//! - turns a real `S_FALSE` into `S_OK` while that segment is due to play, so the game restarts it only when it
+//!   has really ended (it loops as intended). Once the real `IsPlaying` has said `S_OK` even once, the DirectMusic
+//!   in use implements it (native DirectMusic, or a fixed Wine), and every answer is passed through unchanged;
+//! - paces the game's message-pump pass to `frame_pace_fps` (default 60, 0 = off). Without the restart the game
+//!   has no wait at all and spins its main loop. The wait ends early as soon as input arrives, and is skipped
+//!   while input is queued, since the pump takes only one message per pass.
+//!
+//! If `CoCreateInstance` fails for the performance (DirectMusic disabled), nothing is wrapped; the pace still runs.
+
+use std::ffi::c_void;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use grim_runtime::{ModCtx, ModDef, guard, swap_vtable};
+
+pub static MOD: ModDef = ModDef {
+    id: "music-fix",
+    about: "Fixes the slow mouse under Proton (music restarted every frame) and paces the main loop.",
+    enabled: true,
+    defaults: "# Main-loop pace in passes per second; 0 turns it off.\nframe_pace_fps = 60\n\
+               # Developers: log call counts every N seconds (0 = off).\nstats_secs = 0",
+    init,
+};
+
+const ID: &str = "music-fix";
+
+// ---- addresses (build 4388404, preferred base 0x400000; confirmed s5 unless noted) ----
+
+/// One pass of the game's message pump: takes one message (0x60D600), handles it, then runs the per-frame sound
+/// update (0x609560, called at 0x4BA1FB). Called from 71 places (main loop and modal loops). Prologue
+/// `push ebp; mov ebp, esp; sub esp, 0x28`.
+const PUMP_PASS: u32 = 0x004B_A180;
+const PUMP_PASS_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x28];
+/// Byte flag; the pump pass does nothing while it is 0 (its first test).
+const PUMP_ACTIVE: u32 = 0x006C_3146;
+// Not hooked, for reference (s4): 0x609560 per-frame sound update; 0x490F10 "is the music playing?" check;
+// 0x490BB0 "play track" (Stop, PlaySegment, Sleep(200)). The performance is created at 0x4903AA with
+// CLSID_DirectMusicPerformance and IID_IDirectMusicPerformance2.
+
+// ---- COM ----
+
+#[repr(C)]
+#[derive(PartialEq, Eq)]
+struct Guid(u32, u16, u16, [u8; 8]);
+
+const CLSID_DIRECT_MUSIC_PERFORMANCE: Guid = Guid(
+    0xD2AC_2881,
+    0xB39B,
+    0x11D1,
+    [0x87, 0x04, 0x00, 0x60, 0x08, 0x93, 0xB1, 0xBD],
+);
+
+const S_OK: i32 = 0;
+const S_FALSE: i32 = 1;
+
+/// `IDirectMusicPerformance` vtable slots (same in `IDirectMusicPerformance2/8`).
+const PERF_PLAY_SEGMENT: usize = 4;
+const PERF_STOP: usize = 5;
+const PERF_MUSIC_TO_REFERENCE_TIME: usize = 12;
+const PERF_IS_PLAYING: usize = 14;
+/// `IDirectMusicSegment` vtable slots.
+const SEG_GET_LENGTH: usize = 3;
+const SEG_GET_REPEATS: usize = 5;
+const DMUS_SEG_REPEAT_INFINITE: u32 = 0xFFFF_FFFF;
+/// DirectMusic's ticks per quarter note.
+const DMUS_PPQ: u64 = 768;
+
+type CoCreateInstanceFn =
+    extern "system" fn(*const Guid, *mut c_void, u32, *const Guid, *mut *mut c_void) -> i32;
+type PlaySegmentFn =
+    extern "system" fn(*mut c_void, *mut c_void, u32, i64, *mut *mut c_void) -> i32;
+type StopFn = extern "system" fn(*mut c_void, *mut c_void, *mut c_void, i32, u32) -> i32;
+type IsPlayingFn = extern "system" fn(*mut c_void, *mut c_void, *mut c_void) -> i32;
+type MusicToRefFn = extern "system" fn(*mut c_void, i32, *mut i64) -> i32;
+type GetLengthFn = extern "system" fn(*mut c_void, *mut i32) -> i32;
+type GetRepeatsFn = extern "system" fn(*mut c_void, *mut u32) -> i32;
+
+static CO_CREATE_ORIG: AtomicUsize = AtomicUsize::new(0);
+static PLAY_ORIG: AtomicUsize = AtomicUsize::new(0);
+static STOP_ORIG: AtomicUsize = AtomicUsize::new(0);
+static IS_PLAYING_ORIG: AtomicUsize = AtomicUsize::new(0);
+
+/// The real `IsPlaying` has answered `S_OK` once: pass everything through from then on.
+static TRUST_REAL: AtomicBool = AtomicBool::new(false);
+
+/// The segment last started with `PlaySegment` and when it is due to end.
+struct Playing {
+    seg: usize,
+    until: Option<Instant>, // None: repeats forever
+}
+static PLAYING: Mutex<Option<Playing>> = Mutex::new(None);
+/// Last segment whose length was logged, so each is logged once.
+static LOGGED_SEG: AtomicUsize = AtomicUsize::new(0);
+
+// Counters for `stats_secs`.
+static N_PASSES: AtomicU32 = AtomicU32::new(0);
+static N_WAITS: AtomicU32 = AtomicU32::new(0);
+static N_IS_PLAYING: AtomicU32 = AtomicU32::new(0);
+static N_OVERRIDES: AtomicU32 = AtomicU32::new(0);
+static N_REAL_OK: AtomicU32 = AtomicU32::new(0);
+static N_PLAYS: AtomicU32 = AtomicU32::new(0);
+static N_STOPS: AtomicU32 = AtomicU32::new(0);
+
+/// # Safety
+/// `obj` must be a live COM object with more than `slot` vtable entries.
+unsafe fn method(obj: *mut c_void, slot: usize) -> usize {
+    // SAFETY: the caller's contract.
+    unsafe { *(*(obj as *const *const usize)).add(slot) }
+}
+
+extern "system" fn co_create_detour(
+    clsid: *const Guid,
+    outer: *mut c_void,
+    ctx: u32,
+    iid: *const Guid,
+    out: *mut *mut c_void,
+) -> i32 {
+    // SAFETY: the original, stored before the import slot was swapped.
+    let orig: CoCreateInstanceFn =
+        unsafe { std::mem::transmute(CO_CREATE_ORIG.load(Ordering::Relaxed)) };
+    let hr = orig(clsid, outer, ctx, iid, out);
+    guard::call_or(
+        ID,
+        || {
+            // SAFETY: CoCreateInstance's arguments as the game passed them; `out` is valid on success.
+            unsafe {
+                if clsid.is_null() || *clsid != CLSID_DIRECT_MUSIC_PERFORMANCE {
+                    return;
+                }
+                if hr < 0 || out.is_null() || (*out).is_null() {
+                    grim_runtime::log(&format!(
+                        "{ID}: DirectMusic performance not created (hr {hr:#010x}); no music, nothing to fix"
+                    ));
+                    return;
+                }
+                wrap_performance(*out);
+            }
+        },
+        || (),
+    );
+    hr
+}
+
+/// # Safety
+/// `perf` is a live `IDirectMusicPerformance`.
+unsafe fn wrap_performance(perf: *mut c_void) {
+    // SAFETY: a performance's vtable has more than 14 entries; detours match the method signatures.
+    unsafe {
+        let vt = *(perf as *const *const usize);
+        for (slot, detour, store) in [
+            (
+                PERF_PLAY_SEGMENT,
+                play_detour as *const () as usize,
+                &PLAY_ORIG,
+            ),
+            (PERF_STOP, stop_detour as *const () as usize, &STOP_ORIG),
+            (
+                PERF_IS_PLAYING,
+                is_playing_detour as *const () as usize,
+                &IS_PLAYING_ORIG,
+            ),
+        ] {
+            match swap_vtable(vt, slot, detour) {
+                Ok(Some(orig)) => store.store(orig, Ordering::Relaxed),
+                Ok(None) => {} // already wrapped (shared vtable)
+                Err(e) => {
+                    guard::fail(ID, &format!("vtable slot {slot}: {e}"));
+                    return;
+                }
+            }
+        }
+    }
+    grim_runtime::log(&format!(
+        "{ID}: DirectMusic performance wrapped (PlaySegment, Stop, IsPlaying)"
+    ));
+}
+
+/// How long `seg` plays, or `None` for "forever". Logs the numbers once per segment.
+///
+/// # Safety
+/// `perf` and `seg` are live DirectMusic objects.
+unsafe fn segment_duration(perf: *mut c_void, seg: *mut c_void) -> Option<Duration> {
+    // SAFETY: slots of IDirectMusicSegment / IDirectMusicPerformance.
+    unsafe {
+        let get_length: GetLengthFn = std::mem::transmute(method(seg, SEG_GET_LENGTH));
+        let get_repeats: GetRepeatsFn = std::mem::transmute(method(seg, SEG_GET_REPEATS));
+        let to_ref: MusicToRefFn = std::mem::transmute(method(perf, PERF_MUSIC_TO_REFERENCE_TIME));
+        let mut len = 0i32;
+        let hr_len = get_length(seg, &mut len);
+        let mut repeats = 0u32;
+        let hr_rep = get_repeats(seg, &mut repeats);
+        if hr_rep < 0 {
+            repeats = 0;
+        }
+        let len = if hr_len < 0 { 0 } else { len.max(0) as u64 };
+        // At 120 bpm: ticks / PPQ quarter notes of 0.5 s.
+        let at_120_ms = len * 500 / DMUS_PPQ;
+        // Reference time is in 100 ns units; take the difference so the performance's time base cancels.
+        let (mut r0, mut r1) = (0i64, 0i64);
+        let hr0 = to_ref(perf, 0, &mut r0);
+        let hr1 = to_ref(perf, len as i32, &mut r1);
+        let ref_ms = (hr0 >= 0 && hr1 >= 0 && r1 > r0).then(|| ((r1 - r0) / 10_000) as u64);
+        // Trust the conversion only within 1/8..8 of the 120 bpm figure [?] (guards against an unset tempo map).
+        let one_ms = match ref_ms {
+            Some(ms) if at_120_ms > 0 && ms >= at_120_ms / 8 && ms <= at_120_ms * 8 => ms,
+            _ => at_120_ms,
+        };
+        let total = (repeats != DMUS_SEG_REPEAT_INFINITE)
+            .then(|| Duration::from_millis(one_ms * (repeats as u64 + 1)));
+        if LOGGED_SEG.swap(seg as usize, Ordering::Relaxed) != seg as usize {
+            grim_runtime::log(&format!(
+                "{ID}: segment {seg:p}: length {len} ticks (hr {hr_len:#x}), repeats {repeats} (hr {hr_rep:#x}), \
+                 MusicToReferenceTime {ref_ms:?} ms, at 120 bpm {at_120_ms} ms; due to play {total:?}"
+            ));
+        }
+        total
+    }
+}
+
+extern "system" fn play_detour(
+    perf: *mut c_void,
+    seg: *mut c_void,
+    flags: u32,
+    start: i64,
+    state: *mut *mut c_void,
+) -> i32 {
+    // SAFETY: the original method, stored before the slot was swapped.
+    let orig: PlaySegmentFn = unsafe { std::mem::transmute(PLAY_ORIG.load(Ordering::Relaxed)) };
+    let hr = orig(perf, seg, flags, start, state);
+    guard::call_or(
+        ID,
+        || {
+            N_PLAYS.fetch_add(1, Ordering::Relaxed);
+            if hr < 0 || seg.is_null() {
+                return;
+            }
+            let now = Instant::now();
+            // SAFETY: the game's live performance and segment.
+            let dur = unsafe { segment_duration(perf, seg) };
+            *PLAYING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Playing {
+                seg: seg as usize,
+                until: dur.map(|d| now + d),
+            });
+        },
+        || (),
+    );
+    hr
+}
+
+extern "system" fn stop_detour(
+    perf: *mut c_void,
+    seg: *mut c_void,
+    state: *mut c_void,
+    mt: i32,
+    flags: u32,
+) -> i32 {
+    guard::call_or(
+        ID,
+        || {
+            N_STOPS.fetch_add(1, Ordering::Relaxed);
+            let mut p = PLAYING.lock().unwrap_or_else(|e| e.into_inner());
+            // A NULL segment (and NULL state) stops everything. Stopping by segment state alone isn't matched [?].
+            if (seg.is_null() && state.is_null())
+                || p.as_ref().is_some_and(|p| p.seg == seg as usize)
+            {
+                *p = None;
+            }
+        },
+        || (),
+    );
+    // SAFETY: the original method, stored before the slot was swapped.
+    let orig: StopFn = unsafe { std::mem::transmute(STOP_ORIG.load(Ordering::Relaxed)) };
+    orig(perf, seg, state, mt, flags)
+}
+
+extern "system" fn is_playing_detour(
+    perf: *mut c_void,
+    seg: *mut c_void,
+    state: *mut c_void,
+) -> i32 {
+    // SAFETY: the original method, stored before the slot was swapped.
+    let orig: IsPlayingFn = unsafe { std::mem::transmute(IS_PLAYING_ORIG.load(Ordering::Relaxed)) };
+    let real = orig(perf, seg, state);
+    guard::call_or(
+        ID,
+        || {
+            N_IS_PLAYING.fetch_add(1, Ordering::Relaxed);
+            if real == S_OK {
+                N_REAL_OK.fetch_add(1, Ordering::Relaxed);
+                if !TRUST_REAL.swap(true, Ordering::Relaxed) {
+                    grim_runtime::log(&format!(
+                        "{ID}: IsPlaying answered S_OK itself; passing its answers through from now on"
+                    ));
+                }
+                return real;
+            }
+            if real != S_FALSE || TRUST_REAL.load(Ordering::Relaxed) || seg.is_null() {
+                return real;
+            }
+            let p = PLAYING.lock().unwrap_or_else(|e| e.into_inner());
+            match p.as_ref() {
+                Some(p) if p.seg == seg as usize && p.until.is_none_or(|t| Instant::now() < t) => {
+                    N_OVERRIDES.fetch_add(1, Ordering::Relaxed);
+                    S_OK
+                }
+                _ => real,
+            }
+        },
+        || real,
+    )
+}
+
+// ---- pace ----
+
+#[cfg(windows)]
+mod win {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        pub fn GetQueueStatus(flags: u32) -> u32;
+        pub fn MsgWaitForMultipleObjectsEx(
+            n: u32,
+            handles: *const isize,
+            ms: u32,
+            wake: u32,
+            flags: u32,
+        ) -> u32;
+    }
+    #[link(name = "winmm")]
+    unsafe extern "system" {
+        pub fn timeBeginPeriod(ms: u32) -> u32;
+    }
+    pub const QS_ALLINPUT: u32 = 0x04FF;
+    pub const MWMO_INPUTAVAILABLE: u32 = 0x0004;
+
+    /// True if a message is waiting in the thread's queue.
+    pub fn input_queued() -> bool {
+        // SAFETY: plain Win32 call.
+        unsafe { GetQueueStatus(QS_ALLINPUT) >> 16 != 0 }
+    }
+    /// Waits up to `ms`, or until a message is in the queue.
+    pub fn wait(ms: u32) {
+        // SAFETY: no handles; plain Win32 call.
+        unsafe {
+            MsgWaitForMultipleObjectsEx(0, std::ptr::null(), ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE)
+        };
+    }
+    pub fn fine_timer() {
+        // SAFETY: plain Win32 call.
+        unsafe { timeBeginPeriod(1) };
+    }
+}
+#[cfg(not(windows))]
+mod win {
+    pub fn input_queued() -> bool {
+        false
+    }
+    pub fn wait(ms: u32) {
+        std::thread::sleep(std::time::Duration::from_millis(ms.into()));
+    }
+    pub fn fine_timer() {}
+}
+
+static FRAME_US: AtomicU64 = AtomicU64::new(0);
+static PUMP_ACTIVE_VA: AtomicUsize = AtomicUsize::new(0);
+static PUMP_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static T0: OnceLock<Instant> = OnceLock::new();
+/// Start of the current frame, in microseconds since `T0`.
+static FRAME_START_US: AtomicU64 = AtomicU64::new(0);
+
+fn now_us() -> u64 {
+    T0.get_or_init(Instant::now).elapsed().as_micros() as u64
+}
+
+extern "C" fn pace() {
+    guard::call_or(ID, pace_body, || ());
+}
+
+fn pace_body() {
+    N_PASSES.fetch_add(1, Ordering::Relaxed);
+    let frame = FRAME_US.load(Ordering::Relaxed);
+    // SAFETY: a byte in the exe's data section.
+    if frame == 0 || unsafe { *(PUMP_ACTIVE_VA.load(Ordering::Relaxed) as *const u8) } == 0 {
+        return;
+    }
+    let now = now_us();
+    let due = FRAME_START_US.load(Ordering::Relaxed) + frame;
+    if now >= due || win::input_queued() {
+        FRAME_START_US.store(now, Ordering::Relaxed);
+        return;
+    }
+    N_WAITS.fetch_add(1, Ordering::Relaxed);
+    win::wait((due - now).div_ceil(1000) as u32);
+    let after = now_us();
+    // Keep the average rate unless the wait ran a whole frame late.
+    FRAME_START_US.store(
+        if after >= due && after - due < frame {
+            due
+        } else {
+            after
+        },
+        Ordering::Relaxed,
+    );
+}
+
+/// Calls `pace` with every register and flag preserved, then continues in the pump pass.
+#[cfg(target_arch = "x86")]
+#[unsafe(naked)]
+extern "C" fn pump_detour() {
+    core::arch::naked_asm!(
+        "pushfd",
+        "pushad",
+        "call {pace}",
+        "popad",
+        "popfd",
+        "jmp dword ptr [{t}]",
+        pace = sym pace,
+        t = sym PUMP_TRAMP,
+    )
+}
+
+/// Host builds (tests on x86_64): `pushad`/`popad` don't exist there, and the game is 32-bit only.
+#[cfg(not(target_arch = "x86"))]
+extern "C" fn pump_detour() {
+    // Keeps `pace` and what it calls compiled (and linted) on the host too.
+    let _ = pace as extern "C" fn();
+    unreachable!("the pump hook is only installed in the 32-bit game");
+}
+
+fn init(ctx: &mut ModCtx) -> Result<(), String> {
+    // SAFETY: `co_create_detour` has CoCreateInstance's signature.
+    let orig = unsafe {
+        ctx.hook_import(
+            "ole32.dll",
+            "CoCreateInstance",
+            co_create_detour as *const () as usize,
+        )?
+    };
+    CO_CREATE_ORIG.store(orig, Ordering::Relaxed);
+
+    let fps = ctx.int("frame_pace_fps").unwrap_or(60).clamp(0, 1000) as u64;
+    FRAME_US.store(
+        1_000_000u64.checked_div(fps).unwrap_or(0),
+        Ordering::Relaxed,
+    );
+    PUMP_ACTIVE_VA.store(ctx.va(PUMP_ACTIVE), Ordering::Relaxed);
+    T0.get_or_init(Instant::now);
+    let stats = ctx.int("stats_secs").unwrap_or(0).clamp(0, 3600) as u64;
+    if fps > 0 || stats > 0 {
+        // SAFETY: the naked stub preserves registers, flags and the stack; the trampoline is stored before the
+        // game runs.
+        let tramp = unsafe {
+            ctx.hook(
+                PUMP_PASS,
+                &PUMP_PASS_PROLOGUE,
+                pump_detour as *const () as usize,
+            )?
+        };
+        PUMP_TRAMP.store(tramp, Ordering::Relaxed);
+    }
+    if fps > 0 {
+        win::fine_timer();
+        ctx.log(&format!(
+            "main loop paced to {fps} passes a second (waits end early on input)"
+        ));
+    } else {
+        ctx.log("main loop pace off");
+    }
+    if stats > 0 {
+        std::thread::Builder::new()
+            .name("grim-music-fix-stats".into())
+            .spawn(move || stats_loop(stats))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+fn stats_loop(secs: u64) {
+    let all = [
+        &N_PASSES,
+        &N_WAITS,
+        &N_IS_PLAYING,
+        &N_OVERRIDES,
+        &N_REAL_OK,
+        &N_PLAYS,
+        &N_STOPS,
+    ];
+    let mut last = [0u32; 7];
+    loop {
+        std::thread::sleep(Duration::from_secs(secs));
+        let now: Vec<u32> = all.iter().map(|c| c.load(Ordering::Relaxed)).collect();
+        let d: Vec<u32> = now
+            .iter()
+            .zip(last)
+            .map(|(a, b)| a.wrapping_sub(b))
+            .collect();
+        last.copy_from_slice(&now);
+        grim_runtime::log(&format!(
+            "{ID}: last {secs} s: pump passes {}, paced waits {}, IsPlaying {} (S_OK by us {}, real S_OK {}), \
+             PlaySegment {}, Stop {}",
+            d[0], d[1], d[2], d[3], d[4], d[5], d[6]
+        ));
+    }
+}

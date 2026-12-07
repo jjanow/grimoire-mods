@@ -5,13 +5,18 @@
 //! and the trampoline can live anywhere. `iced-x86`'s block encoder re-targets relative `jmp`/`jcc`/`call`/`loop`
 //! for the new address and widens short branches as needed.
 
-use iced_x86::{BlockEncoder, BlockEncoderOptions, Code, Decoder, DecoderOptions, Instruction, InstructionBlock, Mnemonic, OpKind};
+use iced_x86::{
+    BlockEncoder, BlockEncoderOptions, Code, Decoder, DecoderOptions, Instruction,
+    InstructionBlock, Mnemonic, OpKind,
+};
 
 pub const JMP_LEN: usize = 5;
 
 /// `jmp rel32` placed at `from`, jumping to `to`.
 pub fn jmp_rel32(from: u32, to: u32) -> [u8; JMP_LEN] {
-    let d = to.wrapping_sub(from.wrapping_add(JMP_LEN as u32)).to_le_bytes();
+    let d = to
+        .wrapping_sub(from.wrapping_add(JMP_LEN as u32))
+        .to_le_bytes();
     [0xE9, d[0], d[1], d[2], d[3]]
 }
 
@@ -44,30 +49,56 @@ pub fn relocate(code: &[u8], src: u32, dst: u32, min_len: usize) -> Result<Reloc
             return Err(format!("undecodable instruction at +{consumed:#x}"));
         }
         let m = ins.mnemonic();
-        if matches!(m, Mnemonic::Int3 | Mnemonic::Int1 | Mnemonic::Ud0 | Mnemonic::Ud1 | Mnemonic::Ud2 | Mnemonic::Hlt) {
-            return Err(format!("trap instruction ({m:?}) at +{consumed:#x}: not a function start"));
+        if matches!(
+            m,
+            Mnemonic::Int3
+                | Mnemonic::Int1
+                | Mnemonic::Ud0
+                | Mnemonic::Ud1
+                | Mnemonic::Ud2
+                | Mnemonic::Hlt
+        ) {
+            return Err(format!(
+                "trap instruction ({m:?}) at +{consumed:#x}: not a function start"
+            ));
         }
         consumed += ins.len();
-        ends_flow = matches!(m, Mnemonic::Ret | Mnemonic::Retf | Mnemonic::Iret | Mnemonic::Iretd | Mnemonic::Jmp);
+        ends_flow = matches!(
+            m,
+            Mnemonic::Ret | Mnemonic::Retf | Mnemonic::Iret | Mnemonic::Iretd | Mnemonic::Jmp
+        );
         instrs.push(ins);
         if ends_flow && consumed < min_len {
-            return Err(format!("function ends after {consumed} bytes, the hook needs {min_len}"));
+            return Err(format!(
+                "function ends after {consumed} bytes, the hook needs {min_len}"
+            ));
         }
     }
     let end = u64::from(src) + consumed as u64;
     for ins in &instrs {
-        let branch = (0..ins.op_count()).any(|i| matches!(ins.op_kind(i), OpKind::NearBranch16 | OpKind::NearBranch32));
+        let branch = (0..ins.op_count())
+            .any(|i| matches!(ins.op_kind(i), OpKind::NearBranch16 | OpKind::NearBranch32));
         let t = ins.near_branch_target();
         if branch && t > u64::from(src) && t < end && !instrs.iter().any(|i| i.ip() == t) {
-            return Err(format!("branch at +{:#x} into the middle of a copied instruction", ins.ip() - u64::from(src)));
+            return Err(format!(
+                "branch at +{:#x} into the middle of a copied instruction",
+                ins.ip() - u64::from(src)
+            ));
         }
     }
     if !ends_flow {
         instrs.push(Instruction::with_branch(Code::Jmp_rel32_32, end).map_err(|e| e.to_string())?);
     }
-    let res = BlockEncoder::encode(32, InstructionBlock::new(&instrs, u64::from(dst)), BlockEncoderOptions::NONE)
-        .map_err(|e| format!("re-encoding for {dst:#x}: {e}"))?;
-    Ok(Relocated { code: res.code_buffer, consumed })
+    let res = BlockEncoder::encode(
+        32,
+        InstructionBlock::new(&instrs, u64::from(dst)),
+        BlockEncoderOptions::NONE,
+    )
+    .map_err(|e| format!("re-encoding for {dst:#x}: {e}"))?;
+    Ok(Relocated {
+        code: res.code_buffer,
+        consumed,
+    })
 }
 
 #[cfg(test)]

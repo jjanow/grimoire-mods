@@ -15,6 +15,17 @@ Status: **in development.** Nothing is ready to install yet.
   - **Inventory and UI fixes**, starting with the long row of icons you have to scroll through to find an action.
   - More quality-of-life fixes, picked from what players have asked for over the years.
 
+## Installing, and the manager app
+
+[docs/install.md](docs/install.md) covers installing on Windows and on Linux / Steam Deck (Proton), updating and
+uninstalling. In short: copy `version.dll` into the game folder; on Linux also set one launch option in Steam.
+
+The **manager** (`grimoire-mods`, for Windows x64 and Linux x64, on the Releases page) does this for you. It finds
+the game in your Steam libraries, installs and uninstalls the loader (keeping your settings), switches mods and
+changes their settings, sets the Proton launch option, and checks for a new release each time it starts. Updates
+are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
+command line (`grimoire-mods --help`), for example `grimoire-mods update --check`.
+
 ## Known issue: mouse and menus crawl under Proton/Wine
 
 On Linux (Proton) the mouse lags seconds to minutes behind, and the game can't be quit normally.

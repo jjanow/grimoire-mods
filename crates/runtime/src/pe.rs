@@ -46,13 +46,23 @@ pub fn parse(img: &[u8]) -> Result<Headers, &'static str> {
     }
     let image_base = u32_at(img, opt + 28).ok_or("truncated optional header")?;
     let size_of_image = u32_at(img, opt + 56).ok_or("truncated optional header")?;
-    let n = u32_at(img, opt + 92).ok_or("truncated optional header")?.min(16) as usize;
+    let n = u32_at(img, opt + 92)
+        .ok_or("truncated optional header")?
+        .min(16) as usize;
     let mut dirs = Vec::with_capacity(n);
     for i in 0..n {
         let o = opt + 96 + i * 8;
-        dirs.push((u32_at(img, o).ok_or("truncated data directories")?, u32_at(img, o + 4).ok_or("truncated")?));
+        dirs.push((
+            u32_at(img, o).ok_or("truncated data directories")?,
+            u32_at(img, o + 4).ok_or("truncated")?,
+        ));
     }
-    Ok(Headers { timestamp, image_base, size_of_image, dirs })
+    Ok(Headers {
+        timestamp,
+        image_base,
+        size_of_image,
+        dirs,
+    })
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,7 +78,9 @@ pub struct Import {
 /// Every import with its IAT slot. Names come from the lookup table (`OriginalFirstThunk`), which stays intact
 /// after the loader binds the IAT.
 pub fn imports(img: &[u8], h: &Headers) -> Result<Vec<Import>, &'static str> {
-    let Some(&(rva, _)) = h.dirs.get(DIR_IMPORT) else { return Ok(Vec::new()) };
+    let Some(&(rva, _)) = h.dirs.get(DIR_IMPORT) else {
+        return Ok(Vec::new());
+    };
     let mut out = Vec::new();
     let mut d = rva as usize;
     loop {
@@ -78,7 +90,8 @@ pub fn imports(img: &[u8], h: &Headers) -> Result<Vec<Import>, &'static str> {
         if name == 0 && iat == 0 {
             break;
         }
-        let dll = String::from_utf8_lossy(cstr_at(img, name as usize).ok_or("bad DLL name")?).into_owned();
+        let dll = String::from_utf8_lossy(cstr_at(img, name as usize).ok_or("bad DLL name")?)
+            .into_owned();
         if lookup == 0 {
             return Err("import descriptor without a lookup table");
         }
@@ -93,7 +106,11 @@ pub fn imports(img: &[u8], h: &Headers) -> Result<Vec<Import>, &'static str> {
                 let s = cstr_at(img, t as usize + 2).ok_or("bad import name")?;
                 Some(String::from_utf8_lossy(s).into_owned())
             };
-            out.push(Import { dll: dll.clone(), name, slot_rva: iat + i as u32 * 4 });
+            out.push(Import {
+                dll: dll.clone(),
+                name,
+                slot_rva: iat + i as u32 * 4,
+            });
         }
         d += 20;
     }
@@ -112,7 +129,9 @@ pub fn find_import(img: &[u8], h: &Headers, dll: &str, func: &str) -> Result<u32
 
 /// RVAs of every 32-bit (HIGHLOW) field the loader adjusts when the image is not at its preferred base. Sorted.
 pub fn relocs(img: &[u8], h: &Headers) -> Result<Vec<u32>, &'static str> {
-    let Some(&(rva, size)) = h.dirs.get(DIR_BASERELOC) else { return Ok(Vec::new()) };
+    let Some(&(rva, size)) = h.dirs.get(DIR_BASERELOC) else {
+        return Ok(Vec::new());
+    };
     let (mut o, end) = (rva as usize, rva as usize + size as usize);
     let mut out = Vec::new();
     while o + 8 <= end {
@@ -173,7 +192,10 @@ pub fn map_file(file: &[u8]) -> Result<Vec<u8>, &'static str> {
         let raw_size = u32_at(file, s + 16).ok_or("truncated section")? as usize;
         let raw = u32_at(file, s + 20).ok_or("truncated section")? as usize;
         let vsize = u32_at(file, s + 8).ok_or("truncated section")? as usize;
-        let n = raw_size.min(vsize.max(raw_size)).min(file.len().saturating_sub(raw)).min(img.len().saturating_sub(va));
+        let n = raw_size
+            .min(vsize.max(raw_size))
+            .min(file.len().saturating_sub(raw))
+            .min(img.len().saturating_sub(va));
         img[va..va + n].copy_from_slice(&file[raw..raw + n]);
         s += 40;
     }
@@ -189,7 +211,10 @@ mod tests {
         // mov eax, [0x6C5068] at rva 0x1000; the field at 0x1001 is relocated.
         let e = [0xA1, 0x68, 0x50, 0x6C, 0x00, 0x90];
         let r = [0x1001];
-        assert_eq!(relocated(&e, 0x1000, &r, 0x10000).unwrap(), [0xA1, 0x68, 0x50, 0x6D, 0x00, 0x90]);
+        assert_eq!(
+            relocated(&e, 0x1000, &r, 0x10000).unwrap(),
+            [0xA1, 0x68, 0x50, 0x6D, 0x00, 0x90]
+        );
         assert_eq!(relocated(&e, 0x1000, &r, 0).unwrap(), e);
         // A range that cuts the field in half is refused.
         assert!(relocated(&e[..3], 0x1000, &r, 0x10000).is_none());
@@ -221,6 +246,9 @@ mod tests {
         let r = relocs(&img, &h).unwrap();
         assert!(r.len() > 1000, "{}", r.len());
         // The flag the sound update tests (0x6C5068) is reached through relocated absolute addresses.
-        assert!(r.iter().any(|&a| u32_at(&img, a as usize) == Some(0x6C5068)));
+        assert!(
+            r.iter()
+                .any(|&a| u32_at(&img, a as usize) == Some(0x6C5068))
+        );
     }
 }

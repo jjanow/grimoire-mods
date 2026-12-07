@@ -59,7 +59,9 @@ impl Image {
     /// The whole image in memory.
     pub fn bytes(&self) -> &'static [u8] {
         // SAFETY: a loaded image is mapped for SizeOfImage bytes for the life of the process (the exe).
-        unsafe { std::slice::from_raw_parts(self.base as *const u8, self.headers.size_of_image as usize) }
+        unsafe {
+            std::slice::from_raw_parts(self.base as *const u8, self.headers.size_of_image as usize)
+        }
     }
 
     /// How far the loader moved the image from its preferred base.
@@ -107,7 +109,11 @@ pub fn log(line: &str) {
         return;
     };
     let _g = LOG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
         let _ = writeln!(f, "[{t:8.3}] {line}");
     }
 }
@@ -145,7 +151,10 @@ impl ModCtx {
     }
 
     pub fn bool(&self, key: &str) -> bool {
-        self.settings.get(key).and_then(toml::Value::as_bool).unwrap_or(false)
+        self.settings
+            .get(key)
+            .and_then(toml::Value::as_bool)
+            .unwrap_or(false)
     }
 
     pub fn int(&self, key: &str) -> Option<i64> {
@@ -177,7 +186,11 @@ impl ModCtx {
             .ok_or_else(|| format!("{addr:#x}: expected bytes cut through a relocated address"))?;
         let have = &img.bytes()[rva as usize..rva as usize + expect.len()];
         if have != want {
-            return Err(format!("{addr:#x}: found {} where {} was expected", build::hex(have), build::hex(&want)));
+            return Err(format!(
+                "{addr:#x}: found {} where {} was expected",
+                build::hex(have),
+                build::hex(&want)
+            ));
         }
         Ok(img.va(addr))
     }
@@ -185,21 +198,32 @@ impl ModCtx {
     /// Writes `new` at `at` after claiming the range, and records the old bytes for undo.
     fn write(&mut self, at: usize, new: &[u8]) -> Result<(), String> {
         let mut ch = changes();
-        if let Some(c) = ch.iter().find(|c| c.addr < at + new.len() && at < c.addr + c.old.len()) {
+        if let Some(c) = ch
+            .iter()
+            .find(|c| c.addr < at + new.len() && at < c.addr + c.old.len())
+        {
             return Err(format!("{at:#x} is already changed by {}", c.owner));
         }
         // SAFETY: within the exe image (checked by `verify` or `find_import`); at init no game thread runs.
         let old = unsafe { std::slice::from_raw_parts(at as *const u8, new.len()) }.to_vec();
         // SAFETY: as above.
         unsafe { mem::write(at, new)? };
-        ch.push(Change { addr: at, old, owner: self.id });
+        ch.push(Change {
+            addr: at,
+            old,
+            owner: self.id,
+        });
         Ok(())
     }
 
     /// Replaces `expect` at `addr` with `new` (same length). Refuses, changing nothing, if the bytes differ.
     pub fn patch(&mut self, addr: u32, expect: &[u8], new: &[u8]) -> Result<(), String> {
         if expect.len() != new.len() {
-            return Err(format!("{addr:#x}: patch of {} bytes over {} expected", new.len(), expect.len()));
+            return Err(format!(
+                "{addr:#x}: patch of {} bytes over {} expected",
+                new.len(),
+                expect.len()
+            ));
         }
         let at = self.verify(addr, expect)?;
         self.write(at, new)
@@ -212,12 +236,25 @@ impl ModCtx {
     /// # Safety
     /// `detour` must have the hooked function's exact calling convention and arguments (or be a naked stub that
     /// preserves them), and must not let a panic unwind out (see [`guard::call_or`]).
-    pub unsafe fn hook(&mut self, addr: u32, expect: &[u8], detour: usize) -> Result<usize, String> {
+    pub unsafe fn hook(
+        &mut self,
+        addr: u32,
+        expect: &[u8],
+        detour: usize,
+    ) -> Result<usize, String> {
         let at = self.verify(addr, expect)?;
         let tramp = mem::alloc_exec(64)?;
-        let r = x86::relocate(&self.image.bytes()[at - self.image.base..][..expect.len().max(32)], at as u32, tramp as u32, x86::JMP_LEN)?;
+        let r = x86::relocate(
+            &self.image.bytes()[at - self.image.base..][..expect.len().max(32)],
+            at as u32,
+            tramp as u32,
+            x86::JMP_LEN,
+        )?;
         if r.consumed > expect.len() {
-            return Err(format!("{addr:#x}: the hook covers {} bytes; state all of them", r.consumed));
+            return Err(format!(
+                "{addr:#x}: the hook covers {} bytes; state all of them",
+                r.consumed
+            ));
         }
         // SAFETY: our own fresh executable memory, 64 bytes; a relocated prologue of <= 15+5 bytes fits.
         unsafe { mem::write(tramp, &r.code)? };
@@ -229,7 +266,12 @@ impl ModCtx {
     ///
     /// # Safety
     /// `detour` must have the import's exact signature (`extern "system"` for Win32 APIs).
-    pub unsafe fn hook_import(&mut self, dll: &str, func: &str, detour: usize) -> Result<usize, String> {
+    pub unsafe fn hook_import(
+        &mut self,
+        dll: &str,
+        func: &str,
+        detour: usize,
+    ) -> Result<usize, String> {
         let img = self.image;
         let slot = img.base + pe::find_import(img.bytes(), &img.headers, dll, func)? as usize;
         // SAFETY: an aligned IAT entry inside the image.
@@ -247,7 +289,10 @@ impl ModCtx {
             let c = ch.remove(i);
             // SAFETY: restoring bytes we wrote ourselves.
             if let Err(e) = unsafe { mem::write(c.addr, &c.old) } {
-                log(&format!("{}: could not restore {:#x}: {e}", self.id, c.addr));
+                log(&format!(
+                    "{}: could not restore {:#x}: {e}",
+                    self.id, c.addr
+                ));
             }
         }
     }
@@ -260,7 +305,11 @@ impl ModCtx {
 /// # Safety
 /// `vtable` must be a live vtable with more than `index` entries, and `detour` match the method's signature
 /// (`extern "system"`, `this` first).
-pub unsafe fn swap_vtable(vtable: *const usize, index: usize, detour: usize) -> Result<Option<usize>, String> {
+pub unsafe fn swap_vtable(
+    vtable: *const usize,
+    index: usize,
+    detour: usize,
+) -> Result<Option<usize>, String> {
     // SAFETY: the caller's contract.
     unsafe {
         let slot = vtable.add(index);
@@ -294,18 +343,35 @@ fn find_image() -> Result<Image, String> {
     let hdr = unsafe { std::slice::from_raw_parts(base as *const u8, 0x1000) };
     let headers = pe::parse(hdr)?;
     // SAFETY: as above.
-    let img = unsafe { std::slice::from_raw_parts(base as *const u8, headers.size_of_image as usize) };
+    let img =
+        unsafe { std::slice::from_raw_parts(base as *const u8, headers.size_of_image as usize) };
     let relocs = pe::relocs(img, &headers)?;
-    Ok(Image { base, headers, relocs })
+    Ok(Image {
+        base,
+        headers,
+        relocs,
+    })
 }
 
 fn run(mods: &'static [&'static ModDef]) {
-    log(&format!("grimoire-mods {VERSION}: starting in process {}", std::process::id()));
+    log(&format!(
+        "grimoire-mods {VERSION}: starting in process {}",
+        std::process::id()
+    ));
     let img = match find_image() {
         Ok(i) => i,
-        Err(e) => return log(&format!("can't read the exe in memory ({e}); no mods loaded")),
+        Err(e) => {
+            return log(&format!(
+                "can't read the exe in memory ({e}); no mods loaded"
+            ));
+        }
     };
-    log(&format!("exe loaded at {:#x} (preferred {:#x}), {} relocations", img.base, pe::PREFERRED_BASE, img.relocs.len()));
+    log(&format!(
+        "exe loaded at {:#x} (preferred {:#x}), {} relocations",
+        img.base,
+        pe::PREFERRED_BASE,
+        img.relocs.len()
+    ));
     let exe = std::env::current_exe().unwrap_or_default();
     if let Err(why) = build::check(img.headers.timestamp, img.headers.size_of_image, &exe) {
         return log(&format!(
@@ -316,17 +382,30 @@ fn run(mods: &'static [&'static ModDef]) {
     log("build check passed: Grimoire.exe 3.0.0.0-R, Steam build 4388404");
     let image: &'static Image = IMAGE.get_or_init(|| img);
 
-    let Some(dir) = mods_dir() else { return log("can't find the game folder; no mods loaded") };
+    let Some(dir) = mods_dir() else {
+        return log("can't find the game folder; no mods loaded");
+    };
     let path = dir.join(config::FILE_NAME);
     if !path.exists() {
         match std::fs::write(&path, config::default_text(mods)) {
-            Ok(()) => log(&format!("wrote default settings to mods\\{}", config::FILE_NAME)),
+            Ok(()) => log(&format!(
+                "wrote default settings to mods\\{}",
+                config::FILE_NAME
+            )),
             Err(e) => log(&format!("could not write default settings: {e}")),
         }
     }
-    let user: toml::Table = match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| t.parse().map_err(|e: toml::de::Error| e.to_string())) {
+    let user: toml::Table = match std::fs::read_to_string(&path)
+        .map_err(|e| e.to_string())
+        .and_then(|t| t.parse().map_err(|e: toml::de::Error| e.to_string()))
+    {
         Ok(t) => t,
-        Err(e) => return log(&format!("mods\\{}: {e}; no mods loaded (fix or delete the file)", config::FILE_NAME)),
+        Err(e) => {
+            return log(&format!(
+                "mods\\{}: {e}; no mods loaded (fix or delete the file)",
+                config::FILE_NAME
+            ));
+        }
     };
 
     let mut on = 0;
@@ -342,7 +421,11 @@ fn run(mods: &'static [&'static ModDef]) {
             log(&format!("{}: off", m.id));
             continue;
         }
-        let mut ctx = ModCtx { id: m.id, settings, image };
+        let mut ctx = ModCtx {
+            id: m.id,
+            settings,
+            image,
+        };
         match guard::call(m.id, || (m.init)(&mut ctx)) {
             Some(Ok(())) => {
                 on += 1;

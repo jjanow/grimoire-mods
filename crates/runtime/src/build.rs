@@ -53,16 +53,29 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("abc");
         std::fs::write(&p, b"abc").unwrap();
-        assert_eq!(sha256_file(&p).unwrap(), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-        assert!(check(KNOWN_TIMESTAMP, KNOWN_SIZE_OF_IMAGE, &p).unwrap_err().contains("sha256 ba78"));
-        assert!(check(1, KNOWN_SIZE_OF_IMAGE, &p).unwrap_err().contains("timestamp 1"));
+        assert_eq!(
+            sha256_file(&p).unwrap(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert!(
+            check(KNOWN_TIMESTAMP, KNOWN_SIZE_OF_IMAGE, &p)
+                .unwrap_err()
+                .contains("sha256 ba78")
+        );
+        assert!(
+            check(1, KNOWN_SIZE_OF_IMAGE, &p)
+                .unwrap_err()
+                .contains("timestamp 1")
+        );
         let _ = std::fs::remove_file(&p);
         let _ = std::fs::remove_dir(&dir);
     }
 
     #[test]
     fn game_exe_passes() {
-        let Some(home) = std::env::var_os("HOME") else { return };
+        let Some(home) = std::env::var_os("HOME") else {
+            return;
+        };
         let p = Path::new(&home)
             .join(".local/share/Steam/steamapps/common/Grimoire_Heralds_of_the_Winged_Exemplar/Grimoire.exe");
         if p.exists() {

@@ -1,0 +1,119 @@
+# Installing grimoire-mods
+
+grimoire-mods is a mod loader for **Grimoire: Heralds of the Winged Exemplar** (the Steam version). It is one file,
+`version.dll`, placed next to `Grimoire.exe`. It changes nothing in the game's own files; take it out and the game
+is exactly as before.
+
+It works only with the current Steam build of the game. On any other build the loader starts but loads no mods.
+
+Everything is on the [Releases page](https://github.com/jjanow/grimoire-mods/releases):
+
+| File | What it is |
+|---|---|
+| `grimoire-mods-loader-windows-x86.zip` | the loader (`version.dll`), a copy of the default settings and a short readme |
+| `grimoire-mods-windows-x64.exe` | the manager app for Windows |
+| `grimoire-mods-linux-x64.tar.gz` | the manager app for Linux and Steam Deck |
+| `SHA256SUMS` | checksums of the files above |
+
+You can install by hand or let the manager do it. The manager also changes mod settings and keeps everything up
+to date.
+
+## Finding the game folder
+
+In Steam, right-click Grimoire > **Manage** > **Browse local files**. The folder that opens has `Grimoire.exe` in
+it. That is the game folder.
+
+## Windows
+
+**With the manager:** download `grimoire-mods-windows-x64.exe` and double-click it. It finds the game, then click
+**Install**. Windows may warn that the app is from an unknown publisher; choose "More info" > "Run anyway".
+
+**By hand:** download `grimoire-mods-loader-windows-x86.zip`, open it and copy `version.dll` into the game folder.
+That's all; start the game from Steam as usual.
+
+## Linux and Steam Deck (Proton)
+
+The same as Windows, plus one Steam setting: Proton has its own `version.dll` and needs to be told to use the one in
+the game folder.
+
+**With the manager:** download `grimoire-mods-linux-x64.tar.gz`, unpack it and start `grimoire-mods`:
+
+```
+tar xzf grimoire-mods-linux-x64.tar.gz
+./grimoire-mods
+```
+
+Click **Install**. The manager then shows the launch option; it can set it for you while Steam is closed ("Set it
+in Steam for me"), or you can copy it into Steam yourself. On the command line:
+`./grimoire-mods install --set-launch-option` (with Steam closed).
+
+**By hand:** copy `version.dll` from the loader zip into the game folder. Then in Steam open Grimoire >
+**Properties** > **General** > **Launch Options** and enter:
+
+```
+WINEDLLOVERRIDES="version=n,b" %command%
+```
+
+If you already use the no-music workaround (`WINEDLLOVERRIDES="dmime,dmusic,...=d" %command%`), put both into one
+setting, separated by a semicolon:
+
+```
+WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d;version=n,b" %command%
+```
+
+The manager does this merge for you.
+
+## Checking that it works
+
+After the first start of the game there is a `mods` folder in the game folder with two files:
+
+- `mods/grimoire-mods.toml`: your settings.
+- `mods/loader.log`: what the loader did. It lists each mod as on or off, or says why it didn't load one.
+
+No `mods` folder after starting the game means the loader didn't run: check that `version.dll` is in the same
+folder as `Grimoire.exe`, and on Linux that the launch option is set.
+
+## Settings
+
+Each mod has a section in `mods/grimoire-mods.toml`. `enabled = true` or `false` switches the mod on or off; the
+other lines are its settings. Change them while the game is closed. Delete the file to get the defaults back.
+
+The manager has switches and fields for all of this, and on the command line:
+
+```
+grimoire-mods status                       # game build, loader, launch option, mods
+grimoire-mods enable <mod>                 # or disable <mod>
+grimoire-mods config <mod>                 # list a mod's settings
+grimoire-mods config <mod> <key> <value>   # change one
+```
+
+## Updating
+
+The manager checks for a new release each time it starts and asks before it changes anything. It then updates
+itself and the loader in the game folder. Every download is checked against the release's `SHA256SUMS`; a file
+that doesn't match is not used. On the command line:
+
+```
+grimoire-mods update --check   # only show what's new
+grimoire-mods update           # update (asks first)
+```
+
+By hand: download the new loader zip and copy its `version.dll` over the old one. Your settings are kept.
+
+Quit the game before updating: files can't be replaced while it runs.
+
+## Uninstalling
+
+**With the manager:** click **Uninstall**, or run `grimoire-mods uninstall`. It removes the loader and its log and
+keeps your settings file, in case you come back. `grimoire-mods uninstall --purge` removes the settings too.
+
+**By hand:** delete `version.dll` from the game folder, and the `mods` folder if you don't want to keep your
+settings.
+
+On Linux, also remove the launch option in Steam (or leave it; it does nothing without the loader).
+
+## Reporting a problem
+
+`grimoire-mods report` (or **Save bug report** in the manager) writes one text file with the game build, the loader's
+state, your settings and the log, with your home folder name hidden. Attach it to an issue on
+[GitHub](https://github.com/jjanow/grimoire-mods/issues).

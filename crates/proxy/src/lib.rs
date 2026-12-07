@@ -72,7 +72,7 @@ unsafe extern "C" {
 use grim_runtime::log;
 
 /// The mods linked into this DLL, in load order.
-static MODS: &[&grim_runtime::ModDef] = &[&grim_mod_selftest::MOD];
+static MODS: &[&grim_runtime::ModDef] = &[&grim_mod_music_fix::MOD, &grim_mod_selftest::MOD];
 
 /// Called by the stubs until `READY` is set. Loads the system version.dll and fills `PTRS`. Never panics across
 /// the FFI boundary.
@@ -115,11 +115,18 @@ fn fill() {
         };
         slot.store(addr, Ordering::Relaxed);
     }
-    log(&format!("proxy: forwarding {} of {COUNT} version.dll exports", COUNT - missing));
+    log(&format!(
+        "proxy: forwarding {} of {COUNT} version.dll exports",
+        COUNT - missing
+    ));
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn DllMain(module: HMODULE, reason: u32, _reserved: *mut core::ffi::c_void) -> BOOL {
+extern "system" fn DllMain(
+    module: HMODULE,
+    reason: u32,
+    _reserved: *mut core::ffi::c_void,
+) -> BOOL {
     if reason == DLL_PROCESS_ATTACH {
         // SAFETY: `module` is this DLL's handle, passed in by the loader.
         unsafe { DisableThreadLibraryCalls(module) };

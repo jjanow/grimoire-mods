@@ -62,8 +62,18 @@ mod win {
         let mut old = 0u32;
         // SAFETY: the caller guarantees the range is mapped; protection is restored after the copy.
         unsafe {
-            if VirtualProtect(addr as *mut c_void, bytes.len(), PAGE_EXECUTE_READWRITE, &mut old) == 0 {
-                return Err(format!("VirtualProtect({addr:#x}, {}) failed: error {}", bytes.len(), GetLastError()));
+            if VirtualProtect(
+                addr as *mut c_void,
+                bytes.len(),
+                PAGE_EXECUTE_READWRITE,
+                &mut old,
+            ) == 0
+            {
+                return Err(format!(
+                    "VirtualProtect({addr:#x}, {}) failed: error {}",
+                    bytes.len(),
+                    GetLastError()
+                ));
             }
             std::ptr::copy_nonoverlapping(bytes.as_ptr(), addr as *mut u8, bytes.len());
             let mut ignored = 0u32;
@@ -92,12 +102,24 @@ mod win {
             return Ok(s.base + s.used - len);
         }
         // SAFETY: fresh pages; failure is a null return.
-        let p = unsafe { VirtualAlloc(std::ptr::null_mut(), SLAB, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE) };
+        let p = unsafe {
+            VirtualAlloc(
+                std::ptr::null_mut(),
+                SLAB,
+                MEM_RESERVE | MEM_COMMIT,
+                PAGE_EXECUTE_READWRITE,
+            )
+        };
         if p.is_null() {
             // SAFETY: plain FFI call.
-            return Err(format!("VirtualAlloc failed: error {}", unsafe { GetLastError() }));
+            return Err(format!("VirtualAlloc failed: error {}", unsafe {
+                GetLastError()
+            }));
         }
-        slabs.push(Slab { base: p as usize, used: len });
+        slabs.push(Slab {
+            base: p as usize,
+            used: len,
+        });
         Ok(p as usize)
     }
 }

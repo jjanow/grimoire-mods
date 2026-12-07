@@ -1,0 +1,10 @@
+[package]
+name = "grim-mod-music-fix"
+description = "Stops the per-frame music restart under Wine/Proton and paces the main loop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true

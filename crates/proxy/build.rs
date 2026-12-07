@@ -20,9 +20,19 @@ fn main() {
         .map(|l| {
             let mut it = l.split_whitespace();
             let name = it.next().unwrap();
-            let bytes: u32 = it.next().expect("arg bytes").parse().expect("arg bytes number");
-            assert!(name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'), "bad export name {name:?}");
-            assert!(bytes % 4 == 0, "arg bytes of {name} not a multiple of 4");
+            let bytes: u32 = it
+                .next()
+                .expect("arg bytes")
+                .parse()
+                .expect("arg bytes number");
+            assert!(
+                name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'),
+                "bad export name {name:?}"
+            );
+            assert!(
+                bytes.is_multiple_of(4),
+                "arg bytes of {name} not a multiple of 4"
+            );
             (name, bytes)
         })
         .collect();
@@ -42,7 +52,11 @@ fn main() {
         )
         .unwrap();
     }
-    writeln!(rs, "pub static MISSING: [extern \"stdcall\" fn(); COUNT] = [").unwrap();
+    writeln!(
+        rs,
+        "pub static MISSING: [extern \"stdcall\" fn(); COUNT] = ["
+    )
+    .unwrap();
     for i in 0..entries.len() {
         writeln!(rs, "    missing_{i},").unwrap();
     }

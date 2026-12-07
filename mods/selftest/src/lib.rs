@@ -30,7 +30,8 @@ static CHECK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 extern "system" fn sleep_detour(ms: u32) {
     if ms == 200 { &SLEEP_200 } else { &SLEEP_OTHER }.fetch_add(1, Ordering::Relaxed);
     // SAFETY: the original `Sleep`, stored before the import slot was swapped.
-    let orig: extern "system" fn(u32) = unsafe { std::mem::transmute(SLEEP_ORIG.load(Ordering::Relaxed)) };
+    let orig: extern "system" fn(u32) =
+        unsafe { std::mem::transmute(SLEEP_ORIG.load(Ordering::Relaxed)) };
     orig(ms)
 }
 
@@ -47,11 +48,18 @@ extern "C" fn check_detour() {
 
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     // SAFETY: `Sleep` is `void WINAPI Sleep(DWORD)`, matched by `sleep_detour`.
-    let orig = unsafe { ctx.hook_import("KERNEL32.dll", "Sleep", sleep_detour as *const () as usize)? };
+    let orig =
+        unsafe { ctx.hook_import("KERNEL32.dll", "Sleep", sleep_detour as *const () as usize)? };
     SLEEP_ORIG.store(orig, Ordering::Relaxed);
     // push ebp; mov ebp, esp; sub esp, 8
     // SAFETY: the naked stub preserves every register and the stack. The trampoline is stored before the game runs.
-    let tramp = unsafe { ctx.hook(0x0049_0F10, &[0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x08], check_detour as *const () as usize)? };
+    let tramp = unsafe {
+        ctx.hook(
+            0x0049_0F10,
+            &[0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x08],
+            check_detour as *const () as usize,
+        )?
+    };
     CHECK_TRAMP.store(tramp, Ordering::Relaxed);
     if ctx.bool("skip_music_restart") {
         // jne 0x60961E -> jmp: skip the restart branch of the per-frame sound update.
@@ -70,7 +78,11 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
             while t.as_secs() < secs {
                 std::thread::sleep(step);
                 t += step;
-                let now = [CHECKS.load(Ordering::Relaxed), SLEEP_200.load(Ordering::Relaxed), SLEEP_OTHER.load(Ordering::Relaxed)];
+                let now = [
+                    CHECKS.load(Ordering::Relaxed),
+                    SLEEP_200.load(Ordering::Relaxed),
+                    SLEEP_OTHER.load(Ordering::Relaxed),
+                ];
                 let d: Vec<u32> = now.iter().zip(last).map(|(a, b)| a - b).collect();
                 last = now;
                 grim_runtime::log(&format!(

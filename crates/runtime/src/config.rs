@@ -22,7 +22,10 @@ pub fn default_text(mods: &[&ModDef]) -> String {
          # settings. Delete this file to get the defaults back.\n",
     );
     for m in mods {
-        s.push_str(&format!("\n# {}\n[{}]\nenabled = {}\n", m.about, m.id, m.enabled));
+        s.push_str(&format!(
+            "\n# {}\n[{}]\nenabled = {}\n",
+            m.about, m.id, m.enabled
+        ));
         let d = m.defaults.trim();
         if !d.is_empty() {
             s.push_str(d);
@@ -34,13 +37,20 @@ pub fn default_text(mods: &[&ModDef]) -> String {
 
 /// One mod's effective settings: its defaults with the user's values on top. Returns (enabled, settings).
 pub fn effective(m: &ModDef, user: &Table) -> Result<(bool, Table), String> {
-    let mut t: Table = m.defaults.parse().map_err(|e| format!("built-in defaults of {}: {e}", m.id))?;
+    let mut t: Table = m
+        .defaults
+        .parse()
+        .map_err(|e| format!("built-in defaults of {}: {e}", m.id))?;
     let mut enabled = m.enabled;
     if let Some(v) = user.get(m.id) {
-        let Value::Table(u) = v else { return Err(format!("[{}] must be a table", m.id)) };
+        let Value::Table(u) = v else {
+            return Err(format!("[{}] must be a table", m.id));
+        };
         for (k, v) in u {
             if k == "enabled" {
-                enabled = v.as_bool().ok_or_else(|| format!("{}.enabled must be true or false", m.id))?;
+                enabled = v
+                    .as_bool()
+                    .ok_or_else(|| format!("{}.enabled must be true or false", m.id))?;
             } else {
                 t.insert(k.clone(), v.clone());
             }
@@ -57,13 +67,22 @@ mod tests {
         Ok(())
     }
 
-    static A: ModDef = ModDef { id: "a-mod", about: "Test mod.", enabled: false, defaults: "level = 2\nname = \"x\"", init: nop };
+    static A: ModDef = ModDef {
+        id: "a-mod",
+        about: "Test mod.",
+        enabled: false,
+        defaults: "level = 2\nname = \"x\"",
+        init: nop,
+    };
 
     #[test]
     fn defaults_round_trip_and_override() {
         let text = default_text(&[&A]);
         let user: Table = text.parse().unwrap();
-        assert_eq!(effective(&A, &user).unwrap(), (false, "level = 2\nname = \"x\"".parse().unwrap()));
+        assert_eq!(
+            effective(&A, &user).unwrap(),
+            (false, "level = 2\nname = \"x\"".parse().unwrap())
+        );
         let user: Table = "[a-mod]\nenabled = true\nlevel = 5\n".parse().unwrap();
         let (on, t) = effective(&A, &user).unwrap();
         assert!(on);
@@ -71,6 +90,6 @@ mod tests {
         assert_eq!(t["name"].as_str(), Some("x"));
         assert!(effective(&A, &"[a-mod]\nenabled = 1\n".parse().unwrap()).is_err());
         assert!(effective(&A, &"a-mod = 1\n".parse().unwrap()).is_err());
-        assert_eq!(effective(&A, &Table::new()).unwrap().0, false);
+        assert!(!effective(&A, &Table::new()).unwrap().0);
     }
 }

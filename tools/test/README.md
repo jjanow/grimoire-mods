@@ -7,6 +7,8 @@ rough; tidy before wider use.
 - `kwin.sh N` — headless `kwin_wayland --virtual` in its own `dbus-run-session` with a private `XDG_RUNTIME_DIR`,
   with a bus that has no activatable services (KDE's portal and ksecretd crash-loop there otherwise), then `Xwayland :N -geometry 3440x1440` on its socket (kwin's own Xwayland does not come up) and `metacity`. PIDs in
   `$GRIM_TEST_DIR/{kwin,xwl,metacity}-N.pid`; teardown order in the script.
+- Keep `GRIM_TEST_DIR` short (e.g. a symlink in /tmp): the Wayland socket path under it must stay below 108 bytes,
+  or kwin and Xwayland fail to start (s5, from a worktree path).
 - `teardown.sh N` — stops what `kwin.sh N` started, by PID (metacity, Xwayland, kwin, the private bus and whatever
   still holds its runtime dir). Stop the game and its wineserver first.
 - `run.sh N SECS LABEL [ENV=...]` — scratch game copy on its own Xvfb under Proton Hotfix (no 1024x768 mode there).
