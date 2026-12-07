@@ -31,7 +31,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, the pointer is normal in the game menu and quest notes.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -41,7 +41,11 @@ pub static MOD: ModDef = ModDef {
                shop_identify = true\n\
                # MERGE in the Inventory Workshop ignored recipes made from two identical items (two 25 ft fishing\n\
                # lines make a 50 ft one); only the item bar knew them. true = the workshop knows them too.\n\
-               workshop_recipes = true",
+               workshop_recipes = true\n\
+               # The game menu and the quest notes kept the pointer's last shape from the 3D view (a direction\n\
+               # arrow, whose tip is not where it clicks) when opened by key (Escape, F5, F4, J). true = the normal\n\
+               # pointer, as the map already does.\n\
+               cursor_reset = true",
     init,
 };
 
@@ -84,6 +88,17 @@ const WORKSHOP_CMP: u32 = 0x0061_D36A;
 const WORKSHOP_CMP_OLD: [u8; 6] = [0x8B, 0x95, 0x40, 0xFF, 0xFF, 0xFF];
 const WORKSHOP_STACK: u32 = 0x0061_D37C;
 const WORKSHOP_RECIPE: u32 = 0x0061_D4DE;
+
+/// Sets the pointer shape (cdecl: shape, redraw); 0 = the normal pointer. The map calls it with (0, 1) on opening.
+const SET_CURSOR: u32 = 0x004B_91E0;
+/// The game menu (F5, the dice icon; fastcall, game object): `push ebp; mov ebp, esp; sub esp, 0xC`.
+const GAME_MENU: u32 = 0x0058_E6C0;
+const GAME_MENU_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x0C];
+/// The quest notes (F4, the quill icon; fastcall, game object); its prologue is `PROLOGUE`.
+const QUEST_NOTES: u32 = 0x0058_E5B0;
+static SET_CURSOR_VA: AtomicUsize = AtomicUsize::new(0);
+static GAME_MENU_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static QUEST_NOTES_TRAMP: AtomicUsize = AtomicUsize::new(0);
 
 static GAME_PTR_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
@@ -209,6 +224,30 @@ extern "C" fn workshop_branch(slot: u32, held: u32) -> usize {
 mod detours {
     use super::*;
 
+    /// Window entry: the normal pointer, every register and flag kept (ECX is the game object), then the window.
+    macro_rules! cursor_stub {
+        ($name:ident, $tramp:ident) => {
+            #[unsafe(naked)]
+            pub extern "C" fn $name() {
+                core::arch::naked_asm!(
+                    "pushfd",
+                    "pushad",
+                    "push 1",
+                    "push 0",
+                    "call dword ptr [{f}]",
+                    "add esp, 8",
+                    "popad",
+                    "popfd",
+                    "jmp dword ptr [{t}]",
+                    f = sym SET_CURSOR_VA,
+                    t = sym $tramp,
+                )
+            }
+        };
+    }
+    cursor_stub!(game_menu_stub, GAME_MENU_TRAMP);
+    cursor_stub!(quest_notes_stub, QUEST_NOTES_TRAMP);
+
     /// At 0x572C8E (IDENTIFY succeeded): calls `shop_identified(slot, list)` with every register and flag kept.
     #[unsafe(naked)]
     pub extern "C" fn shop_id_stub() {
@@ -330,6 +369,36 @@ fn hook_game(ctx: &mut ModCtx, shop: bool, workshop: bool) -> Result<(), String>
     Ok(())
 }
 
+#[cfg(target_arch = "x86")]
+fn hook_cursor(ctx: &mut ModCtx) -> Result<(), String> {
+    use detours::*;
+    SET_CURSOR_VA.store(ctx.va(SET_CURSOR), Ordering::Relaxed);
+    // SAFETY: the stubs keep every register, flag and the stack; trampolines stored before the game runs.
+    let t = unsafe {
+        ctx.hook(
+            GAME_MENU,
+            &GAME_MENU_PROLOGUE,
+            game_menu_stub as *const () as usize,
+        )?
+    };
+    GAME_MENU_TRAMP.store(t, Ordering::Relaxed);
+    // SAFETY: as above.
+    let t = unsafe {
+        ctx.hook(
+            QUEST_NOTES,
+            &PROLOGUE,
+            quest_notes_stub as *const () as usize,
+        )?
+    };
+    QUEST_NOTES_TRAMP.store(t, Ordering::Relaxed);
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_cursor(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
 #[cfg(not(target_arch = "x86"))]
 fn hook_game(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
@@ -349,6 +418,10 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         RECORD_VA.store(ctx.va(RECORD), Ordering::Relaxed);
         hook_game(ctx, shop, workshop)?;
     }
+    if ctx.bool("cursor_reset") {
+        hook_cursor(ctx)?;
+        ctx.log("normal pointer in the game menu and the quest notes");
+    }
     Ok(())
 }
 
@@ -359,7 +432,12 @@ mod tests {
     #[test]
     fn defaults_parse() {
         let t: toml::Table = MOD.defaults.parse().unwrap();
-        for k in ["keyword_setting", "shop_identify", "workshop_recipes"] {
+        for k in [
+            "keyword_setting",
+            "shop_identify",
+            "workshop_recipes",
+            "cursor_reset",
+        ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
     }

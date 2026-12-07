@@ -70,6 +70,9 @@ running.
     lines making a 50 ft one; only the item bar knew them. Now the workshop does too, which also lets it
     brew MegaBrew potions into the next one, with the skill the recipe asks for (`workshop_recipes`,
     since v1.2.0).
+  - The game menu and the quest notes kept the pointer's shape from the 3D view (a direction arrow, whose tip
+    isn't where it clicks) when opened by key (Escape, F5, F4, J). Now they show the normal pointer, as the
+    map already did (`cursor_reset`; not yet in a release).
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
