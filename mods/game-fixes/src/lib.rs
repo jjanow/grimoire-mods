@@ -6,16 +6,42 @@
 //! keyword table, matches marked) only when the field is 1, so UNDERLINE marked nothing and NONE marked the
 //! keywords. The fix compares with 0 instead (`cmp dword [0x6C34EC], 1` → `, 0` at 0x5D9B31 and 0x5D9FE6).
 //! Notes: docs/re/keywords.md.
+//!
+//! **Shop-identified items stay unknown** (community B8: a spellbook identified in a shop and bought can't be
+//! scribed, "FAILED TO ID ?SPELLBOOK?"). The game keeps two records: bit 25 of each item's flags (this copy is
+//! identified; item lists and Assay read it) and a bitset of item types the party knows (game object +0x8B62, one
+//! bit per item id; item names, scribing and combat read it). Every identify sets both, except the shop's
+//! IDENTIFY (0x572710), which sets only bit 25. `shop_identify` makes it record the type too; makes the shop's
+//! "type already known, no roll needed" test look at the item's id instead of its slot number (0x572C4B pushes
+//! the slot); and, for items bought before the fix, records the type when an item whose copy is identified is
+//! used (0x56E7B0). Notes: docs/re/items.md.
+//!
+//! **Same-item recipes in the workshop** (B11: the fishing line pieces only merge on the item bar). Two identical
+//! items (two 25 ft lines make a 50 ft one) go to the recipe check on the bar, but the Inventory Workshop's MERGE
+//! (0x61D240) only tries to stack them. `workshop_recipes` sends identical items that can't stack to the recipe
+//! check, as the bar does (this also lets the workshop brew MegaBrew I..IV into the next one, with the skill the
+//! recipe asks for).
 
-use grim_runtime::{ModCtx, ModDef};
+#![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
+
+use grim_runtime::{ModCtx, ModDef, guard};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: the HIGHLIGHT KEYWORDS setting works the right way round.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
-               keyword_setting = true",
+               keyword_setting = true\n\
+               # Items identified in a shop and then bought stayed unknown to the party: spellbooks couldn't be\n\
+               # scribed (\"FAILED TO ID ?SPELLBOOK?\"). true = fixed (books bought earlier are fixed when used).\n\
+               shop_identify = true\n\
+               # MERGE in the Inventory Workshop ignored recipes made from two identical items (two 25 ft fishing\n\
+               # lines make a 50 ft one); only the item bar knew them. true = the workshop knows them too.\n\
+               workshop_recipes = true",
     init,
 };
 
@@ -24,12 +50,290 @@ pub static MOD: ModDef = ModDef {
 /// The immediate of `cmp dword [0x6C34EC], 1` (83 3D EC 34 6C 00 01) in 0x5D98C0 and 0x5D9E70: the last byte.
 const KEYWORD_CMP: [u32; 2] = [0x005D_9B37, 0x005D_9FEC];
 
+/// Global holding the game object (party, item slots, known item types).
+const GAME_PTR: u32 = 0x006C_34B0;
+/// Game object: bitset of item types the party has identified (bit `id % 8` of byte `id / 8`).
+const KNOWN_TYPES: usize = 0x8B62;
+/// Data-pack record lookup (cdecl: resource type, entry within the type, record size, index) → record address.
+const RECORD: u32 = 0x0056_6340;
+/// Item definitions: resource type 0x13 (`RPGITEMS.DBS`), 0x72 bytes each, indexed by item id.
+const ITEM_DEFS: u32 = 0x13;
+const ITEM_DEF_SIZE: u32 = 0x72;
+/// Item definition word +0, bit 9: stackable by quantity.
+const DEF_STACK_QTY: u16 = 1 << 9;
+/// Item definition word +0x20, bit 15: merged by adding charges.
+const DEF_MERGE_CHARGES: usize = 0x20;
+/// Item flags (+4) bit 25: this copy is identified.
+const ITEM_IDENTIFIED: u32 = 1 << 25;
+
+/// Shop menu 0x572710, IDENTIFY succeeded: `mov edx,[ebp-0x58]; mov eax,[ebp+0xC]` (slot, shop's item list), then
+/// the item's flags get bit 25.
+const SHOP_ID_OK: u32 = 0x0057_2C8E;
+const SHOP_ID_OK_OLD: [u8; 6] = [0x8B, 0x55, 0xA8, 0x8B, 0x45, 0x0C];
+/// Same menu, "type already known?": `mov ecx,[ebp-0x58]; push ecx; mov ecx,[0x6C34B0]` before the call to
+/// 0x5F5B00 at 0x572C55, which should get the item's id, not its slot.
+const SHOP_KNOWN_TEST: u32 = 0x0057_2C4B;
+const SHOP_KNOWN_TEST_OLD: [u8; 10] = [0x8B, 0x4D, 0xA8, 0x51, 0x8B, 0x0D, 0xB0, 0x34, 0x6C, 0x00];
+const SHOP_KNOWN_CALL: u32 = 0x0057_2C55;
+/// Use item 0x56E7B0(character, item) (`ret 8`): its prologue `push ebp; mov ebp,esp; push -1`.
+const USE_ITEM: u32 = 0x0056_E7B0;
+const PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
+/// Workshop MERGE 0x61D240: `mov edx,[ebp-0xC0]` (the slot's item id) before `cmp edx,[ebp-0xBC]` (the held
+/// item's id); equal → stack merge (0x61D37C), different → recipe check (0x61D4DE).
+const WORKSHOP_CMP: u32 = 0x0061_D36A;
+const WORKSHOP_CMP_OLD: [u8; 6] = [0x8B, 0x95, 0x40, 0xFF, 0xFF, 0xFF];
+const WORKSHOP_STACK: u32 = 0x0061_D37C;
+const WORKSHOP_RECIPE: u32 = 0x0061_D4DE;
+
+static GAME_PTR_VA: AtomicUsize = AtomicUsize::new(0);
+static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
+static SHOP_ID_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static SHOP_KNOWN_CALL_VA: AtomicUsize = AtomicUsize::new(0);
+static USE_ITEM_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static WORKSHOP_STACK_VA: AtomicUsize = AtomicUsize::new(0);
+static WORKSHOP_RECIPE_VA: AtomicUsize = AtomicUsize::new(0);
+
+/// A party or shop item (8 bytes).
+#[repr(C)]
+struct Item {
+    id: u16,
+    _charges: u8,
+    _quantity: u8,
+    flags: u32,
+}
+
+/// The game object, or null before a game exists.
+fn game() -> *mut u8 {
+    let at = GAME_PTR_VA.load(Ordering::Relaxed);
+    if at == 0 {
+        return std::ptr::null_mut();
+    }
+    // SAFETY: the address of the exe's global, aligned.
+    unsafe { *(at as *const usize) as *mut u8 }
+}
+
+/// Marks item type `id` as known to the party.
+fn learn_type(id: u16) {
+    let g = game();
+    if g.is_null() || id == 0 {
+        return;
+    }
+    // SAFETY: the bitset covers every item id (1024 items, 128 bytes) in the live game object.
+    unsafe { *g.add(KNOWN_TYPES + id as usize / 8) |= 1 << (id % 8) };
+}
+
+/// The definition record of item `id`.
+fn item_def(id: u16) -> *const u8 {
+    type RecordFn = unsafe extern "C" fn(u32, u32, u32, u32) -> *const u8;
+    // SAFETY: the game's own lookup, as 0x4280A0 calls it (loads the table if it isn't cached).
+    unsafe {
+        let f: RecordFn = std::mem::transmute(RECORD_VA.load(Ordering::Relaxed));
+        f(ITEM_DEFS, 0, ITEM_DEF_SIZE, id as u32)
+    }
+}
+
+/// Shop IDENTIFY succeeded on `list[slot]`: record the type as known too.
+extern "C" fn shop_identified(slot: u32, list: *const Item) {
+    guard::call_or(
+        ID,
+        || {
+            if !list.is_null() && slot < 0x100 {
+                // SAFETY: the shop's item list and slot the menu is about to mark.
+                learn_type(unsafe { (*list.add(slot as usize)).id });
+            }
+        },
+        || (),
+    );
+}
+
+/// An item is used: an identified copy of an unknown type (bought before the fix) teaches its type.
+extern "C" fn item_used(item: *const Item) {
+    guard::call_or(
+        ID,
+        || {
+            if !item.is_null() {
+                // SAFETY: the item the use routine is about to read.
+                let it = unsafe { &*item };
+                if it.flags & ITEM_IDENTIFIED != 0 {
+                    learn_type(it.id);
+                }
+            }
+        },
+        || (),
+    );
+}
+
+/// Workshop MERGE: where identical items go (`slot`, `held` are item ids). Returns the branch address.
+extern "C" fn workshop_branch(slot: u32, held: u32) -> usize {
+    let stack = WORKSHOP_STACK_VA.load(Ordering::Relaxed);
+    let recipe = WORKSHOP_RECIPE_VA.load(Ordering::Relaxed);
+    if slot != held {
+        return recipe;
+    }
+    guard::call_or(
+        ID,
+        || {
+            let def = item_def(slot as u16);
+            if def.is_null() {
+                return stack;
+            }
+            // SAFETY: a 0x72-byte item definition record.
+            let (w0, w20) = unsafe {
+                (
+                    *(def as *const u16),
+                    *(def.add(DEF_MERGE_CHARGES) as *const u16),
+                )
+            };
+            if w0 & DEF_STACK_QTY != 0 || w20 & 0x8000 != 0 {
+                stack
+            } else {
+                recipe
+            }
+        },
+        || stack,
+    )
+}
+
+#[cfg(target_arch = "x86")]
+mod detours {
+    use super::*;
+
+    /// At 0x572C8E (IDENTIFY succeeded): calls `shop_identified(slot, list)` with every register and flag kept.
+    #[unsafe(naked)]
+    pub extern "C" fn shop_id_stub() {
+        core::arch::naked_asm!(
+            "pushfd",
+            "pushad",
+            "push dword ptr [ebp + 0xc]",
+            "push dword ptr [ebp - 0x58]",
+            "call {f}",
+            "add esp, 8",
+            "popad",
+            "popfd",
+            "jmp dword ptr [{t}]",
+            f = sym shop_identified,
+            t = sym SHOP_ID_TRAMP,
+        )
+    }
+
+    /// At 0x572C4B: pushes the item's id (not its slot) for the "type known?" call, loads ECX with the game
+    /// object as the replaced `mov ecx,[0x6C34B0]` did, and goes on at the call.
+    #[unsafe(naked)]
+    pub extern "C" fn shop_known_stub() {
+        core::arch::naked_asm!(
+            "mov ecx, dword ptr [ebp - 0x58]",
+            "mov eax, dword ptr [ebp + 0xc]",
+            "movzx ecx, word ptr [eax + ecx*8]",
+            "push ecx",
+            "mov eax, dword ptr [{g}]",
+            "mov ecx, dword ptr [eax]",
+            "jmp dword ptr [{back}]",
+            g = sym GAME_PTR_VA,
+            back = sym SHOP_KNOWN_CALL_VA,
+        )
+    }
+
+    /// At 0x56E7B0 (use item, cdecl-like stack: return, character, item): calls `item_used(item)` first.
+    #[unsafe(naked)]
+    pub extern "C" fn use_item_stub() {
+        core::arch::naked_asm!(
+            "pushfd",
+            "pushad",
+            // The item argument: above 32 bytes of pushad, 4 of pushfd, the return address and the character.
+            "push dword ptr [esp + 44]",
+            "call {f}",
+            "add esp, 4",
+            "popad",
+            "popfd",
+            "jmp dword ptr [{t}]",
+            f = sym item_used,
+            t = sym USE_ITEM_TRAMP,
+        )
+    }
+
+    /// At 0x61D36A: jumps to the stack merge or the recipe check (EAX and EDX are reloaded at both).
+    #[unsafe(naked)]
+    pub extern "C" fn workshop_stub() {
+        core::arch::naked_asm!(
+            "pushfd",
+            "pushad",
+            "push dword ptr [ebp - 0xbc]",
+            "push dword ptr [ebp - 0xc0]",
+            "call {f}",
+            "add esp, 8",
+            // Into the saved EAX (pushad's first push, 28 bytes up).
+            "mov dword ptr [esp + 28], eax",
+            "popad",
+            "popfd",
+            "jmp eax",
+            f = sym workshop_branch,
+        )
+    }
+}
+
+#[cfg(target_arch = "x86")]
+fn hook_game(ctx: &mut ModCtx, shop: bool, workshop: bool) -> Result<(), String> {
+    use detours::*;
+    if shop {
+        // SAFETY: the stub keeps every register, flag and the stack; trampoline stored before the game runs.
+        let t = unsafe {
+            ctx.hook(
+                SHOP_ID_OK,
+                &SHOP_ID_OK_OLD,
+                shop_id_stub as *const () as usize,
+            )?
+        };
+        SHOP_ID_TRAMP.store(t, Ordering::Relaxed);
+        SHOP_KNOWN_CALL_VA.store(ctx.va(SHOP_KNOWN_CALL), Ordering::Relaxed);
+        // SAFETY: the stub does what the replaced instructions did, with the id in place of the slot, and jumps
+        // to the call after them; its trampoline is not used.
+        unsafe {
+            ctx.hook(
+                SHOP_KNOWN_TEST,
+                &SHOP_KNOWN_TEST_OLD,
+                shop_known_stub as *const () as usize,
+            )?
+        };
+        // SAFETY: as the first.
+        let t = unsafe { ctx.hook(USE_ITEM, &PROLOGUE, use_item_stub as *const () as usize)? };
+        USE_ITEM_TRAMP.store(t, Ordering::Relaxed);
+        ctx.log("shop IDENTIFY makes the item type known (spellbooks can be scribed)");
+    }
+    if workshop {
+        WORKSHOP_STACK_VA.store(ctx.va(WORKSHOP_STACK), Ordering::Relaxed);
+        WORKSHOP_RECIPE_VA.store(ctx.va(WORKSHOP_RECIPE), Ordering::Relaxed);
+        // SAFETY: the stub chooses one of the two branches the replaced compare chose between; its trampoline
+        // is not used.
+        unsafe {
+            ctx.hook(
+                WORKSHOP_CMP,
+                &WORKSHOP_CMP_OLD,
+                workshop_stub as *const () as usize,
+            )?
+        };
+        ctx.log("workshop MERGE knows same-item recipes");
+    }
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_game(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("keyword_setting") {
         for site in KEYWORD_CMP {
             ctx.patch(site, &[0x01], &[0x00])?;
         }
         ctx.log("HIGHLIGHT KEYWORDS: UNDERLINE marks keywords, NONE doesn't");
+    }
+    let shop = ctx.bool("shop_identify");
+    let workshop = ctx.bool("workshop_recipes");
+    if shop || workshop {
+        GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
+        RECORD_VA.store(ctx.va(RECORD), Ordering::Relaxed);
+        hook_game(ctx, shop, workshop)?;
     }
     Ok(())
 }
@@ -41,6 +345,8 @@ mod tests {
     #[test]
     fn defaults_parse() {
         let t: toml::Table = MOD.defaults.parse().unwrap();
-        assert_eq!(t["keyword_setting"].as_bool(), Some(true));
+        for k in ["keyword_setting", "shop_identify", "workshop_recipes"] {
+            assert_eq!(t[k].as_bool(), Some(true), "{k}");
+        }
     }
 }

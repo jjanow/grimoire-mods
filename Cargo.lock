@@ -1468,6 +1468,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-fast-combat"
+version = "1.1.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-fit-screen"
 version = "1.1.0"
 dependencies = [
@@ -1527,6 +1535,7 @@ version = "1.1.0"
 dependencies = [
  "grim-mod-escape-back",
  "grim-mod-fast-blit",
+ "grim-mod-fast-combat",
  "grim-mod-fit-screen",
  "grim-mod-game-fixes",
  "grim-mod-music-fix",

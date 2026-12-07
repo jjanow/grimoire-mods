@@ -43,3 +43,19 @@ rough; tidy before wider use.
 - `walkcpu.sh N SECS` — Enter a few times, hold Up, the game's CPU % meanwhile (held Up keeps the game in its
   step-frame wait loop: ~100 % of a core whatever the mods do).
 - `qsmsg.sh N LABEL` — launch, Quick Start (fit-screen calibration), screenshots of the first message pages.
+
+## fit-screen calibration scripts (s17)
+
+For the default settings (fit-screen on, 3440×1440 rig, picture at x 760, 1.875×; display :41). Notes and the
+item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
+
+- `qstart.sh N SECS LABEL` — launch (the game is killed after SECS), wait for the main menu, Quick Start. Then
+  `keys.sh Return` ×8 clears the opening messages.
+- `fsclick.sh GX GY [BUTTON]` — held click at game pixel (GX, GY); `fsshot.sh OUT.png` — the picture at 1024×768;
+  `keys.sh KEY...` — held key presses.
+- `console.sh "TEXT"` — the developer console (backquote), TEXT typed key by key (fast typing drops keys).
+  Cheats need `SUPACHEETA` first in each run.
+- `mem.py PID CMD` (sudo) — read and write the running game's party items (`slots`, `set SLOT HEX16`), known item
+  types (`typebit ID`) and play mode (`mode`, 2 = combat).
+- `fight.sh LABEL` — walk (Up, Left) until a random encounter, give every character its first attack
+  (`orders.sh`), then click BATTLE and time each round (`round.py`) until the fight ends. Needs sudo for `mem.py`.

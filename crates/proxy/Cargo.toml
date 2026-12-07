@@ -28,5 +28,6 @@ grim-mod-skip-intro.workspace = true
 grim-mod-escape-back.workspace = true
 grim-mod-quick-text.workspace = true
 grim-mod-smooth-turn.workspace = true
+grim-mod-fast-combat.workspace = true
 grim-mod-fit-screen.workspace = true
 grim-mod-game-fixes.workspace = true

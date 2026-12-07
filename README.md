@@ -42,13 +42,25 @@ running.
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
   first message: about 1.8 s instead of 5.5 s.
-- **game-fixes** (on, since v1.1.0): fixes plain bugs in the game, each with its own
-  setting. So far: the HIGHLIGHT KEYWORDS setting did the opposite of what it said (UNDERLINE marked nothing,
-  NONE marked the keywords); now it works as labelled (`keyword_setting`).
+- **game-fixes** (on, since v1.1.0): fixes plain bugs in the game, each with its own setting:
+  - HIGHLIGHT KEYWORDS did the opposite of what it said (UNDERLINE marked nothing, NONE marked the keywords); now
+    it works as labelled (`keyword_setting`).
+  - A spellbook identified in a shop and then bought could never be scribed ("FAILED TO ID ?SPELLBOOK?"): the
+    shop marked only that copy as identified, not the kind of item. Now it records both, and a book bought
+    before the fix is put right the next time it is used (`shop_identify`; unreleased).
+  - MERGE in the Inventory Workshop ignored recipes made from two identical items, such as two 25 ft fishing
+    lines making a 50 ft one; only the item bar knew them. Now the workshop does too, which also lets it
+    brew MegaBrew potions into the next one, with the skill the recipe asks for (`workshop_recipes`;
+    unreleased).
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
   (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
+- **fast-combat** (on, unreleased): combat plays out faster. The pause after each combat message, attack and
+  spell animations, missiles and screen shakes all run at `speed_percent` of the game's pace (default 200 =
+  twice as fast, 100 to 400; a round of eight characters against three worms took about 22 s instead of 38 s).
+  Outside combat nothing changes, and Enter still skips a message pause. `skip_spell_animations` (off by
+  default) leaves out the animation of a spell being cast; its sound and effect stay.
 
 Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,
 and other quality-of-life fixes picked from what players have asked for over the years.
