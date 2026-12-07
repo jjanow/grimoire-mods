@@ -1,0 +1,24 @@
+# Local notes
+*.local.md
+
+# Game copies, extracted data, scratch output (never committed: this repo is public)
+/games/
+/scratch/
+/data/
+/ghidra/
+*.RSF
+*.rsf
+*.exe
+*.qst
+game.cfg
+grimoire.log
+
+# Build output
+/build/
+*.o
+*.dll
+*.obj
+
+# Python
+__pycache__/
+*.pyc
