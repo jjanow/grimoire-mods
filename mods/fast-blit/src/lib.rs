@@ -9,9 +9,10 @@
 //!
 //! This mod keeps a copy of what was last sent, compares each new frame with it, and passes the original call only
 //! the bounding box of the rows and columns that changed (nothing at all when nothing changed). What reaches the
-//! window is the same picture. A frame is sent whole when the DIB, its place or its colour table changes, after the
-//! system asked for a repaint (`BeginPaint` the game didn't ask for with `InvalidateRect`), and after other drawing
-//! on the window (`TextOutA`, `StretchDIBits`). Calls this mod doesn't understand (other pixel formats,
+//! window is the same picture. A frame is sent whole when the DIB, its place or its colour table changes, after any
+//! repaint (`BeginPaint`: the window's image may be gone, e.g. after alt-tab, where the game itself calls
+//! `InvalidateRect` and then redraws an unchanged frame), and after other drawing on the window (`TextOutA`,
+//! `StretchDIBits`). Calls this mod doesn't understand (other pixel formats,
 //! palette-index colours, top-down DIBs, partial scan lines) pass through untouched.
 
 use std::sync::Mutex;
@@ -34,12 +35,7 @@ const ID: &str = "fast-blit";
 static SET_DIB_ORIG: AtomicUsize = AtomicUsize::new(0);
 static BEGIN_PAINT_ORIG: AtomicUsize = AtomicUsize::new(0);
 static TEXT_OUT_ORIG: AtomicUsize = AtomicUsize::new(0);
-static INVALIDATE_ORIG: AtomicUsize = AtomicUsize::new(0);
-/// The game asked for a repaint itself (`InvalidateRect`): the window image wasn't lost, so the `BeginPaint` that
-/// follows needs no full frame.
-static GAME_INVALIDATED: AtomicBool = AtomicBool::new(false);
 static N_PAINT: AtomicU32 = AtomicU32::new(0);
-static N_PAINT_FULL: AtomicU32 = AtomicU32::new(0);
 static STRETCH_DIB_ORIG: AtomicUsize = AtomicUsize::new(0);
 /// Other drawing straight onto the window (text, stretched blits): it forces a full frame next.
 static N_OTHER: AtomicU32 = AtomicU32::new(0);
@@ -394,20 +390,12 @@ extern "system" fn set_dib_detour(
     }
 }
 
-extern "system" fn invalidate_detour(hwnd: isize, rect: usize, erase: i32) -> i32 {
-    GAME_INVALIDATED.store(true, Ordering::Relaxed);
-    // SAFETY: the original `InvalidateRect`, stored before the import slot was swapped; same signature.
-    let orig: extern "system" fn(isize, usize, i32) -> i32 =
-        unsafe { std::mem::transmute(INVALIDATE_ORIG.load(Ordering::Relaxed)) };
-    orig(hwnd, rect, erase)
-}
-
 extern "system" fn begin_paint_detour(hwnd: isize, ps: usize) -> isize {
+    // Even a repaint the game asked for itself (`InvalidateRect` when it is reactivated after alt-tab) comes after
+    // the window's image was lost; the game then redraws a frame identical to our copy, so only a full frame
+    // restores the screen.
     N_PAINT.fetch_add(1, Ordering::Relaxed);
-    if !GAME_INVALIDATED.swap(false, Ordering::Relaxed) {
-        N_PAINT_FULL.fetch_add(1, Ordering::Relaxed);
-        FORCE_FULL.store(true, Ordering::Relaxed);
-    }
+    FORCE_FULL.store(true, Ordering::Relaxed);
     // SAFETY: the original `BeginPaint`, stored before the import slot was swapped; same signature.
     let orig: BeginPaintFn =
         unsafe { std::mem::transmute(BEGIN_PAINT_ORIG.load(Ordering::Relaxed)) };
@@ -429,12 +417,6 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
             begin_paint_detour as *const () as usize,
         )?;
         BEGIN_PAINT_ORIG.store(o, Ordering::Relaxed);
-        let o = ctx.hook_import(
-            "USER32.dll",
-            "InvalidateRect",
-            invalidate_detour as *const () as usize,
-        )?;
-        INVALIDATE_ORIG.store(o, Ordering::Relaxed);
         let o = ctx.hook_import(
             "GDI32.dll",
             "TextOutA",
@@ -459,13 +441,13 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
                     let take = |a: &AtomicU32| a.swap(0, Ordering::Relaxed);
                     let (f, p, n, s) = (take(&N_FULL), take(&N_PART), take(&N_NONE), take(&N_PASS));
                     let o = take(&N_OTHER);
-                    let (bp, bpf) = (take(&N_PAINT), take(&N_PAINT_FULL));
+                    let bp = take(&N_PAINT);
                     let sent = PX_SENT.swap(0, Ordering::Relaxed);
                     let asked = PX_ASKED.swap(0, Ordering::Relaxed);
                     grim_runtime::log(&format!(
                         "{ID}: last {secs} s: frames full {f}, partial {p}, unchanged {n}, passed through {s}; \
                          {:.1}% of the pixels sent; other drawing on the window {o}; \
-                         repaints {bp} ({bpf} not asked for by the game)",
+                         repaints {bp}",
                         if asked > 0 { sent as f64 * 100.0 / asked as f64 } else { 0.0 }
                     ));
                 }
