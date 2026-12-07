@@ -3,8 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.0.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the six mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.1.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -22,7 +22,7 @@ running.
 - **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
   to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
   exploring).
-- **fit-screen** (on; in the next release, not in v1.0.0): the game fills the monitor. FULLSCREEN no longer switches the screen mode: the game opens
+- **fit-screen** (on, since v1.1.0): the game fills the monitor. FULLSCREEN no longer switches the screen mode: the game opens
   a borderless window at the monitor's own resolution, and the 1024×768 picture is scaled up to fit it, its shape
   kept, with black bars at the sides (`scale`: `fit`, `integer` for whole multiples only, `stretch`, or `off` for
   actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`). The window is no longer
@@ -42,7 +42,7 @@ running.
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
   first message: about 1.8 s instead of 5.5 s.
-- **game-fixes** (on; in the next release, not in v1.0.0): fixes plain bugs in the game, each with its own
+- **game-fixes** (on, since v1.1.0): fixes plain bugs in the game, each with its own
   setting. So far: the HIGHLIGHT KEYWORDS setting did the opposite of what it said (UNDERLINE marked nothing,
   NONE marked the keywords); now it works as labelled (`keyword_setting`).
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
