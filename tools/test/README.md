@@ -27,3 +27,6 @@ rough; tidy before wider use.
 - `prof.sh N LABEL [SECS] [TOML]` — the `route.sh` route with `perf record` (sudo) on the game while walking;
   TOML is appended to the settings (other mods' tables). `perf report -i runs/LABEL/perf.data --sort dso,sym`;
   exe addresses show as `[JIT]` (s8, `docs/findings/frame-cost.md`).
+- `key.sh KEY [PAUSE]` — a held key press on the game window (display `GRIM_DISPLAY`, default 41).
+- `shot.sh OUT.png` — the game image as 1024x768 (same calibration as `gclick.sh`). Click targets for the
+  exploring screen (icons, portraits, action icon) are listed in `docs/re/escape-back.md` (s11).

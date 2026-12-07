@@ -3,17 +3,34 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **in development.** Nothing is ready to install yet.
+Status: **in development, not released yet.** The loader, the manager app and the four mods below are built and
+tested under Proton; the first release follows once the rest of the planned fixes are in.
 
-## What is planned
+## The loader
 
-- **Loader**: a small proxy DLL dropped next to `Grimoire.exe`. It loads mods from a `mods/` folder and checks that
-  the game build matches before it patches anything. It doesn't change any game file on disk.
-- **First mods**:
-  - **Music/mouse fix**: makes the game playable under Proton/Wine (see below).
-  - **Skip intro**: removes the splash screen shown at every launch.
-  - **Inventory and UI fixes**, starting with the long row of icons you have to scroll through to find an action.
-  - More quality-of-life fixes, picked from what players have asked for over the years.
+A small proxy DLL (`version.dll`) dropped next to `Grimoire.exe`. It checks that the game build matches before it
+patches anything, changes no game file on disk, and keeps its settings in `mods/grimoire-mods.toml` (one section
+per mod) and a log in `mods/loader.log`. A mod that fails to start is switched off and undone; the game keeps
+running.
+
+## The mods
+
+- **music-fix** (on): fixes the game stalling under Proton/Wine, where the mouse crawled and the game was hard to
+  even quit (details below). It also caps the main loop at 60 passes a second (`frame_pace_fps`), so the game no
+  longer keeps a CPU core at 100 %.
+- **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
+  to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
+  exploring).
+- **skip-intro** (on): cuts the fixed 10-second wait on the splash screen and the loading screen's 3-second
+  minimum (`skip_splash`, `skip_loading_screen`). The main menu comes up in about 11 s instead of 36 s under Proton.
+- **escape-back** (on): Escape backs out. The game's own windows (map, quest notes, inventory workshop, character
+  review, game menu, settings) already close on Escape; this adds the two places that ignored it. Escape closes a
+  pop-up list, such as the action list you get by right-clicking a character's action icon, without picking
+  anything (`close_popups`). On the exploring screen, Escape opens the game menu, as the dice icon does
+  (`open_game_menu`).
+
+Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,
+and other quality-of-life fixes picked from what players have asked for over the years.
 
 ## Installing, and the manager app
 
@@ -26,15 +43,18 @@ changes their settings, sets the Proton launch option, and checks for a new rele
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
 command line (`grimoire-mods --help`), for example `grimoire-mods update --check`.
 
-## Known issue: mouse and menus crawl under Proton/Wine
+## Why the game crawls under Proton/Wine
 
-On Linux (Proton) the mouse lags seconds to minutes behind, and the game can't be quit normally.
+Without the fix, the mouse under Linux (Proton) lags seconds to minutes behind, and the game can't be quit
+normally.
 The cause isn't the mouse or the GPU. Every frame, the game asks DirectMusic whether its music is still playing.
 Under Wine's built-in DirectMusic the game takes the "not playing" branch every time, so it restarts the track and
 then sleeps 200 ms. That leaves about four frames a second, each handling one queued mouse move.
 
-**Workaround until the fix mod exists (no music, sound effects still work):** in Steam, open the game's
-Properties → General → Launch Options and enter
+**music-fix** gives the game the right answer while a song is due to play, so it restarts only when the song
+really ends. On Windows, or once Proton ships Wine's own fix, it stays out of the way. Without the loader, the
+old workaround still works (no music, sound effects stay): in Steam, open the game's Properties → General →
+Launch Options and enter
 
 ```
 WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d" %command%
