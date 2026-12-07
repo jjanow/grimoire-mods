@@ -1,0 +1,13 @@
+[package]
+name = "grim-runtime"
+description = "Grimoire mod runtime: build guard, verified patches, hooks, settings, log"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Length decoding and relocation of hooked prologues (32-bit); no formatters.
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "block_encoder"] }
+sha2 = "0.10"
+toml = "0.8"

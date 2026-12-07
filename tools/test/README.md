@@ -5,8 +5,10 @@ Saved as used in s1 to trace the music stall. The shell scripts read the scratch
 rough; tidy before wider use.
 
 - `kwin.sh N` — headless `kwin_wayland --virtual` in its own `dbus-run-session` with a private `XDG_RUNTIME_DIR`,
-  then `Xwayland :N -geometry 3440x1440` on its socket (kwin's own Xwayland does not come up) and `metacity`. PIDs in
+  with a bus that has no activatable services (KDE's portal and ksecretd crash-loop there otherwise), then `Xwayland :N -geometry 3440x1440` on its socket (kwin's own Xwayland does not come up) and `metacity`. PIDs in
   `$GRIM_TEST_DIR/{kwin,xwl,metacity}-N.pid`; teardown order in the script.
+- `teardown.sh N` — stops what `kwin.sh N` started, by PID (metacity, Xwayland, kwin, the private bus and whatever
+  still holds its runtime dir). Stop the game and its wineserver first.
 - `run.sh N SECS LABEL [ENV=...]` — scratch game copy on its own Xvfb under Proton Hotfix (no 1024x768 mode there).
 - `run_on.sh N SECS LABEL [ENV=...]` — same on an existing display (the Xwayland above).
 - `glide.py DISPLAY ax ay bx by HZ SECS` — XTEST pointer glide at a set rate.

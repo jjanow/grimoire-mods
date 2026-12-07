@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/proxy"]
+members = ["crates/proxy", "crates/runtime", "mods/selftest"]
 
 [workspace.package]
 version = "0.1.0"
@@ -8,6 +8,12 @@ edition = "2024"
 license = "MIT"
 repository = "https://github.com/jjanow/grimoire-mods"
 
+[workspace.dependencies]
+grim-runtime = { path = "crates/runtime" }
+grim-mod-selftest = { path = "mods/selftest" }
+
+# `panic = "unwind"`: the runtime catches a panic in a mod's code (the mod is switched off, the game keeps running),
+# which needs unwinding. Cargo can't set `panic` per package.
 [profile.release]
 opt-level = 3
 lto = true

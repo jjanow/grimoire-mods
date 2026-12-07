@@ -6,7 +6,11 @@ N=${1:?usage: kwin.sh DISPLAY_NUMBER}
 # real /run/user/UID/doc (stopping it unmounted that and broke every Flatpak app, Steam included, 2026-12-06).
 R=$S/xdg-run-$N; mkdir -p "$R"; chmod 700 "$R"
 [ -e /tmp/.X11-unix/X$N ] && { echo busy; exit 1; }
-env -u DISPLAY -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$R" KWIN_COMPOSE=Q CANBERRA_DRIVER=null nice -n 19 dbus-run-session -- kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --socket grimtest-$N --xwayland --xwayland-display :$N --width 3440 --height 1440 >$S/kwin-$N.log 2>&1 &
+# Private bus with no activatable services: otherwise it starts xdg-desktop-portal-kde, ksecretd and the like,
+# which abort without a real session and fill the user's tray with crash notifications (s4).
+mkdir -p "$S/dbus-empty"
+sed 's#<standard_session_servicedirs */>#<servicedir>'"$S"'/dbus-empty</servicedir>#' /usr/share/dbus-1/session.conf >"$S/dbus-session-$N.conf"
+env -u DISPLAY -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$R" KWIN_COMPOSE=Q CANBERRA_DRIVER=null nice -n 19 dbus-run-session --config-file="$S/dbus-session-$N.conf" -- kwin_wayland --virtual --no-lockscreen --no-global-shortcuts --socket grimtest-$N --xwayland --xwayland-display :$N --width 3440 --height 1440 >$S/kwin-$N.log 2>&1 &
 echo $! > $S/kwin-$N.pid
 # kwin's own --xwayland does not come up (s1, s3): start Xwayland on its socket by hand, then metacity (the game
 # window gets no input without a window manager).
