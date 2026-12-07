@@ -1453,6 +1453,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-fast-blit"
+version = "0.1.0"
+dependencies = [
+ "grim-runtime",
+]
+
+[[package]]
 name = "grim-mod-music-fix"
 version = "0.1.0"
 dependencies = [
@@ -1467,11 +1474,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-skip-intro"
+version = "0.1.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-proxy"
 version = "0.1.0"
 dependencies = [
+ "grim-mod-fast-blit",
  "grim-mod-music-fix",
  "grim-mod-selftest",
+ "grim-mod-skip-intro",
  "grim-runtime",
  "windows-sys 0.61.2",
 ]

@@ -23,3 +23,5 @@ windows-sys = { version = "0.61", features = [
 grim-runtime.workspace = true
 grim-mod-selftest.workspace = true
 grim-mod-music-fix.workspace = true
+grim-mod-fast-blit.workspace = true
+grim-mod-skip-intro.workspace = true

@@ -21,3 +21,6 @@ rough; tidy before wider use.
 - `route.sh N LABEL FPS` — scripted run with music-fix's pace at FPS and per-site pump stats: menu, Quick Start,
   messages, walking; used for the pace on/off comparison (s6). Combat comes from random encounters; at the orders
   screen, click a character's round action icon, then an option that lights up under the pointer.
+- `prof.sh N LABEL [SECS] [TOML]` — the `route.sh` route with `perf record` (sudo) on the game while walking;
+  TOML is appended to the settings (other mods' tables). `perf report -i runs/LABEL/perf.data --sort dso,sym`;
+  exe addresses show as `[JIT]` (s8, `docs/findings/frame-cost.md`).

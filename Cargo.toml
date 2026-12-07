@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix"]
+members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro"]
 # The manager is a host program (Windows x64, Linux x64); the loader DLL is built for
 # i686-pc-windows-gnu. A plain `cargo build --target i686-pc-windows-gnu` builds only the loader
 # side; build the manager with `-p grim-manager` for the host.
-default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix"]
+default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro"]
 
 [workspace.package]
 version = "0.1.0"
@@ -16,6 +16,8 @@ repository = "https://github.com/jjanow/grimoire-mods"
 grim-runtime = { path = "crates/runtime" }
 grim-mod-selftest = { path = "mods/selftest" }
 grim-mod-music-fix = { path = "mods/music-fix" }
+grim-mod-fast-blit = { path = "mods/fast-blit" }
+grim-mod-skip-intro = { path = "mods/skip-intro" }
 
 # `panic = "unwind"`: the runtime catches a panic in a mod's code (the mod is switched off, the game keeps running),
 # which needs unwinding. Cargo can't set `panic` per package.

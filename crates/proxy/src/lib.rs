@@ -72,7 +72,12 @@ unsafe extern "C" {
 use grim_runtime::log;
 
 /// The mods linked into this DLL, in load order.
-static MODS: &[&grim_runtime::ModDef] = &[&grim_mod_music_fix::MOD, &grim_mod_selftest::MOD];
+static MODS: &[&grim_runtime::ModDef] = &[
+    &grim_mod_music_fix::MOD,
+    &grim_mod_fast_blit::MOD,
+    &grim_mod_skip_intro::MOD,
+    &grim_mod_selftest::MOD,
+];
 
 /// Called by the stubs until `READY` is set. Loads the system version.dll and fills `PTRS`. Never panics across
 /// the FFI boundary.
