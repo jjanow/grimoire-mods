@@ -24,10 +24,10 @@ pub static MOD: ModDef = ModDef {
     id: "fast-combat",
     about: "Combat plays out faster (pauses after combat messages, animations, missiles); spell animations can be skipped.",
     enabled: true,
-    defaults: "# How fast combat plays out, in percent of the game's pace: 100 = as the game has it, 200 = twice as\n\
-               # fast (the pause after each combat message, animations, missiles and screen shakes all shrink).\n\
-               # 100 to 400. Enter still skips a message pause at once.\n\
-               speed_percent = 200\n\
+    defaults: "# How fast combat plays out, in percent of the game's pace: 100 = as the game has it, 400 = four\n\
+               # times as fast, the most (the pause after each combat message, animations, missiles and screen\n\
+               # shakes all shrink). 100 to 400. Enter still skips a message pause at once.\n\
+               speed_percent = 400\n\
                # Skip the animation of a spell being cast (its sound and the screen shake stay). Also outside combat.\n\
                skip_spell_animations = false",
     init,
@@ -129,7 +129,7 @@ extern "C" fn clock_detour() -> u32 {
 }
 
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
-    let pct = ctx.int("speed_percent").unwrap_or(200).clamp(100, 400) as u32;
+    let pct = ctx.int("speed_percent").unwrap_or(400).clamp(100, 400) as u32;
     if pct != 100 {
         SPEED.store(pct, Ordering::Relaxed);
         GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn defaults_parse() {
         let t: toml::Table = MOD.defaults.parse().unwrap();
-        assert_eq!(t["speed_percent"].as_integer(), Some(200));
+        assert_eq!(t["speed_percent"].as_integer(), Some(400));
         assert_eq!(t["skip_spell_animations"].as_bool(), Some(false));
     }
 

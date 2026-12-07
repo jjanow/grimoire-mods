@@ -59,3 +59,5 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   types (`typebit ID`) and play mode (`mode`, 2 = combat).
 - `fight.sh LABEL` — walk (Up, Left) until a random encounter, give every character its first attack
   (`orders.sh`), then click BATTLE and time each round (`round.py`) until the fight ends. Needs sudo for `mem.py`.
+- `world.py PID CMD` (sudo, read-only) — NPC records, a shop NPC's live stock, the cells of an area and the
+  party's position, for finding a shop to warp to (`WARP x y` in the console; `docs/re/items.md`, s18).

@@ -57,8 +57,9 @@ running.
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
   (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
 - **fast-combat** (on, unreleased): combat plays out faster. The pause after each combat message, attack and
-  spell animations, missiles and screen shakes all run at `speed_percent` of the game's pace (default 200 =
-  twice as fast, 100 to 400; a round of eight characters against three worms took about 22 s instead of 38 s).
+  spell animations, missiles and screen shakes all run at `speed_percent` of the game's pace (default 400 =
+  four times as fast, the most; 100 to 400, 100 = the game's own pace; a round of eight characters against three
+  worms took 12 to 18 s instead of 38 s).
   Outside combat nothing changes, and Enter still skips a message pause. `skip_spell_animations` (off by
   default) leaves out the animation of a spell being cast; its sound and effect stay.
 
