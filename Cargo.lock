@@ -1475,6 +1475,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-quick-text"
+version = "0.1.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-selftest"
 version = "0.1.0"
 dependencies = [
@@ -1496,6 +1504,7 @@ dependencies = [
  "grim-mod-escape-back",
  "grim-mod-fast-blit",
  "grim-mod-music-fix",
+ "grim-mod-quick-text",
  "grim-mod-selftest",
  "grim-mod-skip-intro",
  "grim-runtime",

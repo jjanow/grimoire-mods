@@ -26,3 +26,4 @@ grim-mod-music-fix.workspace = true
 grim-mod-fast-blit.workspace = true
 grim-mod-skip-intro.workspace = true
 grim-mod-escape-back.workspace = true
+grim-mod-quick-text.workspace = true

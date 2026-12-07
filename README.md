@@ -3,7 +3,7 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **in development, not released yet.** The loader, the manager app and the four mods below are built and
+Status: **in development, not released yet.** The loader, the manager app and the five mods below are built and
 tested under Proton; the first release follows once the rest of the planned fixes are in.
 
 ## The loader
@@ -29,6 +29,10 @@ running.
   anything (`close_popups`), and the equipment screen you get by clicking a character's hand slot, as its EXIT
   button does (`close_equipment`). On the exploring screen, Escape opens the game menu, as the dice icon does
   (`open_game_menu`).
+- **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
+  which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
+  card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
+  first message: about 1.8 s instead of 5.5 s.
 
 Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,
 and other quality-of-life fixes picked from what players have asked for over the years.
