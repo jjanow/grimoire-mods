@@ -6,16 +6,21 @@
 //! - byte patch, with `skip_music_restart = true`: the `jne` at 0x609604 becomes `jmp`, so the per-frame sound
 //!   update never restarts the music (docs: the music stall). Sleep(200) should then drop to zero.
 //!
+//! - import hooks on gdi32 `SetDIBitsToDevice` and `StretchDIBits` (the game's screen blits): calls, time spent
+//!   in them (total and longest) and the last call's sizes, to see what limits the frame rate under Wine;
+//!   `Sleep` time is summed too.
+//!
 //! Every `report_secs` / 24 seconds it logs the counts since the last line, for `report_secs` seconds.
 
-use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
-use std::time::Duration;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use grim_runtime::{ModCtx, ModDef};
 
 pub static MOD: ModDef = ModDef {
     id: "selftest",
-    about: "Loader self-test for developers: logs music checks and Sleep calls. Leave it off.",
+    about: "Loader self-test for developers: logs music checks, Sleep calls and screen blits. Leave it off.",
     enabled: false,
     defaults: "skip_music_restart = false\nreport_secs = 120",
     init,
@@ -26,9 +31,141 @@ static SLEEP_200: AtomicU32 = AtomicU32::new(0);
 static SLEEP_OTHER: AtomicU32 = AtomicU32::new(0);
 static CHECKS: AtomicU32 = AtomicU32::new(0);
 static CHECK_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static SLEEP_MS: AtomicU64 = AtomicU64::new(0);
+
+/// Tallies for one blit function.
+struct Blit {
+    orig: AtomicUsize,
+    calls: AtomicU32,
+    us: AtomicU64,
+    max_us: AtomicU64,
+    /// Last call: destination w, h and source w, h (each clamped to 16 bits).
+    sizes: AtomicU64,
+}
+#[allow(clippy::declare_interior_mutable_const)]
+const BLIT0: Blit = Blit {
+    orig: AtomicUsize::new(0),
+    calls: AtomicU32::new(0),
+    us: AtomicU64::new(0),
+    max_us: AtomicU64::new(0),
+    sizes: AtomicU64::new(0),
+};
+static SET_DIB: Blit = BLIT0;
+static STRETCH_DIB: Blit = BLIT0;
+static T0: OnceLock<Instant> = OnceLock::new();
+
+fn now_us() -> u64 {
+    T0.get_or_init(Instant::now).elapsed().as_micros() as u64
+}
+
+fn tally(b: &Blit, t: u64, dw: i32, dh: i32, sw: i32, sh: i32) {
+    let us = now_us() - t;
+    b.calls.fetch_add(1, Ordering::Relaxed);
+    b.us.fetch_add(us, Ordering::Relaxed);
+    b.max_us.fetch_max(us, Ordering::Relaxed);
+    let c = |v: i32| (v.unsigned_abs() as u64) & 0xFFFF;
+    b.sizes.store(
+        c(dw) << 48 | c(dh) << 32 | c(sw) << 16 | c(sh),
+        Ordering::Relaxed,
+    );
+}
+
+type SetDibFn =
+    extern "system" fn(isize, i32, i32, u32, u32, i32, i32, u32, u32, usize, usize, u32) -> i32;
+type StretchDibFn = extern "system" fn(
+    isize,
+    i32,
+    i32,
+    i32,
+    i32,
+    i32,
+    i32,
+    i32,
+    i32,
+    usize,
+    usize,
+    u32,
+    u32,
+) -> i32;
+
+#[allow(clippy::too_many_arguments)]
+extern "system" fn set_dib_detour(
+    dc: isize,
+    x: i32,
+    y: i32,
+    w: u32,
+    h: u32,
+    sx: i32,
+    sy: i32,
+    start: u32,
+    lines: u32,
+    bits: usize,
+    bmi: usize,
+    usage: u32,
+) -> i32 {
+    // SAFETY: the original, stored before the import slot was swapped; same signature.
+    let orig: SetDibFn = unsafe { std::mem::transmute(SET_DIB.orig.load(Ordering::Relaxed)) };
+    let t = now_us();
+    let r = orig(dc, x, y, w, h, sx, sy, start, lines, bits, bmi, usage);
+    tally(&SET_DIB, t, w as i32, h as i32, w as i32, lines as i32);
+    r
+}
+
+#[allow(clippy::too_many_arguments)]
+extern "system" fn stretch_dib_detour(
+    dc: isize,
+    x: i32,
+    y: i32,
+    dw: i32,
+    dh: i32,
+    sx: i32,
+    sy: i32,
+    sw: i32,
+    sh: i32,
+    bits: usize,
+    bmi: usize,
+    usage: u32,
+    rop: u32,
+) -> i32 {
+    // SAFETY: the original, stored before the import slot was swapped; same signature.
+    let orig: StretchDibFn =
+        unsafe { std::mem::transmute(STRETCH_DIB.orig.load(Ordering::Relaxed)) };
+    let t = now_us();
+    let r = orig(dc, x, y, dw, dh, sx, sy, sw, sh, bits, bmi, usage, rop);
+    tally(&STRETCH_DIB, t, dw, dh, sw, sh);
+    r
+}
+
+/// One log fragment for a blit function, with the counts since `last` (calls, us).
+fn blit_report(name: &str, b: &Blit, last: &mut (u32, u64), secs: u64) -> String {
+    let (c, us) = (
+        b.calls.load(Ordering::Relaxed),
+        b.us.load(Ordering::Relaxed),
+    );
+    let (dc, dus) = (c - last.0, us - last.1);
+    *last = (c, us);
+    let max = b.max_us.swap(0, Ordering::Relaxed);
+    let s = b.sizes.load(Ordering::Relaxed);
+    format!(
+        "{name} {dc} ({:.1}/s, {:.2} ms avg, {:.1} ms max, {:.0}% of the time, last {}x{} from {}x{})",
+        dc as f64 / secs as f64,
+        if dc > 0 {
+            dus as f64 / dc as f64 / 1000.0
+        } else {
+            0.0
+        },
+        max as f64 / 1000.0,
+        dus as f64 / (secs as f64 * 10_000.0),
+        s >> 48,
+        (s >> 32) & 0xFFFF,
+        (s >> 16) & 0xFFFF,
+        s & 0xFFFF
+    )
+}
 
 extern "system" fn sleep_detour(ms: u32) {
     if ms == 200 { &SLEEP_200 } else { &SLEEP_OTHER }.fetch_add(1, Ordering::Relaxed);
+    SLEEP_MS.fetch_add(ms.into(), Ordering::Relaxed);
     // SAFETY: the original `Sleep`, stored before the import slot was swapped.
     let orig: extern "system" fn(u32) =
         unsafe { std::mem::transmute(SLEEP_ORIG.load(Ordering::Relaxed)) };
@@ -51,6 +188,22 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let orig =
         unsafe { ctx.hook_import("KERNEL32.dll", "Sleep", sleep_detour as *const () as usize)? };
     SLEEP_ORIG.store(orig, Ordering::Relaxed);
+    T0.get_or_init(Instant::now);
+    // SAFETY: the detours have the exact signatures of the gdi32 functions they replace.
+    unsafe {
+        let o = ctx.hook_import(
+            "GDI32.dll",
+            "SetDIBitsToDevice",
+            set_dib_detour as *const () as usize,
+        )?;
+        SET_DIB.orig.store(o, Ordering::Relaxed);
+        let o = ctx.hook_import(
+            "GDI32.dll",
+            "StretchDIBits",
+            stretch_dib_detour as *const () as usize,
+        )?;
+        STRETCH_DIB.orig.store(o, Ordering::Relaxed);
+    }
     // push ebp; mov ebp, esp; sub esp, 8
     // SAFETY: the naked stub preserves every register and the stack. The trampoline is stored before the game runs.
     let tramp = unsafe {
@@ -74,6 +227,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         .spawn(move || {
             let step = Duration::from_secs((secs / 24).max(5));
             let mut last = [0u32; 3];
+            let (mut last_set, mut last_stretch, mut last_sleep) = ((0, 0), (0, 0), 0u64);
             let mut t = Duration::ZERO;
             while t.as_secs() < secs {
                 std::thread::sleep(step);
@@ -85,13 +239,18 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
                 ];
                 let d: Vec<u32> = now.iter().zip(last).map(|(a, b)| a - b).collect();
                 last = now;
+                let sleep_ms = SLEEP_MS.load(Ordering::Relaxed);
+                let secs = step.as_secs();
                 grim_runtime::log(&format!(
-                    "{id}: last {} s: music checks {}, Sleep(200) {}, other Sleep {}",
-                    step.as_secs(),
+                    "{id}: last {secs} s: music checks {}, Sleep(200) {}, other Sleep {} ({} ms); {}; {}",
                     d[0],
                     d[1],
-                    d[2]
+                    d[2],
+                    sleep_ms - last_sleep,
+                    blit_report("SetDIBitsToDevice", &SET_DIB, &mut last_set, secs),
+                    blit_report("StretchDIBits", &STRETCH_DIB, &mut last_stretch, secs),
                 ));
+                last_sleep = sleep_ms;
             }
         })
         .map_err(|e| e.to_string())?;
