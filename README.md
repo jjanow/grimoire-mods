@@ -54,6 +54,8 @@ running.
   slide_left = "End Z Numpad1 A"
   slide_right = "PageDown X Numpad3 D"
   ```
+  Pressing a map, journal or inventory key again closes that window, as Escape does (`toggle`, on; not yet in a
+  release). While you type in the map's ENTER TEXT box, M stays a letter.
 - **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the

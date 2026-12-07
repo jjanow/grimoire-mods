@@ -12,6 +12,11 @@
 //! opened from the pass (console, save name, map, workshop, ...) runs its own pump and keeps the game's keys.
 //!
 //! `inventory` has no key in the game: it runs the backpack icon (0x598BE0 with 4) after the pass.
+//!
+//! `toggle` (on by default): a fresh press of a `map`, `journal` or `inventory` key inside that window closes it, as
+//! Escape does. Only in the key read of the window's own loop: each of the three loops' pump call is pointed at a
+//! stub that marks the window while the pump runs. Not while a text field has the focus (the map's ENTER TEXT box,
+//! watched through the fields' update 0x4C30B0); windows opened from the window pump elsewhere.
 
 // The hooks are built for the 32-bit game only; host builds (tests) leave their constants unused.
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
@@ -21,7 +26,7 @@ use grim_runtime::addr::{
     KEY_KIND, KEY_LPARAM, KEY_TRANSLATE, KEY_TRANSLATE_PROLOGUE, KEY_VK,
 };
 use grim_runtime::{ModCtx, ModDef, guard, toml};
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicUsize, Ordering};
 
 const ID: &str = "key-map";
 
@@ -60,7 +65,10 @@ pub static MOD: ModDef = ModDef {
                version = \"F11\"\n\
                console = \"Backquote\"\n\
                # Opens the inventory workshop, as the backpack icon does (no key in the game).\n\
-               inventory = \"I\"",
+               inventory = \"I\"\n\
+               # A map, journal or inventory key pressed again closes that window, as Escape does (the game's own\n\
+               # F3 / F4 only open them). Not while typing in a text box (the map's ENTER TEXT).\n\
+               toggle = true",
     init,
 };
 
@@ -277,6 +285,52 @@ static KEY_LPARAM_VA: AtomicUsize = AtomicUsize::new(0);
 static KEY_BYTE_VA: AtomicUsize = AtomicUsize::new(0);
 static KEY_KIND_VA: AtomicUsize = AtomicUsize::new(0);
 
+/// The windows `toggle` closes: the pump call of the window's own loop (given at 0x400000, `call` to the pump's
+/// thunk 0x408B7A) and the action whose keys close it.
+const PUMP_THUNK: u32 = 0x0040_8B7A;
+struct ToggleWindow {
+    call_at: u32,
+    action: &'static str,
+}
+const TOGGLE_WINDOWS: &[ToggleWindow] = &[
+    // The map's loop 0x51DA70: pump, Escape closes, update 0x51D820 (its ENTER TEXT field included).
+    ToggleWindow {
+        call_at: 0x0051_DA9F,
+        action: "map",
+    },
+    // The quest notes' loop in 0x50BDC0.
+    ToggleWindow {
+        call_at: 0x0050_BE1D,
+        action: "journal",
+    },
+    // The inventory workshop's loop in 0x620840 (item windows pump elsewhere).
+    ToggleWindow {
+        call_at: 0x0062_08ED,
+        action: "inventory",
+    },
+];
+
+/// The `call rel32` at `at` to `target` (both at the same base).
+fn call_bytes(at: usize, target: usize) -> [u8; 5] {
+    let rel = (target as u32).wrapping_sub(at as u32 + 5).to_le_bytes();
+    [0xE8, rel[0], rel[1], rel[2], rel[3]]
+}
+
+/// A text entry field's per-pass update (`FTextEntryField`, thiscall): takes typed keys while the field has the
+/// focus (+0x5C, set by a click on it, cleared by Enter).
+const TEXT_FIELD_UPDATE: u32 = 0x004C_30B0;
+/// `push ebp; mov ebp, esp; sub esp, 8`
+const TEXT_FIELD_UPDATE_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x08];
+const TEXT_FIELD_FOCUS: usize = 0x5C;
+/// A text field had the focus in a pass since the last toggle window key read (the map's ENTER TEXT box).
+static TYPING: AtomicBool = AtomicBool::new(false);
+static TEXT_FIELD_TRAMP: AtomicUsize = AtomicUsize::new(0);
+
+/// While a toggle window's own pump runs: its index in `TOGGLE_WINDOWS` + 1 (0 = none).
+static WINDOW: AtomicU8 = AtomicU8::new(0);
+static PUMP_VA: AtomicUsize = AtomicUsize::new(0);
+static TOGGLE_ON: AtomicBool = AtomicBool::new(false);
+
 /// Set by the exploring pass hook; the next translation (the pass's own pump, its first call) takes it.
 static ARMED: AtomicBool = AtomicBool::new(false);
 /// `inventory` was pressed in this pass.
@@ -290,7 +344,7 @@ fn at<T>(va: &AtomicUsize) -> *mut T {
 /// away from the game's table and return the byte to put in its place (`Some(0)` for nothing).
 fn before_translate() -> Option<(u8, u8)> {
     if !ARMED.swap(false, Ordering::Relaxed) {
-        return None;
+        return toggle_close();
     }
     // SAFETY: the game's key globals (addresses set at init); the game thread is the only one using them.
     let vk = unsafe { *at::<u32>(&KEY_VK_VA) };
@@ -311,11 +365,68 @@ fn before_translate() -> Option<(u8, u8)> {
         return Some((0, 0));
     }
     let a = &ACTIONS[m as usize - 1];
+    // With `toggle`, a held key would close its window on the press and open it again on the first repeat.
+    if kind == 2
+        && TOGGLE_ON.load(Ordering::Relaxed)
+        && TOGGLE_WINDOWS.iter().any(|w| w.action == a.name)
+    {
+        return Some((0, 0));
+    }
+    note_first(m as usize - 1, vk as u8);
     if a.byte == 0 {
         OPEN_INVENTORY.store(true, Ordering::Relaxed);
         return Some((0, 0));
     }
     Some((a.byte, kind))
+}
+
+/// The `MAP` value of an action (its index + 1).
+fn action_code(name: &str) -> u8 {
+    ACTIONS
+        .iter()
+        .position(|a| a.name == name)
+        .map_or(UNTOUCHED, |i| i as u8 + 1)
+}
+
+/// Actions already logged in this run (bit per action): the first use of each goes to the log, so a desktop check
+/// can tell whether a key reached the game (s21: the console seen on the rig but not on a desktop `[?]`).
+static LOGGED: AtomicU32 = AtomicU32::new(0);
+
+fn note_first(i: usize, vk: u8) {
+    if LOGGED.fetch_or(1 << i, Ordering::Relaxed) & (1 << i) == 0 {
+        grim_runtime::log(&format!(
+            "{ID}: first {} key this run (virtual key {vk:#04x})",
+            ACTIONS[i].name
+        ));
+    }
+}
+
+/// In a toggle window's own key read: a fresh press of one of its action's keys becomes Escape.
+fn toggle_close() -> Option<(u8, u8)> {
+    let w = WINDOW.load(Ordering::Relaxed) as usize;
+    let win = w.checked_sub(1).and_then(|i| TOGGLE_WINDOWS.get(i))?;
+    // The window's fields were updated after its last key read: a focused one takes this key as a letter.
+    if TYPING.swap(false, Ordering::Relaxed) {
+        return None;
+    }
+    // SAFETY: the game's key globals, as in `before_translate`.
+    let vk = unsafe { *at::<u32>(&KEY_VK_VA) };
+    if vk == 0 || vk > 0xFF || MAP[vk as usize].load(Ordering::Relaxed) != action_code(win.action) {
+        return None;
+    }
+    // SAFETY: as above.
+    if unsafe { *at::<u32>(&KEY_LPARAM_VA) } & (1 << 30) != 0 {
+        return None;
+    }
+    // SAFETY: as above; the translation then gives nothing, and the byte is set afterwards.
+    unsafe { *at::<u32>(&KEY_VK_VA) = 0 };
+    if LOGGED.fetch_or(1 << 31, Ordering::Relaxed) & (1 << 31) == 0 {
+        grim_runtime::log(&format!(
+            "{ID}: first window closed by its {} key this run",
+            win.action
+        ));
+    }
+    Some((1, 1))
 }
 
 extern "C" fn key_translate_detour() {
@@ -340,6 +451,19 @@ mod detours {
     type ExploreFn = unsafe extern "thiscall" fn(*mut u8) -> u64;
     type IconFn = unsafe extern "thiscall" fn(*mut u8, u32);
 
+    type FieldFn = unsafe extern "thiscall" fn(*mut u8);
+
+    pub unsafe extern "thiscall" fn text_field_detour(field: *mut u8) {
+        // SAFETY: the trampoline runs the original update with the same `this`; then a field of that object.
+        unsafe {
+            let orig: FieldFn = std::mem::transmute(TEXT_FIELD_TRAMP.load(Ordering::Relaxed));
+            orig(field);
+            if *(field.add(TEXT_FIELD_FOCUS) as *const u32) != 0 {
+                TYPING.store(true, Ordering::Relaxed);
+            }
+        }
+    }
+
     pub unsafe extern "thiscall" fn explore_detour(game: *mut u8) -> u64 {
         OPEN_INVENTORY.store(false, Ordering::Relaxed);
         ARMED.store(true, Ordering::Relaxed);
@@ -360,6 +484,63 @@ mod detours {
         }
         r
     }
+}
+
+/// One stub per toggle window: marks the window, runs the pump, clears the mark. The pump takes no arguments and
+/// keeps no register the caller needs that a call wouldn't (cdecl, plain `ret`).
+#[cfg(target_arch = "x86")]
+macro_rules! window_stub {
+    ($name:ident, $n:literal) => {
+        #[unsafe(naked)]
+        extern "C" fn $name() {
+            core::arch::naked_asm!(
+                concat!("mov byte ptr [{w}], ", $n),
+                "call dword ptr [{p}]",
+                "mov byte ptr [{w}], 0",
+                "ret",
+                w = sym WINDOW,
+                p = sym PUMP_VA,
+            )
+        }
+    };
+}
+#[cfg(target_arch = "x86")]
+window_stub!(stub_1, 1);
+#[cfg(target_arch = "x86")]
+window_stub!(stub_2, 2);
+#[cfg(target_arch = "x86")]
+window_stub!(stub_3, 3);
+
+/// Points each toggle window's pump call at its stub.
+#[cfg(target_arch = "x86")]
+fn hook_toggle(ctx: &mut ModCtx) -> Result<(), String> {
+    let stubs: [extern "C" fn(); 3] = [stub_1, stub_2, stub_3];
+    // SAFETY: thiscall detour with the update's signature; it calls the trampoline.
+    let t = unsafe {
+        ctx.hook(
+            TEXT_FIELD_UPDATE,
+            &TEXT_FIELD_UPDATE_PROLOGUE,
+            detours::text_field_detour as *const () as usize,
+        )?
+    };
+    TEXT_FIELD_TRAMP.store(t, Ordering::Relaxed);
+    PUMP_VA.store(ctx.va(PUMP_THUNK), Ordering::Relaxed);
+    for (w, stub) in TOGGLE_WINDOWS.iter().zip(stubs) {
+        // Both at the preferred base: the call is relative, so the bytes are the same at any load address.
+        let expect = call_bytes(w.call_at as usize, PUMP_THUNK as usize);
+        let at = ctx.va(w.call_at);
+        ctx.patch(
+            w.call_at,
+            &expect,
+            &call_bytes(at, stub as *const () as usize),
+        )?;
+    }
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_toggle(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
 }
 
 #[cfg(target_arch = "x86")]
@@ -404,6 +585,11 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     KEY_KIND_VA.store(ctx.va(KEY_KIND), Ordering::Relaxed);
     ICON_ACTION_VA.store(ctx.va(ICON_ACTION), Ordering::Relaxed);
     hook_game(ctx)?;
+    if ctx.bool("toggle") {
+        hook_toggle(ctx)?;
+        TOGGLE_ON.store(true, Ordering::Relaxed);
+        ctx.log("toggle: the map, journal and inventory keys close their windows");
+    }
     let bound = map.iter().filter(|&&v| v != UNTOUCHED && v != OFF).count();
     let off = map.iter().filter(|&&v| v == OFF).count();
     ctx.log(&format!(
@@ -427,7 +613,8 @@ mod tests {
     #[test]
     fn defaults_cover_every_action_and_the_game_layout() {
         let t = defaults();
-        assert_eq!(t.len(), ACTIONS.len());
+        assert_eq!(t.len(), ACTIONS.len() + 1);
+        assert_eq!(t["toggle"].as_bool(), Some(true));
         for a in ACTIONS {
             let s = t[a.name].as_str().unwrap();
             for k in a.game_keys {
@@ -479,6 +666,18 @@ mod tests {
         assert_eq!(map[b'W' as usize], action("forward"));
         // help falls back to the game's key.
         assert_eq!(map[0x70], action("help"));
+    }
+
+    #[test]
+    fn toggle_windows() {
+        for w in TOGGLE_WINDOWS {
+            assert_ne!(action_code(w.action), UNTOUCHED, "{}", w.action);
+        }
+        // The map loop's call at 0x51DA9F to the pump thunk, as in the exe.
+        assert_eq!(
+            call_bytes(0x51_DA9F, PUMP_THUNK as usize),
+            [0xE8, 0xD6, 0xB0, 0xEE, 0xFF]
+        );
     }
 
     #[test]
