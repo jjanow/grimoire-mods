@@ -3,9 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.2.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and nine of the mods below, tested under Proton on Linux; key-map is new since v1.2.0, not yet
-released. More fixes are planned (see the end of the mod
+Status: **v1.3.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the ten mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -39,7 +38,7 @@ running.
   anything (`close_popups`), and the equipment screen you get by clicking a character's hand slot, as its EXIT
   button does (`close_equipment`). On the exploring screen, Escape opens the game menu, as the dice icon does
   (`open_game_menu`).
-- **key-map** (on, after v1.2.0): pick your own keys for the exploring screen. Each action (moving, turning, sliding,
+- **key-map** (on, since v1.3.0): pick your own keys for the exploring screen. Each action (moving, turning, sliding,
   activate, help, rest, map, journal, game menu, quick save, quick mark, quick walk, configuration, the console,
   and the inventory workshop, which had no key) has a setting listing its keys, separated by spaces, for example
   `turn_left = "Left Q Numpad4"`. Only the keys listed do the action while exploring; a key of the game's own
