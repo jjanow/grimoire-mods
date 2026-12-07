@@ -22,6 +22,14 @@ running.
 - **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
   to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
   exploring).
+- **fit-screen** (on; in the next release, not in v1.0.0): the game fills the monitor. FULLSCREEN no longer switches the screen mode: the game opens
+  a borderless window at the monitor's own resolution, and the 1024×768 picture is scaled up to fit it, its shape
+  kept, with black bars at the sides (`scale`: `fit`, `integer` for whole multiples only, `stretch`, or `off` for
+  actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`). The window is no longer
+  kept on top, so Alt-Tab and minimising work. In windowed mode the window can be resized and maximised, and the
+  picture scales with it (`resizable_window`, `window_zoom` for its starting size). The game's own SCREEN MODE and
+  SCALE TO FIT settings no longer apply in fullscreen. Under Proton it also replaces Wine's slow fullscreen
+  scaling.
 - **skip-intro** (on): cuts the fixed 10-second wait on the splash screen and the loading screen's 3-second
   minimum (`skip_splash`, `skip_loading_screen`). The main menu comes up in about 11 s instead of 36 s under Proton.
 - **escape-back** (on): Escape backs out. The game's own windows (map, quest notes, inventory workshop, character
@@ -34,6 +42,9 @@ running.
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
   first message: about 1.8 s instead of 5.5 s.
+- **game-fixes** (on; in the next release, not in v1.0.0): fixes plain bugs in the game, each with its own
+  setting. So far: the HIGHLIGHT KEYWORDS setting did the opposite of what it said (UNDERLINE marked nothing,
+  NONE marked the keywords); now it works as labelled (`keyword_setting`).
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward

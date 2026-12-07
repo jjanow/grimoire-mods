@@ -104,6 +104,77 @@ fn import_hook() {
     assert!(unsafe { c.hook_import("kernel32.dll", "NoSuchFunction", 1) }.is_err());
 }
 
+static PID_ORDER: std::sync::Mutex<Vec<u8>> = std::sync::Mutex::new(Vec::new());
+static PID_A: AtomicUsize = AtomicUsize::new(0);
+static PID_B: AtomicUsize = AtomicUsize::new(0);
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn GetCurrentProcessId() -> u32;
+}
+
+extern "system" fn pid_a() -> u32 {
+    PID_ORDER.lock().unwrap().push(b'a');
+    // SAFETY: what the slot held before mod A's hook; same signature.
+    let orig: extern "system" fn() -> u32 =
+        unsafe { std::mem::transmute(PID_A.load(Ordering::SeqCst)) };
+    orig()
+}
+
+extern "system" fn pid_b() -> u32 {
+    PID_ORDER.lock().unwrap().push(b'b');
+    // SAFETY: as above, for mod B (mod A's detour).
+    let orig: extern "system" fn() -> u32 =
+        unsafe { std::mem::transmute(PID_B.load(Ordering::SeqCst)) };
+    orig()
+}
+
+#[test]
+fn import_hooks_chain() {
+    let pid = unsafe { GetCurrentProcessId() };
+    let mut a = ctx("t-chain-a");
+    let mut b = ctx("t-chain-b");
+    let o = unsafe {
+        a.hook_import(
+            "kernel32.dll",
+            "GetCurrentProcessId",
+            pid_a as *const () as usize,
+        )
+    };
+    PID_A.store(o.unwrap(), Ordering::SeqCst);
+    // A second mod hooks the same import: it gets mod A's detour and runs first.
+    let o = unsafe {
+        b.hook_import(
+            "kernel32.dll",
+            "GetCurrentProcessId",
+            pid_b as *const () as usize,
+        )
+    };
+    assert_eq!(o.as_ref().ok(), Some(&(pid_a as *const () as usize)));
+    PID_B.store(o.unwrap(), Ordering::SeqCst);
+    assert_eq!(unsafe { GetCurrentProcessId() }, pid);
+    assert_eq!(std::mem::take(&mut *PID_ORDER.lock().unwrap()), b"ba");
+    // A plain patch over the slot is still refused.
+    let img = a.image;
+    let slot = img.base
+        + pe::find_import(
+            img.bytes(),
+            &img.headers,
+            "kernel32.dll",
+            "GetCurrentProcessId",
+        )
+        .unwrap() as usize;
+    let mut c = ctx("t-chain-c");
+    assert!(c.write(slot, &[0, 0, 0, 0]).is_err());
+    // Undoing B leaves A in place; undoing A restores the system's.
+    b.undo();
+    assert_eq!(unsafe { GetCurrentProcessId() }, pid);
+    assert_eq!(std::mem::take(&mut *PID_ORDER.lock().unwrap()), b"a");
+    a.undo();
+    assert_eq!(unsafe { GetCurrentProcessId() }, pid);
+    assert!(PID_ORDER.lock().unwrap().is_empty());
+}
+
 extern "system" fn method_a(_this: usize) -> u32 {
     1
 }

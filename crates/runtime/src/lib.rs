@@ -125,6 +125,8 @@ struct Change {
     addr: usize,
     old: Vec<u8>,
     owner: &'static str,
+    /// An import slot: another mod may hook the same import on top (see [`ModCtx::hook_import`]).
+    import: bool,
 }
 
 static CHANGES: Mutex<Vec<Change>> = Mutex::new(Vec::new());
@@ -197,11 +199,17 @@ impl ModCtx {
 
     /// Writes `new` at `at` after claiming the range, and records the old bytes for undo.
     fn write(&mut self, at: usize, new: &[u8]) -> Result<(), String> {
+        self.write_change(at, new, false)
+    }
+
+    /// As [`Self::write`]; `import` marks an import slot, which a later mod's import hook may chain onto.
+    fn write_change(&mut self, at: usize, new: &[u8], import: bool) -> Result<(), String> {
         let mut ch = changes();
-        if let Some(c) = ch
-            .iter()
-            .find(|c| c.addr < at + new.len() && at < c.addr + c.old.len())
-        {
+        if let Some(c) = ch.iter().find(|c| {
+            c.addr < at + new.len()
+                && at < c.addr + c.old.len()
+                && !(import && c.import && c.addr == at && c.old.len() == new.len())
+        }) {
             return Err(format!("{at:#x} is already changed by {}", c.owner));
         }
         // SAFETY: within the exe image (checked by `verify` or `find_import`); at init no game thread runs.
@@ -212,6 +220,7 @@ impl ModCtx {
             addr: at,
             old,
             owner: self.id,
+            import,
         });
         Ok(())
     }
@@ -262,7 +271,9 @@ impl ModCtx {
         Ok(tramp)
     }
 
-    /// Points the exe's import `dll!func` at `detour`. Returns the original function.
+    /// Points the exe's import `dll!func` at `detour`. Returns the function the slot held: the system's, or the
+    /// detour of a mod that hooked the same import earlier (in `MODS` order), which the new detour then calls on.
+    /// So a mod listed later sees the game's calls first.
     ///
     /// # Safety
     /// `detour` must have the import's exact signature (`extern "system"` for Win32 APIs).
@@ -276,10 +287,11 @@ impl ModCtx {
         let slot = img.base + pe::find_import(img.bytes(), &img.headers, dll, func)? as usize;
         // SAFETY: an aligned IAT entry inside the image.
         let cur = unsafe { *(slot as *const usize) };
-        if (img.base..img.base + img.bytes().len()).contains(&cur) {
+        let hooked = changes().iter().any(|c| c.import && c.addr == slot);
+        if !hooked && (img.base..img.base + img.bytes().len()).contains(&cur) {
             return Err(format!("{dll}!{func}: import not bound yet"));
         }
-        self.write(slot, &(detour as u32).to_le_bytes())?;
+        self.write_change(slot, &(detour as u32).to_le_bytes(), true)?;
         Ok(cur)
     }
 

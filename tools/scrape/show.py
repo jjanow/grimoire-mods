@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print research/posts.jsonl compactly for reading.
+"""Print data/posts.jsonl compactly for reading.
 
 usage: show.py FILE [--source S] [--thread ID-or-title-substring] [--titles] [--after YYYY-MM-DD]
                [--grep REGEX] [--from N --to M] [--max CHARS]

@@ -30,3 +30,16 @@ rough; tidy before wider use.
 - `key.sh KEY [PAUSE]` — a held key press on the game window (display `GRIM_DISPLAY`, default 41).
 - `shot.sh OUT.png` — the game image as 1024x768 (same calibration as `gclick.sh`). Click targets for the
   exploring screen (icons, portraits, action icon) are listed in `docs/re/escape-back.md` (s11).
+- **fit-screen (s16) changes the calibration.** With it on (the default), the game opens a 3440×1440 window and
+  the picture is 1920×1440 at screen x 760 (1.875×) with no cursor offset: game pixel (gx, gy) is screen
+  (760 + 1.875·gx, 1.875·gy), e.g. QUICK START at (940, 668). `gclick.sh`, `click.sh`, `shot.sh`, `route.sh`
+  and `prof.sh` assume the old emulated-mode picture: use them with `[fit-screen] enabled = false` in the
+  settings (prof.sh writes its own settings file: add that table to its TOML_EXTRA_FILE). With fit-screen off the
+  launch on this rig took ~84 s to the menu in s16 (v1.0.0's DLL the same), with it on ~9 s.
+- Windowed mode: byte 4 of the scratch `game/game.cfg` is FULLSCREEN (`printf '\x00' | dd of=game/game.cfg bs=1
+  seek=4 conv=notrunc`; `\x01` back).
+- `menutime.sh N LABEL` — launch and wall seconds to "Main Menu Display" (`KEEP=1` leaves the game running).
+- `minrestore.sh N OUT.png` — minimise and restore the game window, then a 25 % screenshot (the Alt-Tab check).
+- `walkcpu.sh N SECS` — Enter a few times, hold Up, the game's CPU % meanwhile (held Up keeps the game in its
+  step-frame wait loop: ~100 % of a core whatever the mods do).
+- `qsmsg.sh N LABEL` — launch, Quick Start (fit-screen calibration), screenshots of the first message pages.

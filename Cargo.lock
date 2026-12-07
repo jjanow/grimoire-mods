@@ -1468,6 +1468,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-fit-screen"
+version = "1.0.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
+name = "grim-mod-game-fixes"
+version = "1.0.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-music-fix"
 version = "1.0.0"
 dependencies = [
@@ -1511,6 +1527,8 @@ version = "1.0.0"
 dependencies = [
  "grim-mod-escape-back",
  "grim-mod-fast-blit",
+ "grim-mod-fit-screen",
+ "grim-mod-game-fixes",
  "grim-mod-music-fix",
  "grim-mod-quick-text",
  "grim-mod-selftest",

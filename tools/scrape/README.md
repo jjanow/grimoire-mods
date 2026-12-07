@@ -42,7 +42,7 @@ Needs Python 3 with `beautifulsoup4` and `lxml`.
   the run (no retries); rerun later and the cache resumes. 5xx and network errors back off (1, 3, 5 min) and
   the host is given up after 3 failures in a row. Pages that fail validation are never cached. The User-Agent
   is generic.
-- Output: `research/posts.jsonl`, one JSON object per post, rebuilt on every run:
+- Output: `data/posts.jsonl` (gitignored, never committed: it is bulk post text), one JSON object per post, rebuilt on every run:
   `source, thread, thread_title, url, id, date, author, developer, text` (RPG Codex posts also `archived`). Quoted text of other posts is removed
   from `text`. `developer` is true for posts Steam marks as from the developer. A full Steam run from an empty cache is
   about 500 requests (roughly an hour at this pace).
@@ -53,7 +53,7 @@ Needs Python 3 with `beautifulsoup4` and `lxml`.
 date or regex; `--titles` lists the threads with their post counts:
 
 ```
-python3 tools/scrape/show.py research/posts.jsonl --source steam --titles
-python3 tools/scrape/show.py research/posts.jsonl --thread "Suggestions" --after 2019-11 --max 300
+python3 tools/scrape/show.py data/posts.jsonl --source steam --titles
+python3 tools/scrape/show.py data/posts.jsonl --thread "Suggestions" --after 2019-11 --max 300
 ```
 

@@ -25,3 +25,6 @@ __pycache__/
 
 # Cargo
 /target/
+
+# Fetched community posts (bulk text, kept local; user s15)
+/research/posts.jsonl

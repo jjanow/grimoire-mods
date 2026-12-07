@@ -74,11 +74,15 @@ use grim_runtime::log;
 /// The mods linked into this DLL, in load order.
 static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_music_fix::MOD,
+    // Before fast-blit: both hook SetDIBitsToDevice, and the later hook sees the call first (fast-blit cuts each
+    // frame down to its changed area, fit-screen then scales that).
+    &grim_mod_fit_screen::MOD,
     &grim_mod_fast_blit::MOD,
     &grim_mod_skip_intro::MOD,
     &grim_mod_escape_back::MOD,
     &grim_mod_quick_text::MOD,
     &grim_mod_smooth_turn::MOD,
+    &grim_mod_game_fixes::MOD,
     &grim_mod_selftest::MOD,
 ];
 

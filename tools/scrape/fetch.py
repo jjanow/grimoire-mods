@@ -5,7 +5,7 @@ Sources: Steam discussions (all subforums plus announcement comments), Steam
 user reviews (community review pages) and the GOG forum board.  Every page is
 cached under data/scrape/ in the repo root; cached pages are not fetched again,
 except forum index pages and the tail of threads whose reply count changed, so a
-rerun picks up new posts.  The output (research/posts.jsonl) is rebuilt from
+rerun picks up new posts.  The output (data/posts.jsonl, gitignored) is rebuilt from
 the cache on every run.
 
 Usage: see tools/scrape/README.md.
@@ -30,7 +30,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "scrape"
-OUT = ROOT / "research" / "posts.jsonl"
+OUT = ROOT / "data" / "posts.jsonl"
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) research-fetcher"
 MIN_INTERVAL = 6.0          # seconds between requests to one host ...
