@@ -3,7 +3,7 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.3.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v1.4.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the ten mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -54,8 +54,8 @@ running.
   slide_left = "End Z Numpad1 A"
   slide_right = "PageDown X Numpad3 D"
   ```
-  Pressing a map, journal or inventory key again closes that window, as Escape does (`toggle`, on; not yet in a
-  release). While you type in the map's ENTER TEXT box, M stays a letter.
+  Pressing a map, journal or inventory key again closes that window, as Escape does (`toggle`, on, since
+  v1.4.0). While you type in the map's ENTER TEXT box, M stays a letter.
 - **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
@@ -72,7 +72,7 @@ running.
     since v1.2.0).
   - The game menu and the quest notes kept the pointer's shape from the 3D view (a direction arrow, whose tip
     isn't where it clicks) when opened by key (Escape, F5, F4, J). Now they show the normal pointer, as the
-    map already did (`cursor_reset`; not yet in a release).
+    map already did (`cursor_reset`, since v1.4.0).
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward

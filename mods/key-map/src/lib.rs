@@ -326,75 +326,6 @@ const TEXT_FIELD_FOCUS: usize = 0x5C;
 static TYPING: AtomicBool = AtomicBool::new(false);
 static TEXT_FIELD_TRAMP: AtomicUsize = AtomicUsize::new(0);
 
-/// Diagnostic (s21, the console takes no letters on the user's desktop `[?]`): the first `FIELD_LOG_MAX` keys a text
-/// field sees in a run go to the log with the field's state, before and after its update.
-const FIELD_LOG_MAX: u32 = 40;
-static FIELD_LOGGED: AtomicU32 = AtomicU32::new(0);
-/// `FTextEntryField`: +0x50 enabled, +0x58 locked `[?]`, +0x5C focus, +0x99 text pointer.
-struct FieldState {
-    key: u8,
-    kind: u8,
-    vk: u32,
-    lparam: u32,
-    enabled: u32,
-    locked: u32,
-    focus: u32,
-    len: usize,
-}
-
-/// # Safety
-/// `field` is a live `FTextEntryField`.
-unsafe fn field_text_len(field: *mut u8) -> usize {
-    // SAFETY: the field's text buffer, NUL-terminated (the game's own `strlen` on it).
-    unsafe {
-        let p = (field.add(0x99) as *const *const u8).read_unaligned();
-        if p.is_null() {
-            return 0;
-        }
-        std::ffi::CStr::from_ptr(p.cast()).to_bytes().len()
-    }
-}
-
-fn field_state(field: *mut u8) -> Option<FieldState> {
-    if FIELD_LOGGED.load(Ordering::Relaxed) >= FIELD_LOG_MAX {
-        return None;
-    }
-    // SAFETY: the game's key globals and fields of the field object about to be updated.
-    unsafe {
-        let key = *at::<u8>(&KEY_BYTE_VA);
-        if key == 0 {
-            return None;
-        }
-        let rd = |o: usize| (field.add(o) as *const u32).read_unaligned();
-        Some(FieldState {
-            key,
-            kind: *at::<u8>(&KEY_KIND_VA),
-            vk: *at::<u32>(&KEY_VK_VA),
-            lparam: *at::<u32>(&KEY_LPARAM_VA),
-            enabled: rd(0x50),
-            locked: rd(0x58),
-            focus: rd(TEXT_FIELD_FOCUS),
-            len: field_text_len(field),
-        })
-    }
-}
-
-fn log_field(field: *mut u8, b: FieldState) {
-    FIELD_LOGGED.fetch_add(1, Ordering::Relaxed);
-    // SAFETY: as in `field_state`, after the update.
-    let (focus, len) = unsafe {
-        (
-            (field.add(TEXT_FIELD_FOCUS) as *const u32).read_unaligned(),
-            field_text_len(field),
-        )
-    };
-    grim_runtime::log(&format!(
-        "{ID}: text field {field:p}: key {:#04x} kind {} (vk {:#x} lparam {:#x}), enabled {} locked {} focus {} -> {}, \
-         text {} -> {} chars",
-        b.key, b.kind, b.vk, b.lparam, b.enabled, b.locked, b.focus, focus, b.len, len
-    ));
-}
-
 /// While a toggle window's own pump runs: its index in `TOGGLE_WINDOWS` + 1 (0 = none).
 static WINDOW: AtomicU8 = AtomicU8::new(0);
 static PUMP_VA: AtomicUsize = AtomicUsize::new(0);
@@ -458,7 +389,7 @@ fn action_code(name: &str) -> u8 {
 }
 
 /// Actions already logged in this run (bit per action): the first use of each goes to the log, so a desktop check
-/// can tell whether a key reached the game (s21: the console seen on the rig but not on a desktop `[?]`).
+/// can tell whether a key reached the game.
 static LOGGED: AtomicU32 = AtomicU32::new(0);
 
 fn note_first(i: usize, vk: u8) {
@@ -526,11 +457,7 @@ mod detours {
         // SAFETY: the trampoline runs the original update with the same `this`; then a field of that object.
         unsafe {
             let orig: FieldFn = std::mem::transmute(TEXT_FIELD_TRAMP.load(Ordering::Relaxed));
-            let before = guard::call_or(ID, || field_state(field), || None);
             orig(field);
-            if let Some(b) = before {
-                guard::call_or(ID, || log_field(field, b), || ());
-            }
             if *(field.add(TEXT_FIELD_FOCUS) as *const u32) != 0 {
                 TYPING.store(true, Ordering::Relaxed);
             }
