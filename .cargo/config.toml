@@ -1,0 +1,5 @@
+# The game is 32-bit (PE32 i386): build its DLLs with
+#   cargo build --release --target i686-pc-windows-gnu
+# Cross-linking needs MinGW-w64 for i686 (`gcc-mingw-w64-i686`).
+[target.i686-pc-windows-gnu]
+linker = "i686-w64-mingw32-gcc"

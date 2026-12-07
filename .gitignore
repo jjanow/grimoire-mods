@@ -22,3 +22,6 @@ grimoire.log
 # Python
 __pycache__/
 *.pyc
+
+# Cargo
+/target/
