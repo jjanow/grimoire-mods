@@ -16,3 +16,8 @@ rough; tidy before wider use.
 - `glide.py DISPLAY ax ay bx by HZ SECS` — XTEST pointer glide at a set rate.
 - `track2.py DISPLAY 0 0 0 0 0 mask`, then `track2.py DISPLAY HZ ax ay bx by` — glide and track the game's yellow cursor.
 - `flood.py DISPLAY HZ SECS` — raw motion flood.
+- `click.sh N X Y [PAUSE]` — a held (0.12 s) left click at game-image coordinates (screenshot crop
+  `1300x980+1070+229`), corrected for the rig's cursor offset. Instant `xdotool click`s are often missed.
+- `route.sh N LABEL FPS` — scripted run with music-fix's pace at FPS and per-site pump stats: menu, Quick Start,
+  messages, walking; used for the pace on/off comparison (s6). Combat comes from random encounters; at the orders
+  screen, click a character's round action icon, then an option that lights up under the pointer.

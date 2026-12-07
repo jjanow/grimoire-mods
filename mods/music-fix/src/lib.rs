@@ -27,7 +27,7 @@ pub static MOD: ModDef = ModDef {
     about: "Fixes the slow mouse under Proton (music restarted every frame) and paces the main loop.",
     enabled: true,
     defaults: "# Main-loop pace in passes per second; 0 turns it off.\nframe_pace_fps = 60\n\
-               # Developers: log call counts every N seconds (0 = off).\nstats_secs = 0",
+               # Developers: log call counts (and pump passes per calling site) every N seconds (0 = off).\nstats_secs = 0",
     init,
 };
 
@@ -380,12 +380,56 @@ fn now_us() -> u64 {
     T0.get_or_init(Instant::now).elapsed().as_micros() as u64
 }
 
-extern "C" fn pace() {
-    guard::call_or(ID, pace_body, || ());
+/// Per-caller tallies for `stats_secs`: return address into the caller (at the preferred base), passes, and
+/// microseconds spent in paced waits. Open addressing; a full table just stops adding callers.
+const CALLER_SLOTS: usize = 128;
+struct CallerSlot {
+    ret: AtomicU32,
+    passes: AtomicU32,
+    wait_us: AtomicU64,
+}
+#[allow(clippy::declare_interior_mutable_const)]
+const EMPTY_SLOT: CallerSlot = CallerSlot {
+    ret: AtomicU32::new(0),
+    passes: AtomicU32::new(0),
+    wait_us: AtomicU64::new(0),
+};
+static CALLERS: [CallerSlot; CALLER_SLOTS] = [EMPTY_SLOT; CALLER_SLOTS];
+static CALLER_STATS: AtomicBool = AtomicBool::new(false);
+/// Load address minus preferred address of the exe.
+static IMAGE_DELTA: AtomicUsize = AtomicUsize::new(0);
+
+fn caller_slot(ret: u32) -> Option<&'static CallerSlot> {
+    let start = (ret.wrapping_mul(0x9E37_79B1) >> 25) as usize % CALLER_SLOTS;
+    for i in 0..CALLER_SLOTS {
+        let slot = &CALLERS[(start + i) % CALLER_SLOTS];
+        match slot
+            .ret
+            .compare_exchange(0, ret, Ordering::Relaxed, Ordering::Relaxed)
+        {
+            Ok(_) => return Some(slot),
+            Err(k) if k == ret => return Some(slot),
+            Err(_) => {}
+        }
+    }
+    None
 }
 
-fn pace_body() {
+/// `ret`: the pump pass's return address (into its caller), at the real load address.
+extern "C" fn pace(ret: usize) {
+    guard::call_or(ID, || pace_body(ret), || ());
+}
+
+fn pace_body(ret: usize) {
     N_PASSES.fetch_add(1, Ordering::Relaxed);
+    let slot = if CALLER_STATS.load(Ordering::Relaxed) {
+        let r = ret.wrapping_sub(IMAGE_DELTA.load(Ordering::Relaxed)) as u32;
+        caller_slot(r).inspect(|s| {
+            s.passes.fetch_add(1, Ordering::Relaxed);
+        })
+    } else {
+        None
+    };
     let frame = FRAME_US.load(Ordering::Relaxed);
     // SAFETY: a byte in the exe's data section.
     if frame == 0 || unsafe { *(PUMP_ACTIVE_VA.load(Ordering::Relaxed) as *const u8) } == 0 {
@@ -400,6 +444,9 @@ fn pace_body() {
     N_WAITS.fetch_add(1, Ordering::Relaxed);
     win::wait((due - now).div_ceil(1000) as u32);
     let after = now_us();
+    if let Some(s) = slot {
+        s.wait_us.fetch_add(after - now, Ordering::Relaxed);
+    }
     // Keep the average rate unless the wait ran a whole frame late.
     FRAME_START_US.store(
         if after >= due && after - due < frame {
@@ -418,7 +465,10 @@ extern "C" fn pump_detour() {
     core::arch::naked_asm!(
         "pushfd",
         "pushad",
+        // The pump pass's return address, above the 32 bytes of pushad and 4 of pushfd.
+        "push dword ptr [esp + 36]",
         "call {pace}",
+        "add esp, 4",
         "popad",
         "popfd",
         "jmp dword ptr [{t}]",
@@ -431,7 +481,7 @@ extern "C" fn pump_detour() {
 #[cfg(not(target_arch = "x86"))]
 extern "C" fn pump_detour() {
     // Keeps `pace` and what it calls compiled (and linted) on the host too.
-    let _ = pace as extern "C" fn();
+    let _ = pace as extern "C" fn(usize);
     unreachable!("the pump hook is only installed in the 32-bit game");
 }
 
@@ -454,6 +504,11 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     PUMP_ACTIVE_VA.store(ctx.va(PUMP_ACTIVE), Ordering::Relaxed);
     T0.get_or_init(Instant::now);
     let stats = ctx.int("stats_secs").unwrap_or(0).clamp(0, 3600) as u64;
+    CALLER_STATS.store(stats > 0, Ordering::Relaxed);
+    IMAGE_DELTA.store(
+        ctx.va(0x0040_0000).wrapping_sub(0x0040_0000),
+        Ordering::Relaxed,
+    );
     if fps > 0 || stats > 0 {
         // SAFETY: the naked stub preserves registers, flags and the stack; the trampoline is stored before the
         // game runs.
@@ -508,5 +563,25 @@ fn stats_loop(secs: u64) {
              PlaySegment {}, Stop {}",
             d[0], d[1], d[2], d[3], d[4], d[5], d[6]
         ));
+        let mut by_caller: Vec<(u32, u32, u64)> = CALLERS
+            .iter()
+            .filter_map(|s| {
+                let ret = s.ret.load(Ordering::Relaxed);
+                let n = s.passes.swap(0, Ordering::Relaxed);
+                let w = s.wait_us.swap(0, Ordering::Relaxed);
+                (ret != 0 && n > 0).then_some((ret, n, w))
+            })
+            .collect();
+        by_caller.sort_by_key(|c| std::cmp::Reverse(c.1));
+        let list: Vec<String> = by_caller
+            .iter()
+            .map(|(r, n, w)| format!("{r:#08x}:{n}/{}ms", w / 1000))
+            .collect();
+        if !list.is_empty() {
+            grim_runtime::log(&format!(
+                "{ID}: pump callers (return address: passes/paced wait): {}",
+                list.join(" ")
+            ));
+        }
     }
 }
