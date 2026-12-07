@@ -9,14 +9,16 @@
 //! What a mod gets ([`ModCtx`]):
 //! - addresses at the exe's preferred base (0x400000, as in the docs), moved to the real base by [`va`];
 //! - [`ModCtx::patch`]: a byte patch that states the bytes it replaces and refuses on a mismatch;
-//! - [`ModCtx::hook`]: a function hook (5-byte `jmp` to the detour, trampoline to call the original);
+//! - [`ModCtx::hook`]: a function hook (5-byte `jmp` to the detour, trampoline to call the original); hooks of
+//!   one function by several mods chain, the later mod first;
 //! - [`ModCtx::hook_import`]: an import table hook of the exe;
 //! - [`swap_vtable`]: a COM vtable slot hook, for objects the game creates later;
 //! - its settings, and [`log`] (`mods\loader.log`).
 //!
 //! If a mod's init fails or panics, everything it changed is put back and the mod stays off. Two mods can't
-//! change the same bytes.
+//! change the same bytes (chained function and import hooks aside).
 
+pub mod addr;
 pub mod build;
 pub mod config;
 pub mod guard;
@@ -127,6 +129,8 @@ struct Change {
     owner: &'static str,
     /// An import slot: another mod may hook the same import on top (see [`ModCtx::hook_import`]).
     import: bool,
+    /// A function hook's jump: another mod may hook the same function on top (see [`ModCtx::hook`]).
+    hook: bool,
 }
 
 static CHANGES: Mutex<Vec<Change>> = Mutex::new(Vec::new());
@@ -199,16 +203,25 @@ impl ModCtx {
 
     /// Writes `new` at `at` after claiming the range, and records the old bytes for undo.
     fn write(&mut self, at: usize, new: &[u8]) -> Result<(), String> {
-        self.write_change(at, new, false)
+        self.write_change(at, new, false, false)
     }
 
-    /// As [`Self::write`]; `import` marks an import slot, which a later mod's import hook may chain onto.
-    fn write_change(&mut self, at: usize, new: &[u8], import: bool) -> Result<(), String> {
+    /// As [`Self::write`]; `import` marks an import slot and `hook` a function hook's jump, which a later mod's
+    /// hook of the same kind may chain onto.
+    fn write_change(
+        &mut self,
+        at: usize,
+        new: &[u8],
+        import: bool,
+        hook: bool,
+    ) -> Result<(), String> {
         let mut ch = changes();
         if let Some(c) = ch.iter().find(|c| {
             c.addr < at + new.len()
                 && at < c.addr + c.old.len()
-                && !(import && c.import && c.addr == at && c.old.len() == new.len())
+                && !(c.addr == at
+                    && c.old.len() == new.len()
+                    && ((import && c.import) || (hook && c.hook)))
         }) {
             return Err(format!("{at:#x} is already changed by {}", c.owner));
         }
@@ -221,6 +234,7 @@ impl ModCtx {
             old,
             owner: self.id,
             import,
+            hook,
         });
         Ok(())
     }
@@ -242,6 +256,10 @@ impl ModCtx {
     /// `expect` states the bytes replaced (whole instructions covering at least 5 bytes). Returns the trampoline:
     /// calling it runs the original function.
     ///
+    /// If an earlier mod (in `MODS` order) already hooked the same function, the hooks chain as import hooks do:
+    /// `expect` is checked against the original bytes, the jump now goes to `detour`, and the returned trampoline
+    /// goes on to the earlier mod's detour, which calls the original in turn. So a mod listed later runs first.
+    ///
     /// # Safety
     /// `detour` must have the hooked function's exact calling convention and arguments (or be a naked stub that
     /// preserves them), and must not let a panic unwind out (see [`guard::call_or`]).
@@ -251,6 +269,14 @@ impl ModCtx {
         expect: &[u8],
         detour: usize,
     ) -> Result<usize, String> {
+        let live = self.image.va(addr);
+        let earlier = changes()
+            .iter()
+            .find(|c| c.hook && c.addr == live)
+            .map(|c| c.old.clone());
+        if let Some(old) = earlier {
+            return self.chain_hook(addr, live, &old, expect, detour);
+        }
         let at = self.verify(addr, expect)?;
         let tramp = mem::alloc_exec(64)?;
         let r = x86::relocate(
@@ -267,7 +293,54 @@ impl ModCtx {
         }
         // SAFETY: our own fresh executable memory, 64 bytes; a relocated prologue of <= 15+5 bytes fits.
         unsafe { mem::write(tramp, &r.code)? };
-        self.write(at, &x86::jmp_rel32(at as u32, detour as u32))?;
+        self.write_change(at, &x86::jmp_rel32(at as u32, detour as u32), false, true)?;
+        Ok(tramp)
+    }
+
+    /// [`Self::hook`] on a function another mod hooked already; `old` is what that hook's jump replaced.
+    fn chain_hook(
+        &mut self,
+        addr: u32,
+        at: usize,
+        old: &[u8],
+        expect: &[u8],
+        detour: usize,
+    ) -> Result<usize, String> {
+        let img = self.image;
+        let rva = addr.wrapping_sub(pe::PREFERRED_BASE);
+        if expect.len() < x86::JMP_LEN || rva as usize + expect.len() > img.bytes().len() {
+            return Err(format!(
+                "{addr:#x}: a hook states at least {} bytes",
+                x86::JMP_LEN
+            ));
+        }
+        // The original bytes: the earlier hook's saved ones, then the live rest of the stated range.
+        let mut orig = old.to_vec();
+        orig.extend_from_slice(
+            &img.bytes()[at - img.base + old.len()..at - img.base + expect.len()],
+        );
+        let want = pe::relocated(expect, rva, &img.relocs, img.delta())
+            .ok_or_else(|| format!("{addr:#x}: expected bytes cut through a relocated address"))?;
+        if orig != want {
+            return Err(format!(
+                "{addr:#x}: found {} where {} was expected",
+                build::hex(&orig),
+                build::hex(&want)
+            ));
+        }
+        // SAFETY: the jump the earlier hook wrote (checked as a hook change at this address).
+        let cur = unsafe { std::slice::from_raw_parts(at as *const u8, x86::JMP_LEN) };
+        if cur[0] != 0xE9 {
+            return Err(format!("{addr:#x}: the earlier hook's jump is gone"));
+        }
+        let rel = i32::from_le_bytes([cur[1], cur[2], cur[3], cur[4]]);
+        let prev = (at as u32)
+            .wrapping_add(x86::JMP_LEN as u32)
+            .wrapping_add(rel as u32);
+        let tramp = mem::alloc_exec(x86::JMP_LEN)?;
+        // SAFETY: our own fresh executable memory.
+        unsafe { mem::write(tramp, &x86::jmp_rel32(tramp as u32, prev))? };
+        self.write_change(at, &x86::jmp_rel32(at as u32, detour as u32), false, true)?;
         Ok(tramp)
     }
 
@@ -291,7 +364,7 @@ impl ModCtx {
         if !hooked && (img.base..img.base + img.bytes().len()).contains(&cur) {
             return Err(format!("{dll}!{func}: import not bound yet"));
         }
-        self.write_change(slot, &(detour as u32).to_le_bytes(), true)?;
+        self.write_change(slot, &(detour as u32).to_le_bytes(), true, false)?;
         Ok(cur)
     }
 

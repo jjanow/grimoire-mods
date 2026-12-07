@@ -80,6 +80,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_fast_blit::MOD,
     &grim_mod_skip_intro::MOD,
     &grim_mod_escape_back::MOD,
+    // After escape-back: both hook the key translation and the exploring pass; the later hook runs first, so
+    // key-map has changed the key before escape-back looks at it.
+    &grim_mod_key_map::MOD,
     &grim_mod_quick_text::MOD,
     &grim_mod_smooth_turn::MOD,
     &grim_mod_fast_combat::MOD,

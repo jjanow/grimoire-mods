@@ -4,7 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton).
 
 Status: **v1.2.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the nine mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+manager app and nine of the mods below, tested under Proton on Linux; key-map is new since v1.2.0, not yet
+released. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -38,6 +39,22 @@ running.
   anything (`close_popups`), and the equipment screen you get by clicking a character's hand slot, as its EXIT
   button does (`close_equipment`). On the exploring screen, Escape opens the game menu, as the dice icon does
   (`open_game_menu`).
+- **key-map** (on, after v1.2.0): pick your own keys for the exploring screen. Each action (moving, turning, sliding,
+  activate, help, rest, map, journal, game menu, quick save, quick mark, quick walk, configuration, the console,
+  and the inventory workshop, which had no key) has a setting listing its keys, separated by spaces, for example
+  `turn_left = "Left Q Numpad4"`. Only the keys listed do the action while exploring; a key of the game's own
+  layout that you leave out does nothing there, so W/A/S/D can be freed. Typing (console, save comments, names)
+  and every other screen keep the game's keys. Out of the box it keeps the game's whole layout and adds: Q and E
+  to slide left and right, M map, J journal, R rest, I inventory, and the keypad with NumLock on. Escape, Enter,
+  Tab and F10 can't be bound. A key belongs to one action, so when you move one, take it out of its old list too.
+  For Q/E to turn and A/D to slide, for example:
+
+  ```toml
+  turn_left = "Left Q Numpad4"
+  turn_right = "Right E Numpad6"
+  slide_left = "End Z Numpad1 A"
+  slide_right = "PageDown X Numpad3 D"
+  ```
 - **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the

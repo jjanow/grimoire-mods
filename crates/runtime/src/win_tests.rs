@@ -67,6 +67,53 @@ fn hook_patch_claim_undo() {
     assert_eq!(f(4), 5);
 }
 
+// push ebp; mov ebp, esp; mov eax, [ebp+8]; add eax, 3; pop ebp; ret
+#[unsafe(naked)]
+extern "C" fn plus_three(_a: u32) -> u32 {
+    core::arch::naked_asm!(".byte 0x55, 0x8B, 0xEC, 0x8B, 0x45, 0x08, 0x83, 0xC0, 0x03, 0x5D, 0xC3")
+}
+
+static CHAIN_A: AtomicUsize = AtomicUsize::new(0);
+static CHAIN_B: AtomicUsize = AtomicUsize::new(0);
+
+extern "C" fn chain_a(a: u32) -> u32 {
+    // SAFETY: mod A's trampoline (the original), same signature.
+    let orig: extern "C" fn(u32) -> u32 =
+        unsafe { std::mem::transmute(CHAIN_A.load(Ordering::SeqCst)) };
+    orig(a) * 10
+}
+
+extern "C" fn chain_b(a: u32) -> u32 {
+    // SAFETY: mod B's trampoline (mod A's detour), same signature.
+    let next: extern "C" fn(u32) -> u32 =
+        unsafe { std::mem::transmute(CHAIN_B.load(Ordering::SeqCst)) };
+    next(a + 100)
+}
+
+#[test]
+fn hooks_chain() {
+    let f: extern "C" fn(u32) -> u32 = std::hint::black_box(plus_three);
+    assert_eq!(f(4), 7);
+    let mut a = ctx("t-chain-a");
+    let addr = at(&a, plus_three as *const () as usize);
+    let t = unsafe { a.hook(addr, &PLUS_ONE_HEAD, chain_a as *const () as usize) }.unwrap();
+    CHAIN_A.store(t, Ordering::SeqCst);
+    assert_eq!(f(4), 70);
+    let mut b = ctx("t-chain-b");
+    // Wrong original bytes: refused.
+    assert!(unsafe { b.hook(addr, &[0x90; 6], chain_b as *const () as usize) }.is_err());
+    // A second mod on the same function runs first, then mod A, then the original.
+    let t = unsafe { b.hook(addr, &PLUS_ONE_HEAD, chain_b as *const () as usize) }.unwrap();
+    CHAIN_B.store(t, Ordering::SeqCst);
+    assert_eq!(f(4), 1070);
+    // Still no plain patch over the hook.
+    assert!(b.patch(addr + 1, &[0x8B], &[0x90]).is_err());
+    b.undo();
+    assert_eq!(f(4), 70);
+    a.undo();
+    assert_eq!(f(4), 7);
+}
+
 static SLEEPS: AtomicU32 = AtomicU32::new(0);
 static SLEEP_ORIG: AtomicUsize = AtomicUsize::new(0);
 

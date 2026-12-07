@@ -59,6 +59,8 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   types (`typebit ID`) and play mode (`mode`, 2 = combat).
 - `fight.sh LABEL` — walk (Up, Left) until a random encounter, give every character its first attack
   (`orders.sh`), then click BATTLE and time each round (`round.py`) until the fight ends. Needs sudo for `mem.py`.
+- `kt.sh KEY...` (sudo for `world.py`) — for each key: the party's position and facing, a held press, the
+  position after; the key-map check (s20, `docs/re/key-map.md`).
 - `world.py PID CMD` (sudo, read-only) — NPC records, a shop NPC's live stock, the cells of an area and the
   party's position, for finding a shop to warp to (`WARP x y` in the console; `docs/re/items.md`, s18).
 - `shop.py PID CMD` (sudo, writes) — party gold (`gold [N]`), known item types (`known`, `learn ID...`) and NPC

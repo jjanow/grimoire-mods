@@ -1492,6 +1492,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-key-map"
+version = "1.2.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-music-fix"
 version = "1.2.0"
 dependencies = [
@@ -1538,6 +1546,7 @@ dependencies = [
  "grim-mod-fast-combat",
  "grim-mod-fit-screen",
  "grim-mod-game-fixes",
+ "grim-mod-key-map",
  "grim-mod-music-fix",
  "grim-mod-quick-text",
  "grim-mod-selftest",

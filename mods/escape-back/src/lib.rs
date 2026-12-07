@@ -16,7 +16,7 @@
 //! the pass (the pass's own pump, no window in between).
 
 // The hooks are built for the 32-bit game only; host builds (tests) leave their constants unused.
-#![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
+#![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
@@ -38,24 +38,10 @@ pub static MOD: ModDef = ModDef {
 
 // ---- addresses (build 4388404, preferred base 0x400000) ----
 
-/// Key translation, once per pump pass (finput.cpp): sets the key byte and the press kind.
-const KEY_TRANSLATE: u32 = 0x004B_8730;
-/// `push ebp; mov ebp, esp; sub esp, 0x10`
-const KEY_TRANSLATE_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x10];
-/// The translated key of this pump pass (0 = none, 1 = Escape, 0x0D = Enter, ...).
-const KEY_BYTE: u32 = 0x006C_3438;
-/// 1 = fresh press, 2 = auto-repeat (bit 30 of the message's lParam).
-const KEY_KIND: u32 = 0x006C_3434;
-
-/// One pass of the exploring screen (thiscall, game object): pump, panels, F-keys, the six icons at the bottom.
-const EXPLORE_PASS: u32 = 0x005A_3900;
-/// `push ebp; mov ebp, esp; sub esp, 0x30`
-const EXPLORE_PASS_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x30];
-/// Game object byte: 1 while the exploring screen takes input (the icons are polled only then).
-const EXPLORE_READY: usize = 0x2E2;
-/// Runs bottom icon N (thiscall, game object, N; `ret 4`). 0 rest, 1 map, 2 quest notes, 3 game menu, 4 workshop.
-const ICON_ACTION: u32 = 0x0059_8BE0;
-const ICON_GAME_MENU: u32 = 3;
+use grim_runtime::addr::{
+    EXPLORE_PASS, EXPLORE_PASS_PROLOGUE, EXPLORE_READY, ICON_ACTION, ICON_GAME_MENU, KEY_BYTE,
+    KEY_KIND, KEY_TRANSLATE, KEY_TRANSLATE_PROLOGUE,
+};
 
 /// The equipment screen's per-pass update (thiscall, the screen object): returns 1..10 for a slot clicked, -2 for
 /// its second button `[?]`, -1 for EXIT, 0 for nothing. Both loops that run the screen (0x5915A0 from a hand slot,
