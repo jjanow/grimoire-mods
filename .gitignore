@@ -6,6 +6,8 @@
 /scratch/
 /data/
 /ghidra/
+# The user's design mock-ups (built from game screenshots: game art, so never committed)
+/images/
 *.RSF
 *.rsf
 *.exe

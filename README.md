@@ -135,8 +135,9 @@ Every game bug these mods fix, with the setting and the release: [docs/bugs-fixe
 
 Planned: a longer Time Stop as an option, more ways to pick a character's
 action (mouse wheel, hotkeys, a list that only sets it), an in-game notebook, changing difficulty mid-game, an easier-to-find Critical Item Lock,
-descriptions of stats, icons and items on screen, custom portraits, and an inventory screen in place of the row of
-item slots you have to keep scrolling.
+descriptions of stats, icons and items on screen, custom portraits, a quicker way to give combat orders (one
+place for the whole party, presets such as "same as last round"), and one inventory screen with a character's
+equipment and the party's items side by side, in place of the row of item slots you have to keep scrolling.
 
 ## Installing, and the manager app
 
