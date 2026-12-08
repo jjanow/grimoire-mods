@@ -138,6 +138,10 @@ class Fetcher:
                 return text
             if status in (404, 410):
                 break
+            if status == 200 and (host == "web.archive.org" or not CHALLENGE.search(text)):
+                # The host answered; the page itself is unusable (e.g. a Wayback capture of a
+                # challenge page). Retrying won't change it and it says nothing about the host.
+                break
             if status in (429, 403) or CHALLENGE.search(text):
                 self.stop_host(host, f"throttled or challenged (HTTP {status})")
                 break
@@ -541,7 +545,8 @@ def run_codex(f, state, since):
     for (tid, page), cap in best.items():
         threads.setdefault(tid, []).append((page, cap))
     log(f"Codex (Wayback): {len(threads)} threads, {len(best)} archived pages since {since}")
-    for tid in sorted(threads, key=int):
+    # Smallest threads first: the main thread runs to thousands of pages and would hold up the rest.
+    for tid in sorted(threads, key=lambda t: (len(threads[t]), int(t))):
         pages = sorted(threads[tid])
         cache = {}
 

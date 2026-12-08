@@ -22,6 +22,8 @@ not listed here; see the release notes for those.
 | Moving the effects slider doesn't change sounds already playing (B10) | `game-fixes`, `effects_volume` | 1.6.0 |
 | A thrown dart, lead ball or Krakkler whose spell goes off on a hit also "uses" the stack: at 0 charges one more leaves the stack (a Quick Start lead ball costs two per hit) | `game-fixes`, `thrown_ammo` | 1.7.0 |
 | The last power cell on the item bar shows its leftover charges ("99") as a count | `game-fixes`, `ammo_stacks` | 1.7.0 |
+| Suffocate never kills: its spell script has a broken line, so the spell stops before the kill and says "NO EFFECT!" (rig: the fixed script now reaches the target's Air save; a kill not yet seen) | `game-fixes`, `spell_scripts` | 1.8.0 |
+| Detect Invisible and Drain Cloud do nothing, Glory Trumpet doesn't cure fear, Power Nimbus doesn't restore magic, Cosmic Gate and Holy Word kill without their "BANISHED!" message: each spell's script stops at a misspelt or unknown word (rig: Drain Cloud runs to its end with the fix, drain message chosen; off it stops silently) | `game-fixes`, `spell_scripts` | 1.8.0 |
 
 ## Wine / Proton problems
 

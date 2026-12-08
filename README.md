@@ -3,7 +3,7 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.7.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v1.8.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -86,6 +86,10 @@ running.
     Muon Beamgun and Phased Plasma Rifle are covered too (since v1.7.0).
   - A thrown dart, lead ball or Krakkler whose spell went off on a hit could cost two from the stack instead of
     one (every hit of a Quick Start lead ball did). Now a throw costs one (`thrown_ammo`, since v1.7.0).
+  - Several spells stopped half-way, at a misspelt or broken line in their effect script: Suffocate never
+    killed (it always said NO EFFECT!), Detect Invisible and Drain Cloud did nothing, Glory Trumpet didn't cure
+    fear, Power Nimbus didn't restore magic, Cosmic Gate and Holy Word didn't show "BANISHED!". Now those lines run
+    corrected; every other spell runs as before (`spell_scripts`, since v1.8.0).
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,

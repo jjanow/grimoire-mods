@@ -44,11 +44,15 @@
 //! **Mouse lag with fast mice** (B4): see `mouse.rs`.
 //!
 //! **Music slider sets a garbled MIDI device volume; effects slider skips playing sounds** (B10): see `sound.rs`.
+//!
+//! **Spells that stop half-way** (Suffocate never kills, Detect Invisible and Drain Cloud do nothing, …): see
+//! `spells.rs`.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
 mod mouse;
 mod sound;
+mod spells;
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -57,7 +61,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus) work.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -87,7 +91,11 @@ pub static MOD: ModDef = ModDef {
                music_volume = true\n\
                # Moving the effects slider changed only sounds started afterwards. true = sounds already playing\n\
                # change too.\n\
-               effects_volume = true",
+               effects_volume = true\n\
+               # Some spells stopped at a broken line in their script: Suffocate never killed, Detect Invisible\n\
+               # and Drain Cloud did nothing, Glory Trumpet didn't cure fear, Power Nimbus didn't restore magic.\n\
+               # true = those lines run corrected.\n\
+               spell_scripts = true",
     init,
 };
 
@@ -607,6 +615,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("effects_volume") {
         sound::fix_effects_volume(ctx)?;
     }
+    if ctx.bool("spell_scripts") {
+        spells::hook(ctx)?;
+    }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -631,6 +642,7 @@ mod tests {
             "mouse_moves",
             "music_volume",
             "effects_volume",
+            "spell_scripts",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
