@@ -3,7 +3,7 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.6.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v1.7.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -83,9 +83,9 @@ running.
   - When one arrow, dart or stone was left, the item bar showed a leftover charges number (often 12 to 36) as its
     count, so it looked as if a whole quiver went with one shot. A single piece of ammunition now shows no
     number; firing was already right and is unchanged (`ammo_stacks`, since v1.5.0). Power cells for the
-    Muon Beamgun and Phased Plasma Rifle are covered too (next release).
+    Muon Beamgun and Phased Plasma Rifle are covered too (since v1.7.0).
   - A thrown dart, lead ball or Krakkler whose spell went off on a hit could cost two from the stack instead of
-    one (every hit of a Quick Start lead ball did). Now a throw costs one (`thrown_ammo`, next release).
+    one (every hit of a Quick Start lead ball did). Now a throw costs one (`thrown_ammo`, since v1.7.0).
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,

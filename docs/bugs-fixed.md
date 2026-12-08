@@ -20,8 +20,8 @@ not listed here; see the release notes for those.
 | The cursor trails behind fast (1000 Hz) mice (B4): the game handles one queued mouse move per frame, so moves pile up whenever a frame is slower than the mouse (the cause found in the code; the lag itself not reproduced, no Windows test) | `game-fixes`, `mouse_moves` | 1.6.0 |
 | The music slider also gives Windows' MIDI device a garbled volume (about 20 % at 100; on Windows it may act on the game's own volume, not confirmed) (B10) | `game-fixes`, `music_volume` | 1.6.0 |
 | Moving the effects slider doesn't change sounds already playing (B10) | `game-fixes`, `effects_volume` | 1.6.0 |
-| A thrown dart, lead ball or Krakkler whose spell goes off on a hit also "uses" the stack: at 0 charges one more leaves the stack (a Quick Start lead ball costs two per hit) | `game-fixes`, `thrown_ammo` | unreleased |
-| The last power cell on the item bar shows its leftover charges ("99") as a count | `game-fixes`, `ammo_stacks` | unreleased |
+| A thrown dart, lead ball or Krakkler whose spell goes off on a hit also "uses" the stack: at 0 charges one more leaves the stack (a Quick Start lead ball costs two per hit) | `game-fixes`, `thrown_ammo` | 1.7.0 |
+| The last power cell on the item bar shows its leftover charges ("99") as a count | `game-fixes`, `ammo_stacks` | 1.7.0 |
 
 ## Wine / Proton problems
 
@@ -30,4 +30,4 @@ not listed here; see the release notes for those.
 | Slow, laggy mouse: Wine's DirectMusic reports the music as stopped, so the game restarts it and sleeps 200 ms every frame (B4, B7) | `music-fix` | 1.0.0 |
 | 40 frames a second while walking: every frame copied the whole screen through Wine's slow scaler | `fast-blit` | 1.0.0 |
 | Turns and side-steps jump instead of animating (the game relied on Windows' 15.6 ms timer tick) | `smooth-turn` | 1.0.0 |
-| No music at all under Proton (B7): Wine ignores the game's request to load the music's instruments (`GUID_Download`) and leaves the drum kit out of MIDI files, and a Proton prefix has no General MIDI instrument set | `music-fix` (instruments loaded), the manager (`gm.dls` into the prefix) | unreleased |
+| No music at all under Proton (B7): Wine ignores the game's request to load the music's instruments (`GUID_Download`) and leaves the drum kit out of MIDI files, and a Proton prefix has no General MIDI instrument set | `music-fix` (instruments loaded), the manager (`gm.dls` into the prefix) | 1.7.0 |
