@@ -19,6 +19,13 @@
 //!   download unloads before it loads, so repeating it per play is safe. Wine's MIDI-file band also leaves out the
 //!   drum kit (channel 10 has no program change), so once, the GM collection's drum kit is downloaded too.
 //!   Native DirectMusic is left alone.
+//! - under Wine only: ends the old track's notes when the game stops it (2.19, a "mash of several songs"). Wine's
+//!   `Stop` throws away the queued note-offs of notes already sounding, so at every track change (area, fight,
+//!   menu) a few notes of the old track played on for good (on the rig, the menu track's synth strings for the
+//!   rest of the run). After the game's `Stop`, the mod sends sustain off and All Notes Off on PChannels 0..15,
+//!   timed just after the last event Wine may already have handed to the synthesizer (latency time plus the
+//!   bumper), and the game's next `PlaySegment` starts a little after that, so the new track's first notes are
+//!   not cut.
 //!
 //! If `CoCreateInstance` fails for the performance (DirectMusic disabled), nothing is wrapped; the pace still runs.
 
@@ -122,11 +129,52 @@ struct ObjDesc {
 }
 const _: () = assert!(std::mem::size_of::<ObjDesc>() == 848);
 
+/// `DMUS_MIDI_PMSG` (dmusici.h, default packing): `DMUS_PMSG_PART` with `rtTime` 8-aligned, then the MIDI bytes.
+#[repr(C)]
+struct MidiPMsg {
+    size: u32,
+    rt_time: i64,
+    mt_time: i32,
+    flags: u32,
+    pchannel: u32,
+    virtual_track: u32,
+    tool: usize,
+    graph: usize,
+    kind: u32,
+    voice: u32,
+    group: u32,
+    unk_user: usize,
+    status: u8,
+    byte1: u8,
+    byte2: u8,
+    pad: u8,
+}
+const _: () = assert!(std::mem::size_of::<MidiPMsg>() == 64 || std::mem::size_of::<usize>() != 4);
+const DMUS_PMSGF_REFTIME: u32 = 1;
+const DMUS_PMSGF_TOOL_IMMEDIATE: u32 = 4;
+const DMUS_PMSGT_MIDI: u32 = 0;
+const MIDI_CONTROL_CHANGE: u8 = 0xB0;
+const MIDI_CC_SUSTAIN: u8 = 0x40;
+const MIDI_CC_ALL_NOTES_OFF: u8 = 0x7B;
+/// `DMUS_SEGF_REFTIME`: the start time is reference time.
+const DMUS_SEGF_REFTIME: u32 = 0x40;
+/// Reference time is in 100 ns units.
+const RT_PER_MS: i64 = 10_000;
+/// Margin after Wine's hand-over horizon for the All Notes Off, and again for the new track's start [?] (chosen,
+/// not measured: synth events are ordered by position, so anything after the horizon is enough).
+const NOTES_OFF_MARGIN_MS: i64 = 20;
+
 const S_OK: i32 = 0;
 const S_FALSE: i32 = 1;
 
 /// `IDirectMusicPerformance` vtable slots (same in `IDirectMusicPerformance2/8`).
 const PERF_PLAY_SEGMENT: usize = 4;
+const PERF_GET_BUMPER_LENGTH: usize = 10;
+const PERF_SEND_PMSG: usize = 11;
+const PERF_REFERENCE_TO_MUSIC_TIME: usize = 13;
+const PERF_ALLOC_PMSG: usize = 16;
+const PERF_FREE_PMSG: usize = 17;
+const PERF_GET_LATENCY_TIME: usize = 35;
 const PERF_STOP: usize = 5;
 const PERF_MUSIC_TO_REFERENCE_TIME: usize = 12;
 const PERF_IS_PLAYING: usize = 14;
@@ -165,6 +213,12 @@ type DownloadInstrumentFn = extern "system" fn(
     *mut u32,
     *mut u32,
 ) -> i32;
+type GetBumperFn = extern "system" fn(*mut c_void, *mut u32) -> i32;
+type SendPMsgFn = extern "system" fn(*mut c_void, *mut MidiPMsg) -> i32;
+type RefToMusicFn = extern "system" fn(*mut c_void, i64, *mut i32) -> i32;
+type AllocPMsgFn = extern "system" fn(*mut c_void, u32, *mut *mut MidiPMsg) -> i32;
+type FreePMsgFn = extern "system" fn(*mut c_void, *mut MidiPMsg) -> i32;
+type GetLatencyFn = extern "system" fn(*mut c_void, *mut i64) -> i32;
 type SetParamFn = extern "system" fn(*mut c_void, *const Guid, u32, u32, i32, *mut c_void) -> i32;
 
 static CO_CREATE_ORIG: AtomicUsize = AtomicUsize::new(0);
@@ -179,6 +233,11 @@ static N_DOWNLOADS: AtomicU32 = AtomicU32::new(0);
 static DOWNLOAD_LOGGED: AtomicBool = AtomicBool::new(false);
 /// The drum kit download was tried (once per run).
 static DRUMS_TRIED: AtomicBool = AtomicBool::new(false);
+
+/// Reference time of the last All Notes Off sent after a `Stop` (0 = none); the next `PlaySegment` starts after it.
+static NOTES_OFF_AT: AtomicU64 = AtomicU64::new(0);
+static NOTES_OFF_LOGGED: AtomicBool = AtomicBool::new(false);
+static START_LOGGED: AtomicBool = AtomicBool::new(false);
 
 /// The real `IsPlaying` has answered `S_OK` once: pass everything through from then on.
 static TRUST_REAL: AtomicBool = AtomicBool::new(false);
@@ -414,6 +473,40 @@ extern "system" fn play_detour(
     }
     // SAFETY: the original method, stored before the slot was swapped.
     let orig: PlaySegmentFn = unsafe { std::mem::transmute(PLAY_ORIG.load(Ordering::Relaxed)) };
+    let mut start = start;
+    let off_at = NOTES_OFF_AT.swap(0, Ordering::Relaxed) as i64;
+    if WINE.load(Ordering::Relaxed) && start == 0 && flags & DMUS_SEGF_REFTIME == 0 && off_at > 0 {
+        // Start the new track after the All Notes Off, so that it doesn't cut the new track's first notes. Wine
+        // reads a non-zero start as music time whatever the flags.
+        start = guard::call_or(
+            ID,
+            || {
+                // SAFETY: slots 35 and 13 are IDirectMusicPerformance::GetLatencyTime and ReferenceToMusicTime.
+                let (mut now, mut mt) = (0i64, 0i32);
+                let target = off_at + NOTES_OFF_MARGIN_MS * RT_PER_MS;
+                let hr = unsafe {
+                    let get_latency: GetLatencyFn =
+                        std::mem::transmute(method(perf, PERF_GET_LATENCY_TIME));
+                    let to_mt: RefToMusicFn =
+                        std::mem::transmute(method(perf, PERF_REFERENCE_TO_MUSIC_TIME));
+                    // Only a Stop just before this play counts: a target already passed would start the track in
+                    // the past.
+                    if get_latency(perf, &mut now) < 0 || now >= target {
+                        return 0;
+                    }
+                    to_mt(perf, target, &mut mt)
+                };
+                let start = if hr >= 0 && mt > 0 { mt as i64 } else { 0 };
+                if !START_LOGGED.swap(true, Ordering::Relaxed) {
+                    grim_runtime::log(&format!(
+                        "{ID}: Wine: next track starts after the All Notes Off (music time {start}, hr {hr:#x})"
+                    ));
+                }
+                start
+            },
+            || 0,
+        );
+    }
     let hr = orig(perf, seg, flags, start, state);
     guard::call_or(
         ID,
@@ -458,7 +551,84 @@ extern "system" fn stop_detour(
     );
     // SAFETY: the original method, stored before the slot was swapped.
     let orig: StopFn = unsafe { std::mem::transmute(STOP_ORIG.load(Ordering::Relaxed)) };
-    orig(perf, seg, state, mt, flags)
+    let hr = orig(perf, seg, state, mt, flags);
+    if WINE.load(Ordering::Relaxed) && hr >= 0 {
+        guard::call_or(
+            ID,
+            || {
+                // SAFETY: the game's live performance.
+                let r = unsafe { notes_off(perf) };
+                match r {
+                    Ok(at) => {
+                        NOTES_OFF_AT.store(at as u64, Ordering::Relaxed);
+                        if !NOTES_OFF_LOGGED.swap(true, Ordering::Relaxed) {
+                            grim_runtime::log(&format!(
+                                "{ID}: Wine: the stopped track's notes ended (All Notes Off on PChannels 0..15)"
+                            ));
+                        }
+                    }
+                    Err(e) => {
+                        NOTES_OFF_AT.store(0, Ordering::Relaxed);
+                        if !NOTES_OFF_LOGGED.swap(true, Ordering::Relaxed) {
+                            grim_runtime::log(&format!("{ID}: Wine: All Notes Off not sent: {e}"));
+                        }
+                    }
+                }
+            },
+            || (),
+        );
+    }
+    hr
+}
+
+/// Sends sustain off and All Notes Off on PChannels 0..15, positioned just after the last event Wine may already
+/// have handed to the synthesizer. Returns that reference time.
+///
+/// # Safety
+/// `perf` is a live `IDirectMusicPerformance` (Wine's).
+unsafe fn notes_off(perf: *mut c_void) -> Result<i64, String> {
+    // SAFETY: slots of IDirectMusicPerformance per dmusici.h; the messages come from the performance's AllocPMsg
+    // and are either sent (the performance owns them) or freed.
+    unsafe {
+        let get_latency: GetLatencyFn = std::mem::transmute(method(perf, PERF_GET_LATENCY_TIME));
+        let get_bumper: GetBumperFn = std::mem::transmute(method(perf, PERF_GET_BUMPER_LENGTH));
+        let alloc: AllocPMsgFn = std::mem::transmute(method(perf, PERF_ALLOC_PMSG));
+        let free: FreePMsgFn = std::mem::transmute(method(perf, PERF_FREE_PMSG));
+        let send: SendPMsgFn = std::mem::transmute(method(perf, PERF_SEND_PMSG));
+        let mut latency = 0i64;
+        let hr = get_latency(perf, &mut latency);
+        if hr < 0 {
+            return Err(format!("GetLatencyTime hr {hr:#010x}"));
+        }
+        let mut bumper = 0u32;
+        if get_bumper(perf, &mut bumper) < 0 {
+            bumper = 50; // Wine's default
+        }
+        let at = latency + (bumper as i64 + NOTES_OFF_MARGIN_MS) * RT_PER_MS;
+        for pchannel in 0..16u32 {
+            for (cc, value) in [(MIDI_CC_SUSTAIN, 0u8), (MIDI_CC_ALL_NOTES_OFF, 0u8)] {
+                let mut msg = std::ptr::null_mut();
+                let hr = alloc(perf, std::mem::size_of::<MidiPMsg>() as u32, &mut msg);
+                if hr < 0 || msg.is_null() {
+                    return Err(format!("AllocPMsg hr {hr:#010x}"));
+                }
+                let m = &mut *msg;
+                m.rt_time = at;
+                m.flags = DMUS_PMSGF_REFTIME | DMUS_PMSGF_TOOL_IMMEDIATE;
+                m.pchannel = pchannel;
+                m.kind = DMUS_PMSGT_MIDI;
+                m.status = MIDI_CONTROL_CHANGE;
+                m.byte1 = cc;
+                m.byte2 = value;
+                let hr = send(perf, msg);
+                if hr < 0 {
+                    free(perf, msg);
+                    return Err(format!("SendPMsg hr {hr:#010x} (PChannel {pchannel})"));
+                }
+            }
+        }
+        Ok(at)
+    }
 }
 
 extern "system" fn is_playing_detour(

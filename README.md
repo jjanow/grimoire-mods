@@ -21,7 +21,9 @@ running.
   even quit (details below). It also caps the main loop at 60 passes a second (`frame_pace_fps`), so the game no
   longer keeps a CPU core at 100 %. Under Proton it also makes the music play at all: Wine skipped loading the
   music's instruments (and its drum kit). The instruments themselves (Microsoft's `gm.dls`) are put into the game's
-  Proton prefix by the manager (see "Music under Proton" below).
+  Proton prefix by the manager (see "Music under Proton" below). And under Proton it ends the old song's notes
+  when the music changes: Wine left a few of them sounding for good, so after some area changes and fights the
+  music sounded like several songs at once.
 - **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
   to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
   exploring).

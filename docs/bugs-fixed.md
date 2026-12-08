@@ -38,3 +38,4 @@ not listed here; see the release notes for those.
 | 40 frames a second while walking: every frame copied the whole screen through Wine's slow scaler | `fast-blit` | 1.0.0 |
 | Turns and side-steps jump instead of animating (the game relied on Windows' 15.6 ms timer tick) | `smooth-turn` | 1.0.0 |
 | No music at all under Proton (B7): Wine ignores the game's request to load the music's instruments (`GUID_Download`) and leaves the drum kit out of MIDI files, and a Proton prefix has no General MIDI instrument set | `music-fix` (instruments loaded), the manager (`gm.dls` into the prefix) | 1.7.0 |
+| Music sounds like several songs at once under Proton: at every track change (area, fight, menu) Wine's DirectMusic dropped the old track's pending note-offs, so some of its notes (sustained strings) played on for the rest of the session | `music-fix` | next release |
