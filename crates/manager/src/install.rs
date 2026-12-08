@@ -26,7 +26,8 @@ pub const MANIFEST: &str = "mods/install.toml";
 /// Where a `version.dll` that wasn't ours is kept while we're installed.
 pub const BACKUP_DLL: &str = "mods/backup/version.dll";
 /// Files the loader writes that are safe to remove on uninstall.
-pub const RUNTIME_FILES: &[&str] = &["mods/loader.log"];
+/// The current log first (status and report read it), then the earlier runs' logs (the loader keeps two).
+pub const RUNTIME_FILES: &[&str] = &["mods/loader.log", "mods/loader.1.log", "mods/loader.2.log"];
 
 /// `mods/install.toml`.
 ///

@@ -11,7 +11,8 @@ list).
 
 A small proxy DLL (`version.dll`) dropped next to `Grimoire.exe`. It checks that the game build matches before it
 patches anything, changes no game file on disk, and keeps its settings in `mods/grimoire-mods.toml` (one section
-per mod) and a log in `mods/loader.log`. A mod that fails to start is switched off and undone; the game keeps
+per mod) and a log in `mods/loader.log` (the two runs before are kept as `loader.1.log` and `loader.2.log`, older
+ones deleted, at most 1 MB a run; from the next release). A mod that fails to start is switched off and undone; the game keeps
 running.
 
 ## The mods

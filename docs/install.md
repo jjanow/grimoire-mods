@@ -79,7 +79,9 @@ The manager does this merge for you.
 After the first start of the game there is a `mods` folder in the game folder with two files:
 
 - `mods/grimoire-mods.toml`: your settings.
-- `mods/loader.log`: what the loader did. It lists each mod as on or off, or says why it didn't load one.
+- `mods/loader.log`: what the loader did. It lists each mod as on or off, or says why it didn't load one. The two
+  runs before are kept as `loader.1.log` and `loader.2.log`; older logs are deleted, and one run writes at most
+  1 MB (from the next release after v1.9.0).
 
 No `mods` folder after starting the game means the loader didn't run: check that `version.dll` is in the same
 folder as `Grimoire.exe`, and on Linux that the launch option is set.

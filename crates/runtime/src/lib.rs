@@ -93,31 +93,65 @@ pub fn va(addr: u32) -> usize {
 
 static T0: OnceLock<Instant> = OnceLock::new();
 static LOG_PATH: OnceLock<Option<PathBuf>> = OnceLock::new();
-static LOG_LOCK: Mutex<()> = Mutex::new(());
+/// Bytes written to this run's log (guarded by the lock).
+static LOG_LOCK: Mutex<u64> = Mutex::new(0);
+
+/// The log of this run; the runs before it are kept as `loader.1.log` (the last) and `loader.2.log`, older
+/// ones are deleted, so the logs never take more than `LOG_FILES` × `LOG_MAX_BYTES`.
+pub const LOG_NAMES: [&str; LOG_FILES] = ["loader.log", "loader.1.log", "loader.2.log"];
+const LOG_FILES: usize = 3;
+/// The most one run writes; after that one line says so and the rest is dropped.
+pub const LOG_MAX_BYTES: u64 = 1 << 20;
 
 /// `mods` next to the exe.
 pub fn mods_dir() -> Option<PathBuf> {
     Some(std::env::current_exe().ok()?.parent()?.join("mods"))
 }
 
-/// Appends a line to `mods\loader.log`, stamped with seconds since the loader started. Best effort.
+/// Moves the earlier runs' logs one place down (`loader.log` → `loader.1.log` → `loader.2.log`), dropping the
+/// oldest. Best effort: a file that can't be moved is left, and the new run appends to what is there.
+fn rotate_logs(dir: &std::path::Path) {
+    let _ = std::fs::remove_file(dir.join(LOG_NAMES[LOG_FILES - 1]));
+    for i in (0..LOG_FILES - 1).rev() {
+        let _ = std::fs::rename(dir.join(LOG_NAMES[i]), dir.join(LOG_NAMES[i + 1]));
+    }
+}
+
+/// Appends a line to `mods\loader.log`, stamped with seconds since the loader started. Best effort. The first
+/// line of a run rotates the earlier logs ([`LOG_NAMES`]); a run writes at most [`LOG_MAX_BYTES`].
 pub fn log(line: &str) {
     let t = T0.get_or_init(Instant::now).elapsed().as_secs_f64();
     let Some(path) = LOG_PATH.get_or_init(|| {
         let d = mods_dir()?;
         std::fs::create_dir_all(&d).ok()?;
-        Some(d.join("loader.log"))
+        rotate_logs(&d);
+        Some(d.join(LOG_NAMES[0]))
     }) else {
         return;
     };
-    let _g = LOG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut written = LOG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if *written >= LOG_MAX_BYTES {
+        return;
+    }
+    let mut text = format!("[{t:8.3}] {line}\n");
+    let full = *written + text.len() as u64 >= LOG_MAX_BYTES;
+    if full {
+        text = format!(
+            "[{t:8.3}] log limit of {LOG_MAX_BYTES} bytes reached; later lines of this run are dropped\n"
+        );
+    }
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(path)
     {
-        let _ = writeln!(f, "[{t:8.3}] {line}");
+        let _ = f.write_all(text.as_bytes());
     }
+    *written = if full {
+        LOG_MAX_BYTES
+    } else {
+        *written + text.len() as u64
+    };
 }
 
 // ---- changes made by mods ----
@@ -528,3 +562,34 @@ fn run(mods: &'static [&'static ModDef]) {
 
 #[cfg(all(test, windows))]
 mod win_tests;
+
+#[cfg(test)]
+mod log_tests {
+    use super::*;
+
+    #[test]
+    fn rotation_keeps_three_runs() {
+        let d = std::env::temp_dir().join(format!("grim-log-rotate-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        for (i, n) in LOG_NAMES.iter().enumerate() {
+            std::fs::write(d.join(n), format!("run {i}")).unwrap();
+        }
+        rotate_logs(&d);
+        assert!(!d.join(LOG_NAMES[0]).exists());
+        assert_eq!(
+            std::fs::read_to_string(d.join(LOG_NAMES[1])).unwrap(),
+            "run 0"
+        );
+        assert_eq!(
+            std::fs::read_to_string(d.join(LOG_NAMES[2])).unwrap(),
+            "run 1"
+        );
+        // A first run with no earlier logs: nothing to move, nothing fails.
+        for n in LOG_NAMES {
+            let _ = std::fs::remove_file(d.join(n));
+        }
+        rotate_logs(&d);
+        assert!(std::fs::read_dir(&d).unwrap().next().is_none());
+        std::fs::remove_dir(&d).unwrap();
+    }
+}
