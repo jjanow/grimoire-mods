@@ -21,7 +21,7 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
-use grim_runtime::{ModCtx, ModDef, guard};
+use grim_runtime::{ModCtx, ModDef};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 
 const ID: &str = "split-stack";
@@ -222,7 +222,7 @@ mod detours {
     }
 
     pub unsafe extern "thiscall" fn bar_detour(holder: *mut u8, slot: u32, flag: u32) {
-        if guard::call_or(ID, || bar_split(holder, slot), || false) {
+        if grim_runtime::guard::call_or(ID, || bar_split(holder, slot), || false) {
             return;
         }
         // SAFETY: the trampoline runs the game's handler with the same arguments.
@@ -235,7 +235,7 @@ mod detours {
     /// Workshop left click on `cell` (an item in it; `held` the id that was on the pointer): split if nothing was
     /// held and the modifier is down. Nonzero if done.
     extern "C" fn ws_split(ws: *mut u8, cell: u32, held: u32) -> u32 {
-        guard::call_or(
+        grim_runtime::guard::call_or(
             ID,
             || {
                 if ws.is_null() || held != 0 || cell >= PARTY_SLOTS || !modifier_down() {
