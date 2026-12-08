@@ -195,7 +195,7 @@ pub fn expected_sha(rel: &Release, asset: &Asset) -> Result<String, String> {
 }
 
 /// Downloads a whole (small) file into memory.
-fn download(url: &str) -> Result<Vec<u8>, String> {
+pub fn download(url: &str) -> Result<Vec<u8>, String> {
     let resp = agent(Duration::from_secs(600))
         .get(url)
         .call()

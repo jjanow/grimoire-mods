@@ -50,6 +50,10 @@ pub struct InstallManifest {
     /// Path relative to the game folder (always `/`) → SHA-256 hex.
     #[serde(default)]
     pub files: BTreeMap<String, String>,
+    /// Files written into the game's Wine prefix (absolute paths) → SHA-256 hex: the music instruments
+    /// (`gm.dls`, see `music.rs`). Removed on uninstall if unchanged.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub prefix_files: BTreeMap<String, String>,
 }
 
 impl InstallManifest {
@@ -262,6 +266,17 @@ pub fn uninstall(game_dir: &Path, opts: &UninstallOpts) -> Result<UninstallOutco
                 remove_file(game_dir, rel, &mut out)?;
             } else {
                 out.kept_modified.push(rel.clone());
+            }
+        }
+        for (abs, want) in &m.prefix_files {
+            let p = Path::new(abs);
+            let ours = p.is_absolute()
+                && !abs.contains("..")
+                && abs.ends_with("gm.dls")
+                && sha256_file(p).is_ok_and(|h| &h == want);
+            if ours {
+                std::fs::remove_file(p).map_err(|e| tr!("err_remove", p.display(), e))?;
+                out.removed.push(abs.clone());
             }
         }
     } else {
@@ -528,6 +543,38 @@ pub mod tests {
     }
 
     #[test]
+    fn uninstall_removes_unchanged_prefix_files_only() {
+        let game = fake_game();
+        let g = game.path();
+        install(g, &opts(&fake_dll(1), false)).unwrap();
+        let pfx = tempfile::tempdir().unwrap();
+        let ours = pfx.path().join("a/gm.dls");
+        let changed = pfx.path().join("b/gm.dls");
+        for p in [&ours, &changed] {
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, b"dls").unwrap();
+        }
+        let mut m = InstallManifest::read(g).unwrap().unwrap();
+        for p in [&ours, &changed] {
+            m.prefix_files
+                .insert(p.display().to_string(), sha256_hex(b"dls"));
+        }
+        m.write(g).unwrap();
+        std::fs::write(&changed, b"someone else's").unwrap();
+        let out = uninstall(
+            g,
+            &UninstallOpts {
+                force: false,
+                purge: false,
+            },
+        )
+        .unwrap();
+        assert!(!ours.exists());
+        assert!(changed.exists());
+        assert!(out.removed.contains(&ours.display().to_string()));
+    }
+
+    #[test]
     fn manifest_round_trips_and_ignores_unknown_fields() {
         let game = fake_game();
         let g = game.path();
@@ -537,8 +584,11 @@ pub mod tests {
             installed_at: 5,
             backup: None,
             files: BTreeMap::new(),
+            prefix_files: BTreeMap::new(),
         };
         m.files.insert(DLL.into(), "ab".into());
+        m.prefix_files
+            .insert("/pfx/drivers/gm.dls".into(), "cd".into());
         m.write(g).unwrap();
         let text = std::fs::read_to_string(g.join(MANIFEST)).unwrap();
         assert!(text.contains("[files]"));

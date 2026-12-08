@@ -93,8 +93,13 @@ Usage: grimoire-mods [command] [options]
 
 Commands:
   detect                      find Grimoire installs and show their game build
-  install [--game PATH] [--dll PATH] [--force] [--set-launch-option]
-                              install the mod loader (version.dll) into the game
+  install [--game PATH] [--dll PATH] [--force] [--set-launch-option] [--no-music]
+                              install the mod loader (version.dll) into the game;
+                              on Linux also the music instruments (see music)
+  music [--game PATH]         Linux/Proton: put Microsoft's General MIDI
+                              instruments (gm.dls) into the game's Proton prefix,
+                              so the music plays (downloads the DirectX 2006
+                              redistributable once, 54 MB)
   status [--game PATH]        game build, install, launch option and mods
   enable <mod>                turn a mod on
   disable <mod>               turn a mod off
@@ -299,6 +304,34 @@ On Linux / Steam Deck (Proton) the game needs this launch option in Steam
     ("update_up_to_date", "Everything is up to date."),
     ("confirm_update", "Install these updates?"),
     ("done_runtime_updated", "Loader and mods updated to {}."),
+    (
+        "note_music_downloading",
+        "Downloading Microsoft's DirectX redistributable (April 2006, 54 MB) for its music instruments...",
+    ),
+    (
+        "music_installed",
+        "Music instruments (gm.dls) put into the game's Proton prefix: the music plays under Proton now.",
+    ),
+    (
+        "music_no_prefix",
+        "No Proton prefix for the game yet: start the game once, then run `grimoire-mods music` for the music.",
+    ),
+    ("music_failed", "Music instruments not installed: {}"),
+    (
+        "err_music_extract",
+        "can't unpack the music instruments: {}",
+    ),
+    ("label_music", "Music instruments (Proton)"),
+    ("music_state_present", "installed (gm.dls)"),
+    (
+        "music_state_missing",
+        "missing: the music is silent; run `grimoire-mods music`",
+    ),
+    (
+        "music_state_noprefix",
+        "no Proton prefix yet (start the game once)",
+    ),
+    ("btn_music", "Install music instruments"),
     (
         "done_self_updated",
         "grimoire-mods updated to {}; start it again to use the new version.",

@@ -17,6 +17,7 @@ use crate::config::{self, ConfigFile};
 use crate::install::{self, DllState, InstallOpts, UninstallOpts};
 use crate::launch::{self, LaunchState};
 use crate::mods::{SettingInfo, SettingKind};
+use crate::music;
 use crate::paths::{self, GameInstall};
 use crate::status::{self, Build, Status};
 use crate::update::{self, Release};
@@ -387,8 +388,19 @@ impl App {
             )
         });
         match res {
-            Ok(o) if o.updated => self.set_msg(tr!("done_updated", g.dir.display()), false),
-            Ok(_) => self.set_msg(tr!("done_installed", g.dir.display()), false),
+            Ok(o) => {
+                let mut text = if o.updated {
+                    tr!("done_updated", g.dir.display())
+                } else {
+                    tr!("done_installed", g.dir.display())
+                };
+                if launch::needed()
+                    && let Some(m) = music::outcome_text(&music::ensure(&g.dir))
+                {
+                    text = format!("{text} {m}");
+                }
+                self.set_msg(text, false);
+            }
             Err(e) => self.set_msg(e, true),
         }
         self.refresh();
@@ -807,6 +819,30 @@ impl App {
                 ui.label(RichText::new(tr!("launch_steam_running")).small().weak());
             }
         }
+        self.music_row(ui);
+    }
+
+    /// The Proton music instruments (`music.rs`): state, and a button while they are missing.
+    fn music_row(&mut self, ui: &mut egui::Ui) {
+        let Some(g) = self.game.clone() else { return };
+        let state = music::state(&g.dir);
+        let (text, color) = match state {
+            music::State::Present => (tr!("music_state_present"), OK_GREEN),
+            music::State::Missing => (tr!("music_state_missing"), WARN_AMBER),
+            music::State::NoPrefix => (tr!("music_state_noprefix"), WARN_AMBER),
+        };
+        ui.label(RichText::new(format!("{}: {text}", tr!("label_music"))).color(color));
+        if state == music::State::Missing
+            && ui
+                .add_enabled(!self.game_running, egui::Button::new(tr!("btn_music")))
+                .clicked()
+        {
+            let r = music::ensure(&g.dir);
+            let err = r.is_err();
+            if let Some(m) = music::outcome_text(&r) {
+                self.set_msg(m, err);
+            }
+        }
     }
 
     fn central(&mut self, ui: &mut egui::Ui) {
@@ -1061,6 +1097,11 @@ fn apply_update(
             },
         )?;
         done.push(tr!("done_runtime_updated", plan.rel.version));
+        if launch::needed()
+            && let Some(m) = music::outcome_text(&music::ensure(&g.dir))
+        {
+            done.push(m);
+        }
     }
     let mut restart = None;
     if plan.self_newer {

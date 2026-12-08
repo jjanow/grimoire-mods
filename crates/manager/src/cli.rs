@@ -8,6 +8,7 @@ use crate::config::{self, ConfigFile};
 use crate::install::{self, DllState, InstallManifest, InstallOpts, UninstallOpts};
 use crate::launch::{self, LaunchState};
 use crate::mods;
+use crate::music;
 use crate::paths::{self, GameInstall};
 use crate::status;
 use crate::{process, report, tr, update};
@@ -17,8 +18,15 @@ pub const COMMANDS: &[(&str, &[&str])] = &[
     ("detect", &[]),
     (
         "install",
-        &["--game", "--dll", "--force", "--set-launch-option"],
+        &[
+            "--game",
+            "--dll",
+            "--force",
+            "--set-launch-option",
+            "--no-music",
+        ],
     ),
+    ("music", &["--game"]),
     ("status", &["--game"]),
     ("enable", &["--game"]),
     ("disable", &["--game"]),
@@ -161,6 +169,7 @@ pub fn run(a: Args) -> ExitCode {
         "detect" => detect(),
         "install" => cmd_install(&a),
         "status" => cmd_status(&a),
+        "music" => cmd_music(&a),
         "enable" | "disable" => cmd_enable(&a, a.cmd == "enable"),
         "config" => cmd_config(&a),
         "uninstall" => cmd_uninstall(&a),
@@ -252,6 +261,26 @@ fn cmd_install(a: &Args) -> Result<(), String> {
     );
     if launch::needed() {
         launch_option_step(&g, a.has("--set-launch-option"))?;
+        if !a.has("--no-music") {
+            music_step(&g.dir);
+        }
+    }
+    Ok(())
+}
+
+/// Linux: the music instruments in the Proton prefix (`music.rs`); reports, never fails the command.
+fn music_step(dir: &std::path::Path) {
+    if let Some(t) = music::outcome_text(&music::ensure(dir)) {
+        println!("{t}");
+    }
+}
+
+fn cmd_music(a: &Args) -> Result<(), String> {
+    let g = pick_game(a)?;
+    refuse_if_running()?;
+    match music::ensure(&g.dir)? {
+        music::Outcome::AlreadyThere => println!("{}", tr!("music_state_present")),
+        o => println!("{}", music::outcome_text(&Ok(o)).unwrap_or_default()),
     }
     Ok(())
 }
@@ -355,6 +384,12 @@ fn cmd_status(a: &Args) -> Result<(), String> {
         if !st.launch.iter().any(|a| a.state == LaunchState::Set) {
             println!("  {}", tr!("launch_paste", launch::LAUNCH_OPTION));
         }
+        let m = match music::state(&g.dir) {
+            music::State::Present => tr!("music_state_present"),
+            music::State::Missing => tr!("music_state_missing"),
+            music::State::NoPrefix => tr!("music_state_noprefix"),
+        };
+        println!("{}: {m}", tr!("label_music"));
     }
     if process::game_running() {
         println!("{}", tr!("note_game_running"));
@@ -613,6 +648,9 @@ fn cmd_update(a: &Args) -> Result<(), String> {
             },
         )?;
         println!("{}", tr!("done_runtime_updated", rel.version));
+        if launch::needed() {
+            music_step(&g.dir);
+        }
     }
     if self_newer {
         update::update_self(&rel)?;

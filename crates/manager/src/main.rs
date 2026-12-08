@@ -15,6 +15,7 @@ mod i18n;
 mod install;
 mod launch;
 mod mods;
+mod music;
 mod paths;
 mod process;
 mod report;

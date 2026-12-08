@@ -28,7 +28,17 @@
 //! charges byte (+2) is left over from the definition's range (12..36 for arrows) and means nothing to a shot,
 //! but the item hover (0x56CCE0) and the item lists (0x508900, 0x505D20) show `CHARGES# n` when the quantity is
 //! below 2. So the last arrow of a stack reads as 12..36 arrows. `ammo_stacks` hides the charges of ammunition
-//! (definition class byte +6 = 4, stacked by quantity) at those three places. Notes: docs/re/items.md.
+//! (definition class byte +6 = 4, stacked by quantity) at those three places, and of power cells (class 5, but
+//! fired by the Muon Beamgun and Phased Plasma Rifle as missile ammunition: definition attack mask +0x2D bit 5).
+//! Notes: docs/re/items.md.
+//!
+//! **A thrown stack with a spell on hit loses extra items** (darts, lead balls, Krakklers). The attack routine
+//! (0x5CF0F0) takes one from a thrown item's quantity (0x53F750), and on a hit that casts the item's spell it also
+//! "uses" the item (0x53F590): a charge off, and at 0 charges an item with definition bit 6 loses one more from
+//! its quantity and gets a fresh random charge count. Thrown stacks count by quantity (their charges byte is a
+//! leftover, see above; the spell's power for a throw is a fixed 1), so a Quick Start lead ball (charges 1) cost
+//! two balls on every hit. Fired ammunition never had this: the missile branch casts with the use flag off.
+//! `thrown_ammo` sends the thrown branch there too (one byte: `je` at 0x5D20FA to 0x5D208C).
 
 //!
 //! **Mouse lag with fast mice** (B4): see `mouse.rs`.
@@ -47,7 +57,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow no longer shows a leftover charges number as its count, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -62,9 +72,12 @@ pub static MOD: ModDef = ModDef {
                # arrow, whose tip is not where it clicks) when opened by key (Escape, F5, F4, J). true = the normal\n\
                # pointer, as the map already does.\n\
                cursor_reset = true\n\
-               # Ammunition (arrows, darts, stones) showed a leftover charges number as its count when one was\n\
+               # Ammunition (arrows, darts, stones, power cells) showed a leftover charges number as its count when one was\n\
                # left (\"CHARGES# 24\" for a single arrow). true = no count shown for a single one.\n\
                ammo_stacks = true\n\
+               # Thrown darts, lead balls and stones with a spell on hit lost an extra one from the stack on a hit\n\
+               # (every Quick Start lead ball that hit cost two). true = a throw costs one.\n\
+               thrown_ammo = true\n\
                # The cursor trailed behind the mouse, more the faster the mouse reports (1000 Hz gaming mice):\n\
                # the game handled one queued mouse move per frame. true = only the newest queued move counts.\n\
                mouse_moves = true\n\
@@ -137,6 +150,15 @@ const LIST_A_CMP: u32 = 0x0050_8B5D;
 const LIST_A_CMP_OLD: [u8; 7] = [0x83, 0xBD, 0x64, 0xFF, 0xFF, 0xFF, 0x01];
 const LIST_B_CMP: u32 = 0x0050_5F4B;
 const LIST_B_CMP_OLD: [u8; 7] = [0x83, 0xBD, 0x6C, 0xFF, 0xFF, 0xFF, 0x01];
+/// Definition byte +0x2D: attack types the item can be used for; bit 5 = fired as missile ammunition.
+const DEF_ATTACKS: usize = 0x2D;
+const ATTACK_MISSILE: u8 = 1 << 5;
+/// Attack routine 0x5CF0F0, before an on-hit spell: `cmp dword [ebp-0x19C], 4; je 0x5D210B` (thrown: power 1,
+/// then use flag [ebp-0x180] = 1, so 0x53F590 runs on the item after the spell). The `je` retargeted to 0x5D208C,
+/// the missile branch's power 1 / use flag 0 / `jmp 0x5D212B` ([ebp-0x178], the item id, is already set).
+const THROWN_SPELL: u32 = 0x005D_20F3;
+const THROWN_SPELL_OLD: [u8; 9] = [0x83, 0xBD, 0x64, 0xFE, 0xFF, 0xFF, 0x04, 0x74, 0x0F];
+const THROWN_SPELL_NEW: [u8; 9] = [0x83, 0xBD, 0x64, 0xFE, 0xFF, 0xFF, 0x04, 0x74, 0x90];
 static HOVER_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LIST_A_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LIST_B_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -264,7 +286,8 @@ extern "C" fn workshop_branch(slot: u32, held: u32) -> usize {
     )
 }
 
-/// The charges an item's count display should use: none for ammunition stacked by quantity.
+/// The charges an item's count display should use: none for ammunition stacked by quantity (class 4, or fired
+/// as missile ammunition: power cells).
 extern "C" fn shown_charges(item: *const Item, charges: u32) -> u32 {
     guard::call_or(
         ID,
@@ -279,8 +302,14 @@ extern "C" fn shown_charges(item: *const Item, charges: u32) -> u32 {
                 return charges;
             }
             // SAFETY: a 0x72-byte item definition record.
-            let (w0, class) = unsafe { (*(def as *const u16), *def.add(DEF_CLASS)) };
-            if w0 & DEF_STACK_QTY != 0 && class == CLASS_AMMO {
+            let (w0, class, attacks) = unsafe {
+                (
+                    *(def as *const u16),
+                    *def.add(DEF_CLASS),
+                    *def.add(DEF_ATTACKS),
+                )
+            };
+            if w0 & DEF_STACK_QTY != 0 && (class == CLASS_AMMO || attacks & ATTACK_MISSILE != 0) {
                 0
             } else {
                 charges
@@ -565,6 +594,10 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         hook_ammo(ctx)?;
         ctx.log("ammunition shows no leftover charges as its count");
     }
+    if ctx.bool("thrown_ammo") {
+        ctx.patch(THROWN_SPELL, &THROWN_SPELL_OLD, &THROWN_SPELL_NEW)?;
+        ctx.log("a thrown item's spell on hit takes nothing more from the stack");
+    }
     if ctx.bool("mouse_moves") {
         mouse::hook(ctx)?;
     }
@@ -594,6 +627,7 @@ mod tests {
             "workshop_recipes",
             "cursor_reset",
             "ammo_stacks",
+            "thrown_ammo",
             "mouse_moves",
             "music_volume",
             "effects_volume",

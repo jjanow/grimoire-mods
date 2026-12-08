@@ -18,7 +18,9 @@ running.
 
 - **music-fix** (on): fixes the game stalling under Proton/Wine, where the mouse crawled and the game was hard to
   even quit (details below). It also caps the main loop at 60 passes a second (`frame_pace_fps`), so the game no
-  longer keeps a CPU core at 100 %.
+  longer keeps a CPU core at 100 %. Under Proton it also makes the music play at all: Wine skipped loading the
+  music's instruments (and its drum kit). The instruments themselves (Microsoft's `gm.dls`) are put into the game's
+  Proton prefix by the manager (see "Music under Proton" below).
 - **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
   to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
   exploring).
@@ -80,7 +82,10 @@ running.
     map already did (`cursor_reset`, since v1.4.0).
   - When one arrow, dart or stone was left, the item bar showed a leftover charges number (often 12 to 36) as its
     count, so it looked as if a whole quiver went with one shot. A single piece of ammunition now shows no
-    number; firing was already right and is unchanged (`ammo_stacks`, since v1.5.0).
+    number; firing was already right and is unchanged (`ammo_stacks`, since v1.5.0). Power cells for the
+    Muon Beamgun and Phased Plasma Rifle are covered too (next release).
+  - A thrown dart, lead ball or Krakkler whose spell went off on a hit could cost two from the stack instead of
+    one (every hit of a Quick Start lead ball did). Now a throw costs one (`thrown_ammo`, next release).
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
@@ -144,6 +149,15 @@ Launch Options and enter
 ```
 WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d" %command%
 ```
+
+## Music under Proton
+
+Under Proton the game's music was silent: it is a MIDI score that needs a General MIDI instrument set, which
+Windows has (`gm.dls`) and a Proton prefix doesn't, and Wine also skipped the game's request to load the
+instruments. music-fix now loads them, and on Linux the manager's **Install** (or `grimoire-mods music`) downloads
+Microsoft's DirectX redistributable of April 2006 once (54 MB, checksum-checked, the same file winetricks'
+`gmdls` uses) and puts its `gm.dls` into the game's Proton prefix. The prefix exists after the game's first start
+under Proton. By hand: `protontricks 650670 gmdls`. The old no-music launch option above is no longer needed.
 
 ## Supported build
 

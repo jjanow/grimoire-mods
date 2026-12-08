@@ -13,6 +13,13 @@
 //!   has no wait at all and spins its main loop. The wait ends early as soon as input arrives, and is skipped
 //!   while input is queued, since the pump takes only one message per pass.
 //!
+//! - under Wine only: before each `PlaySegment`, asks the segment to download its instruments with
+//!   `SetParam(GUID_DownloadToAudioPath, performance)`. The game asks with `GUID_Download`, which Wine's band track
+//!   ignores ("not handled yet"), so no instrument reached the synthesizer and the music was silent. Wine's band
+//!   download unloads before it loads, so repeating it per play is safe. Wine's MIDI-file band also leaves out the
+//!   drum kit (channel 10 has no program change), so once, the GM collection's drum kit is downloaded too.
+//!   Native DirectMusic is left alone.
+//!
 //! If `CoCreateInstance` fails for the performance (DirectMusic disabled), nothing is wrapped; the pace still runs.
 
 use std::ffi::c_void;
@@ -59,6 +66,62 @@ const CLSID_DIRECT_MUSIC_PERFORMANCE: Guid = Guid(
     [0x87, 0x04, 0x00, 0x60, 0x08, 0x93, 0xB1, 0xBD],
 );
 
+/// `GUID_DownloadToAudioPath` (dmusici.h), the download request Wine's band track implements.
+const GUID_DOWNLOAD_TO_AUDIO_PATH: Guid = Guid(
+    0x9F2C_0341,
+    0xC5C4,
+    0x11D3,
+    [0x9B, 0xD1, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00],
+);
+
+const CLSID_DIRECT_MUSIC_LOADER: Guid = Guid(
+    0xD2AC_2892,
+    0xB39B,
+    0x11D1,
+    [0x87, 0x04, 0x00, 0x60, 0x08, 0x93, 0xB1, 0xBD],
+);
+const IID_IDIRECT_MUSIC_LOADER: Guid = Guid(
+    0x2FFA_ACA2,
+    0x5DCA,
+    0x11D2,
+    [0xAF, 0xA6, 0x00, 0xAA, 0x00, 0x24, 0xD8, 0xB6],
+);
+const CLSID_DIRECT_MUSIC_COLLECTION: Guid = Guid(
+    0x480F_F4B0,
+    0x28B2,
+    0x11D1,
+    [0xBE, 0xF7, 0x00, 0xC0, 0x4F, 0xBF, 0x8F, 0xEF],
+);
+const IID_IDIRECT_MUSIC_COLLECTION: Guid = Guid(
+    0xD2AC_287C,
+    0xB39B,
+    0x11D1,
+    [0x87, 0x04, 0x00, 0x60, 0x08, 0x93, 0xB1, 0xBD],
+);
+const GUID_DEFAULT_GM_COLLECTION: Guid = Guid(
+    0xF17E_8673,
+    0xC3B4,
+    0x11D1,
+    [0x87, 0x0B, 0x00, 0x60, 0x08, 0x93, 0xB1, 0xBD],
+);
+const CLSCTX_INPROC_SERVER: u32 = 1;
+const DMUS_OBJ_OBJECT: u32 = 1;
+const DMUS_OBJ_CLASS: u32 = 2;
+/// The GM drum kit's patch (`F_INSTRUMENT_DRUMS`, bank 0, program 0), on MIDI channel 10.
+const DRUM_KIT_PATCH: u32 = 0x8000_0000;
+const DRUM_PCHANNEL: u32 = 9;
+
+/// `DMUS_OBJECTDESC` (dmusici.h), 848 bytes on x86; every field after the two GUIDs is left zero.
+#[repr(C)]
+struct ObjDesc {
+    size: u32,
+    valid: u32,
+    object: Guid,
+    class: Guid,
+    rest: [u32; 202],
+}
+const _: () = assert!(std::mem::size_of::<ObjDesc>() == 848);
+
 const S_OK: i32 = 0;
 const S_FALSE: i32 = 1;
 
@@ -67,9 +130,14 @@ const PERF_PLAY_SEGMENT: usize = 4;
 const PERF_STOP: usize = 5;
 const PERF_MUSIC_TO_REFERENCE_TIME: usize = 12;
 const PERF_IS_PLAYING: usize = 14;
+const PERF_DOWNLOAD_INSTRUMENT: usize = 29;
+/// `IDirectMusicLoader::GetObject`, `IDirectMusicCollection::GetInstrument`.
+const LOADER_GET_OBJECT: usize = 3;
+const COLL_GET_INSTRUMENT: usize = 3;
 /// `IDirectMusicSegment` vtable slots.
 const SEG_GET_LENGTH: usize = 3;
 const SEG_GET_REPEATS: usize = 5;
+const SEG_SET_PARAM: usize = 19;
 const DMUS_SEG_REPEAT_INFINITE: u32 = 0xFFFF_FFFF;
 /// DirectMusic's ticks per quarter note.
 const DMUS_PPQ: u64 = 768;
@@ -83,11 +151,34 @@ type IsPlayingFn = extern "system" fn(*mut c_void, *mut c_void, *mut c_void) -> 
 type MusicToRefFn = extern "system" fn(*mut c_void, i32, *mut i64) -> i32;
 type GetLengthFn = extern "system" fn(*mut c_void, *mut i32) -> i32;
 type GetRepeatsFn = extern "system" fn(*mut c_void, *mut u32) -> i32;
+type GetObjectFn =
+    extern "system" fn(*mut c_void, *mut ObjDesc, *const Guid, *mut *mut c_void) -> i32;
+type GetInstrumentFn = extern "system" fn(*mut c_void, u32, *mut *mut c_void) -> i32;
+type DownloadInstrumentFn = extern "system" fn(
+    *mut c_void,
+    *mut c_void,
+    u32,
+    *mut *mut c_void,
+    *mut c_void,
+    u32,
+    *mut *mut c_void,
+    *mut u32,
+    *mut u32,
+) -> i32;
+type SetParamFn = extern "system" fn(*mut c_void, *const Guid, u32, u32, i32, *mut c_void) -> i32;
 
 static CO_CREATE_ORIG: AtomicUsize = AtomicUsize::new(0);
 static PLAY_ORIG: AtomicUsize = AtomicUsize::new(0);
 static STOP_ORIG: AtomicUsize = AtomicUsize::new(0);
 static IS_PLAYING_ORIG: AtomicUsize = AtomicUsize::new(0);
+
+/// Running under Wine: download instruments ourselves (see the module notes).
+static WINE: AtomicBool = AtomicBool::new(false);
+/// Instrument downloads made and failed, and whether the first result was logged.
+static N_DOWNLOADS: AtomicU32 = AtomicU32::new(0);
+static DOWNLOAD_LOGGED: AtomicBool = AtomicBool::new(false);
+/// The drum kit download was tried (once per run).
+static DRUMS_TRIED: AtomicBool = AtomicBool::new(false);
 
 /// The real `IsPlaying` has answered `S_OK` once: pass everything through from then on.
 static TRUST_REAL: AtomicBool = AtomicBool::new(false);
@@ -226,6 +317,70 @@ unsafe fn segment_duration(perf: *mut c_void, seg: *mut c_void) -> Option<Durati
     }
 }
 
+/// Downloads the default GM collection's drum kit to the performance and keeps it (and the loader holding the
+/// collection) for the rest of the run.
+///
+/// # Safety
+/// `perf` is a live `IDirectMusicPerformance`; COM is initialised on this thread (the game made the performance).
+unsafe fn download_drums(perf: *mut c_void) -> Result<(), String> {
+    // SAFETY: the original CoCreateInstance; slots of IDirectMusicLoader, IDirectMusicCollection and
+    // IDirectMusicPerformance per dmusici.h / dmusicc.h.
+    unsafe {
+        let co_create: CoCreateInstanceFn =
+            std::mem::transmute(CO_CREATE_ORIG.load(Ordering::Relaxed));
+        let mut loader = std::ptr::null_mut();
+        let hr = co_create(
+            &CLSID_DIRECT_MUSIC_LOADER,
+            std::ptr::null_mut(),
+            CLSCTX_INPROC_SERVER,
+            &IID_IDIRECT_MUSIC_LOADER,
+            &mut loader,
+        );
+        if hr < 0 || loader.is_null() {
+            return Err(format!("loader not created (hr {hr:#010x})"));
+        }
+        let mut desc = ObjDesc {
+            size: std::mem::size_of::<ObjDesc>() as u32,
+            valid: DMUS_OBJ_OBJECT | DMUS_OBJ_CLASS,
+            object: GUID_DEFAULT_GM_COLLECTION,
+            class: CLSID_DIRECT_MUSIC_COLLECTION,
+            rest: [0; 202],
+        };
+        let get_object: GetObjectFn = std::mem::transmute(method(loader, LOADER_GET_OBJECT));
+        let mut coll = std::ptr::null_mut();
+        let hr = get_object(loader, &mut desc, &IID_IDIRECT_MUSIC_COLLECTION, &mut coll);
+        if hr < 0 || coll.is_null() {
+            return Err(format!("GM collection not loaded (hr {hr:#010x})"));
+        }
+        let get_instrument: GetInstrumentFn =
+            std::mem::transmute(method(coll, COLL_GET_INSTRUMENT));
+        let mut inst = std::ptr::null_mut();
+        let hr = get_instrument(coll, DRUM_KIT_PATCH, &mut inst);
+        if hr < 0 || inst.is_null() {
+            return Err(format!("no drum kit in the GM collection (hr {hr:#010x})"));
+        }
+        let download: DownloadInstrumentFn =
+            std::mem::transmute(method(perf, PERF_DOWNLOAD_INSTRUMENT));
+        let (mut dl, mut port, mut group, mut mch) =
+            (std::ptr::null_mut(), std::ptr::null_mut(), 0, 0);
+        let hr = download(
+            perf,
+            inst,
+            DRUM_PCHANNEL,
+            &mut dl,
+            std::ptr::null_mut(),
+            0,
+            &mut port,
+            &mut group,
+            &mut mch,
+        );
+        if hr < 0 {
+            return Err(format!("DownloadInstrument failed (hr {hr:#010x})"));
+        }
+        Ok(())
+    }
+}
+
 extern "system" fn play_detour(
     perf: *mut c_void,
     seg: *mut c_void,
@@ -233,6 +388,30 @@ extern "system" fn play_detour(
     start: i64,
     state: *mut *mut c_void,
 ) -> i32 {
+    if WINE.load(Ordering::Relaxed) && !seg.is_null() {
+        guard::call_or(
+            ID,
+            || {
+                // SAFETY: the game's live segment and performance; slot 19 is IDirectMusicSegment::SetParam.
+                let hr = unsafe {
+                    let set_param: SetParamFn = std::mem::transmute(method(seg, SEG_SET_PARAM));
+                    set_param(seg, &GUID_DOWNLOAD_TO_AUDIO_PATH, u32::MAX, 0, 0, perf)
+                };
+                N_DOWNLOADS.fetch_add(1, Ordering::Relaxed);
+                if !DRUMS_TRIED.swap(true, Ordering::Relaxed) {
+                    // SAFETY: the game's live performance.
+                    let r = unsafe { download_drums(perf) };
+                    grim_runtime::log(&format!("{ID}: Wine: GM drum kit download: {r:?}"));
+                }
+                if !DOWNLOAD_LOGGED.swap(true, Ordering::Relaxed) {
+                    grim_runtime::log(&format!(
+                        "{ID}: Wine: instruments downloaded for segment {seg:p} (hr {hr:#x})"
+                    ));
+                }
+            },
+            || (),
+        );
+    }
     // SAFETY: the original method, stored before the slot was swapped.
     let orig: PlaySegmentFn = unsafe { std::mem::transmute(PLAY_ORIG.load(Ordering::Relaxed)) };
     let hr = orig(perf, seg, flags, start, state);
@@ -338,6 +517,23 @@ mod win {
     unsafe extern "system" {
         pub fn timeBeginPeriod(ms: u32) -> u32;
     }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetModuleHandleA(name: *const u8) -> *mut core::ffi::c_void;
+        fn GetProcAddress(
+            module: *mut core::ffi::c_void,
+            name: *const u8,
+        ) -> *mut core::ffi::c_void;
+    }
+    /// True under Wine (ntdll exports `wine_get_version`).
+    pub fn is_wine() -> bool {
+        // SAFETY: plain Win32 calls with NUL-terminated names.
+        unsafe {
+            let ntdll = GetModuleHandleA(c"ntdll.dll".as_ptr().cast());
+            !ntdll.is_null()
+                && !GetProcAddress(ntdll, c"wine_get_version".as_ptr().cast()).is_null()
+        }
+    }
     pub const QS_ALLINPUT: u32 = 0x04FF;
     pub const MWMO_INPUTAVAILABLE: u32 = 0x0004;
 
@@ -367,6 +563,9 @@ mod win {
         std::thread::sleep(std::time::Duration::from_millis(ms.into()));
     }
     pub fn fine_timer() {}
+    pub fn is_wine() -> bool {
+        false
+    }
 }
 
 static FRAME_US: AtomicU64 = AtomicU64::new(0);
@@ -495,6 +694,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     CO_CREATE_ORIG.store(orig, Ordering::Relaxed);
+    WINE.store(win::is_wine(), Ordering::Relaxed);
 
     let fps = ctx.int("frame_pace_fps").unwrap_or(60).clamp(0, 1000) as u64;
     FRAME_US.store(
@@ -547,8 +747,9 @@ fn stats_loop(secs: u64) {
         &N_REAL_OK,
         &N_PLAYS,
         &N_STOPS,
+        &N_DOWNLOADS,
     ];
-    let mut last = [0u32; 7];
+    let mut last = [0u32; 8];
     loop {
         std::thread::sleep(Duration::from_secs(secs));
         let now: Vec<u32> = all.iter().map(|c| c.load(Ordering::Relaxed)).collect();
@@ -560,8 +761,8 @@ fn stats_loop(secs: u64) {
         last.copy_from_slice(&now);
         grim_runtime::log(&format!(
             "{ID}: last {secs} s: pump passes {}, paced waits {}, IsPlaying {} (S_OK by us {}, real S_OK {}), \
-             PlaySegment {}, Stop {}",
-            d[0], d[1], d[2], d[3], d[4], d[5], d[6]
+             PlaySegment {}, Stop {}, instrument downloads {}",
+            d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]
         ));
         let mut by_caller: Vec<(u32, u32, u64)> = CALLERS
             .iter()

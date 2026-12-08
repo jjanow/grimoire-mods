@@ -54,7 +54,18 @@ in Steam for me"), or you can copy it into Steam yourself. On the command line:
 WINEDLLOVERRIDES="version=n,b" %command%
 ```
 
-If you already use the no-music workaround (`WINEDLLOVERRIDES="dmime,dmusic,...=d" %command%`), put both into one
+**Music under Proton.** The game's music needs Microsoft's General MIDI instruments (`gm.dls`), which Windows has
+and a Proton prefix doesn't, so under Proton the music is silent. On Linux the manager's **Install** also puts that
+file into the game's Proton prefix (it downloads Microsoft's DirectX redistributable of April 2006 once, 54 MB, the
+same file winetricks uses, checks it and unpacks `gm.dls` from it); the loader's music-fix then makes Wine load the
+instruments. The prefix exists only after the game has run once under Proton: if Install says so, start the game
+once, quit, and run `./grimoire-mods music` (or click **Install music instruments**). By hand, the same file comes
+from `protontricks 650670 gmdls`. A `gm.dls` that is already there is left alone. Updating from a release before
+1.7.0 with `grimoire-mods update` doesn't add it (the old manager does the update): run `./grimoire-mods music`
+once afterwards.
+
+The no-music workaround (`WINEDLLOVERRIDES="dmime,dmusic,...=d" %command%`) is no longer needed with the loader:
+music-fix fixes the slow mouse it was for, and with it the music is off. If you still want it, put both into one
 setting, separated by a semicolon:
 
 ```
@@ -105,7 +116,8 @@ Quit the game before updating: files can't be replaced while it runs.
 ## Uninstalling
 
 **With the manager:** click **Uninstall**, or run `grimoire-mods uninstall`. It removes the loader and its log and
-keeps your settings file, in case you come back. `grimoire-mods uninstall --purge` removes the settings too.
+keeps your settings file, in case you come back. `grimoire-mods uninstall --purge` removes the settings too. On Linux
+it also removes the `gm.dls` it put into the game's Proton prefix (unless it changed since).
 
 **By hand:** delete `version.dll` from the game folder, and the `mods` folder if you don't want to keep your
 settings.
