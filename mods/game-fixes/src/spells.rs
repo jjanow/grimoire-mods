@@ -9,14 +9,26 @@
 //! - DETECT INVISIBLE: `INVISIBLE` is no keyword (the condition is `INVISIBILITY`): the spell does nothing.
 //! - DRAIN CLOUD: the drain is stored in `VDMG` and read as `VMG`: no vitality drained, water creatures not
 //!   killed.
-//! - GLORY TRUMPET, POWER NIMBUS: `ADDCND(CASTEE,MORALE,…)`, and no MORALE exists to the interpreter: the fear
-//!   cure (Glory Trumpet) and the magic restore (Power Nimbus) after it never run. CRYPT CLARION, COMET OF DOOM
-//!   and MAGIC DRINK end on the same line (only the morale change is lost; what MORALE was meant to be, `[?]`).
+//! - GLORY TRUMPET, POWER NIMBUS, CRYPT CLARION, COMET OF DOOM, MAGIC DRINK: `ADDCND(CASTEE,MORALE,…)`, and no
+//!   MORALE exists to the interpreter: the morale change never happened, and Glory Trumpet's fear cure and Power
+//!   Nimbus's magic restore after it never ran. MORALE is the condition SPIRIT (Miracle writes
+//!   `ADDCND(CASTEE,SPIRIT,CURE)` and its description says it renews morale; Bless and Famine use SPIRIT as these
+//!   use MORALE), so the lines get SPIRIT.
 //! - COSMIC GATE, HOLY WORD: the "BANISHED!" message reads an unset `DAMAGE` (the kill itself happens before it).
+//! - SHRILL SOUND: the last `IFTHEN(…)` lacks its closing bracket (error 2 in the operand parser 0x5165D0), so
+//!   crystal creatures were never shattered. (Lines with one bracket too many, as in Life Drain and the death
+//!   spells, are harmless: the evaluator stops at the end of the expression and never looks at the rest.)
+//! - REVEALER MIST (a monster spell, listed with Detect Invisible in the monsters' spell groups): `INVISIBLE` is
+//!   no keyword, and the amount has no minus. Corrected to take invisibility away, as Detect Invisible does.
+//!
+//! Not a broken line but a bug all the same: MAGIC DRAIN ends with `ADDMAXCND(CASTER,MAGIC,POWER)`, which raised
+//! the caster's *maximum* spell points by the power on every cast, hit or miss (players farmed it). Its
+//! description only promises the drained points back, and `ADDCND` already caps those at the maximum
+//! (0x5F17E0 clamps to the slot's +0x42..+0x44), so that line becomes a remark. LIFE DRAIN did the same with the
+//! maximum hit points on each successful drain; same fix.
 //!
 //! `spell_scripts` replaces 0x516DC0's entry: a script whose first line is one of those titles gets the bad
-//! line corrected (MORALE lines are turned into remarks) in a copy, and the copy runs. Every other script, and
-//! every other line, runs as stored.
+//! line corrected in a copy, and the copy runs. Every other script, and every other line, runs as stored.
 
 use super::ID;
 use grim_runtime::{ModCtx, guard};
@@ -58,27 +70,47 @@ const FIXES: &[(&str, &str, &str)] = &[
     (
         "\"GLORY TRUMPET\"",
         "ADDCND(CASTEE,MORALE,INCREASE)",
-        "REM ADDCND(CASTEE,MORALE,INCREASE)",
+        "ADDCND(CASTEE,SPIRIT,INCREASE)",
     ),
     (
         "\"POWER NIMBUS\"",
         "ADDCND(CASTEE,MORALE,CURE)",
-        "REM ADDCND(CASTEE,MORALE,CURE)",
+        "ADDCND(CASTEE,SPIRIT,CURE)",
     ),
     (
         "\"CRYPT CLARION\"",
         " ADDCND(CASTEE,MORALE,-DOOM)",
-        " REM ADDCND(CASTEE,MORALE,-DOOM)",
+        " ADDCND(CASTEE,SPIRIT,-DOOM)",
     ),
     (
         "\"COMET OF DOOM\"",
         " ADDCND(CASTEE,MORALE,-DOOM)",
-        " REM ADDCND(CASTEE,MORALE,-DOOM)",
+        " ADDCND(CASTEE,SPIRIT,-DOOM)",
     ),
     (
         "\"MAGIC DRINK\"",
         "ADDCND(CASTEE,MORALE,INCREASE)",
-        "REM ADDCND(CASTEE,MORALE,INCREASE)",
+        "ADDCND(CASTEE,SPIRIT,INCREASE)",
+    ),
+    (
+        "\"MAGIC DRAIN\"",
+        "ADDMAXCND(CASTER,MAGIC,POWER)",
+        "REM ADDMAXCND(CASTER,MAGIC,POWER)",
+    ),
+    (
+        "\"LIFE DRAIN\"",
+        "ADDMAXCND(CASTER,HITPOINTS,POWER)",
+        "REM ADDMAXCND(CASTER,HITPOINTS,POWER)",
+    ),
+    (
+        "\"SHRILL SOUND\"",
+        "IFTHEN(ISSUBTYPE(CASTEE,CRYSTAL) & NOT(SAVEVS(CASTEE,SONIC,FULLSAVE))",
+        "IFTHEN(ISSUBTYPE(CASTEE,CRYSTAL) & NOT(SAVEVS(CASTEE,SONIC,FULLSAVE)))",
+    ),
+    (
+        "\"REVEALER MIST\"",
+        "RESULT = ADDCND(CASTEE,INVISIBLE,DECREASE)",
+        "RESULT = ADDCND(CASTEE,INVISIBILITY,-DECREASE)",
     ),
     (
         "\"COSMIC GATE\"",

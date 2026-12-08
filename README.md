@@ -90,6 +90,15 @@ running.
     killed (it always said NO EFFECT!), Detect Invisible and Drain Cloud did nothing, Glory Trumpet didn't cure
     fear, Power Nimbus didn't restore magic, Cosmic Gate and Holy Word didn't show "BANISHED!". Now those lines run
     corrected; every other spell runs as before (`spell_scripts`, since v1.8.0).
+    Not yet released: the spells meant to raise or lower morale (Glory Trumpet, Power Nimbus, Crypt Clarion,
+    Comet of Doom, Magic Drink) do so, Magic Drain and Life Drain refill the caster only up to the maximum instead of
+    raising it for good, Revealer Mist takes invisibility away, and Shrill Sound shatters crystal creatures.
+  - Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake Firebreath) of
+    characters made in the game were cast at power 1 for good, so the ones with a save almost never worked, while
+    NPCs who join had full power. Now each cast uses the power that does the most for the character's racial
+    skill (a high power fizzles at a low skill), up to the race's maximum and what the vitality pays
+    (`racial_power`), and the racial skill trains with use like the casting skills (`racial_skill_training`; the
+    game had no training for it). Not yet released.
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
@@ -123,8 +132,7 @@ running.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 
-Planned: more spell fixes (Drain Magic, the racial powers of created characters, spells that should raise or
-lower morale, Levitation and Revealer Mist), a longer Time Stop as an option, more ways to pick a character's
+Planned: a longer Time Stop as an option, more ways to pick a character's
 action (mouse wheel, hotkeys, a list that only sets it), an in-game notebook, changing difficulty mid-game, an easier-to-find Critical Item Lock,
 descriptions of stats, icons and items on screen, custom portraits, and an inventory screen in place of the row of
 item slots you have to keep scrolling.

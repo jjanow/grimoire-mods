@@ -47,10 +47,13 @@
 //!
 //! **Spells that stop half-way** (Suffocate never kills, Detect Invisible and Drain Cloud do nothing, …): see
 //! `spells.rs`.
+//!
+//! **Racial powers at power 1** (Mind Flay, Charm, Stinking Bile "never work"): see `racial.rs`.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
 mod mouse;
+mod racial;
 mod sound;
 mod spells;
 
@@ -61,7 +64,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus) work.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -94,8 +97,19 @@ pub static MOD: ModDef = ModDef {
                effects_volume = true\n\
                # Some spells stopped at a broken line in their script: Suffocate never killed, Detect Invisible\n\
                # and Drain Cloud did nothing, Glory Trumpet didn't cure fear, Power Nimbus didn't restore magic.\n\
+               # Revealer Mist did nothing, Shrill Sound never shattered crystal creatures. Magic Drain raised the\n\
+               # caster's maximum spell points on every cast, Life Drain the maximum hit points on every hit.\n\
                # true = those lines run corrected.\n\
-               spell_scripts = true",
+               spell_scripts = true\n\
+               # Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake\n\
+               # Firebreath) of characters made in the game were cast at power 1, so the ones with a save almost\n\
+               # never worked, while NPCs who join have the race's full power. true = each cast uses the power that\n\
+               # does the most on average for the character's racial skill (a high power fizzles at a low skill),\n\
+               # up to the race's maximum and what the vitality pays.\n\
+               racial_power = true\n\
+               # The racial skill behind those powers never improved (the game has no training for it). true = it\n\
+               # trains when the power is used, as the casting skills do (a success counts double a fizzle).\n\
+               racial_skill_training = true",
     init,
 };
 
@@ -618,6 +632,12 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("spell_scripts") {
         spells::hook(ctx)?;
     }
+    if ctx.bool("racial_power") {
+        racial::hook(ctx)?;
+    }
+    if ctx.bool("racial_skill_training") {
+        racial::hook_training(ctx)?;
+    }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -643,6 +663,8 @@ mod tests {
             "music_volume",
             "effects_volume",
             "spell_scripts",
+            "racial_power",
+            "racial_skill_training",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
