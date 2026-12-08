@@ -123,8 +123,11 @@ running.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 
-Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,
-and other quality-of-life fixes picked from what players have asked for over the years.
+Planned: more spell fixes (Drain Magic, the racial powers of created characters, spells that should raise or
+lower morale, Levitation and Revealer Mist), a longer Time Stop as an option, more ways to pick a character's
+action (mouse wheel, hotkeys, a list that only sets it), an in-game notebook, changing difficulty mid-game, an easier-to-find Critical Item Lock,
+descriptions of stats, icons and items on screen, custom portraits, and an inventory screen in place of the row of
+item slots you have to keep scrolling.
 
 ## Installing, and the manager app
 
