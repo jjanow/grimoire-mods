@@ -13,8 +13,8 @@ Sources:
   browser challenge). Threads are listed under both URL forms the forum used; only captures made on or after
   the cutoff are used, and in each thread the first page holding post-cutoff posts is found by bisection, so
   pages with only older posts are not read. Post URLs point at the live forum, `archived` at the capture read.
-  **Only partly fetched so far:** the first run was stopped after about 200 pages of the main "Grimoire Thread"
-  (posts from August 2017). Rerun `fetch.py codex` to continue; cached pages are not fetched again.
+  Threads are read smallest first (the main thread runs to hundreds of pages). A capture that holds a challenge
+  page instead of the thread fails only that page; some late pages of the main thread exist only as such captures.
 
 Cutoff: posts dated before the game's Steam release (2017-08-04) are dropped from the output for every
 source (`--since YYYY-MM-DD` changes it). This removes the pre-release and Early Access discussion.
@@ -39,7 +39,8 @@ Needs Python 3 with `beautifulsoup4` and `lxml`.
 - Pace: one request at a time per host, 6 s apart plus a random 0-3 s. A lock file per host
   (`data/scrape/locks/`) stops a second fetch process from using a host that another one is using.
 - Stop on throttle: a 429, a 403 or a challenge/CAPTCHA page stops all requests to that host for the rest of
-  the run (no retries); rerun later and the cache resumes. 5xx and network errors back off (1, 3, 5 min) and
+  the run (no retries); rerun later and the cache resumes. On the Wayback Machine an archived challenge page, and anywhere a
+  page that comes back 200 but fails validation, is given up at once without counting against the host. 5xx and network errors back off (1, 3, 5 min) and
   the host is given up after 3 failures in a row. Pages that fail validation are never cached. The User-Agent
   is generic.
 - Output: `data/posts.jsonl` (gitignored, never committed: it is bulk post text), one JSON object per post, rebuilt on every run:
