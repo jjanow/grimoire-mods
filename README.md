@@ -3,7 +3,7 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.8.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v1.9.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -90,7 +90,7 @@ running.
     killed (it always said NO EFFECT!), Detect Invisible and Drain Cloud did nothing, Glory Trumpet didn't cure
     fear, Power Nimbus didn't restore magic, Cosmic Gate and Holy Word didn't show "BANISHED!". Now those lines run
     corrected; every other spell runs as before (`spell_scripts`, since v1.8.0).
-    Not yet released: the spells meant to raise or lower morale (Glory Trumpet, Power Nimbus, Crypt Clarion,
+    Since v1.9.0: the spells meant to raise or lower morale (Glory Trumpet, Power Nimbus, Crypt Clarion,
     Comet of Doom, Magic Drink) do so, Magic Drain and Life Drain refill the caster only up to the maximum instead of
     raising it for good, Revealer Mist takes invisibility away, and Shrill Sound shatters crystal creatures.
   - Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake Firebreath) of
@@ -98,7 +98,7 @@ running.
     NPCs who join had full power. Now each cast uses the power that does the most for the character's racial
     skill (a high power fizzles at a low skill), up to the race's maximum and what the vitality pays
     (`racial_power`), and the racial skill trains with use like the casting skills (`racial_skill_training`; the
-    game had no training for it). Not yet released.
+    game had no training for it). Since v1.9.0.
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
