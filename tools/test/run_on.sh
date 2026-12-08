@@ -6,7 +6,7 @@ OUT=$S/runs/$LABEL; mkdir -p $OUT
 
 XPID=0
 for i in $(seq 50); do DISPLAY=:$N xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
-DISPLAY=:$N xdpyinfo >/dev/null 2>&1 || { echo "xvfb failed"; kill $XPID; exit 1; }
+DISPLAY=:$N xdpyinfo >/dev/null 2>&1 || { echo "display :$N not reachable"; exit 1; }
 SINK=${GRIM_SINK:-grim_mute}
 pactl list short sinks | grep -q "$SINK" || pactl load-module module-null-sink sink_name=$SINK >/dev/null
 P="$HOME/.local/share/Steam/steamapps/common/Proton Hotfix/proton"

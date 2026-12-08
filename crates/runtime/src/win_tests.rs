@@ -154,14 +154,23 @@ fn import_hook() {
 static PID_ORDER: std::sync::Mutex<Vec<u8>> = std::sync::Mutex::new(Vec::new());
 static PID_A: AtomicUsize = AtomicUsize::new(0);
 static PID_B: AtomicUsize = AtomicUsize::new(0);
+/// The test's own thread: other test threads call GetCurrentProcessId too, so only its calls are recorded.
+static PID_THREAD: AtomicUsize = AtomicUsize::new(0);
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetCurrentProcessId() -> u32;
+    fn GetCurrentThreadId() -> u32;
+}
+
+fn pid_record(tag: u8) {
+    if unsafe { GetCurrentThreadId() } as usize == PID_THREAD.load(Ordering::SeqCst) {
+        PID_ORDER.lock().unwrap().push(tag);
+    }
 }
 
 extern "system" fn pid_a() -> u32 {
-    PID_ORDER.lock().unwrap().push(b'a');
+    pid_record(b'a');
     // SAFETY: what the slot held before mod A's hook; same signature.
     let orig: extern "system" fn() -> u32 =
         unsafe { std::mem::transmute(PID_A.load(Ordering::SeqCst)) };
@@ -169,7 +178,7 @@ extern "system" fn pid_a() -> u32 {
 }
 
 extern "system" fn pid_b() -> u32 {
-    PID_ORDER.lock().unwrap().push(b'b');
+    pid_record(b'b');
     // SAFETY: as above, for mod B (mod A's detour).
     let orig: extern "system" fn() -> u32 =
         unsafe { std::mem::transmute(PID_B.load(Ordering::SeqCst)) };
@@ -178,9 +187,10 @@ extern "system" fn pid_b() -> u32 {
 
 #[test]
 fn import_hooks_chain() {
+    PID_THREAD.store(unsafe { GetCurrentThreadId() } as usize, Ordering::SeqCst);
     let pid = unsafe { GetCurrentProcessId() };
-    let mut a = ctx("t-chain-a");
-    let mut b = ctx("t-chain-b");
+    let mut a = ctx("t-ichain-a");
+    let mut b = ctx("t-ichain-b");
     let o = unsafe {
         a.hook_import(
             "kernel32.dll",
@@ -211,7 +221,7 @@ fn import_hooks_chain() {
             "GetCurrentProcessId",
         )
         .unwrap() as usize;
-    let mut c = ctx("t-chain-c");
+    let mut c = ctx("t-ichain-c");
     assert!(c.write(slot, &[0, 0, 0, 0]).is_err());
     // Undoing B leaves A in place; undoing A restores the system's.
     b.undo();

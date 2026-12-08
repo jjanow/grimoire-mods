@@ -42,6 +42,13 @@ rough; tidy before wider use.
 - `minrestore.sh N OUT.png` — minimise and restore the game window, then a 25 % screenshot (the Alt-Tab check).
 - `walkcpu.sh N SECS` — Enter a few times, hold Up, the game's CPU % meanwhile (held Up keeps the game in its
   step-frame wait loop: ~100 % of a core whatever the mods do).
+- `loadprof.sh N LABEL [SECS]` — launch, then `perf record` (sudo) on the game for SECS (default 3) from
+  "Creating lookup array" on; `loadprof.py ALL.S runs/LABEL/perf.txt` buckets the samples by exe function (ALL.S:
+  `objdump -d -M intel` of the exe). `lookup_sum.py PID` (sudo) hashes the startup text lookup tables at the
+  menu (s22, `docs/findings/startup.md`). `menutime.sh` and `loadprof.sh` stop only their own copy's game (matched
+  by `WINEPREFIX`: Proton rewrites `STEAM_COMPAT_DATA_PATH`) and then its wine helpers with `wineserver -k`;
+  killing the wineserver itself orphans them, and they keep their X connections until the display refuses
+  clients ("Maximum number of clients reached").
 - `qsmsg.sh N LABEL` — launch, Quick Start (fit-screen calibration), screenshots of the first message pages.
 
 ## fit-screen calibration scripts (s17)
@@ -51,13 +58,13 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 
 - `qstart.sh N SECS LABEL` — launch (the game is killed after SECS), wait for the main menu, Quick Start. Then
   `keys.sh Return` ×8 clears the opening messages.
-- `fsclick.sh GX GY [BUTTON]` — held click at game pixel (GX, GY); `fsshot.sh OUT.png` — the picture at 1024×768;
+- (display `GRIM_DISPLAY`, default 41) `fsclick.sh GX GY [BUTTON]` — held click at game pixel (GX, GY); `fsshot.sh OUT.png` — the picture at 1024×768;
   `keys.sh KEY...` — held key presses.
 - `console.sh "TEXT"` — the developer console (backquote), TEXT typed key by key (fast typing drops keys).
   Cheats need `SUPACHEETA` first in each run.
 - `mem.py PID CMD` (sudo) — read and write the running game's party items (`slots`, `set SLOT HEX16`), known item
   types (`typebit ID`) and play mode (`mode`, 2 = combat).
-- `fight.sh LABEL` — walk (Up, Left) until a random encounter, give every character its first attack
+- `fight.sh LABEL` (`GRIM_PID` picks the game when several run; `orders.sh` doesn't answer the target list an encounter with two groups opens, e.g. two groups of hummingbirds: BATTLE then stays disabled and the round never starts, s22) — walk (Up, Left) until a random encounter, give every character its first attack
   (`orders.sh`), then click BATTLE and time each round (`round.py`) until the fight ends. Needs sudo for `mem.py`.
 - `kt.sh KEY...` (sudo for `world.py`) — for each key: the party's position and facing, a held press, the
   position after; the key-map check (s20, `docs/re/key-map.md`).

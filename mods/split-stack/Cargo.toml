@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-split-stack"
+description = "Shift + click on a stack in the item bar or the Inventory Workshop picks up half of it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

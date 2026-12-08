@@ -3,8 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.4.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the ten mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.5.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the twelve mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -32,6 +32,11 @@ running.
   scaling.
 - **skip-intro** (on): cuts the fixed 10-second wait on the splash screen and the loading screen's 3-second
   minimum (`skip_splash`, `skip_loading_screen`). The main menu comes up in about 11 s instead of 36 s under Proton.
+- **fast-load** (on, since v1.5.0): a shorter LOADING screen (about 0.7 s instead of 4.6 s; launch to the main
+  menu about 5.5 s instead of 9.4 s under Proton). The game is a debug build that runs a self-check in thousands of
+  places; a check that passes now costs nothing (a failing one is handled as before), everywhere in the game. The
+  LOADING bar is redrawn at most `loading_bar_fps` times a second (default 60; 0 = after each of its ~10 000
+  entries, as the game does). What the game loads is unchanged.
 - **escape-back** (on): Escape backs out. The game's own windows (map, quest notes, inventory workshop, character
   review, game menu, settings) already close on Escape; this adds the places that ignored it. Escape closes a
   pop-up list, such as the action list you get by right-clicking a character's action icon, without picking
@@ -73,6 +78,14 @@ running.
   - The game menu and the quest notes kept the pointer's shape from the 3D view (a direction arrow, whose tip
     isn't where it clicks) when opened by key (Escape, F5, F4, J). Now they show the normal pointer, as the
     map already did (`cursor_reset`, since v1.4.0).
+  - When one arrow, dart or stone was left, the item bar showed a leftover charges number (often 12 to 36) as its
+    count, so it looked as if a whole quiver went with one shot. A single piece of ammunition now shows no
+    number; firing was already right and is unchanged (`ammo_stacks`, since v1.5.0).
+- **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
+  to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
+  them back. Stacks counted by quantity (arrows, darts, lead balls) split. Items counted by charges (wands,
+  potions, rations) split their charges only with `split_charges = true` (off by default: a shop pays full price
+  for each part, so a split wand would sell for twice as much). `modifier`: `shift` (default), `ctrl` or `alt`.
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward

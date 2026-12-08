@@ -21,6 +21,14 @@
 //! (0x61D240) only tries to stack them. `workshop_recipes` sends identical items that can't stack to the recipe
 //! check, as the bar does (this also lets the workshop brew MegaBrew I..IV into the next one, with the skill the
 //! recipe asks for).
+//!
+//! **Ammunition shows a wrong count when one is left** (B11: "shot the whole stack as a single arrow"). Arrows,
+//! darts and stones count by quantity (+3): every way the game makes them (0x501950, the treasure tables
+//! 0x4FD820, shop stock, starting kits) puts the count there, and firing takes one from it (0x53F750). Their
+//! charges byte (+2) is left over from the definition's range (12..36 for arrows) and means nothing to a shot,
+//! but the item hover (0x56CCE0) and the item lists (0x508900, 0x505D20) show `CHARGES# n` when the quantity is
+//! below 2. So the last arrow of a stack reads as 12..36 arrows. `ammo_stacks` hides the charges of ammunition
+//! (definition class byte +6 = 4, stacked by quantity) at those three places. Notes: docs/re/items.md.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
@@ -31,7 +39,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, the pointer is normal in the game menu and quest notes.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow no longer shows a leftover charges number as its count, the pointer is normal in the game menu and quest notes.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -45,7 +53,10 @@ pub static MOD: ModDef = ModDef {
                # The game menu and the quest notes kept the pointer's last shape from the 3D view (a direction\n\
                # arrow, whose tip is not where it clicks) when opened by key (Escape, F5, F4, J). true = the normal\n\
                # pointer, as the map already does.\n\
-               cursor_reset = true",
+               cursor_reset = true\n\
+               # Ammunition (arrows, darts, stones) showed a leftover charges number as its count when one was\n\
+               # left (\"CHARGES# 24\" for a single arrow). true = no count shown for a single one.\n\
+               ammo_stacks = true",
     init,
 };
 
@@ -96,6 +107,21 @@ const GAME_MENU: u32 = 0x0058_E6C0;
 const GAME_MENU_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x0C];
 /// The quest notes (F4, the quill icon; fastcall, game object); its prologue is `PROLOGUE`.
 const QUEST_NOTES: u32 = 0x0058_E5B0;
+/// Item definition byte +6: item class; 4 = ammunition (0x5CE0C0 tests it).
+const DEF_CLASS: usize = 6;
+const CLASS_AMMO: u8 = 4;
+/// Where the count of an item is chosen, `cmp dword [ebp-QTY], 1` before `jle` (quantity ≥ 2 → QUANTITY, else
+/// charges ≥ 2 → CHARGES#). Hover 0x56CCE0: record at [ebp-0x14]+0x28, charges in [ebp-0x11C]; item lists
+/// 0x508900 and 0x505D20: record at [ebp-0x30], charges in [ebp-0xA0] / [ebp-0x98].
+const HOVER_CMP: u32 = 0x0056_D115;
+const HOVER_CMP_OLD: [u8; 7] = [0x83, 0xBD, 0xE8, 0xFE, 0xFF, 0xFF, 0x01];
+const LIST_A_CMP: u32 = 0x0050_8B5D;
+const LIST_A_CMP_OLD: [u8; 7] = [0x83, 0xBD, 0x64, 0xFF, 0xFF, 0xFF, 0x01];
+const LIST_B_CMP: u32 = 0x0050_5F4B;
+const LIST_B_CMP_OLD: [u8; 7] = [0x83, 0xBD, 0x6C, 0xFF, 0xFF, 0xFF, 0x01];
+static HOVER_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static LIST_A_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static LIST_B_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static SET_CURSOR_VA: AtomicUsize = AtomicUsize::new(0);
 static GAME_MENU_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static QUEST_NOTES_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -220,9 +246,78 @@ extern "C" fn workshop_branch(slot: u32, held: u32) -> usize {
     )
 }
 
+/// The charges an item's count display should use: none for ammunition stacked by quantity.
+extern "C" fn shown_charges(item: *const Item, charges: u32) -> u32 {
+    guard::call_or(
+        ID,
+        || {
+            if item.is_null() {
+                return charges;
+            }
+            // SAFETY: the item record the display routine is reading.
+            let id = unsafe { (*item).id };
+            let def = item_def(id);
+            if id == 0 || def.is_null() {
+                return charges;
+            }
+            // SAFETY: a 0x72-byte item definition record.
+            let (w0, class) = unsafe { (*(def as *const u16), *def.add(DEF_CLASS)) };
+            if w0 & DEF_STACK_QTY != 0 && class == CLASS_AMMO {
+                0
+            } else {
+                charges
+            }
+        },
+        || charges,
+    )
+}
+
 #[cfg(target_arch = "x86")]
 mod detours {
     use super::*;
+
+    /// At a count display's `cmp dword [ebp-QTY], 1`: the charges local gets `shown_charges(record, charges)`,
+    /// every register and flag kept, then the compare runs (trampoline) and the `jle` after it.
+    macro_rules! count_stub {
+        ($name:ident, $tramp:ident, $load:literal, $chg:literal) => {
+            #[unsafe(naked)]
+            pub extern "C" fn $name() {
+                core::arch::naked_asm!(
+                    "pushfd",
+                    "pushad",
+                    concat!("push dword ptr [ebp - ", $chg, "]"),
+                    $load,
+                    "push eax",
+                    "call {f}",
+                    "add esp, 8",
+                    concat!("mov dword ptr [ebp - ", $chg, "], eax"),
+                    "popad",
+                    "popfd",
+                    "jmp dword ptr [{t}]",
+                    f = sym shown_charges,
+                    t = sym $tramp,
+                )
+            }
+        };
+    }
+    count_stub!(
+        hover_stub,
+        HOVER_TRAMP,
+        "mov eax, dword ptr [ebp - 0x14]\nadd eax, 0x28",
+        "0x11c"
+    );
+    count_stub!(
+        list_a_stub,
+        LIST_A_TRAMP,
+        "mov eax, dword ptr [ebp - 0x30]",
+        "0xa0"
+    );
+    count_stub!(
+        list_b_stub,
+        LIST_B_TRAMP,
+        "mov eax, dword ptr [ebp - 0x30]",
+        "0x98"
+    );
 
     /// Window entry: the normal pointer, every register and flag kept (ECX is the game object), then the window.
     macro_rules! cursor_stub {
@@ -394,6 +489,35 @@ fn hook_cursor(ctx: &mut ModCtx) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(target_arch = "x86")]
+fn hook_ammo(ctx: &mut ModCtx) -> Result<(), String> {
+    use detours::*;
+    // SAFETY: the stubs keep every register, flag and the stack, change only the charges local the next
+    // instructions read, and continue through the trampoline (the replaced compare); stored before the game runs.
+    unsafe {
+        let t = ctx.hook(HOVER_CMP, &HOVER_CMP_OLD, hover_stub as *const () as usize)?;
+        HOVER_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(
+            LIST_A_CMP,
+            &LIST_A_CMP_OLD,
+            list_a_stub as *const () as usize,
+        )?;
+        LIST_A_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(
+            LIST_B_CMP,
+            &LIST_B_CMP_OLD,
+            list_b_stub as *const () as usize,
+        )?;
+        LIST_B_TRAMP.store(t, Ordering::Relaxed);
+    }
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_ammo(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
 #[cfg(not(target_arch = "x86"))]
 fn hook_cursor(_: &mut ModCtx) -> Result<(), String> {
     Err("the game is 32-bit only".into())
@@ -413,10 +537,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     }
     let shop = ctx.bool("shop_identify");
     let workshop = ctx.bool("workshop_recipes");
-    if shop || workshop {
+    let ammo = ctx.bool("ammo_stacks");
+    if shop || workshop || ammo {
         GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
         RECORD_VA.store(ctx.va(RECORD), Ordering::Relaxed);
         hook_game(ctx, shop, workshop)?;
+    }
+    if ammo {
+        hook_ammo(ctx)?;
+        ctx.log("ammunition shows no leftover charges as its count");
     }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
@@ -437,6 +566,7 @@ mod tests {
             "shop_identify",
             "workshop_recipes",
             "cursor_reset",
+            "ammo_stacks",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

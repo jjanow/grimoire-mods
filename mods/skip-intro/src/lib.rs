@@ -10,7 +10,8 @@
 //! `skip_splash` sets the splash wait to 0 ms. `skip_loading_screen` sets the 3 000 ms minimum to 0. The loading
 //! bar itself tracks real work and stays: on the test rig the loop takes ~4.6 s, so the minimum never binds there;
 //! it does on a machine that loads faster than 3 s. Drawing the bar only once (a jump at 0x4CA8D0 to 0x4CA956)
-//! saved only ~0.9 s of those 4.6 s and left a frozen bar, so it is not done.
+//! saved only ~0.9 s of those 4.6 s and left a frozen bar, so it is not done here (fast-load, s22, makes the loop
+//! itself ~0.7 s and redraws the bar at a capped rate).
 
 use grim_runtime::{ModCtx, ModDef};
 

@@ -1,9 +1,10 @@
 # round.py LABEL: click BATTLE, sample the BATTLE button area; a round ends when it looks like a button again
 # (mean difference from the enabled or the disabled look under 6) for 0.5 s after differing.
-import subprocess,time,sys
-E={'DISPLAY':':41'}
+import os, subprocess,time,sys
+D=':'+os.environ.get('GRIM_DISPLAY','41')
+E={'DISPLAY':D}
 def grab():
-    out=subprocess.run(['import','-display',':41','-window','root','-crop','150x47+1416+1097','-colorspace','gray','gray:-'],capture_output=True).stdout
+    out=subprocess.run(['import','-display',D,'-window','root','-crop','150x47+1416+1097','-colorspace','gray','gray:-'],capture_output=True).stdout
     return out
 def diff(a,b): return sum(abs(x-y) for x,y in zip(a,b))/max(1,len(a))
 ref=grab()
