@@ -3,9 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.10.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the mods below (fourteen in v1.10.0; party-orders comes with the next release), tested under
-Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.11.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the fifteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -104,7 +103,7 @@ running.
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
-    Stop follows the same rule. Since v1.10.0 (which also had `"party_actions"`, dropped in the next release: it
+    Stop follows the same rule. Since v1.10.0 (which also had `"party_actions"`, dropped in v1.11.0: it
     lasted no longer than the game's own).
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
@@ -130,7 +129,7 @@ running.
   exploring: H Autoheal, L Look, U Use, P Pick Lock (`action_autoheal`, `action_look`, `action_use`,
   `action_pick_lock`; `action_assay`, `action_spell`, `action_equip` have no key until you give them one) for the
   character whose panel is under the pointer, or the first character.
-- **party-orders** (on, comes with the next release): the whole party's combat orders on one screen. On the
+- **party-orders** (on, since v1.11.0): the whole party's combat orders on one screen. On the
   combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn
   like the game's own menus: one line per character with the order they have now ("FLINT: FIGHT - STAB"), greyed
   for a character who can't act. Click a character to get their eight orders at once, the ones they can't take now
