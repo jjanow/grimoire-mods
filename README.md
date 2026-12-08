@@ -3,8 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.11.1 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the fifteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.12.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the sixteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -131,7 +131,7 @@ running.
   exploring: H Autoheal, L Look, U Use, P Pick Lock (`action_autoheal`, `action_look`, `action_use`,
   `action_pick_lock`; `action_assay`, `action_spell`, `action_equip` have no key until you give them one) for the
   character whose panel is under the pointer, or the first character.
-- **info** (on, not yet in a release): rest the pointer on something and a panel explains it, with numbers and
+- **info** (on, since v1.12.0): rest the pointer on something and a panel explains it, with numbers and
   formulas from the game's code and the character's own values (`delay_ms`, default 300; `width` of the panel,
   default 330). Where the game's own descriptions are wrong, the panel says what the game really does (for
   example: carrying capacity is 1.5 × Strength, not Constitution; Metabolism has no effect; Barter doesn't change
