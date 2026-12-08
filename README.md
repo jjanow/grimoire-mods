@@ -131,6 +131,24 @@ running.
   exploring: H Autoheal, L Look, U Use, P Pick Lock (`action_autoheal`, `action_look`, `action_use`,
   `action_pick_lock`; `action_assay`, `action_spell`, `action_equip` have no key until you give them one) for the
   character whose panel is under the pointer, or the first character.
+- **info** (on, not yet in a release): rest the pointer on something and a panel explains it, with numbers and
+  formulas from the game's code and the character's own values (`delay_ms`, default 300; `width` of the panel,
+  default 330). Where the game's own descriptions are wrong, the panel says what the game really does (for
+  example: carrying capacity is 1.5 × Strength, not Constitution; Metabolism has no effect; Barter doesn't change
+  shop prices; Evasion has no effect as the code reads).
+  - On the character review screen (click a portrait): every attribute (attacks per round from Speed, Max Load and
+    effective strength from Strength, the odds Destiny cheats a killing blow ...), every review field
+    (hitpoints, spirit, vitality and magic with how much they regain and how often, experience to the next level,
+    Max Load), every skill (its value, how close it is to its next point, what it does with numbers), the 16
+    resistances (how saves work, what each protects against), the conditions, the armour values (TAC and its parts;
+    armour stops whole hits, it never lowers damage) and the equipment slots (the item worn there).
+  - While exploring: a character's four bars (exact values and regeneration), the resistance scales (all 16
+    values), the conditions button (what is active and how fast it wears off) and the two hands (the item held).
+  - Item stats on the item bar, in the Inventory Workshop grid and for worn items: damage dice and their average,
+    attacks, armour and its defence per kind of blow, weight, value, skill, crafted levels (sharpened, forged,
+    poisoned, enchanted). Only for identified items, as ASSAY; the bonus lines (attribute, resistance and skill
+    bonuses, to-hit, banes, curse) only when ASSAY would show its Super ID page.
+  The panel is drawn over the picture as it goes to the screen, so it changes nothing in the game itself.
 - **party-orders** (on, since v1.11.0): the whole party's combat orders on one screen. On the
   combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn
   like the game's own menus: one line per character with the order they have now ("FLINT: FIGHT - STAB"), greyed

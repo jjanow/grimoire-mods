@@ -92,6 +92,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_action_icon::MOD,
     &grim_mod_party_orders::MOD,
     &grim_mod_audio::MOD,
+    // After fast-blit and fit-screen: it hooks SetDIBitsToDevice too and must see the frame first (the panel is
+    // drawn onto a copy that the others then cut and scale).
+    &grim_mod_info::MOD,
     &grim_mod_selftest::MOD,
 ];
 

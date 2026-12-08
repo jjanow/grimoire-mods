@@ -1535,6 +1535,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-info"
+version = "1.11.1"
+dependencies = [
+ "grim-runtime",
+]
+
+[[package]]
 name = "grim-mod-key-map"
 version = "1.11.1"
 dependencies = [
@@ -1608,6 +1615,7 @@ dependencies = [
  "grim-mod-fast-load",
  "grim-mod-fit-screen",
  "grim-mod-game-fixes",
+ "grim-mod-info",
  "grim-mod-key-map",
  "grim-mod-music-fix",
  "grim-mod-party-orders",

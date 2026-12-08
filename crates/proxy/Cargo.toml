@@ -37,3 +37,4 @@ grim-mod-game-fixes.workspace = true
 grim-mod-split-stack.workspace = true
 grim-mod-action-icon.workspace = true
 grim-mod-party-orders.workspace = true
+grim-mod-info.workspace = true
