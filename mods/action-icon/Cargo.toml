@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-action-icon"
+description = "Action icon: mouse wheel steps the action, the arrows open the list, Shift + right-click sets without acting, the last action is kept"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

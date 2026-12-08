@@ -1472,6 +1472,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-action-icon"
+version = "1.9.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-audio"
 version = "1.9.0"
 dependencies = [
@@ -1584,6 +1592,7 @@ dependencies = [
 name = "grim-proxy"
 version = "1.9.0"
 dependencies = [
+ "grim-mod-action-icon",
  "grim-mod-audio",
  "grim-mod-escape-back",
  "grim-mod-fast-blit",

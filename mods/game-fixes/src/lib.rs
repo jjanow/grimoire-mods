@@ -56,6 +56,7 @@ mod mouse;
 mod racial;
 mod sound;
 mod spells;
+mod timestop;
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -64,7 +65,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use. An option (off by default) makes Time Stop last longer.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -109,7 +110,14 @@ pub static MOD: ModDef = ModDef {
                racial_power = true\n\
                # The racial skill behind those powers never improved (the game has no training for it). true = it\n\
                # trains when the power is used, as the casting skills do (a success counts double a fizzle).\n\
-               racial_skill_training = true",
+               racial_skill_training = true\n\
+               # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
+               # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
+               # few actions. \"party_actions\" = in combat only the caster's side's own attack steps count (a\n\
+               # character with three attacks takes three; a round with none of them takes one), so POWER x 3 of\n\
+               # your actions; \"rounds\" = once per round, POWER x 3 rounds (3..21); \"game\" = as the game has it.\n\
+               # Monsters' Time Stop works the same way. Every other spell effect counts down as before.\n\
+               time_stop = \"game\"",
     init,
 };
 
@@ -638,6 +646,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("racial_skill_training") {
         racial::hook_training(ctx)?;
     }
+    timestop::install(ctx)?;
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -668,5 +677,6 @@ mod tests {
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
+        assert_eq!(t["time_stop"].as_str(), Some("game"));
     }
 }

@@ -13,6 +13,10 @@
 //!
 //! `inventory` has no key in the game: it runs the backpack icon (0x598BE0 with 4) after the pass.
 //!
+//! `action_*` (action icon keys, no key in the game): after the pass, the action is set on the icon of the
+//! character whose panel holds the pointer (else the first character) and performed, as the icon's right-click
+//! list does (docs/re/action-icon.md).
+//!
 //! `toggle` (on by default): a fresh press of a `map`, `journal` or `inventory` key inside that window closes it, as
 //! Escape does. Only in the key read of the window's own loop: each of the three loops' pump call is pointed at a
 //! stub that marks the window while the pump runs. Not while a text field has the focus (the map's ENTER TEXT box,
@@ -22,8 +26,10 @@
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
 use grim_runtime::addr::{
-    EXPLORE_PASS, EXPLORE_PASS_PROLOGUE, EXPLORE_READY, ICON_ACTION, ICON_WORKSHOP, KEY_BYTE,
-    KEY_KIND, KEY_LPARAM, KEY_TRANSLATE, KEY_TRANSLATE_PROLOGUE, KEY_VK,
+    ACTION_LISTS, EXPLORE_PASS, EXPLORE_PASS_PROLOGUE, EXPLORE_READY, ICON_ACTION, ICON_WORKSHOP,
+    KEY_BYTE, KEY_KIND, KEY_LPARAM, KEY_TRANSLATE, KEY_TRANSLATE_PROLOGUE, KEY_VK, PANEL_MODE,
+    PANEL_REFRESH, PARTY_PTR, PERFORM, RECORD_CHOICE, RECORD_DIRTY, RECORD_FLAGS, RECORD_SIZE,
+    SCREEN_PANELS,
 };
 use grim_runtime::{ModCtx, ModDef, guard, toml};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicUsize, Ordering};
@@ -66,6 +72,15 @@ pub static MOD: ModDef = ModDef {
                console = \"Backquote\"\n\
                # Opens the inventory workshop, as the backpack icon does (no key in the game).\n\
                inventory = \"I\"\n\
+               # Action icon keys: set the action of the character whose panel is under the pointer (else the first\n\
+               # character) and do it, as picking it from the icon's right-click list does. Exploring only.\n\
+               action_autoheal = \"H\"\n\
+               action_look = \"L\"\n\
+               action_assay = \"\"\n\
+               action_spell = \"\"\n\
+               action_use = \"U\"\n\
+               action_pick_lock = \"P\"\n\
+               action_equip = \"\"\n\
                # A map, journal or inventory key pressed again closes that window, as Escape does (the game's own\n\
                # F3 / F4 only open them). Not while typing in a text box (the map's ENTER TEXT).\n\
                toggle = true",
@@ -78,6 +93,8 @@ struct Action {
     name: &'static str,
     byte: u8,
     game_keys: &'static [&'static str],
+    /// An action icon entry (action id in the exploring list) the key sets and performs; 0 = none.
+    icon: u8,
 }
 
 const ACTIONS: &[Action] = &[
@@ -85,101 +102,163 @@ const ACTIONS: &[Action] = &[
         name: "forward",
         byte: 0x48,
         game_keys: &["Up", "W"],
+        icon: 0,
     },
     Action {
         name: "back",
         byte: 0x50,
         game_keys: &["Down", "S"],
+        icon: 0,
     },
     Action {
         name: "turn_left",
         byte: 0x4B,
         game_keys: &["Left", "A"],
+        icon: 0,
     },
     Action {
         name: "turn_right",
         byte: 0x4D,
         game_keys: &["Right", "D"],
+        icon: 0,
     },
     Action {
         name: "slide_left",
         byte: 0x4F,
         game_keys: &["End", "Z"],
+        icon: 0,
     },
     Action {
         name: "slide_right",
         byte: 0x51,
         game_keys: &["PageDown", "X"],
+        icon: 0,
     },
     Action {
         name: "activate",
         byte: 0x20,
         game_keys: &["Space", "5", "Clear"],
+        icon: 0,
     },
     Action {
         name: "activate_second",
         byte: 0x63,
         game_keys: &["C"],
+        icon: 0,
     },
     Action {
         name: "help",
         byte: 0x3B,
         game_keys: &["F1"],
+        icon: 0,
     },
     Action {
         name: "rest",
         byte: 0x3C,
         game_keys: &["F2"],
+        icon: 0,
     },
     Action {
         name: "map",
         byte: 0x3D,
         game_keys: &["F3"],
+        icon: 0,
     },
     Action {
         name: "journal",
         byte: 0x3E,
         game_keys: &["F4"],
+        icon: 0,
     },
     Action {
         name: "game_menu",
         byte: 0x3F,
         game_keys: &["F5"],
+        icon: 0,
     },
     Action {
         name: "quick_save",
         byte: 0x40,
         game_keys: &["F6"],
+        icon: 0,
     },
     Action {
         name: "quick_mark",
         byte: 0x41,
         game_keys: &["F7"],
+        icon: 0,
     },
     Action {
         name: "quick_walk",
         byte: 0x42,
         game_keys: &["F8"],
+        icon: 0,
     },
     Action {
         name: "configuration",
         byte: 0x43,
         game_keys: &["F9"],
+        icon: 0,
     },
     Action {
         name: "version",
         byte: 0x57,
         game_keys: &["F11"],
+        icon: 0,
     },
     Action {
         name: "console",
         byte: 0x60,
         game_keys: &["Backquote"],
+        icon: 0,
     },
     Action {
         name: "inventory",
         byte: 0,
         game_keys: &[],
+        icon: 0,
+    },
+    Action {
+        name: "action_autoheal",
+        byte: 0,
+        game_keys: &[],
+        icon: 4,
+    },
+    Action {
+        name: "action_look",
+        byte: 0,
+        game_keys: &[],
+        icon: 6,
+    },
+    Action {
+        name: "action_assay",
+        byte: 0,
+        game_keys: &[],
+        icon: 5,
+    },
+    Action {
+        name: "action_spell",
+        byte: 0,
+        game_keys: &[],
+        icon: 7,
+    },
+    Action {
+        name: "action_use",
+        byte: 0,
+        game_keys: &[],
+        icon: 11,
+    },
+    Action {
+        name: "action_pick_lock",
+        byte: 0,
+        game_keys: &[],
+        icon: 10,
+    },
+    Action {
+        name: "action_equip",
+        byte: 0,
+        game_keys: &[],
+        icon: 9,
     },
 ];
 
@@ -335,6 +414,30 @@ static TOGGLE_ON: AtomicBool = AtomicBool::new(false);
 static ARMED: AtomicBool = AtomicBool::new(false);
 /// `inventory` was pressed in this pass.
 static OPEN_INVENTORY: AtomicBool = AtomicBool::new(false);
+/// An action icon key was pressed in this pass: its action id (0 = none).
+static ICON_ACTION_PENDING: AtomicU8 = AtomicU8::new(0);
+
+static PARTY_VA: AtomicUsize = AtomicUsize::new(0);
+static PANEL_MODE_VA: AtomicUsize = AtomicUsize::new(0);
+static ACTION_LISTS_VA: AtomicUsize = AtomicUsize::new(0);
+static POINTER_X_VA: AtomicUsize = AtomicUsize::new(0);
+static POINTER_Y_VA: AtomicUsize = AtomicUsize::new(0);
+static RECORD_DIRTY_VA: AtomicUsize = AtomicUsize::new(0);
+static PANEL_REFRESH_VA: AtomicUsize = AtomicUsize::new(0);
+static PERFORM_VA: AtomicUsize = AtomicUsize::new(0);
+/// The pointer's latest position in game pixels (dwords; docs/re/mouse.md).
+const POINTER_X: u32 = 0x006C_311C;
+const POINTER_Y: u32 = 0x006C_3120;
+/// A panel object's rectangle: x, y, width, height (dwords), at the same offsets as a widget's (checked on the rig, s29).
+const PANEL_RECT: usize = 0x1C;
+
+/// Which character an action icon key acts on: the one whose panel holds the pointer, else the first in the
+/// party. The exploring screen has no selected character (docs/re/action-icon.md).
+fn icon_key_character(in_party: [bool; 8], under_pointer: Option<usize>) -> Option<usize> {
+    under_pointer
+        .filter(|&i| i < 8 && in_party[i])
+        .or_else(|| in_party.iter().position(|&p| p))
+}
 
 fn at<T>(va: &AtomicUsize) -> *mut T {
     va.load(Ordering::Relaxed) as *mut T
@@ -370,6 +473,14 @@ fn before_translate() -> Option<(u8, u8)> {
         && TOGGLE_ON.load(Ordering::Relaxed)
         && TOGGLE_WINDOWS.iter().any(|w| w.action == a.name)
     {
+        return Some((0, 0));
+    }
+    if a.icon != 0 {
+        // A held key would act again on every repeat.
+        if kind == 1 {
+            note_first(m as usize - 1, vk as u8);
+            ICON_ACTION_PENDING.store(a.icon, Ordering::Relaxed);
+        }
         return Some((0, 0));
     }
     note_first(m as usize - 1, vk as u8);
@@ -482,7 +593,73 @@ mod detours {
                 icon(game, ICON_WORKSHOP);
             }
         }
+        let id = ICON_ACTION_PENDING.swap(0, Ordering::Relaxed);
+        // SAFETY: as above.
+        if id != 0 && unsafe { *game.add(EXPLORE_READY) } == 1 {
+            guard::call_or(ID, || icon_action(game, id), || ());
+        }
         r
+    }
+
+    type ThisFn = unsafe extern "thiscall" fn(*mut u8);
+    type ThisArgFn = unsafe extern "thiscall" fn(*mut u8, u32);
+
+    fn rd<T: Copy>(va: &AtomicUsize) -> T {
+        // SAFETY: a game global whose live address was set at init.
+        unsafe { (va.load(Ordering::Relaxed) as *const T).read_unaligned() }
+    }
+
+    /// Sets action `id` on a character's icon and performs it, as the icon's pop-up list does after a pick
+    /// (0x594CF0: store the index, dirty bit 4 on the record, panel refresh, perform).
+    fn icon_action(screen: *mut u8, id: u8) {
+        if rd::<u32>(&PANEL_MODE_VA) != 0 {
+            return;
+        }
+        let party: usize = rd(&PARTY_VA);
+        if party == 0 {
+            return;
+        }
+        // SAFETY: the exploring list's (pointer, count) pair, the party's records and the screen's panel
+        // pointers, as the panel code and the pop-up read them.
+        unsafe {
+            let lists = ACTION_LISTS_VA.load(Ordering::Relaxed) as *const u32;
+            let (list, count) = (*lists as *const u32, *lists.add(1) as usize);
+            if list.is_null() || count > 32 {
+                return;
+            }
+            let Some(index) = (0..count).find(|&k| *list.add(k) == id as u32) else {
+                return;
+            };
+            let rec = |i: usize| (party + i * RECORD_SIZE) as *mut u8;
+            let panel =
+                |i: usize| (screen.add(SCREEN_PANELS + 4 * i) as *const *mut u8).read_unaligned();
+            let mut in_party = [false; 8];
+            for (i, p) in in_party.iter_mut().enumerate() {
+                *p = (rec(i).add(RECORD_FLAGS) as *const u32).read_unaligned() & 2 != 0
+                    && !panel(i).is_null();
+            }
+            let (px, py) = (rd::<i32>(&POINTER_X_VA), rd::<i32>(&POINTER_Y_VA));
+            let under = (0..8).find(|&i| {
+                let p = panel(i);
+                if p.is_null() {
+                    return false;
+                }
+                let f = |o: usize| (p.add(PANEL_RECT + o) as *const i32).read_unaligned();
+                let (x, y, w, h) = (f(0), f(4), f(8), f(12));
+                x <= px && px < x + w && y <= py && py < y + h
+            });
+            let Some(ch) = icon_key_character(in_party, under) else {
+                return;
+            };
+            let (r, p) = (rec(ch), panel(ch));
+            *r.add(RECORD_CHOICE) = index as u8;
+            let f: ThisArgFn = std::mem::transmute(RECORD_DIRTY_VA.load(Ordering::Relaxed));
+            f(r, 4);
+            let f: ThisFn = std::mem::transmute(PANEL_REFRESH_VA.load(Ordering::Relaxed));
+            f(p);
+            let f: ThisArgFn = std::mem::transmute(PERFORM_VA.load(Ordering::Relaxed));
+            f(screen, ch as u32);
+        }
     }
 }
 
@@ -584,6 +761,14 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     KEY_BYTE_VA.store(ctx.va(KEY_BYTE), Ordering::Relaxed);
     KEY_KIND_VA.store(ctx.va(KEY_KIND), Ordering::Relaxed);
     ICON_ACTION_VA.store(ctx.va(ICON_ACTION), Ordering::Relaxed);
+    PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);
+    PANEL_MODE_VA.store(ctx.va(PANEL_MODE), Ordering::Relaxed);
+    ACTION_LISTS_VA.store(ctx.va(ACTION_LISTS), Ordering::Relaxed);
+    POINTER_X_VA.store(ctx.va(POINTER_X), Ordering::Relaxed);
+    POINTER_Y_VA.store(ctx.va(POINTER_Y), Ordering::Relaxed);
+    RECORD_DIRTY_VA.store(ctx.va(RECORD_DIRTY), Ordering::Relaxed);
+    PANEL_REFRESH_VA.store(ctx.va(PANEL_REFRESH), Ordering::Relaxed);
+    PERFORM_VA.store(ctx.va(PERFORM), Ordering::Relaxed);
     hook_game(ctx)?;
     if ctx.bool("toggle") {
         hook_toggle(ctx)?;
@@ -691,5 +876,22 @@ mod tests {
         assert_eq!(vk_of("Escape"), None);
         assert_eq!(vk_of("Enter"), None);
         assert_eq!(vk_of("Tab"), None);
+    }
+
+    #[test]
+    fn action_icon_keys() {
+        let (map, notes) = build_map(&defaults());
+        assert!(notes.is_empty(), "{notes:?}");
+        assert_eq!(map[b'L' as usize], action("action_look"));
+        assert_eq!(map[b'H' as usize], action("action_autoheal"));
+        // Unbound by default.
+        let icons: Vec<u8> = ACTIONS.iter().map(|a| a.icon).filter(|&i| i != 0).collect();
+        assert_eq!(icons, [4, 6, 5, 7, 11, 10, 9]);
+        let party = [true, true, false, true, false, false, false, false];
+        assert_eq!(icon_key_character(party, Some(3)), Some(3));
+        // Pointer on an empty slot or off the panels: the first character.
+        assert_eq!(icon_key_character(party, Some(2)), Some(0));
+        assert_eq!(icon_key_character(party, None), Some(0));
+        assert_eq!(icon_key_character([false; 8], None), None);
     }
 }

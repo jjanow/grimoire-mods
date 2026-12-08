@@ -14,7 +14,7 @@
 //! low nibble) + power + Fizzle Field (0x5BA190), so at the maximum power a low-skill character fizzles every
 //! time (Quick Start's Galen, skill 5: Mind Flay at 7 on the rig), while at power 1 the attack can't beat a save.
 //!
-//! `racial_power` hooks the cast (0x5B9AA0; the orders screen 0x593550 has copied the stored power into the order,
+//! `racial_power` hooks the cast (0x5B9AA0; the USE POWER handler 0x593550 has copied the stored power into the order,
 //! +0x3DD): for a party member casting their race's power with a stored power below the race's maximum (created
 //! characters; NPCs who joined already have the maximum), the power becomes the one with the best chance to work
 //! for that character's skill: the best expected effect, chance not to fizzle × chance to beat the save (against

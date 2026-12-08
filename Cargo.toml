@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/audio"]
+members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/audio"]
 # The manager is a host program (Windows x64, Linux x64); the loader DLL is built for
 # i686-pc-windows-gnu. A plain `cargo build --target i686-pc-windows-gnu` builds only the loader
 # side; build the manager with `-p grim-manager` for the host.
-default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/audio"]
+default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/audio"]
 
 [workspace.package]
 version = "1.9.0"
@@ -28,6 +28,7 @@ grim-mod-fast-combat = { path = "mods/fast-combat" }
 grim-mod-fit-screen = { path = "mods/fit-screen" }
 grim-mod-game-fixes = { path = "mods/game-fixes" }
 grim-mod-split-stack = { path = "mods/split-stack" }
+grim-mod-action-icon = { path = "mods/action-icon" }
 
 # `panic = "unwind"`: the runtime catches a panic in a mod's code (the mod is switched off, the game keeps running),
 # which needs unwinding. Cargo can't set `panic` per package.

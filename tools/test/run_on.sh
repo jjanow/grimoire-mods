@@ -8,7 +8,8 @@ XPID=0
 for i in $(seq 50); do DISPLAY=:$N xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
 DISPLAY=:$N xdpyinfo >/dev/null 2>&1 || { echo "display :$N not reachable"; exit 1; }
 SINK=${GRIM_SINK:-grim_mute}
-pactl list short sinks | grep -q "$SINK" || pactl load-module module-null-sink sink_name=$SINK >/dev/null
+# Exact name: a substring test matched another rig's grim_mute44 and sent the game to the speakers (s29).
+pactl list short sinks | awk -v s="$SINK" '$2 == s {f=1} END {exit !f}' || pactl load-module module-null-sink sink_name=$SINK >/dev/null
 P="${GRIM_PROTON:-$HOME/.local/share/Steam/steamapps/common/Proton Hotfix}/proton"
 cd $S/game
 env -u WAYLAND_DISPLAY DISPLAY=:$N PULSE_SINK=$SINK ALSOFT_DRIVERS=pulse \
