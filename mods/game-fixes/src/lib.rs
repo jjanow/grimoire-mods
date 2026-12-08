@@ -113,9 +113,8 @@ pub static MOD: ModDef = ModDef {
                racial_skill_training = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
-               # few actions. \"party_actions\" = in combat only the caster's side's own attack steps count (a\n\
-               # character with three attacks takes three; a round with none of them takes one), so POWER x 3 of\n\
-               # your actions; \"rounds\" = once per round, POWER x 3 rounds (3..21); \"game\" = as the game has it.\n\
+               # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
+               # \"game\" = as the game has it.\n\
                # Monsters' Time Stop works the same way. Every other spell effect counts down as before.\n\
                time_stop = \"game\"",
     init,

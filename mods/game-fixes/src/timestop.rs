@@ -13,11 +13,10 @@
 //! So a Time Stop of 3..21 ticks lasts a few actions. `time_stop` changes only entry 17, and only in combat
 //! (inside the combat loop 0x5C5FB0); every other effect, and Time Stop outside combat, ticks as before:
 //! - `"game"`: nothing changed (no hook installed).
-//! - `"party_actions"`: a side's Time Stop counts down only on that side's own attack steps (the game's unit: a
-//!   character with three attacks takes three). Skipped turns, the cast and the round end don't count, except
-//!   that a round in which the side took no counted step (all asleep, say) takes one at its end, so it can't
-//!   last for ever.
 //! - `"rounds"`: it counts down once per round, at the round's end: POWER × 3 rounds (3..21).
+//!
+//! (s29 also had `"party_actions"`, only the side's own attack steps; dropped s30: in the rig fight it lasted
+//! no longer than the game's own.)
 //!
 //! The rules look only at the table's side and the acting combatant's side (+0x18 bit 3), so a monster's Time
 //! Stop gets the same treatment as the party's.
@@ -60,7 +59,6 @@ const SKIP_CALL_OLD: [u8; 5] = [0xE8, 0x57, 0x45, 0xE3, 0xFF];
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Mode {
     Game,
-    PartyActions,
     Rounds,
 }
 
@@ -68,7 +66,6 @@ impl Mode {
     pub fn parse(s: &str) -> Option<Mode> {
         match s {
             "game" => Some(Mode::Game),
-            "party_actions" => Some(Mode::PartyActions),
             "rounds" => Some(Mode::Rounds),
             _ => None,
         }
@@ -86,18 +83,13 @@ pub struct Site {
     pub round_end: bool,
 }
 
-/// Whether this tick takes one off `side`'s Time Stop. `counted`: the side already took a counted step this
-/// round (`party_actions`).
-pub fn counts(mode: Mode, site: Site, side: u32, counted: bool) -> bool {
+/// Whether this tick takes one off a side's Time Stop.
+pub fn counts(mode: Mode, site: Site) -> bool {
     if !site.combat {
         return true;
     }
     match mode {
         Mode::Game => true,
-        Mode::PartyActions => match site.actor {
-            Some(a) => a == side,
-            None => site.round_end && !counted,
-        },
         Mode::Rounds => site.round_end && site.actor.is_none(),
     }
 }
@@ -108,8 +100,6 @@ static COMBAT: AtomicI32 = AtomicI32::new(0);
 /// Side of the combatant whose step is being ticked, -1 = none.
 static ACTOR: AtomicI32 = AtomicI32::new(-1);
 static ROUND_END: AtomicI32 = AtomicI32::new(0);
-/// Per side: took a counted step this round.
-static COUNTED: [AtomicU32; 2] = [AtomicU32::new(0), AtomicU32::new(0)];
 /// Turns skipped under a Time Stop (the first few are logged).
 static SKIPS: AtomicU32 = AtomicU32::new(0);
 /// Time Stop ticks logged so far.
@@ -121,8 +111,7 @@ static TICK_THUNK_VA: AtomicUsize = AtomicUsize::new(0);
 
 fn mode() -> Mode {
     match MODE.load(Ordering::Relaxed) {
-        1 => Mode::PartyActions,
-        2 => Mode::Rounds,
+        1 => Mode::Rounds,
         _ => Mode::Game,
     }
 }
@@ -141,7 +130,6 @@ extern "C" fn before_tick(obj: *mut u8, side: u32) {
                 actor: (actor >= 0).then_some(actor as u32),
                 round_end: ROUND_END.load(Ordering::Relaxed) != 0,
             };
-            let counted = &COUNTED[side as usize];
             // SAFETY: the game's effect object as 0x5BDBB0 reads it: the side's table pointer, entry 17's time.
             let left = unsafe {
                 let table = (obj.add(EFFECT_TABLES + side as usize * 4) as *const usize)
@@ -151,7 +139,7 @@ extern "C" fn before_tick(obj: *mut u8, side: u32) {
                 }
                 table.add(TIMESTOP * EFFECT_SIZE) as *mut i32
             };
-            let keep = counts(mode(), site, side, counted.load(Ordering::Relaxed) != 0);
+            let keep = counts(mode(), site);
             // SAFETY: as above.
             let now = unsafe { left.read_unaligned() };
             if now > 0 {
@@ -169,12 +157,6 @@ extern "C" fn before_tick(obj: *mut u8, side: u32) {
                     ));
                 }
             }
-            if site.actor == Some(side) && keep {
-                counted.store(1, Ordering::Relaxed);
-            }
-            if site.round_end {
-                counted.store(0, Ordering::Relaxed);
-            }
         },
         || (),
     );
@@ -184,9 +166,6 @@ extern "C" fn combat_enter() {
     COMBAT.fetch_add(1, Ordering::Relaxed);
     ACTOR.store(-1, Ordering::Relaxed);
     ROUND_END.store(0, Ordering::Relaxed);
-    for c in &COUNTED {
-        c.store(0, Ordering::Relaxed);
-    }
 }
 
 extern "C" fn skipped(side: u32) {
@@ -298,7 +277,7 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         Some(m) => m,
         None => {
             ctx.log(&format!(
-                "time_stop = \"{value}\" is not one of \"game\", \"party_actions\", \"rounds\": the game's Time Stop"
+                "time_stop = \"{value}\" is not one of \"game\", \"rounds\": the game's Time Stop"
             ));
             Mode::Game
         }
@@ -306,10 +285,7 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
     if m == Mode::Game {
         return Ok(());
     }
-    MODE.store(
-        if m == Mode::PartyActions { 1 } else { 2 },
-        Ordering::Relaxed,
-    );
+    MODE.store(1, Ordering::Relaxed);
     COMBAT_VA.store(ctx.va(COMBAT_THUNK), Ordering::Relaxed);
     TICK_THUNK_VA.store(ctx.va(TICK_THUNK), Ordering::Relaxed);
     // SAFETY: `tick_stub` preserves every register and the stack, then runs the original.
@@ -351,10 +327,7 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
     for (at, old, stub) in sites {
         ctx.patch(at, &old, &call_bytes(ctx.va(at), stub))?;
     }
-    ctx.log(match m {
-        Mode::PartyActions => "Time Stop counts down only on its own side's actions",
-        _ => "Time Stop counts down once a round",
-    });
+    ctx.log("Time Stop counts down once a round");
     Ok(())
 }
 
@@ -394,49 +367,29 @@ mod tests {
     #[test]
     fn game_counts_everything() {
         for s in [OUT, step(0), step(1), END, OTHER] {
-            for side in 0..2 {
-                assert!(counts(Mode::Game, s, side, false));
-            }
+            assert!(counts(Mode::Game, s));
         }
     }
 
     #[test]
     fn outside_combat_unchanged() {
-        for m in [Mode::PartyActions, Mode::Rounds] {
-            assert!(counts(m, OUT, 0, false));
-            assert!(counts(m, OUT, 1, true));
-        }
-    }
-
-    #[test]
-    fn party_actions() {
-        let m = Mode::PartyActions;
-        for side in 0..2 {
-            assert!(counts(m, step(side), side, false));
-            assert!(!counts(m, step(1 - side), side, false));
-            assert!(!counts(m, OTHER, side, false));
-            // Round end: only when the side took no counted step.
-            assert!(counts(m, END, side, false));
-            assert!(!counts(m, END, side, true));
-        }
+        assert!(counts(Mode::Rounds, OUT));
     }
 
     #[test]
     fn rounds() {
         let m = Mode::Rounds;
+        assert!(counts(m, END));
         for side in 0..2 {
-            assert!(counts(m, END, side, false));
-            assert!(counts(m, END, side, true));
-            assert!(!counts(m, step(side), side, false));
-            assert!(!counts(m, step(1 - side), side, false));
-            assert!(!counts(m, OTHER, side, false));
+            assert!(!counts(m, step(side)));
         }
+        assert!(!counts(m, OTHER));
     }
 
     #[test]
     fn parse() {
         assert_eq!(Mode::parse("game"), Some(Mode::Game));
-        assert_eq!(Mode::parse("party_actions"), Some(Mode::PartyActions));
+        assert_eq!(Mode::parse("party_actions"), None);
         assert_eq!(Mode::parse("rounds"), Some(Mode::Rounds));
         assert_eq!(Mode::parse("Rounds"), None);
     }

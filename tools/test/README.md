@@ -89,3 +89,12 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   `files/bin/wine`): posts N `WM_MOUSEMOVE` straight to the game's threads, as the window procedure does with a
   fast mouse on Windows. With game-fixes `mouse_moves` the loader log counts the merged moves.
 - `musiccheck.sh N LABEL` — main menu, 15 s recorded from the null sink, RMS and peak (silence = no music).
+
+## s31 additions (party orders)
+
+- `records.py dump PID OUT` (sudo), `records.py diff A B`, `records.py show A` — dump the eight character records,
+  diff two dumps byte by byte (what an order wrote), show the order fields. The s31 recipe: dump, give one order
+  (click, list, pick), dump again, diff (docs/re/orders.md "Built").
+- party-orders gives every character an order from a script, with no attack list to answer: `keys.sh p`, click
+  EVERYONE FIGHTS (game 513,493 with eight characters), `keys.sh Escape`, BATTLE (395,597). A meeting with an NPC
+  (play mode 3, e.g. Little Rosy) stops a walking script; the combat object's group count is at [0x6C36B8] +0x27A.

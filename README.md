@@ -4,7 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton).
 
 Status: **v1.10.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the fourteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+manager app and the mods below (fourteen in v1.10.0; party-orders comes with the next release), tested under
+Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -102,8 +103,9 @@ running.
     game had no training for it). Since v1.9.0.
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
-    `time_stop = "party_actions"` counts only the caster's side's own actions; `"rounds"` makes it POWER × 3
-    rounds; `"game"` (the default) leaves it as it is. Monsters' Time Stop follows the same rule. Since v1.10.0.
+    `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
+    Stop follows the same rule. Since v1.10.0 (which also had `"party_actions"`, dropped in the next release: it
+    lasted no longer than the game's own).
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
@@ -128,6 +130,23 @@ running.
   exploring: H Autoheal, L Look, U Use, P Pick Lock (`action_autoheal`, `action_look`, `action_use`,
   `action_pick_lock`; `action_assay`, `action_spell`, `action_equip` have no key until you give them one) for the
   character whose panel is under the pointer, or the first character.
+- **party-orders** (on, comes with the next release): the whole party's combat orders on one screen. On the
+  combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn
+  like the game's own menus: one line per character with the order they have now ("FLINT: FIGHT - STAB"), greyed
+  for a character who can't act. Click a character to get their eight orders at once, the ones they can't take now
+  greyed; a pick gives the order as the action icon does (the game's own attack, spell and target lists follow).
+  Below the characters:
+  - EVERYONE FIGHTS: each character without a fight order gets FIGHT with their first attack (a bard's first is
+    usually their song) at the first group, without any lists;
+  - SAME AS LAST ROUND: the orders as they were when you last clicked BATTLE (a spell or power that cleared itself
+    after the cast comes back too);
+  - CASTERS: LAST SPELL, OTHERS: FIGHT: whoever cast a spell in an earlier round casts it again at the same power,
+    the rest fight;
+  - SAVED PLANS: save the current orders as plan 1, 2 or 3 and use a plan in any later fight with one click (for
+    example your usual first round). Plans are kept by character name in `mods/party-orders-plans.toml`, where a
+    plan's name can be edited.
+  An order that no longer fits (not enough magic for the spell, the shielded character gone) is left unset, as the
+  game would show it. EQUIP orders are not repeated or saved. DONE or Escape closes the screen.
 - **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
   to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
   them back. Stacks counted by quantity (arrows, darts, lead balls) split. Items counted by charges (wands,
@@ -147,8 +166,7 @@ running.
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 
 Planned: an in-game notebook, changing difficulty mid-game, an easier-to-find Critical Item Lock,
-descriptions of stats, icons and items on screen, custom portraits, a quicker way to give combat orders (one
-place for the whole party, presets such as "same as last round"), and one inventory screen with a character's
+descriptions of stats, icons and items on screen, custom portraits, and one inventory screen with a character's
 equipment and the party's items side by side, in place of the row of item slots you have to keep scrolling.
 
 ## Installing, and the manager app

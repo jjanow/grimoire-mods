@@ -90,6 +90,7 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_game_fixes::MOD,
     &grim_mod_split_stack::MOD,
     &grim_mod_action_icon::MOD,
+    &grim_mod_party_orders::MOD,
     &grim_mod_audio::MOD,
     &grim_mod_selftest::MOD,
 ];
