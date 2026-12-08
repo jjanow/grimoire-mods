@@ -3,7 +3,7 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.12.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v1.13.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the sixteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -106,20 +106,20 @@ running.
     instead of the stat's, so Encumbrance halved CON instead of slowing SPE and AGI, Fear cut MET, Berserk added
     +75 System resistance instead of raising STR and SPE, and Poison, Charm, Disease, Insanity and Paralysis
     could make a skill known or unknown. Now each condition changes the stats the game's own table lists, for
-    monsters too (`condition_modifiers`, next release). Skills a save game already lost or gained this way stay
+    monsters too (`condition_modifiers`, since v1.13.0). Skills a save game already lost or gained this way stay
     as they are (the damage can't be told apart from real training).
   - Every race but Giants got old age 90, although the game has a table of old ages by race (Rhattu 40,
     Human 70, Drow 180, … Vamphyr 16000). Now each race ages from its own; saved characters get theirs at the
-    next new year (`old_age`, next release).
-  - More spell scripts that ran the wrong thing (`spell_scripts`, next release): Hold Monsters, Hold Beasts and
+    next new year (`old_age`, since v1.13.0).
+  - More spell scripts that ran the wrong thing (`spell_scripts`, since v1.13.0): Hold Monsters, Hold Beasts and
     Hold Undead cursed instead of holding; Mental Law and Universal Law never raised mental skills; Aquagenesis
     never summoned; Ventriloquism never confused or frightened; Crypt Clarion and Comet of Doom ignored the
     target's save; Death Cloud killed golems and Suffocate elementals, which both meant to spare.
   - Invisibility, Blink and HIDE worked backwards in combat: a foe that saw through them couldn't strike, one that
     didn't could, and True Seeing made hidden foes harder to hit. Now only a foe that sees through them can strike
-    (`concealment`, next release).
+    (`concealment`, since v1.13.0).
   - The item bar's double-right arrow on the last page stored a position one past the last cell (no visible
-    effect found); now it wraps to the first (`item_bar_wrap`, next release).
+    effect found); now it wraps to the first (`item_bar_wrap`, since v1.13.0).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time

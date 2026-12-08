@@ -98,3 +98,16 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 - party-orders gives every character an order from a script, with no attack list to answer: `keys.sh p`, click
   EVERYONE FIGHTS (game 513,493 with eight characters), `keys.sh Escape`, BATTLE (395,597). A meeting with an NPC
   (play mode 3, e.g. Little Rosy) stops a walking script; the combat object's group count is at [0x6C36B8] +0x27A.
+
+## s36 additions (bug checks)
+
+- `m.py PID CMD` (sudo) — raw reads and writes in the running game: `rd ADDR LEN`, `w32/w16/w8 ADDR VAL`,
+  `i32/i16 ADDR`, `P` (party base `[0x6C34B0]`); ADDR may use `P`, e.g. `P+2*0x43C+0x18` (character 2's flags).
+- `cast.sh PID CHAR SPELL POWER LABEL` — in a fight's orders screen, writes a SPELL order (spell id, power) for
+  party slot CHAR (others DEFEND), clicks BATTLE and screenshots the round (`runs/LABEL-n.png`). Party records
+  change order during combat (initiative): find a character by name. How the Hold, Ventriloquism and Aquagenesis
+  fixes were checked (s36; spell ids in docs/re/spell-scripts.md).
+- `orders2.sh` — like `orders.sh`, but also answers the target list of a two-group encounter (clicks its first
+  entry). Combatant records: `[[0x6C36B8] + 0x4DD] + 13·i` points at each (44 slots, party and monsters, the
+  0x43C record layout; HP at +0x4B/+0x4F).
+- Item bar position: `P+0x4C12` (first cell shown, 0..99); the double-right arrow is at game (712, 515).
