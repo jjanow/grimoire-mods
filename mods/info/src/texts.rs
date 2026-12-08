@@ -260,7 +260,11 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
         "Name" => return None,
         "Race" => {
             b += "Sets attribute limits, the racial power (Special), resistance caps, skill points and regeneration rates.\n";
-            b += "- Old age: the game means it to differ by race, but a bug gives every race 90 (Giants 900).";
+            if fixes_on(&grim_mod_game_fixes::conditions::OLD_AGE_ON) {
+                b += "- Old age by race: Rhattu 40, Saurian 50, Wolfin 60, Human 70, Leonar 80, Drow 180, Barrower 500, Feyfolk 800, Giant 900, Naga 1200, Drake 2000, Aeorb 9000, Durendil 10000, Vamphyr 16000 (game-fixes old_age; the unfixed game gives every race but Giants 90).";
+            } else {
+                b += "- Old age: the game means it to differ by race, but a bug gives every race 90 (Giants 900).";
+            }
         }
         "Class" => {
             b += "Sets hitpoint dice, the three automatic attribute raises per level, skill points per category, how fast each skill trains, crafts and spells.\n";
@@ -283,7 +287,10 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
                 "!Life {}: times raised from death + 1. Age {}.\n",
                 s.life, s.age
             );
-            b += "Each raise from death costs 10 CON. Past old age (90 for every race but Giants, a bug) STR, CON, SPE, AGI and MET lose 10% each year.";
+            b += &format!(
+                "Each raise from death costs 10 CON. Past old age ({}) STR, CON, SPE, AGI and MET lose 10% each year.",
+                s.old_age
+            );
         }
         "Days Dead" => {
             b += "Counts game days while dead, up to 7. After 6 days a raise fails.";
@@ -332,7 +339,11 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
                 s.load, s.max_load
             );
             b += "Over the limit, Encumbrance = the % over. Encumbrance over 90 blocks RETREAT.\n";
-            b += "- Meant to halve SPE and AGI; a bug halves CON instead.";
+            if fixes_on(&grim_mod_game_fixes::conditions::MODIFIERS_ON) {
+                b += "- Encumbrance halves SPE and AGI (game-fixes condition_modifiers; the unfixed game halves CON instead).";
+            } else {
+                b += "- Meant to halve SPE and AGI; a bug halves CON instead.";
+            }
         }
         "Killed #" => b += "Monsters this character has killed.",
         "Killed %" => {
@@ -538,4 +549,9 @@ mod all_topics {
         let (_, knife) = describe(Topic::Slot(6), &s).unwrap();
         assert!(knife.contains("Damage 1d4"), "{knife}");
     }
+}
+
+/// Whether a game-fixes fix is in this run.
+pub fn fixes_on(f: &std::sync::atomic::AtomicBool) -> bool {
+    f.load(std::sync::atomic::Ordering::Relaxed)
 }

@@ -155,9 +155,11 @@ pub fn condition_row(row: usize, s: &Snap) -> Option<(String, String)> {
             c.period
         );
     }
-    if matches!(n, 17 | 19 | 20 | 21 | 22) {
+    if matches!(n, 17..=22)
+        && !crate::texts::fixes_on(&grim_mod_game_fixes::conditions::MODIFIERS_ON)
+    {
         b += &format!(
-            "- Game bug (as the code reads): while active, its modifier is written over the flags of {}, which can wipe that skill if it was improved.",
+            "- Game bug (as the code reads; game-fixes condition_modifiers fixes it): while active, its number is written over {}'s known/training byte, which can make that skill known or unknown.",
             crate::skills::SKILL_NAMES[n - 17]
         );
     }

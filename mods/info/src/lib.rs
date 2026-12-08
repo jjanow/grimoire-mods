@@ -484,9 +484,10 @@ fn after_explore_pass(game: usize) {
         && let Some(k) = explore::bar_slot(px, py)
     {
         let first: u8 = read(party + explore::BAR_FIRST);
-        let idx = usize::from(first) + usize::from(k);
+        // The bar shows the cells from `first` on, wrapping past the last (the game draws position mod 100).
+        let idx = (usize::from(first) + usize::from(k)) % explore::PARTY_ITEM_COUNT;
         let id: u16 = read(party + explore::PARTY_ITEMS + 8 * idx);
-        if idx < explore::PARTY_ITEM_COUNT && id != 0 {
+        if id != 0 {
             found = Some((party, explore::Part::Bar(idx as u8)));
         }
     }

@@ -27,12 +27,33 @@
 //! (0x5F17E0 clamps to the slot's +0x42..+0x44), so that line becomes a remark. LIFE DRAIN did the same with the
 //! maximum hit points on each successful drain; same fix.
 //!
+//! Lines that run but do the wrong thing (keyword notes: docs/re/spell-scripts.md, "Script bugs"):
+//!
+//! - HOLD MONSTERS, HOLD BEASTS, HOLD UNDEAD: `ADDCND(CASTEE,PARALYSIS,…)` passes the resistance PARALYSIS (16),
+//!   which as a condition is CURSED: the target was cursed, not held. They get PARALYZED (22), as the Paralysis
+//!   spell has it. Their `EFX(CASTEE,PARALYSIS,…)` (the "IS HELD!" text kept on the condition) gets the same
+//!   condition; HOLD, BEHOLDEN and DRAGON CONTROL add BEHOLDEN and put the text on Curse, so theirs get BEHOLDEN
+//!   (every other script puts EFX on the condition its ADDCND just added).
+//! - MENTAL LAW, UNIVERSAL LAW: `BOOST(CASTEE,MENTAL,…)`. MENTAL is in the keyword table twice and the first,
+//!   the resistance 5, always wins; BOOST wants the skill category (Mental = 3), so no skill was boosted. The
+//!   lines get the number 3.
+//! - AQUAGENESIS: `PACKBYTES(0,MARINE)` is `low byte of 0 | MARINE >> 8` = 0 (0x517C20 shifts the wrong way), so
+//!   SUMMON got "nothing" and the spell never summoned. The line gets `MARINE*256`: any type, subtype Marine,
+//!   the way 0x5BCCE0 unpacks it. PACKBYTES itself is left alone.
+//! - The interpreter puts comparisons and `& |` on one level with `* /`, above `+ -`. SUMMON ELEMENTAL,
+//!   HELLSPAWN and UNDEAD tested `(RAND < SPELLSKILL) + MODIFIER` (a caster of the matching type always
+//!   succeeded); VENTRILOQUISM `(NOT(save) & IQ) > 15` (never true: the spell only ever said "does not believe");
+//!   CRYPT CLARION and COMET OF DOOM `(NOT(save) | IQ) < 20` (the save ignored). The lines get brackets (the
+//!   parser takes them; Mindflay and Psyonic Blast already write `IFTHEN((ATTRIBUTE(CASTEE,IQ)<20))`).
+//! - DEATH CLOUD: `ISRACE(CASTEE,GOLEM)` (no race 26: golems died) → `ISTYPE`. SUFFOCATE:
+//!   `ISSUBTYPE(CASTEE,ELEMENTAL)` tests subtype 24 (Robot, already excluded), so elementals suffocated → `ISTYPE`.
+//!
 //! `spell_scripts` replaces 0x516DC0's entry: a script whose first line is one of those titles gets the bad
 //! line corrected in a copy, and the copy runs. Every other script, and every other line, runs as stored.
 
 use super::ID;
 use grim_runtime::{ModCtx, guard};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
 /// Run a script (cdecl: NUL-terminated text, changed in place by `strtok`) → 0 done, -1 stopped at an error.
 /// Prologue `push ebp; mov ebp, esp; sub esp, 0x20`.
@@ -41,7 +62,7 @@ const RUN_SCRIPT_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x20];
 
 static RUN_SCRIPT_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// Which fixes were applied this run (bit per entry of `FIXES`), so each is logged once.
-static LOGGED: AtomicU32 = AtomicU32::new(0);
+static LOGGED: AtomicU64 = AtomicU64::new(0);
 /// Whether the first script of this run was logged (shows the hook runs at all).
 static FIRST: AtomicBool = AtomicBool::new(false);
 
@@ -122,11 +143,111 @@ const FIXES: &[(&str, &str, &str)] = &[
         "SETTEXT(TXTDEAD,(029),CASTEE,DAMAGE)",
         "SETTEXT(TXTDEAD,(029),CASTEE,0)",
     ),
+    (
+        "\"HOLD MONSTERS\"",
+        "RESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)",
+        "RESULT=ADDCND(CASTEE,PARALYZED,DEGREE)",
+    ),
+    (
+        "\"HOLD MONSTERS\"",
+        "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
+        "EFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))",
+    ),
+    (
+        "\"HOLD BEASTS\"",
+        "RESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)",
+        "RESULT=ADDCND(CASTEE,PARALYZED,DEGREE)",
+    ),
+    (
+        "\"HOLD BEASTS\"",
+        "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
+        "EFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))",
+    ),
+    (
+        "\"HOLD UNDEAD\"",
+        "RESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)",
+        "RESULT=ADDCND(CASTEE,PARALYZED,DEGREE)",
+    ),
+    (
+        "\"HOLD UNDEAD\"",
+        "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
+        "EFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))",
+    ),
+    (
+        "\"HOLD\"",
+        "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
+        "EFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))",
+    ),
+    (
+        "\"BEHOLDEN\"",
+        "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
+        "EFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))",
+    ),
+    (
+        "\"DRAGON CONTROL\"",
+        "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
+        "EFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))",
+    ),
+    (
+        "\"MENTAL LAW\"",
+        "BOOST(CASTEE,MENTAL,POWER*SLICE)",
+        "BOOST(CASTEE,3,POWER*SLICE)",
+    ),
+    (
+        "\"UNIVERSAL LAW\"",
+        "BOOST(CASTEE,MENTAL,POWER*SLICE)",
+        "BOOST(CASTEE,3,POWER*SLICE)",
+    ),
+    (
+        "\"AQUAGENESIS\"",
+        "SUBCRITTER=PACKBYTES(0,MARINE)",
+        "SUBCRITTER=MARINE*256",
+    ),
+    (
+        "\"SUMMON ELEMENTAL\"",
+        "IFTHEN(RAND(1,100)<SPELLSKILL+MODIFIER)",
+        "IFTHEN(RAND(1,100)<(SPELLSKILL+MODIFIER))",
+    ),
+    (
+        "\"SUMMON HELLSPAWN\"",
+        "IFTHEN(RAND(1,100)<SPELLSKILL+MODIFIER)",
+        "IFTHEN(RAND(1,100)<(SPELLSKILL+MODIFIER))",
+    ),
+    (
+        "\"SUMMON UNDEAD\"",
+        "IFTHEN(RAND(1,25)<SPELLSKILL+MODIFIER)",
+        "IFTHEN(RAND(1,25)<(SPELLSKILL+MODIFIER))",
+    ),
+    (
+        "\"VENTRILOQUISM\"",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) & ATTRIBUTE(CASTEE,IQ)>15)",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) & (ATTRIBUTE(CASTEE,IQ)>15))",
+    ),
+    (
+        "\"CRYPT CLARION\"",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | ATTRIBUTE(CASTEE,IQ)<20)",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | (ATTRIBUTE(CASTEE,IQ)<20))",
+    ),
+    (
+        "\"COMET OF DOOM\"",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) | ATTRIBUTE(CASTEE,IQ)<20)",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) | (ATTRIBUTE(CASTEE,IQ)<20))",
+    ),
+    (
+        "\"DEATH CLOUD\"",
+        "EXIT=ISRACE(CASTEE,GOLEM)",
+        "EXIT=ISTYPE(CASTEE,GOLEM)",
+    ),
+    (
+        "\"SUFFOCATE\"",
+        "EXIT=ISSUBTYPE(CASTEE,ELEMENTAL)",
+        "EXIT=ISTYPE(CASTEE,ELEMENTAL)",
+    ),
 ];
 
 /// The script with its known bad lines corrected, or `None` if it has none. Lines are compared whole, as
 /// stored (the separators `\r` and `\n` are kept); the title is the first line, trailing blanks ignored.
-pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u32)> {
+pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u64)> {
     let first = text.split(|&c| c == b'\r' || c == b'\n').next()?;
     let title = first.trim_ascii_end();
     let fixes: Vec<(usize, &(&str, &str, &str))> = FIXES
@@ -138,7 +259,7 @@ pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u32)> {
         return None;
     }
     let mut out = Vec::with_capacity(text.len() + 64);
-    let mut applied = 0u32;
+    let mut applied = 0u64;
     let mut rest = text;
     while !rest.is_empty() {
         let end = rest
@@ -149,7 +270,7 @@ pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u32)> {
         match fixes.iter().find(|(_, f)| f.1.as_bytes() == line) {
             Some((i, f)) => {
                 out.extend_from_slice(f.2.as_bytes());
-                applied |= 1 << i;
+                applied |= 1u64 << i;
             }
             None => out.extend_from_slice(line),
         }
@@ -187,7 +308,7 @@ extern "C" fn run_script(text: *mut u8) -> u64 {
             out.push(0);
             let new = applied & !LOGGED.fetch_or(applied, Ordering::Relaxed);
             for (i, f) in FIXES.iter().enumerate() {
-                if new & (1 << i) != 0 {
+                if new & (1u64 << i) != 0 {
                     grim_runtime::log(&format!("{ID}: spell script {} runs with `{}`", f.0, f.2));
                 }
             }
@@ -254,6 +375,60 @@ mod tests {
         assert_eq!(
             out,
             b"\"DRAIN CLOUD\" \nRESULT = ADDCND(CASTEE,VITALITY,-VDMG)\nSETTEXT(FREESLOT(0),TEXT,CASTEE,VDMG)"
+        );
+    }
+
+    #[test]
+    fn table_fits_and_has_no_duplicates() {
+        // One bit per row in LOGGED and in fix_script's result.
+        assert!(FIXES.len() <= 64);
+        for (i, a) in FIXES.iter().enumerate() {
+            for b in &FIXES[i + 1..] {
+                assert!(!(a.0 == b.0 && a.1 == b.1), "{} {}", a.0, a.1);
+            }
+            // A corrected line must not be another row's stored line of the same script (fixed once only).
+            for b in FIXES {
+                assert!(!(a.0 == b.0 && a.2 == b.1), "{} {}", a.0, a.2);
+            }
+        }
+    }
+
+    #[test]
+    fn hold_gets_paralyzed_on_both_lines() {
+        let s = b"\"HOLD MONSTERS\"\r\nRESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)\r\nTEXT=X\r\nEFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))\r\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 2);
+        assert_eq!(
+            out,
+            b"\"HOLD MONSTERS\"\r\nRESULT=ADDCND(CASTEE,PARALYZED,DEGREE)\r\nTEXT=X\r\nEFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))\r\n"
+        );
+        // HOLD (a different title, trailing blank) puts the text on BEHOLDEN.
+        let (out, _) =
+            fix_script(b"\"HOLD\" \r\nEFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))").unwrap();
+        assert_eq!(out, b"\"HOLD\" \r\nEFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))");
+    }
+
+    #[test]
+    fn crypt_clarion_precedence_and_morale() {
+        let s = b"\"CRYPT CLARION\"\r\nIFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | ATTRIBUTE(CASTEE,IQ)<20)\r\n DOOM=1\r\n ADDCND(CASTEE,MORALE,-DOOM)\r\nENDIF(0)\r\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 2);
+        assert_eq!(
+            out,
+            b"\"CRYPT CLARION\"\r\nIFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | (ATTRIBUTE(CASTEE,IQ)<20))\r\n DOOM=1\r\n ADDCND(CASTEE,SPIRIT,-DOOM)\r\nENDIF(0)\r\n"
+        );
+    }
+
+    #[test]
+    fn last_rows_have_high_bits() {
+        // Rows past 31 still report (the mask is 64 bits wide).
+        let s = b"\"SUFFOCATE\"\nEXIT=ISSUBTYPE(CASTEE,ELEMENTAL)\nCLEARCND(HITPOINTS)\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 2);
+        assert!(applied >> 32 != 0);
+        assert_eq!(
+            out,
+            b"\"SUFFOCATE\"\nEXIT=ISTYPE(CASTEE,ELEMENTAL)\nCLEARCND(CASTEE,HITPOINTS)\n"
         );
     }
 

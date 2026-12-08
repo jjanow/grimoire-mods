@@ -41,6 +41,8 @@ pub struct Snap {
     pub sex: u8,
     pub level: u8,
     pub age: u8,
+    /// Old age (+0x402): aging starts there.
+    pub old_age: u16,
     pub life: u8,
     pub flags: u32,
     /// Attribute bases (+0x195 + 4n, n = 1..11) and current values (0x5F0280), index 0 = INT.
@@ -83,6 +85,7 @@ impl Default for Snap {
             sex: 0,
             level: 0,
             age: 0,
+            old_age: 0,
             life: 0,
             flags: 0,
             attr_base: [0; 11],
@@ -193,6 +196,7 @@ pub mod read {
         s.level = u8_at(rec + 0x2E);
         s.life = u8_at(rec + 0x2F);
         s.age = u8_at(rec + 0x28);
+        s.old_age = u16_at(rec + 0x402);
         s.sex = u8_at(rec + 0x2B);
         s.flags = u32_at(rec + 0x18);
         let ac: Get2 = f(ATTR_CUR);

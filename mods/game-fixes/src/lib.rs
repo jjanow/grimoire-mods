@@ -52,6 +52,9 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
+mod combat;
+pub mod conditions;
+mod itembar;
 mod mouse;
 mod racial;
 mod sound;
@@ -65,7 +68,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use. An option (off by default) makes Time Stop last longer.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, and invisible, blinking and hidden characters can only be struck by foes who see through it. An option (off by default) makes Time Stop last longer.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -100,6 +103,9 @@ pub static MOD: ModDef = ModDef {
                # and Drain Cloud did nothing, Glory Trumpet didn't cure fear, Power Nimbus didn't restore magic.\n\
                # Revealer Mist did nothing, Shrill Sound never shattered crystal creatures. Magic Drain raised the\n\
                # caster's maximum spell points on every cast, Life Drain the maximum hit points on every hit.\n\
+               # Others ran the wrong thing: the Hold spells cursed instead of holding, Mental Law and Universal\n\
+               # Law never raised mental skills, Aquagenesis never summoned, Ventriloquism never confused, Crypt\n\
+               # Clarion and Comet of Doom ignored the save, Death Cloud killed golems and Suffocate elementals.\n\
                # true = those lines run corrected.\n\
                spell_scripts = true\n\
                # Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake\n\
@@ -111,6 +117,21 @@ pub static MOD: ModDef = ModDef {
                # The racial skill behind those powers never improved (the game has no training for it). true = it\n\
                # trains when the power is used, as the casting skills do (a success counts double a fizzle).\n\
                racial_skill_training = true\n\
+               # Conditions changed the wrong stats: Encumbrance halved CON instead of SPE and AGI, Fear cut MET,\n\
+               # Berserk raised System resistance instead of STR and SPE, and Poison, Charm, Disease, Insanity or\n\
+               # Paralysis could make a skill known or unknown. true = each condition changes the stats it lists.\n\
+               condition_modifiers = true\n\
+               # Every race but Giants got old age 90 (from then on STR, CON, SPE, AGI and MET drop 10% a year).\n\
+               # true = the race's own old age from the game's table (Human 70, Rhattu 40, Saurian 50, Drow 180,\n\
+               # ...); saved characters get theirs at the next new year.\n\
+               old_age = true\n\
+               # The item bar's double-right arrow went from cell 91 to \"cell 100\", one past the last (shown as\n\
+               # the first cells, so nothing looked wrong). true = it wraps to 0 as it should.\n\
+               item_bar_wrap = true\n\
+               # Invisibility, Blink and hiding worked backwards in combat: a foe who saw through them could not\n\
+               # strike you, one who didn't could, and True Seeing made hidden foes harder to hit. true = only a\n\
+               # foe who sees through them can strike.\n\
+               concealment = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
                # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
@@ -645,7 +666,17 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("racial_skill_training") {
         racial::hook_training(ctx)?;
     }
+    if ctx.bool("condition_modifiers") {
+        conditions::fix_modifiers(ctx)?;
+    }
+    if ctx.bool("old_age") {
+        conditions::fix_old_age(ctx)?;
+    }
+    if ctx.bool("item_bar_wrap") {
+        itembar::patch(ctx)?;
+    }
     timestop::install(ctx)?;
+    combat::install(ctx)?;
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -673,6 +704,10 @@ mod tests {
             "spell_scripts",
             "racial_power",
             "racial_skill_training",
+            "condition_modifiers",
+            "old_age",
+            "item_bar_wrap",
+            "concealment",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

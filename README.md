@@ -102,6 +102,24 @@ running.
     skill (a high power fizzles at a low skill), up to the race's maximum and what the vitality pays
     (`racial_power`), and the racial skill trains with use like the casting skills (`racial_skill_training`; the
     game had no training for it). Since v1.9.0.
+  - Conditions changed the wrong stats: each condition's modifiers were stored by the condition's number
+    instead of the stat's, so Encumbrance halved CON instead of slowing SPE and AGI, Fear cut MET, Berserk added
+    +75 System resistance instead of raising STR and SPE, and Poison, Charm, Disease, Insanity and Paralysis
+    could make a skill known or unknown. Now each condition changes the stats the game's own table lists, for
+    monsters too (`condition_modifiers`, next release). Skills a save game already lost or gained this way stay
+    as they are (the damage can't be told apart from real training).
+  - Every race but Giants got old age 90, although the game has a table of old ages by race (Rhattu 40,
+    Human 70, Drow 180, … Vamphyr 16000). Now each race ages from its own; saved characters get theirs at the
+    next new year (`old_age`, next release).
+  - More spell scripts that ran the wrong thing (`spell_scripts`, next release): Hold Monsters, Hold Beasts and
+    Hold Undead cursed instead of holding; Mental Law and Universal Law never raised mental skills; Aquagenesis
+    never summoned; Ventriloquism never confused or frightened; Crypt Clarion and Comet of Doom ignored the
+    target's save; Death Cloud killed golems and Suffocate elementals, which both meant to spare.
+  - Invisibility, Blink and HIDE worked backwards in combat: a foe that saw through them couldn't strike, one that
+    didn't could, and True Seeing made hidden foes harder to hit. Now only a foe that sees through them can strike
+    (`concealment`, next release).
+  - The item bar's double-right arrow on the last page stored a position one past the last cell (no visible
+    effect found); now it wraps to the first (`item_bar_wrap`, next release).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
