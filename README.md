@@ -3,8 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.9.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and thirteen of the mods below (action-icon comes with the next release), tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.10.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the fourteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -12,7 +12,7 @@ list).
 A small proxy DLL (`version.dll`) dropped next to `Grimoire.exe`. It checks that the game build matches before it
 patches anything, changes no game file on disk, and keeps its settings in `mods/grimoire-mods.toml` (one section
 per mod) and a log in `mods/loader.log` (the two runs before are kept as `loader.1.log` and `loader.2.log`, older
-ones deleted, at most 1 MB a run; from the next release). A mod that fails to start is switched off and undone; the game keeps
+ones deleted, at most 1 MB a run; since v1.10.0). A mod that fails to start is switched off and undone; the game keeps
 running.
 
 ## The mods
@@ -103,7 +103,7 @@ running.
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "party_actions"` counts only the caster's side's own actions; `"rounds"` makes it POWER × 3
-    rounds; `"game"` (the default) leaves it as it is. Monsters' Time Stop follows the same rule. (Next release.)
+    rounds; `"game"` (the default) leaves it as it is. Monsters' Time Stop follows the same rule. Since v1.10.0.
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
@@ -119,7 +119,7 @@ running.
   between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`
   silences them). `loop_music = false` (on by default: looping) plays each music track once, then it is quiet
   until the game starts the next one (a new area, a fight).
-- **action-icon** (on, next release): more ways to set a character's action icon (the round icon on each
+- **action-icon** (on, since v1.10.0): more ways to set a character's action icon (the round icon on each
   character panel). The mouse wheel over the icon steps through the actions (`wheel`); a click on the small
   arrows under it opens the game's own list of actions (`arrows_open_list`; the wheel does the stepping);
   Shift + right-click opens the same list, but picking only sets the action instead of performing it
