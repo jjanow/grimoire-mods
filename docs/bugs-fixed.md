@@ -17,9 +17,9 @@ not listed here; see the release notes for those.
 | Escape doesn't close the action pop-up list or the equipment screen | `escape-back` | 1.0.0 |
 | Fullscreen can't use monitors over 2048 pixels wide, switches the desktop mode, scales nearest-neighbour only, and blocks Alt-Tab (B1, B3) | `fit-screen` | 1.1.0 |
 | Loading spends most of its time in debug-build checks (launch 9.4 s → 5.5 s) | `fast-load` | 1.5.0 |
-| The cursor trails behind fast (1000 Hz) mice (B4): the game handles one queued mouse move per frame, so moves pile up whenever a frame is slower than the mouse (the cause found in the code; the lag itself not reproduced, no Windows test) | `game-fixes`, `mouse_moves` | next |
-| The music slider also gives Windows' MIDI device a garbled volume (about 20 % at 100; on Windows it may act on the game's own volume, not confirmed) (B10) | `game-fixes`, `music_volume` | next |
-| Moving the effects slider doesn't change sounds already playing (B10) | `game-fixes`, `effects_volume` | next |
+| The cursor trails behind fast (1000 Hz) mice (B4): the game handles one queued mouse move per frame, so moves pile up whenever a frame is slower than the mouse (the cause found in the code; the lag itself not reproduced, no Windows test) | `game-fixes`, `mouse_moves` | 1.6.0 |
+| The music slider also gives Windows' MIDI device a garbled volume (about 20 % at 100; on Windows it may act on the game's own volume, not confirmed) (B10) | `game-fixes`, `music_volume` | 1.6.0 |
+| Moving the effects slider doesn't change sounds already playing (B10) | `game-fixes`, `effects_volume` | 1.6.0 |
 
 ## Wine / Proton problems
 

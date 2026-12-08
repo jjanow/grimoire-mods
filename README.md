@@ -3,8 +3,8 @@
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
 Windows and for Linux (Proton).
 
-Status: **v1.5.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the twelve mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.6.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the thirteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -84,13 +84,13 @@ running.
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
-    next release; the cause is in the code, the fix not yet tried on Windows).
+    since v1.6.0; the cause is in the code, the fix not yet tried on Windows).
   - The music slider also handed Windows' MIDI device a garbled volume (about 20 % at 100, jumping around in
     between; on Windows it may act on the game's own volume). That call is gone; the music's own volume is
-    set as before (`music_volume`, next release).
+    set as before (`music_volume`, since v1.6.0).
   - Moving the SOUND EFFECTS slider changed only sounds started afterwards; now sounds already playing change
-    too (`effects_volume`, next release).
-- **audio** (on, next release): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
+    too (`effects_volume`, since v1.6.0).
+- **audio** (on, since v1.6.0): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
   them (and four times as often in fights with fast-combat's default speed), so a group piled them on top of each
   other. Now one plays at a time, with 6 to 15 seconds
   between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`
