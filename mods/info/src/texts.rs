@@ -309,8 +309,8 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
         }
         "Spirit" => {
             b += &format!("!{}.\n", cond_line(s, 2));
-            b += &regen(s, 2, "While resting regains");
-            b += "Comes back only while resting. Lost to terror (failed DEV checks) and spirit-draining attacks.";
+            b += &regen(s, 2, "On a safe haven regains");
+            b += "Comes back only while the party stands on a safe haven it has found (Scout finds them), resting or not; resting elsewhere does not restore it. Lost to terror (failed DEV checks) and spirit-draining attacks.";
         }
         "Vitality" => {
             b += &format!("!{}.\n", cond_line(s, 3));
@@ -516,8 +516,24 @@ mod all_topics {
             crate::explore::Part::Conditions,
             crate::explore::Part::Hand(7),
             crate::explore::Part::Hand(8),
+            crate::explore::Part::Portrait,
+            crate::explore::Part::Action,
+            crate::explore::Part::Arrow(3),
+            crate::explore::Part::Small,
+            crate::explore::Part::Name,
         ] {
-            assert!(crate::explore::describe(p, &s).is_some());
+            for mode in [0, 2] {
+                assert!(crate::explore::describe(p, &s, mode).is_some());
+            }
+        }
+        for c in [
+            crate::explore::Ctl::Rest,
+            crate::explore::Ctl::Gold,
+            crate::explore::Ctl::Floor,
+            crate::explore::Ctl::BarArrow(-9),
+        ] {
+            let (t, b) = crate::explore::control(c, &crate::explore::PartyNow::default());
+            assert!(!t.is_empty() && !b.is_empty());
         }
         let (_, knife) = describe(Topic::Slot(6), &s).unwrap();
         assert!(knife.contains("Damage 1d4"), "{knife}");

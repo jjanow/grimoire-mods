@@ -233,7 +233,7 @@ fn compose(
     let mut cache = CACHE.lock().ok()?;
     let key = (panel.clone(), pal_hash);
     if cache.as_ref().map(|c| &c.key) != Some(&key) {
-        let Some(r) = render(&panel, &dib.palette, WIDTH.load(Ordering::Relaxed)) else {
+        let Some(r) = fit(&panel, &dib.palette, WIDTH.load(Ordering::Relaxed)) else {
             crate::note_once(4, "text rendering failed");
             return None;
         };
@@ -345,6 +345,26 @@ pub fn paragraphs(p: &Panel) -> Vec<(Kind, String)> {
         }
     }
     v
+}
+
+/// The tallest panel that fits the 768-line picture with a margin.
+const MAX_H: usize = 760;
+
+/// Renders the panel at the set width, or wider (up to 700 px) when it would be taller than the picture; a panel
+/// still too tall keeps its top `MAX_H` lines.
+fn fit(p: &Panel, pal: &[[u8; 3]], width: usize) -> Option<(usize, usize, Vec<u8>)> {
+    let mut r = render(p, pal, width)?;
+    for w in [width * 3 / 2, 700] {
+        if r.1 <= MAX_H || w <= r.0 {
+            break;
+        }
+        r = render(p, pal, w.min(700))?;
+    }
+    if r.1 > MAX_H {
+        r.2.truncate(r.0 * MAX_H);
+        r.1 = MAX_H;
+    }
+    Some(r)
 }
 
 /// Renders the panel: (width, height, palette indices).

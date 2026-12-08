@@ -68,6 +68,10 @@ pub struct Snap {
     /// Per `@EQUIP` location 1..10: the slot's armour (+0x2DB + 12·loc) and the item worn there (+0x2DD).
     pub slot_armour: [i32; 11],
     pub worn: Vec<Option<crate::items::Item>>,
+    /// The exploring action icon's index (record +0x3F0, mode 0).
+    pub choice: u8,
+    /// Spells still to scribe (record +0x3F8, "SPELLS REMAINING").
+    pub scribe: i16,
 }
 
 impl Default for Snap {
@@ -98,6 +102,8 @@ impl Default for Snap {
             casting_skill: 0,
             slot_armour: [0; 11],
             worn: vec![None; 11],
+            choice: 0,
+            scribe: 0,
         }
     }
 }
@@ -247,6 +253,8 @@ pub mod read {
             s.load = f::<Get0>(LOAD)(rec);
         }
         s.exp = u32_at(rec + 0x404);
+        s.choice = u8_at(rec + 0x3F0);
+        s.scribe = i16_at(rec + 0x3F8);
         s.next = u32_at(rec + 0x408);
         s.kills = u32_at(rec + 0x40C);
         let party: usize = u32_at(grim_runtime::va(grim_runtime::addr::PARTY_PTR)) as usize;
@@ -276,6 +284,55 @@ pub mod read {
         }
         let _ = u16_at;
         s
+    }
+
+    /// SPELLDAT.DBS record of a spell (data pack type 0xD, entry 4, 16 bytes; docs/re/spell-window.md).
+    pub fn spelldat(id: u8) -> Option<[u8; 16]> {
+        if id == 0 {
+            return None;
+        }
+        type RecordFn = unsafe extern "C" fn(u32, u32, u32, u32) -> usize;
+        let d: RecordFn = f(PACK_RECORD);
+        // SAFETY: the pack's record lookup as 0x4F0740 calls it (cdecl: 0xD, 4, 0x10, id).
+        let p = unsafe { d(0xD, 4, 0x10, u32::from(id)) };
+        if p == 0 {
+            return None;
+        }
+        let mut r = [0u8; 16];
+        for (i, b) in r.iter_mut().enumerate() {
+            *b = u8_at(p + i);
+        }
+        Some(r)
+    }
+
+    pub fn spell_name(id: u8) -> String {
+        text(TEXT_SPELL, u32::from(id), true)
+    }
+
+    /// A text of any group (e.g. 0x25, the schools).
+    pub fn group_text(group: u32, id: u32) -> String {
+        text(group, id, false)
+    }
+
+    /// A spell's script as stored in the pack (type 0x1A, index = spell id): size 0x41DC70, pointer 0x4195C0,
+    /// both cdecl; the cached text has no NUL and may be flushed later, so it is copied at once.
+    pub fn script(id: u8) -> Option<Vec<u8>> {
+        type SizeFn = unsafe extern "C" fn(u32, u32) -> i32;
+        type PtrFn = unsafe extern "C" fn(u32, u32) -> usize;
+        let sz: SizeFn = f(0x0041_DC70);
+        let pt: PtrFn = f(0x0041_95C0);
+        // SAFETY: the two calls 0x5BCA60 makes before it runs a spell, on the game thread.
+        unsafe {
+            let n = sz(0x1A, u32::from(id));
+            if !(1..=8192).contains(&n) {
+                return None;
+            }
+            let p = pt(0x1A, u32::from(id));
+            if p == 0 {
+                return None;
+            }
+            Some(std::slice::from_raw_parts(p as *const u8, n as usize).to_vec())
+        }
     }
 
     /// A GString filled by `fill`, as a Rust string.

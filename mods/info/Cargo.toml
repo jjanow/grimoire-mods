@@ -8,3 +8,4 @@ repository.workspace = true
 
 [dependencies]
 grim-runtime.workspace = true
+grim-mod-game-fixes.workspace = true

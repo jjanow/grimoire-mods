@@ -126,7 +126,7 @@ const FIXES: &[(&str, &str, &str)] = &[
 
 /// The script with its known bad lines corrected, or `None` if it has none. Lines are compared whole, as
 /// stored (the separators `\r` and `\n` are kept); the title is the first line, trailing blanks ignored.
-fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u32)> {
+pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u32)> {
     let first = text.split(|&c| c == b'\r' || c == b'\n').next()?;
     let title = first.trim_ascii_end();
     let fixes: Vec<(usize, &(&str, &str, &str))> = FIXES
@@ -205,6 +205,9 @@ extern "C" fn run_script(text: *mut u8) -> u64 {
     }
 }
 
+/// Set once the corrected scripts are in use (the `info` mod shows the corrected lines then).
+pub static ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     // SAFETY: `run_script` has the hooked function's cdecl signature; the trampoline is stored before the game
     // runs.
@@ -216,6 +219,7 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     RUN_SCRIPT_TRAMP.store(t, Ordering::Relaxed);
+    ON.store(true, Ordering::Relaxed);
     ctx.log("spell scripts with a broken line run corrected (Suffocate, Detect Invisible, Drain Cloud, …)");
     Ok(())
 }

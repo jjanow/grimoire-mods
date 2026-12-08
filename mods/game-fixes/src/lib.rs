@@ -55,7 +55,7 @@
 mod mouse;
 mod racial;
 mod sound;
-mod spells;
+pub mod spells;
 mod timestop;
 
 use grim_runtime::{ModCtx, ModDef, guard};

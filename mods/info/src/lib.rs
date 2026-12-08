@@ -13,8 +13,10 @@ pub mod explore;
 pub mod items;
 pub mod overlay;
 pub mod review;
+pub mod script;
 pub mod skills;
 pub mod snap;
+pub mod spells;
 pub mod texts;
 
 use grim_runtime::{ModCtx, ModDef};
@@ -26,7 +28,7 @@ pub(crate) const ID: &str = "info";
 
 pub static MOD: ModDef = ModDef {
     id: "info",
-    about: "On-screen info: rest the pointer on a stat, skill, resistance, condition or armour value on the review screen to see what it does, with numbers.",
+    about: "On-screen info: rest the pointer on a stat, skill, resistance, condition, item, spell or control to see what it does, with numbers.",
     enabled: true,
     defaults: "# How long the pointer rests on something before its description shows, in milliseconds.\n\
                delay_ms = 300\n\
@@ -83,6 +85,13 @@ fn read<T: Copy>(addr: usize) -> T {
 /// The skill shown in visible row `row` of the review screen's skill list.
 fn skill_at(screen: usize, row: usize) -> Option<u8> {
     let list: usize = read(screen + REVIEW_SKILLS);
+    list_row(list, row)
+        .filter(|id| (1..=49).contains(id))
+        .map(|id| id as u8)
+}
+
+/// The data of visible row `row` of an FListBox (the review screen's skills, the spell window's spells).
+fn list_row(list: usize, row: usize) -> Option<i32> {
     if list == 0 {
         return None;
     }
@@ -95,8 +104,21 @@ fn skill_at(screen: usize, row: usize) -> Option<u8> {
     if i >= (e - b) / LIST_ROW {
         return None;
     }
-    let id: i32 = read(b + i * LIST_ROW + LIST_ROW_DATA);
-    (1..=49).contains(&id).then_some(id as u8)
+    Some(read(b + i * LIST_ROW + LIST_ROW_DATA))
+}
+
+/// A widget's rectangle (x +0x1C, y +0x20, width +0x24, height +0x28, game pixels) holds the point.
+fn inside(w: usize, px: i32, py: i32) -> bool {
+    if w == 0 {
+        return false;
+    }
+    let (x, y, ww, hh): (i32, i32, i32, i32) = (
+        read(w + 0x1C),
+        read(w + 0x20),
+        read(w + 0x24),
+        read(w + 0x28),
+    );
+    px >= x && px < x + ww && py >= y && py < y + hh
 }
 
 /// The item in the party list at `idx`, as a panel.
@@ -129,6 +151,7 @@ fn snap_of(_: usize) -> snap::Snap {
 enum Where {
     Review(review::Topic),
     Explore(explore::Part),
+    Spell(spells::Spot),
 }
 
 /// The shared hover logic: a new key hides the panel and restarts the delay; a key held for `delay_ms` shows
@@ -192,6 +215,7 @@ fn after_review_pass(screen: usize) {
     let px: i32 = read(grim_runtime::va(POINTER_X));
     let py: i32 = read(grim_runtime::va(POINTER_Y));
     let rec: usize = read(screen + REVIEW_RECORD);
+    LAST_REVIEW.store(rec, Ordering::Relaxed);
     let topic = review::hit(px, py).and_then(|t| match t {
         review::Topic::SkillRow(r) => skill_at(screen, usize::from(r)).map(review::Topic::Skill),
         t => Some(t),
@@ -199,11 +223,174 @@ fn after_review_pass(screen: usize) {
     let key = topic.filter(|_| rec != 0).map(|t| (rec, Where::Review(t)));
     hover(key, px, py, |(rec, w)| match w {
         Where::Review(t) => texts::describe(t, &snap_of(rec)),
-        Where::Explore(_) => None,
+        _ => None,
     });
 }
 
 static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static SPELL_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// The review screen's character, for the SCRIBE window opened from it.
+static LAST_REVIEW: AtomicUsize = AtomicUsize::new(0);
+
+/// The game mode the character panels show (0 exploring, 2 combat; global 0x6C4EF8).
+fn panel_mode() -> u32 {
+    read(grim_runtime::va(grim_runtime::addr::PANEL_MODE))
+}
+
+/// What the controls' texts need from the party and the current cell (game = the exploring screen object).
+fn party_now(game: usize) -> explore::PartyNow {
+    let party: usize = read(grim_runtime::va(grim_runtime::addr::PARTY_PTR));
+    if party == 0 {
+        return explore::PartyNow::default();
+    }
+    let cell: usize = read(game + explore::CELL_FLAGS);
+    let flags: u32 = if cell != 0 { read(cell) } else { 0 };
+    explore::PartyNow {
+        gold: read(party + explore::PARTY_GOLD),
+        haven: read::<u8>(party + explore::PARTY_HAVEN) != 0,
+        terrain: read(party + explore::PARTY_TERRAIN),
+        no_sleep: flags >> 9 & 1 == 1,
+    }
+}
+
+/// The character a spell window is for: cast mode from its known-spell set (+0x44 = record + 0x35D); SCRIBE
+/// from the review screen that opened it, else the one member with spells to scribe (level-up).
+fn spell_caster(win: usize) -> Option<usize> {
+    let party: usize = read(grim_runtime::va(grim_runtime::addr::PARTY_PTR));
+    if party == 0 {
+        return None;
+    }
+    let member = |r: usize| {
+        r >= party
+            && r < party + 8 * grim_runtime::addr::RECORD_SIZE
+            && (r - party).is_multiple_of(grim_runtime::addr::RECORD_SIZE)
+    };
+    if read::<u8>(win + spells::W_SCRIBE) == 0 {
+        let set: usize = read(win + spells::W_SET);
+        let r = set.wrapping_sub(spells::KNOWN_SET);
+        return member(r).then_some(r);
+    }
+    let r = LAST_REVIEW.load(Ordering::Relaxed);
+    if member(r) && read::<i16>(r + 0x3F8) > 0 {
+        return Some(r);
+    }
+    let owed: Vec<usize> = (0..8)
+        .map(|i| party + i * grim_runtime::addr::RECORD_SIZE)
+        .filter(|&r| read::<i16>(r + 0x3F8) > 0)
+        .collect();
+    (owed.len() == 1).then(|| owed[0])
+}
+
+#[cfg(target_arch = "x86")]
+fn spell_dat(id: u8) -> Option<spells::Dat> {
+    snap::read::spelldat(id).map(|r| spells::Dat::from(&r))
+}
+#[cfg(not(target_arch = "x86"))]
+fn spell_dat(_: u8) -> Option<spells::Dat> {
+    None
+}
+#[cfg(target_arch = "x86")]
+fn spell_name(id: u8) -> String {
+    snap::read::spell_name(id)
+}
+#[cfg(not(target_arch = "x86"))]
+fn spell_name(_: u8) -> String {
+    String::new()
+}
+#[cfg(target_arch = "x86")]
+/// The script's lines, and whether they are game-fixes' corrected copy (as the game then runs it).
+fn spell_lines(id: u8) -> (Vec<String>, bool) {
+    let Some(t) = snap::read::script(id) else {
+        return (Vec::new(), false);
+    };
+    if grim_mod_game_fixes::spells::ON.load(Ordering::Relaxed)
+        && let Some((fixed, _)) = grim_mod_game_fixes::spells::fix_script(&t)
+    {
+        return (script::lines(&fixed), true);
+    }
+    (script::lines(&t), false)
+}
+#[cfg(not(target_arch = "x86"))]
+fn spell_lines(_: u8) -> (Vec<String>, bool) {
+    (Vec::new(), false)
+}
+
+/// Called after every pass of the spell window (cast or SCRIBE).
+fn after_spell_pass(win: usize) {
+    note_once(8, "spell window seen");
+    let px: i32 = read(grim_runtime::va(POINTER_X));
+    let py: i32 = read(grim_runtime::va(POINTER_Y));
+    let mut spot = None;
+    let list: usize = read(win + spells::W_LIST);
+    if inside(list, px, py) {
+        let y: i32 = read(list + 0x20);
+        let k = (py - y - 24).div_euclid(20);
+        if py >= y + 24
+            && k < 9
+            && let Some(id) = list_row(list, k as usize)
+            && (1..=255).contains(&id)
+        {
+            spot = Some(spells::Spot::Row(id as u8));
+        }
+    }
+    for k in 0..12 {
+        if spot.is_none() && inside(read(win + spells::W_SCHOOLS + 4 * k), px, py) {
+            spot = Some(spells::Spot::School(k as u8 + 1));
+        }
+    }
+    for k in 0..7 {
+        if spot.is_none() && inside(read(win + spells::W_DICE + 4 * k), px, py) {
+            spot = Some(spells::Spot::Die(k as u8 + 1));
+        }
+    }
+    let icons: usize = read(win + spells::W_ICONS);
+    if spot.is_none() && inside(icons, px, py) {
+        let (x, w): (i32, i32) = (read(icons + 0x1C), read(icons + 0x24));
+        if let Some(k) = spells::icon_at(px - x, w) {
+            spot = Some(spells::Spot::Icon(k));
+        }
+    }
+    if spot.is_none() && inside(read(win + spells::W_BALL), px, py) {
+        spot = Some(spells::Spot::Ball);
+    }
+    let key = spot.map(|s| (win, Where::Spell(s)));
+    hover(key, px, py, |(win, w)| {
+        let Where::Spell(spot) = w else { return None };
+        let i32_at = |o: usize| -> i32 { read(win + o) };
+        let opt = |v: i32| (v > 0 && v < 256).then_some(v as u8);
+        let win_now = spells::Win {
+            spell: opt(i32_at(spells::W_SPELL)),
+            power: opt(i32_at(spells::W_POWER)),
+            points: i32_at(spells::W_POINTS),
+            mode: i32_at(spells::W_MODE),
+            scribe: read::<u8>(win + spells::W_SCRIBE) != 0,
+            water: read::<u8>(win + spells::W_WATER) != 0,
+            ground: read::<u8>(win + spells::W_GROUND) != 0,
+        };
+        let snap = spell_caster(win).map(snap_of);
+        let caster = snap.as_ref().map(|s| spells::Caster {
+            snap: s,
+            skill: s.skills[usize::from(s.casting_skill).min(49)].value,
+            skill_name: skills::SKILL_NAMES[usize::from(s.casting_skill).min(49)],
+        });
+        let chosen = win_now
+            .spell
+            .and_then(|id| spell_dat(id).map(|d| (spell_name(id), d)));
+        let chosen_ref = chosen.as_ref().map(|(n, d)| (n.as_str(), d));
+        Some(match spot {
+            spells::Spot::Row(id) => {
+                let d = spell_dat(id)?;
+                let name = spell_name(id);
+                let (lines, fixed) = spell_lines(id);
+                spells::spell(&name, &d, &win_now, caster.as_ref(), &lines, fixed)
+            }
+            spells::Spot::Die(p) => spells::die(p, chosen_ref, &win_now, caster.as_ref()),
+            spells::Spot::School(k) => spells::school(k, caster.as_ref()),
+            spells::Spot::Icon(k) => spells::icon(k, chosen.as_ref().map(|(_, d)| d), &win_now),
+            spells::Spot::Ball => spells::ball(chosen_ref),
+        })
+    });
+}
 static WORKSHOP_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static PUMP_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// Set while the Inventory Workshop's loop (0x620840) runs.
@@ -273,6 +460,23 @@ fn after_explore_pass(game: usize) {
             }
         }
     }
+    if ready == 1 && found.is_none() {
+        for (off, c) in explore::CONTROLS {
+            if inside(read(game + off), px, py) {
+                found = Some((game, explore::Part::Ctl(c)));
+                break;
+            }
+        }
+        let bar: usize = read(game + explore::BAR_WIDGET);
+        if found.is_none() && bar != 0 {
+            for (off, n) in explore::BAR_BUTTONS {
+                if inside(read(bar + off), px, py) {
+                    found = Some((game, explore::Part::Ctl(explore::Ctl::BarArrow(n))));
+                    break;
+                }
+            }
+        }
+    }
     let party: usize = read(grim_runtime::va(grim_runtime::addr::PARTY_PTR));
     if ready == 1
         && found.is_none()
@@ -289,8 +493,9 @@ fn after_explore_pass(game: usize) {
     let key = found.map(|(r, p)| (r, Where::Explore(p)));
     hover(key, px, py, |(rec, w)| match w {
         Where::Explore(explore::Part::Bar(idx)) => bar_item(rec, usize::from(idx)),
-        Where::Explore(p) => explore::describe(p, &snap_of(rec)),
-        Where::Review(_) => None,
+        Where::Explore(explore::Part::Ctl(c)) => Some(explore::control(c, &party_now(rec))),
+        Where::Explore(p) => explore::describe(p, &snap_of(rec), panel_mode()),
+        _ => None,
     });
 }
 
@@ -334,6 +539,19 @@ mod detours {
         r
     }
 
+    pub type SpellFn = unsafe extern "thiscall" fn(usize) -> u32;
+
+    pub unsafe extern "thiscall" fn spell_pass(win: usize) -> u32 {
+        // SAFETY: the trampoline runs the original with the same `this`.
+        let r = unsafe {
+            let f: SpellFn = std::mem::transmute(SPELL_TRAMP.load(Ordering::Relaxed));
+            f(win)
+        };
+        grim_runtime::guard::call_or(ID, || after_spell_pass(win), || ());
+        grim_runtime::guard::call_or(ID, overlay::flush, || ());
+        r
+    }
+
     pub unsafe extern "thiscall" fn review_pass(screen: usize, out: usize) -> u32 {
         // SAFETY: the trampoline runs the original with the same arguments.
         let r = unsafe {
@@ -359,6 +577,12 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
             detours::review_pass as *const () as usize,
         )?;
         REVIEW_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(
+            spells::WINDOW_PASS,
+            &spells::WINDOW_PROLOGUE,
+            detours::spell_pass as *const () as usize,
+        )?;
+        SPELL_TRAMP.store(t, Ordering::Relaxed);
         let t = ctx.hook(
             grim_runtime::addr::EXPLORE_PASS,
             &grim_runtime::addr::EXPLORE_PASS_PROLOGUE,

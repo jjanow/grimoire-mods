@@ -1538,6 +1538,7 @@ dependencies = [
 name = "grim-mod-info"
 version = "1.11.1"
 dependencies = [
+ "grim-mod-game-fixes",
  "grim-runtime",
 ]
 

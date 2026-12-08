@@ -143,7 +143,21 @@ running.
     resistances (how saves work, what each protects against), the conditions, the armour values (TAC and its parts;
     armour stops whole hits, it never lowers damage) and the equipment slots (the item worn there).
   - While exploring: a character's four bars (exact values and regeneration), the resistance scales (all 16
-    values), the conditions button (what is active and how fast it wears off) and the two hands (the item held).
+    values and the encumbrance picture), the conditions button (what is active, how fast it wears off, which icon
+    shows), the two hands (the item held), the portrait (level, experience, unspent points), the action icon and
+    its arrows (what the shown action does, e.g. which spell Autoheal casts), the small workshop icon and the name
+    plate.
+  - The exploring screen's own controls: REST PARTY (how long a rest lasts, what comes back and what doesn't, how
+    often wandering monsters interrupt it at each WANDERING MONSTERS setting, whether you can sleep here), the map,
+    journal, game menu and inventory icons, PARTY GOLD, the floor button and the item bar's arrows. The game's own
+    captions stay visible beside the panel.
+  - In the spell window (casting, and SCRIBE when learning new spells at level-up): rest the pointer on a spell for
+    its school, target, spellbook circles, cost per power, where it can be cast, this caster's fizzle chance at
+    each power, the save it allows and the save attack at each power, and what its script does, line by line in
+    plain words (damage dice, how much a resistance cuts, conditions it adds, who it does not affect; for a spell
+    game-fixes corrects, the corrected lines). On a die:
+    that power's cost, fizzle and backfire chance, and the share of targets that fail their save. The school
+    buttons, the eight icons above the description and the POWER LEVEL ball are explained too.
   - Item stats on the item bar, in the Inventory Workshop grid and for worn items: damage dice and their average,
     attacks, armour and its defence per kind of blow, weight, value, skill, crafted levels (sharpened, forged,
     poisoned, enchanted). Only for identified items, as ASSAY; the bonus lines (attribute, resistance and skill
