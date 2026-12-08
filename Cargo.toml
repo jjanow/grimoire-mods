@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack"]
+members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/audio"]
 # The manager is a host program (Windows x64, Linux x64); the loader DLL is built for
 # i686-pc-windows-gnu. A plain `cargo build --target i686-pc-windows-gnu` builds only the loader
 # side; build the manager with `-p grim-manager` for the host.
-default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack"]
+default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/audio"]
 
 [workspace.package]
 version = "1.5.0"
@@ -23,6 +23,7 @@ grim-mod-escape-back = { path = "mods/escape-back" }
 grim-mod-key-map = { path = "mods/key-map" }
 grim-mod-quick-text = { path = "mods/quick-text" }
 grim-mod-smooth-turn = { path = "mods/smooth-turn" }
+grim-mod-audio = { path = "mods/audio" }
 grim-mod-fast-combat = { path = "mods/fast-combat" }
 grim-mod-fit-screen = { path = "mods/fit-screen" }
 grim-mod-game-fixes = { path = "mods/game-fixes" }

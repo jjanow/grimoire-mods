@@ -9,7 +9,7 @@ for i in $(seq 50); do DISPLAY=:$N xdpyinfo >/dev/null 2>&1 && break; sleep 0.1;
 DISPLAY=:$N xdpyinfo >/dev/null 2>&1 || { echo "display :$N not reachable"; exit 1; }
 SINK=${GRIM_SINK:-grim_mute}
 pactl list short sinks | grep -q "$SINK" || pactl load-module module-null-sink sink_name=$SINK >/dev/null
-P="$HOME/.local/share/Steam/steamapps/common/Proton Hotfix/proton"
+P="${GRIM_PROTON:-$HOME/.local/share/Steam/steamapps/common/Proton Hotfix}/proton"
 cd $S/game
 env -u WAYLAND_DISPLAY DISPLAY=:$N PULSE_SINK=$SINK ALSOFT_DRIVERS=pulse \
   STEAM_COMPAT_DATA_PATH=$S/compat STEAM_COMPAT_CLIENT_INSTALL_PATH=$HOME/.local/share/Steam \

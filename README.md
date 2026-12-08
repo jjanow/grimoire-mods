@@ -81,6 +81,21 @@ running.
   - When one arrow, dart or stone was left, the item bar showed a leftover charges number (often 12 to 36) as its
     count, so it looked as if a whole quiver went with one shot. A single piece of ammunition now shows no
     number; firing was already right and is unchanged (`ammo_stacks`, since v1.5.0).
+  - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
+    mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
+    the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
+    next release; the cause is in the code, the fix not yet tried on Windows).
+  - The music slider also handed Windows' MIDI device a garbled volume (about 20 % at 100, jumping around in
+    between; on Windows it may act on the game's own volume). That call is gone; the music's own volume is
+    set as before (`music_volume`, next release).
+  - Moving the SOUND EFFECTS slider changed only sounds started afterwards; now sounds already playing change
+    too (`effects_volume`, next release).
+- **audio** (on, next release): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
+  them (and four times as often in fights with fast-combat's default speed), so a group piled them on top of each
+  other. Now one plays at a time, with 6 to 15 seconds
+  between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`
+  silences them). `loop_music = false` (on by default: looping) plays each music track once, then it is quiet
+  until the game starts the next one (a new area, a fight).
 - **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
   to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
   them back. Stacks counted by quantity (arrows, darts, lead balls) split. Items counted by charges (wands,
@@ -96,6 +111,8 @@ running.
   worms took 12 to 18 s instead of 38 s).
   Outside combat nothing changes, and Enter still skips a message pause. `skip_spell_animations` (off by
   default) leaves out the animation of a spell being cast; its sound and effect stay.
+
+Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 
 Planned: an inventory screen in place of the row of item slots you have to keep scrolling, more interface fixes,
 and other quality-of-life fixes picked from what players have asked for over the years.

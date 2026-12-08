@@ -30,7 +30,15 @@
 //! below 2. So the last arrow of a stack reads as 12..36 arrows. `ammo_stacks` hides the charges of ammunition
 //! (definition class byte +6 = 4, stacked by quantity) at those three places. Notes: docs/re/items.md.
 
+//!
+//! **Mouse lag with fast mice** (B4): see `mouse.rs`.
+//!
+//! **Music slider sets a garbled MIDI device volume; effects slider skips playing sounds** (B10): see `sound.rs`.
+
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
+
+mod mouse;
+mod sound;
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -39,7 +47,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow no longer shows a leftover charges number as its count, the pointer is normal in the game menu and quest notes.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow no longer shows a leftover charges number as its count, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -56,7 +64,17 @@ pub static MOD: ModDef = ModDef {
                cursor_reset = true\n\
                # Ammunition (arrows, darts, stones) showed a leftover charges number as its count when one was\n\
                # left (\"CHARGES# 24\" for a single arrow). true = no count shown for a single one.\n\
-               ammo_stacks = true",
+               ammo_stacks = true\n\
+               # The cursor trailed behind the mouse, more the faster the mouse reports (1000 Hz gaming mice):\n\
+               # the game handled one queued mouse move per frame. true = only the newest queued move counts.\n\
+               mouse_moves = true\n\
+               # The music slider also gave Windows' MIDI device a garbled volume (about 20 % at 100, jumping\n\
+               # around in between; on Windows it may act on the game's own volume). true = not any more\n\
+               # (the music's own volume is set as before).\n\
+               music_volume = true\n\
+               # Moving the effects slider changed only sounds started afterwards. true = sounds already playing\n\
+               # change too.\n\
+               effects_volume = true",
     init,
 };
 
@@ -547,6 +565,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         hook_ammo(ctx)?;
         ctx.log("ammunition shows no leftover charges as its count");
     }
+    if ctx.bool("mouse_moves") {
+        mouse::hook(ctx)?;
+    }
+    if ctx.bool("music_volume") {
+        sound::fix_music_volume(ctx)?;
+    }
+    if ctx.bool("effects_volume") {
+        sound::fix_effects_volume(ctx)?;
+    }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -567,6 +594,9 @@ mod tests {
             "workshop_recipes",
             "cursor_reset",
             "ammo_stacks",
+            "mouse_moves",
+            "music_volume",
+            "effects_volume",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

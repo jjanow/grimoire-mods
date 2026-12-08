@@ -75,3 +75,17 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   scratch settings, `qstart.sh`, `keys.sh Return` ×8, `shop.py PID gold 50000`, then hold Ctrl and click Agatha's
   action icon (`xdotool keydown ctrl`, click at game 170,231, `keyup ctrl`): the shop list is at game 370,540
   (first item, 45 px a row), BUY ITEM 652,645, IDENTIFY 652,685, EXIT BUY 652,723.
+
+## s23 additions (audio, mouse)
+
+- `GRIM_PROTON` (run_on.sh, stopgame.sh): the Proton folder to run under (default Proton Hotfix). Give each Proton
+  its own scratch compat folder (another `GRIM_TEST_DIR` whose `game` and `tools` link to the first).
+- `menu.sh N SECS LABEL` — launch (fit-screen calibration), wait for the main menu, activate the window.
+- `stopgame.sh` — stop this copy's game and its Wine helpers (`wineserver -k` of `GRIM_PROTON`).
+- `mlag.py DISPLAY HZ SECS` — XTEST motion at HZ for SECS, then how many pixels change between screenshots after
+  the pointer stops (a cursor still moving = queued moves). HZ 0: watch only. XTEST never builds a queue here:
+  Wine merges pointer motion before the window procedure (docs/re/mouse.md).
+- `postflood.c` (`i686-w64-mingw32-gcc -O2 -o postflood.exe postflood.c -lm`; run with the prefix's own
+  `files/bin/wine`): posts N `WM_MOUSEMOVE` straight to the game's threads, as the window procedure does with a
+  fast mouse on Windows. With game-fixes `mouse_moves` the loader log counts the merged moves.
+- `musiccheck.sh N LABEL` — main menu, 15 s recorded from the null sink, RMS and peak (silence = no music).

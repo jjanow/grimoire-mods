@@ -1,0 +1,30 @@
+# Bugs fixed
+
+Every bug in Grimoire: Heralds of the Winged Exemplar (Steam build 3.0.0.0-R) that these mods fix or work around,
+with the mod and setting that does it and the release it first shipped in. Community numbers (B1, R7, …) refer to
+the reports collected from the Steam and GOG forums. Features (key rebinding, split stacks, faster combat, …) are
+not listed here; see the release notes for those.
+
+## Game bugs
+
+| Bug | Fixed by | Since |
+|---|---|---|
+| HIGHLIGHT KEYWORDS works backwards: UNDERLINE marks nothing, NONE marks keywords (B23) | `game-fixes`, `keyword_setting` | 1.1.0 |
+| Spellbooks identified in a shop can't be scribed ("FAILED TO ID"): IDENTIFY marked only the copy, not the item type (B8) | `game-fixes`, `shop_identify` | 1.2.0 |
+| The workshop's MERGE skips same-item recipes (25 ft + 25 ft fishing line; MegaBrew I..IV) (B11) | `game-fixes`, `workshop_recipes` | 1.2.0 |
+| The game menu and the quest notes keep the 3D view's arrow pointer instead of the normal one | `game-fixes`, `cursor_reset` | 1.4.0 |
+| A single arrow, bolt or dart on the item bar shows its charges as a count ("12" for one arrow) (B11) | `game-fixes`, `ammo_stacks` | 1.5.0 |
+| Escape doesn't close the action pop-up list or the equipment screen | `escape-back` | 1.0.0 |
+| Fullscreen can't use monitors over 2048 pixels wide, switches the desktop mode, scales nearest-neighbour only, and blocks Alt-Tab (B1, B3) | `fit-screen` | 1.1.0 |
+| Loading spends most of its time in debug-build checks (launch 9.4 s → 5.5 s) | `fast-load` | 1.5.0 |
+| The cursor trails behind fast (1000 Hz) mice (B4): the game handles one queued mouse move per frame, so moves pile up whenever a frame is slower than the mouse (the cause found in the code; the lag itself not reproduced, no Windows test) | `game-fixes`, `mouse_moves` | next |
+| The music slider also gives Windows' MIDI device a garbled volume (about 20 % at 100; on Windows it may act on the game's own volume, not confirmed) (B10) | `game-fixes`, `music_volume` | next |
+| Moving the effects slider doesn't change sounds already playing (B10) | `game-fixes`, `effects_volume` | next |
+
+## Wine / Proton problems
+
+| Bug | Fixed by | Since |
+|---|---|---|
+| Slow, laggy mouse: Wine's DirectMusic reports the music as stopped, so the game restarts it and sleeps 200 ms every frame (B4, B7) | `music-fix` | 1.0.0 |
+| 40 frames a second while walking: every frame copied the whole screen through Wine's slow scaler | `fast-blit` | 1.0.0 |
+| Turns and side-steps jump instead of animating (the game relied on Windows' 15.6 ms timer tick) | `smooth-turn` | 1.0.0 |
