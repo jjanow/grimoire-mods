@@ -32,8 +32,9 @@ jobs:
       - run: cargo clippy --target i686-pc-windows-gnu --workspace --exclude grim-manager --all-targets -- -D warnings
       - run: cargo test --workspace
 
+  # check, runtime and the managers run side by side; release needs all of
+  # them, so nothing is published unless the checks pass.
   runtime:
-    needs: check
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -60,20 +61,14 @@ jobs:
           path: dist/*
 
   manager:
-    needs: check
     strategy:
       fail-fast: false
       # ubuntu-22.04: an older glibc, so the Linux build runs on more distros.
-      # macos-15: Apple silicon, for players running the game in CrossOver,
-      # Whisky or Wineskin. Nobody here can test it on a Mac, so its build may
-      # fail without holding up the release (which then ships without it).
       matrix:
         include:
           - { os: windows-latest, name: windows-x64, bin: grimoire-mods.exe }
           - { os: ubuntu-22.04, name: linux-x64, bin: grimoire-mods }
-          - { os: macos-15, name: macos-arm64, bin: grimoire-mods }
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.name == 'macos-arm64' }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -91,11 +86,29 @@ jobs:
           name: grimoire-mods-manager-${{ matrix.name }}
           path: dist/*
 
+  # Apple silicon, for players running the game in CrossOver, Whisky or
+  # Wineskin. Nobody here can test it on a Mac, so it may fail. The release
+  # doesn't wait for it (macOS runners often queue for 15-20 minutes):
+  # release-macos adds it to the release once both are done.
+  manager-macos:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: |
+          cargo build --release -p grim-manager
+          mkdir dist
+          cp target/release/grimoire-mods dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grimoire-mods-manager-macos-arm64
+          path: dist/*
+
   release:
-    # Runs even if a manager build failed: the Windows and Linux managers are
-    # required by the Package step below, the macOS one is optional.
-    if: startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.runtime.result == 'success'
-    needs: [runtime, manager]
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, runtime, manager]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -131,12 +144,6 @@ jobs:
           # upload-artifact drops file modes: make the managers executable again.
           chmod 755 artifacts/grimoire-mods-manager-linux-x64/grimoire-mods
           tar -C artifacts/grimoire-mods-manager-linux-x64 -czf out/grimoire-mods-linux-x64.tar.gz grimoire-mods
-          if [ -f artifacts/grimoire-mods-manager-macos-arm64/grimoire-mods ]; then
-            chmod 755 artifacts/grimoire-mods-manager-macos-arm64/grimoire-mods
-            tar -C artifacts/grimoire-mods-manager-macos-arm64 -czf out/grimoire-mods-macos-arm64.tar.gz grimoire-mods
-          else
-            echo "::warning::No macOS manager (its build failed): released without it"
-          fi
           (cd out && sha256sum * > SHA256SUMS)
       - uses: softprops/action-gh-release@v3
         with:
@@ -144,3 +151,32 @@ jobs:
           body_path: docs/release-notes/${{ github.ref_name }}.md
           # Appends GitHub's changelog, which ends with the "Full Changelog" link.
           generate_release_notes: true
+
+  # Adds the macOS manager to the published release. SHA256SUMS goes up first,
+  # then the tarball: a Mac manager offers the update only once the tarball
+  # is there, and by then its checksum is listed. Safe to re-run.
+  release-macos:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release, manager-macos]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: grimoire-mods-manager-macos-arm64
+          path: mac
+      - name: Upload to the release
+        run: |
+          mkdir out
+          # upload-artifact drops file modes: make the manager executable again.
+          chmod 755 mac/grimoire-mods
+          tar -C mac -czf out/grimoire-mods-macos-arm64.tar.gz grimoire-mods
+          cd out
+          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS
+          grep -v ' grimoire-mods-macos-arm64.tar.gz$' SHA256SUMS > sums.new || true
+          sha256sum grimoire-mods-macos-arm64.tar.gz >> sums.new
+          mv sums.new SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
+          gh release upload "$GITHUB_REF_NAME" grimoire-mods-macos-arm64.tar.gz --clobber

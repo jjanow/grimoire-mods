@@ -302,11 +302,11 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         Ctl::Map => ("ORIENTEER", "The automap of this area (F3).".into()),
         Ctl::Journal => (
             "JOURNAL",
-            "Quest notes and other journal entries (F4).".into(),
+            "Quest notes and other journal entries (F4).\n- With notebook: N opens a page for your own notes (mods\\notebook.txt).".into(),
         ),
         Ctl::Menu => (
             "GAME CONTROL",
-            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted.".into(),
+            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats were rolled when the game began.".into(),
         ),
         Ctl::Inventory => (
             "INVENTORY",

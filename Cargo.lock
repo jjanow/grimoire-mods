@@ -1574,6 +1574,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-notebook"
+version = "1.18.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-party-orders"
 version = "1.18.0"
 dependencies = [
@@ -1637,6 +1645,7 @@ dependencies = [
  "grim-mod-inventory-switch",
  "grim-mod-key-map",
  "grim-mod-music-fix",
+ "grim-mod-notebook",
  "grim-mod-party-orders",
  "grim-mod-quick-text",
  "grim-mod-selftest",

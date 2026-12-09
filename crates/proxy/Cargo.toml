@@ -28,6 +28,7 @@ grim-mod-skip-intro.workspace = true
 grim-mod-fast-load.workspace = true
 grim-mod-escape-back.workspace = true
 grim-mod-inventory-switch.workspace = true
+grim-mod-notebook.workspace = true
 grim-mod-key-map.workspace = true
 grim-mod-quick-text.workspace = true
 grim-mod-smooth-turn.workspace = true
