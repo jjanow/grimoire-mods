@@ -80,6 +80,16 @@ static FRAME: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 /// The game's last whole-screen blit (its arguments), sent again when the page changes.
 static LAST_FULL: Mutex<Option<[usize; 12]>> = Mutex::new(None);
 
+/// `GRIM_NOTEBOOK_KEYLOG` set: every key message the notebook sees goes to the (bounded) loader log, for checking
+/// keyboard layouts under Wine.
+static KEYLOG: AtomicBool = AtomicBool::new(false);
+
+fn keylog(what: &str) {
+    if KEYLOG.load(Ordering::Relaxed) {
+        grim_runtime::log(&format!("{ID} key: {what}"));
+    }
+}
+
 /// First-use notes for the log (a bit each).
 static NOTED: AtomicU32 = AtomicU32::new(0);
 
@@ -472,6 +482,8 @@ mod win {
             mask: u32,
         ) -> u32;
         pub fn GetKeyState(vk: i32) -> i16;
+        pub fn GetKeyboardLayout(tid: u32) -> usize;
+        pub fn IsWindowUnicode(hwnd: usize) -> i32;
         pub fn GetForegroundWindow() -> usize;
         pub fn GetWindowThreadProcessId(hwnd: usize, pid: *mut u32) -> u32;
         pub fn PostThreadMessageW(tid: u32, message: u32, wparam: usize, lparam: isize) -> i32;
@@ -527,6 +539,12 @@ mod win {
     extern "system" fn sub_proc(hwnd: usize, message: u32, wparam: usize, lparam: isize) -> isize {
         let old = OLD_PROC.load(Ordering::Acquire);
         if crate::CAPTURE.load(Ordering::Relaxed) {
+            if (0x100..=0x109).contains(&message) || message == WM_IME_CHAR {
+                crate::keylog(&format!(
+                    "window msg {message:#x} wparam {wparam:#x} lparam {:#010x}",
+                    lparam as u32
+                ));
+            }
             match message {
                 // Composed text only (no scan code); the characters of ordinary keys are made on the game
                 // thread, in UTF-16 (here they have been through the ANSI code page: a Czech ě never comes).
@@ -589,6 +607,25 @@ mod win {
         // SAFETY: as above; only if the window still exists.
         if h != 0 && unsafe { IsWindow(h) } != 0 {
             unsafe { SetWindowLongW(h, GWL_WNDPROC, OLD_PROC.load(Ordering::Acquire)) };
+        }
+    }
+
+    /// For the key log: the thread's keyboard layout, the window's character set and the ANSI code page.
+    pub fn layout_info() -> String {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetACP() -> u32;
+        }
+        // SAFETY: plain Win32 calls.
+        unsafe {
+            let h = GetForegroundWindow();
+            format!(
+                "layout {:#010x}, window {:#x} unicode {}, code page {}",
+                GetKeyboardLayout(0),
+                h,
+                IsWindowUnicode(h),
+                GetACP()
+            )
         }
     }
 
@@ -689,6 +726,7 @@ fn run() {
     OPEN.store(true, Ordering::Relaxed);
     redraw();
     note_once(0, "opened");
+    keylog(&layout_info());
 
     // The open key may still be down: its auto-repeats are ignored until it comes up or is pressed afresh, and
     // its character, if the game's pump made one, is dropped when it comes before any other key.
@@ -705,6 +743,12 @@ fn run() {
         let mut msg = Msg::default();
         // SAFETY: Win32 message calls with a message struct of our own.
         while unsafe { PeekMessageW(&mut msg, 0, 0, 0, PM_REMOVE) } != 0 {
+            if (0x100..=0x109).contains(&msg.message) {
+                keylog(&format!(
+                    "loop msg {:#x} wparam {:#x} lparam {:#010x}",
+                    msg.message, msg.wparam, msg.lparam as u32
+                ));
+            }
             match msg.message {
                 WM_QUIT => {
                     quit = Some(msg.wparam);
@@ -826,6 +870,9 @@ fn before_translate() {
     }
     let vk: u32 = rd_va(&KEY_VK_VA);
     let lp: u32 = rd_va(&KEY_LPARAM_VA);
+    if vk != 0 {
+        keylog(&format!("game key vk {vk:#x} lparam {lp:#010x}"));
+    }
     if vk == 0 || vk != OPEN_VK.load(Ordering::Relaxed) || lp & (1 << 30) != 0 {
         return;
     }
@@ -916,6 +963,17 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         }
     };
     OPEN_VK.store(vk, Ordering::Relaxed);
+    KEYLOG.store(
+        std::env::var_os("GRIM_NOTEBOOK_KEYLOG").is_some_and(|v| !v.is_empty()),
+        Ordering::Relaxed,
+    );
+    // Wine sets WINEUNIXCP when its Unix side doesn't run in UTF-8, as under Proton's LC_ALL=C: its X11 driver
+    // then makes only Latin-1 characters from keys (docs/re/notebook.md, s53).
+    if let Ok(cp) = std::env::var("WINEUNIXCP") {
+        ctx.log(&format!(
+            "Wine's Unix code page is {cp}, not UTF-8: only Latin-1 letters can be typed into the notebook"
+        ));
+    }
     KEY_VK_VA.store(ctx.va(KEY_VK), Ordering::Relaxed);
     KEY_LPARAM_VA.store(ctx.va(KEY_LPARAM), Ordering::Relaxed);
     PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);

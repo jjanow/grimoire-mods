@@ -13,6 +13,12 @@ rough; tidy before wider use.
   still holds its runtime dir). Stop the game and its wineserver first.
 - `run.sh N SECS LABEL [ENV=...]` — scratch game copy on its own Xvfb under Proton Hotfix (no 1024x768 mode there).
 - `run_on.sh N SECS LABEL [ENV=...]` — same on an existing display (the Xwayland above).
+  `GRIM_PLAINWINE=1` starts it with Proton's `wine` directly, without `steam.exe` (whose game gets `LC_ALL=C`);
+  `GRIM_CMD` replaces the command line (s53).
+- `nbkeys.sh N LAYOUT LABEL KEYS...` — the notebook's keyboard-layout check (s53, `docs/re/notebook.md`): layout,
+  launch with `GRIM_NOTEBOOK_KEYLOG=1`, Quick Start, keys by X keycode, then the open key, key codes and typed
+  characters from the loader log. `notepad.sh N proton|wine LAYOUT LABEL KEYS...` — the same keys in Wine's
+  32-bit notepad, as the control. `xk.py` — XKB group lock/read and raw XTEST keys (xdotool resets the group).
 - `glide.py DISPLAY ax ay bx by HZ SECS` — XTEST pointer glide at a set rate.
 - `track2.py DISPLAY 0 0 0 0 0 mask`, then `track2.py DISPLAY HZ ax ay bx by` — glide and track the game's yellow cursor.
 - `flood.py DISPLAY HZ SECS` — raw motion flood.
@@ -81,6 +87,11 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   scratch settings, `qstart.sh`, `keys.sh Return` ×8, `shop.py PID gold 50000`, then hold Ctrl and click Agatha's
   action icon (`xdotool keydown ctrl`, click at game 170,231, `keyup ctrl`): the shop list is at game 370,540
   (first item, 45 px a row), BUY ITEM 652,645, IDENTIFY 652,685, EXIT BUY 652,723.
+- TAKE/LEAVE check (s53, `docs/re/critical-items.md`): `[selftest] enabled = true`, `leave_test = true`; the
+  CRITICAL ITEM LOCK from `game.cfg` byte 0x24 (0 ALWAYS, 1 NONE, 2 ADAPTIVE). `qstart.sh`, `keys.sh Return` ×8,
+  hold Ctrl+Shift and click Flint's action icon (game 165,45): party slot 0 (the Quick Start owl) is handed over
+  into the window with LEAVE live. The owl at game 360,530, TAKE ITEM 652,645, LEAVE ITEM 652,685; the refusal
+  text in the box at 553..753,600..624; the floor button 760,512, bar cell 0 342,515.
 
 ## s23 additions (audio, mouse)
 

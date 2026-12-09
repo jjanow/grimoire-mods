@@ -17,6 +17,9 @@
 //!   Shopkeepers are only met through story scripts, so this is how the shop code (and game-fixes' shop hooks) is
 //!   reached on a test party. Spellbook sellers: NPC 4 (Crowl Archives), NPC 6 (Crusader Temple); more in
 //!   docs/re/items.md. Without Ctrl the action runs as usual.
+//! - `leave_test = true`: Ctrl + Shift + left-click on an action icon moves the item in party slot 0 (game
+//!   +0x48F0) into the TAKE/LEAVE window 0x5720C0 through the game's hand-over 0x5715F0, with LEAVE live (its
+//!   count patched from 1 to −1, so every hand-over in the game has LEAVE while this is on), so LEAVE of a quest item (game-fixes `leave_follows_lock`, docs/re/critical-items.md) can be checked on a test party.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
@@ -32,7 +35,9 @@ pub static MOD: ModDef = ModDef {
     enabled: false,
     defaults: "skip_music_restart = false\nreport_secs = 120\n\
                # Ctrl + left-click on an action icon opens this NPC's shop (-1 = off).\n\
-               shop_npc = -1",
+               shop_npc = -1\n\
+               # Ctrl + Shift + left-click on an action icon: party slot 0 into the TAKE/LEAVE window.\n\
+               leave_test = false",
     init,
 };
 
@@ -206,6 +211,19 @@ const SHOP_ENTRY: u32 = 0x005E_0FF0;
 const MET_NPC: usize = 0x27E;
 
 static SHOP_NPC: AtomicU32 = AtomicU32::new(u32::MAX);
+static LEAVE_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// One item handed over into the TAKE/LEAVE window (thiscall: exploring screen; five values; `ret 0x14`).
+const TAKE_LEAVE: u32 = 0x0057_15F0;
+/// Its `push 1` (count) for the window 0x5720C0; −1 makes LEAVE and TAKE ALL live.
+const HAND_COUNT: u32 = 0x0057_1783;
+/// The exploring screen (0x4CEA00 stores it); the window's `this`.
+const SCREEN_PTR: u32 = 0x006C_36B8;
+static SCREEN_PTR_VA: AtomicUsize = AtomicUsize::new(0);
+/// Party item slot 0 in the game object ([0x6C34B0]).
+const GAME_PTR: u32 = 0x006C_34B0;
+const SLOT0: usize = 0x48F0;
+static TAKE_LEAVE_VA: AtomicUsize = AtomicUsize::new(0);
+static GAME_PTR_VA: AtomicUsize = AtomicUsize::new(0);
 static DO_ACTION_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static SHOP_ENTRY_VA: AtomicUsize = AtomicUsize::new(0);
 
@@ -218,8 +236,33 @@ mod shop {
         fn GetAsyncKeyState(key: i32) -> i16;
     }
     const VK_CONTROL: i32 = 0x11;
+    const VK_SHIFT: i32 = 0x10;
 
     type ActionFn = unsafe extern "thiscall" fn(*mut u8, u32);
+    type HandFn = unsafe extern "thiscall" fn(*mut u8, u32, u32, u32, u32, u32);
+
+    /// Party slot 0 into the TAKE/LEAVE window through the game's "item handed over" 0x5715F0 (thiscall:
+    /// screen; item id, 1, [game +0xA387], 0, 0; `ret 0x14`), as map events call it, with its count patched to
+    /// −1 so LEAVE and TAKE ALL are live. The slot is emptied first (the item is now only in the window).
+    unsafe fn leave_window() {
+        // SAFETY: the game object and the exploring screen pointers; slot 0 (8 bytes); the hand-over with its
+        // own signature and the arguments a map event passes (0x580DA0).
+        unsafe {
+            let screen = *(SCREEN_PTR_VA.load(Ordering::Relaxed) as *const *mut u8);
+            let game = *(GAME_PTR_VA.load(Ordering::Relaxed) as *const usize);
+            let slot = (game + SLOT0) as *mut u8;
+            let id = (slot as *const u16).read_unaligned();
+            let flags = (slot.add(4) as *const u32).read_unaligned();
+            let who = *((game + 0xA387) as *const u8);
+            grim_runtime::log(&format!(
+                "selftest: slot 0 (item {id}, flags {flags:#010x}) into the TAKE/LEAVE window"
+            ));
+            std::ptr::write_bytes(slot, 0, 8);
+            let f: HandFn = std::mem::transmute(TAKE_LEAVE_VA.load(Ordering::Relaxed));
+            f(screen, id.into(), 1, who.into(), 0, 0);
+            grim_runtime::log("selftest: TAKE/LEAVE window closed");
+        }
+    }
 
     pub unsafe extern "thiscall" fn do_action_detour(screen: *mut u8, character: u32) {
         let npc = SHOP_NPC.load(Ordering::Relaxed);
@@ -231,8 +274,15 @@ mod shop {
         );
         // SAFETY: the screen object the game passed; +0x27E is a dword field of it. The shop entry has the
         // action's own signature and is called as the meeting's trade action calls it.
+        let shift = grim_runtime::guard::call_or(
+            "selftest",
+            || unsafe { GetAsyncKeyState(VK_SHIFT) } < 0,
+            || false,
+        );
         unsafe {
-            if ctrl {
+            if ctrl && shift && LEAVE_TEST.load(Ordering::Relaxed) {
+                leave_window();
+            } else if ctrl && npc != u32::MAX {
                 let at = screen.add(MET_NPC) as *mut u32;
                 let was = at.read_unaligned();
                 at.write_unaligned(npc);
@@ -251,9 +301,16 @@ mod shop {
 }
 
 #[cfg(target_arch = "x86")]
-fn hook_shop(ctx: &mut ModCtx, npc: u32) -> Result<(), String> {
-    SHOP_NPC.store(npc, Ordering::Relaxed);
+fn hook_shop(ctx: &mut ModCtx, npc: Option<u32>, leave: bool) -> Result<(), String> {
+    SHOP_NPC.store(npc.unwrap_or(u32::MAX), Ordering::Relaxed);
+    LEAVE_TEST.store(leave, Ordering::Relaxed);
     SHOP_ENTRY_VA.store(ctx.va(SHOP_ENTRY), Ordering::Relaxed);
+    TAKE_LEAVE_VA.store(ctx.va(TAKE_LEAVE), Ordering::Relaxed);
+    GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
+    SCREEN_PTR_VA.store(ctx.va(SCREEN_PTR), Ordering::Relaxed);
+    if leave {
+        ctx.patch(HAND_COUNT, &[0x6A, 0x01], &[0x6A, 0xFF])?;
+    }
     // SAFETY: thiscall detour with the action's signature; trampoline stored before the game runs.
     let t = unsafe {
         ctx.hook(
@@ -263,20 +320,30 @@ fn hook_shop(ctx: &mut ModCtx, npc: u32) -> Result<(), String> {
         )?
     };
     DO_ACTION_TRAMP.store(t, Ordering::Relaxed);
-    ctx.log(&format!(
-        "Ctrl + click on an action icon opens the shop of NPC {npc}"
-    ));
+    if let Some(npc) = npc {
+        ctx.log(&format!(
+            "Ctrl + click on an action icon opens the shop of NPC {npc}"
+        ));
+    }
+    if leave {
+        ctx.log("Ctrl + Shift + click on an action icon: party slot 0 into the TAKE/LEAVE window");
+    }
     Ok(())
 }
 
 #[cfg(not(target_arch = "x86"))]
-fn hook_shop(_: &mut ModCtx, _: u32) -> Result<(), String> {
+fn hook_shop(_: &mut ModCtx, _: Option<u32>, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
-    if let Some(npc) = ctx.int("shop_npc").filter(|n| (0..1000).contains(n)) {
-        hook_shop(ctx, npc as u32)?;
+    let npc = ctx
+        .int("shop_npc")
+        .filter(|n| (0..1000).contains(n))
+        .map(|n| n as u32);
+    let leave = ctx.bool("leave_test");
+    if npc.is_some() || leave {
+        hook_shop(ctx, npc, leave)?;
     }
     // SAFETY: `Sleep` is `void WINAPI Sleep(DWORD)`, matched by `sleep_detour`.
     let orig =

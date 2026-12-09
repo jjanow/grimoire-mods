@@ -326,10 +326,15 @@ running.
 - **notebook** (on, next release): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
   Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
-  stands, e.g. `Briarpatch Woods (x 4, y 12, facing E)`, and **Ctrl+V** pastes (AltGr letters such as Polish ł type their letter, not a shortcut). **Escape** closes it. Not in a fight. The notes are one plain text file,
+  stands, e.g. `Briarpatch Woods (x 4, y 12, facing E)`, and **Ctrl+V** pastes (AltGr+L isn't taken for Ctrl+L). **Escape** closes it. Not in a fight. The notes are one plain text file,
   `mods\notebook.txt` next to the game, shared by all your games; it is saved when you close the page and a few
   seconds after you stop typing, and you can edit it outside the game too. `key` picks another key (a letter, a
-  digit or F1..F12); don't also list that key in key-map.
+  digit or F1..F12); don't also list that key in key-map. Under Proton only Western European letters can be
+  typed (é, ö, ñ, ó and the like, dead keys included): the game runs there in the C locale, and Wine then can't
+  turn other letters (Cyrillic, Greek, Czech ě š č ř, Polish ł ą ż) into characters; the mod can't change that.
+  If it is so on your system, `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`. With Russian or
+  another layout without Latin letters as your only layout, N doesn't open the notebook there: set `key` to an
+  F-key or a digit.
 - **portraits** (on, next release): your own character portraits. Put PNG or BMP pictures (any size; they are
   scaled to the game's 70×70 and its colours) in `mods\portraits\` next to the game, then right-click a portrait,
   choose CHANGE PORTRAIT and press **More** (it takes Suggest's place while the folder holds pictures) to pick
@@ -359,7 +364,8 @@ text on the game menu icon says so.
 Dropping quest items: SETTINGS, CRITICAL ITEM LOCK, set to NONE, lets you drop quest items on the floor (ALWAYS
 and ADAPTIVE both keep them; quest items can't be sold either way). With game-fixes' `leave_follows_lock` (on,
 next release) NONE also lets you LEAVE a quest item in the TAKE/LEAVE window (it goes to the floor). The info mod (`critical_hint`, on, next
-release) adds this to the game's "CRITICAL!" message when it refuses.
+release) adds this to the game's "CRITICAL!" message when it refuses; in the TAKE/LEAVE window, with
+`leave_follows_lock` on, the refusal reads "CRITICAL! SEE SETTINGS".
 
 ## Installing, and the manager app
 

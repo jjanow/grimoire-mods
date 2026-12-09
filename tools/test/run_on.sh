@@ -12,10 +12,12 @@ SINK=${GRIM_SINK:-grim_mute}
 pactl list short sinks | awk -v s="$SINK" '$2 == s {f=1} END {exit !f}' || pactl load-module module-null-sink sink_name=$SINK >/dev/null
 P="${GRIM_PROTON:-$HOME/.local/share/Steam/steamapps/common/Proton Hotfix}/proton"
 cd $S/game
+# GRIM_PLAINWINE=1: Proton's wine directly, without steam.exe (no LC_ALL=C; s53). GRIM_CMD: another command line.
+if [ -n "$GRIM_PLAINWINE" ]; then LAUNCH=(env WINEPREFIX=$S/compat/pfx "${P%/proton}/files/bin/wine"); else LAUNCH=(python3 "$P" waitforexitandrun); fi
 env -u WAYLAND_DISPLAY DISPLAY=:$N PULSE_SINK=$SINK ALSOFT_DRIVERS=pulse \
   STEAM_COMPAT_DATA_PATH=$S/compat STEAM_COMPAT_CLIENT_INSTALL_PATH=$HOME/.local/share/Steam \
   SteamAppId=650670 SteamGameId=650670 "$@" \
-  nice -n 19 ionice -c 3 timeout -s KILL $SECS python3 "$P" waitforexitandrun $S/game/Grimoire.exe >$OUT/proton.out 2>&1 &
+  nice -n 19 ionice -c 3 timeout -s KILL $SECS "${LAUNCH[@]}" ${GRIM_CMD:-$S/game/Grimoire.exe} >$OUT/proton.out 2>&1 &
 GPID=$!
 echo "$XPID $GPID" > $OUT/pids
 echo started xvfb=$XPID game=$GPID
