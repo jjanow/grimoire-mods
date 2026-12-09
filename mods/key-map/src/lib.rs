@@ -17,6 +17,8 @@
 //! character whose panel holds the pointer (else the first character) and performed, as the icon's right-click
 //! list does (docs/re/action-icon.md).
 //!
+//! `cast_last_spell` (B): casts a character's last spell again, exploring and in combat (`cast_last.rs`).
+//!
 //! `toggle` (on by default): a fresh press of a `map`, `journal` or `inventory` key inside that window closes it, as
 //! Escape does. Only in the key read of the window's own loop: each of the three loops' pump call is pointed at a
 //! stub that marks the window while the pump runs. Not while a text field has the focus (the map's ENTER TEXT box,
@@ -34,11 +36,13 @@ use grim_runtime::addr::{
 use grim_runtime::{ModCtx, ModDef, guard, toml};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicUsize, Ordering};
 
+mod cast_last;
+
 const ID: &str = "key-map";
 
 pub static MOD: ModDef = ModDef {
     id: "key-map",
-    about: "Exploring keys: pick the keys for each action; adds Q/E to slide, M map, J journal, R rest, I inventory.",
+    about: "Exploring keys: pick the keys for each action; adds Q/E to slide, M map, J journal, R rest, I inventory, B casts the last spell again (exploring and combat).",
     enabled: true,
     defaults: "# The keys for each action on the exploring screen, separated by spaces. Only the keys listed do the\n\
                # action there; a key of the game's own layout that no action lists does nothing while exploring.\n\
@@ -81,6 +85,12 @@ pub static MOD: ModDef = ModDef {
                action_use = \"U\"\n\
                action_pick_lock = \"P\"\n\
                action_equip = \"\"\n\
+               # Cast the last spell again: the character whose panel is under the pointer (else the first with a\n\
+               # last spell; in combat the first without an order) casts the spell they last cast in this mode\n\
+               # (exploring and combat are remembered apart), at the same power, straight to the target list. Not\n\
+               # enough spell points for that power: the spell window opens on the spell to pick a lower power. No\n\
+               # last spell yet: the spell window opens. Exploring and on the combat orders screen.\n\
+               cast_last_spell = \"B\"\n\
                # A map, journal or inventory key pressed again closes that window, as Escape does (the game's own\n\
                # F3 / F4 only open them). Not while typing in a text box (the map's ENTER TEXT).\n\
                toggle = true",
@@ -260,7 +270,16 @@ const ACTIONS: &[Action] = &[
         game_keys: &[],
         icon: 9,
     },
+    Action {
+        name: "cast_last_spell",
+        byte: 0,
+        game_keys: &[],
+        icon: ICON_CAST_LAST,
+    },
 ];
+
+/// `icon` of `cast_last_spell`: SPELL with the last spell (not an action id; those are 1..16).
+const ICON_CAST_LAST: u8 = 0x80;
 
 /// Key names and their virtual keys. Escape, Enter, Tab and Backspace are left out: the game's windows use them
 /// everywhere (escape-back too), and Tab carries event codes. F10 is a menu key in Windows (`WM_SYSKEYDOWN`), which
@@ -447,6 +466,7 @@ fn at<T>(va: &AtomicUsize) -> *mut T {
 /// away from the game's table and return the byte to put in its place (`Some(0)` for nothing).
 fn before_translate() -> Option<(u8, u8)> {
     if !ARMED.swap(false, Ordering::Relaxed) {
+        note_other_key();
         return toggle_close();
     }
     // SAFETY: the game's key globals (addresses set at init); the game thread is the only one using them.
@@ -489,6 +509,18 @@ fn before_translate() -> Option<(u8, u8)> {
         return Some((0, 0));
     }
     Some((a.byte, kind))
+}
+
+/// Outside the exploring pass: whether this key read is a fresh press of a `cast_last_spell` key (the combat
+/// orders loop takes it after its own key read; every other key read clears it).
+fn note_other_key() {
+    // SAFETY: the game's key globals, as in `before_translate`.
+    let (vk, lparam) = unsafe { (*at::<u32>(&KEY_VK_VA), *at::<u32>(&KEY_LPARAM_VA)) };
+    let hit = vk != 0
+        && vk <= 0xFF
+        && lparam & (1 << 30) == 0
+        && MAP[vk as usize].load(Ordering::Relaxed) == action_code("cast_last_spell");
+    cast_last::OTHER_KEY.store(hit, Ordering::Relaxed);
 }
 
 /// The `MAP` value of an action (its index + 1).
@@ -576,6 +608,7 @@ mod detours {
     }
 
     pub unsafe extern "thiscall" fn explore_detour(game: *mut u8) -> u64 {
+        cast_last::SCREEN.store(game as usize, Ordering::Relaxed);
         OPEN_INVENTORY.store(false, Ordering::Relaxed);
         ARMED.store(true, Ordering::Relaxed);
         // SAFETY: the trampoline runs the next hook or the original pass with the same `this`.
@@ -595,7 +628,9 @@ mod detours {
         }
         let id = ICON_ACTION_PENDING.swap(0, Ordering::Relaxed);
         // SAFETY: as above.
-        if id != 0 && unsafe { *game.add(EXPLORE_READY) } == 1 {
+        if id == ICON_CAST_LAST && unsafe { *game.add(EXPLORE_READY) } == 1 {
+            guard::call_or(ID, || cast_last::game::run(game), || ());
+        } else if id != 0 && unsafe { *game.add(EXPLORE_READY) } == 1 {
             guard::call_or(ID, || icon_action(game, id), || ());
         }
         r
@@ -743,6 +778,16 @@ fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(target_arch = "x86")]
+fn hook_cast_last(ctx: &mut ModCtx) -> Result<(), String> {
+    cast_last::game::install(ctx)
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_cast_last(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
 #[cfg(not(target_arch = "x86"))]
 fn hook_game(_: &mut ModCtx) -> Result<(), String> {
     Err("the game is 32-bit only".into())
@@ -770,6 +815,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     PANEL_REFRESH_VA.store(ctx.va(PANEL_REFRESH), Ordering::Relaxed);
     PERFORM_VA.store(ctx.va(PERFORM), Ordering::Relaxed);
     hook_game(ctx)?;
+    if map.contains(&action_code("cast_last_spell")) {
+        hook_cast_last(ctx)?;
+    }
     if ctx.bool("toggle") {
         hook_toggle(ctx)?;
         TOGGLE_ON.store(true, Ordering::Relaxed);
@@ -886,7 +934,7 @@ mod tests {
         assert_eq!(map[b'H' as usize], action("action_autoheal"));
         // Unbound by default.
         let icons: Vec<u8> = ACTIONS.iter().map(|a| a.icon).filter(|&i| i != 0).collect();
-        assert_eq!(icons, [4, 6, 5, 7, 11, 10, 9]);
+        assert_eq!(icons, [4, 6, 5, 7, 11, 10, 9, ICON_CAST_LAST]);
         let party = [true, true, false, true, false, false, false, false];
         assert_eq!(icon_key_character(party, Some(3)), Some(3));
         // Pointer on an empty slot or off the panels: the first character.

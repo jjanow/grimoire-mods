@@ -286,6 +286,11 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
                 s.next
             );
             b += "Each level: hitpoints (class dice), Vitality (STR x 30% + CON x 80%), Magic ((DEV x 6/100 + 1)d6), each 1% less per level; three attribute raises by class; 1d6 BONUS points; skill points by category; new skills, crafts and spells.";
+            b += if fixes_on(&grim_mod_game_fixes::skill_points::SKILL_POINTS_ON) {
+                " Unspent BONUS, skill and spell points carry over to later levels."
+            } else {
+                " Unspent BONUS and spell points carry over; unspent skill points are lost at the next level."
+            };
         }
         "Life/Age" => {
             b += &format!(
@@ -384,8 +389,8 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
 fn icon(i: usize, s: &Snap) -> Option<(String, String)> {
     let (t, what) = match i {
         0 => (
-            "BONUS POINTS",
-            "attribute points to spend (click + next to an attribute). Each level gives 1d6.",
+            "SKILL POINTS",
+            "skill points, the three pools together (Martial, Physical, Mental: the next icons).",
         ),
         1 => (
             "MARTIAL SKILL POINTS",
@@ -404,8 +409,15 @@ fn icon(i: usize, s: &Snap) -> Option<(String, String)> {
     Some((
         t.to_string(),
         format!(
-            "!{} left.\nUnspent {what} Each point raises a base by 1 (to 100).\n- Icon order taken as BONUS, Martial, Physical, Mental (from the code's field order).",
-            s.pools[i]
+            "!{} left.\nUnspent {what} Each point raises a skill's base by 1 (to 100).",
+            if i == 0 {
+                s.pools[1..]
+                    .iter()
+                    .map(|&p| i32::from(p.max(0)))
+                    .sum::<i32>()
+            } else {
+                i32::from(s.pools[i])
+            }
         ),
     ))
 }

@@ -73,6 +73,11 @@ running.
   ```
   Pressing a map, journal or inventory key again closes that window, as Escape does (`toggle`, on, since
   v1.4.0). While you type in the map's ENTER TEXT box, M stays a letter.
+  **B** casts a character's last spell again (next release), at the same power and straight to the target list
+  (or at once when the spell needs no target): the character under the pointer, else the first one with a last
+  spell; in combat, the first one without an order yet. Exploring and combat are remembered separately. Without
+  enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
+  yet it opens as SPELL does (`cast_last_spell`, `""` = off).
 - **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
@@ -208,6 +213,16 @@ running.
       alike; nothing else changes there (`hurricane_at_sea`).
     - Monsters' own cast verbs from the game's data are shown ("DREAMDUSTER SINGS") instead of a plain cast line
       (`spell_scripts`).
+  - Fixes in the next release:
+    - Skill points left unspent at a level-up were lost at the next one (the game stored the new points over the
+      old), and points spent early in a level-up, in its BONUS step, were taken twice: the "double spent"
+      points. Now unspent points add up and can be spent at any later visit to the character review screen
+      (`skill_points_kept`).
+    - Merging two stacks of charged items lost uses: two Caducei of Life with 7 and 5 charges made one showing
+      "2", berries 3 + 1 made 2, rations merged by charges lost the second stack. Now every charge and item is
+      kept (7 + 5 is one staff of 12), on the item bar and with the workshop's MERGE; arrows, wands and potions
+      merge as before (`charged_stacks`).
+    - Rainbow Rays healed its target by the damage its line reported; now it damages (`spell_scripts`).
   - Combat fix (next release):
     - Fights didn't take DIFFICULTY LEVEL as set: the first came out one level lower, each later one lower again,
       down to NOVICE and back to the setting (at MASTER: 2, 1, 0, 3, 2 ...), so the grades, and a change of the
@@ -219,6 +234,9 @@ running.
     the setting (hurt NPCs keep the same share of their maximum; NPCs who are or were in your party are left
     alone). Their first roll is replaced once by a fixed one in the same range (`npc_difficulty`; `false` = as
     the game has it).
+  - New, not in the original game (on by default, next release): Leave all. In the TAKE/LEAVE window, select
+    any item, then Shift + click LEAVE ITEM to leave every item still offered; quest items are treated as a
+    single LEAVE treats them (`leave_all`).
   - New, not in the original game (on by default, next release): LEAVE follows CRITICAL ITEM LOCK. The TAKE/LEAVE
     window (treasure, loot, items handed to you) refused to leave quest items whatever the setting said; now,
     with CRITICAL ITEM LOCK at NONE, a quest item you leave goes to the floor ("CRITICAL ITEM DROPPED"), where
@@ -313,8 +331,10 @@ running.
   game would show it. EQUIP orders are not repeated or saved. DONE or Escape closes the screen.
 - **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
   to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
-  them back. Stacks counted by quantity (arrows, darts, lead balls) split. Items counted by charges (wands,
-  potions, rations) split their charges only with `split_charges = true` (off by default: a shop pays full price
+  them back. Stacks counted by quantity (arrows, darts, lead balls, berries, rations) split; for stacks whose
+  items each hold charges (the Caduceus of Life, berries, rations) the picked part starts with a fresh item, so
+  merging it back loses nothing (next release). Items counted only by charges (wands,
+  potions) split their charges only with `split_charges = true` (off by default: a shop pays full price
   for each part, so a split wand would sell for twice as much). `modifier`: `shift` (default), `ctrl` or `alt`.
 - **inventory-switch** (on, since v1.18.0): the equipment screen and the Inventory Workshop work as one place.
   On the equipment screen (click a character's hand slot), press **Tab** or click the **backpack icon** to switch
@@ -329,12 +349,11 @@ running.
   stands, e.g. `Briarpatch Woods (x 4, y 12, facing E)`, and **Ctrl+V** pastes (AltGr+L isn't taken for Ctrl+L). **Escape** closes it. Not in a fight. The notes are one plain text file,
   `mods\notebook.txt` next to the game, shared by all your games; it is saved when you close the page and a few
   seconds after you stop typing, and you can edit it outside the game too. `key` picks another key (a letter, a
-  digit or F1..F12); don't also list that key in key-map. Under Proton only Western European letters can be
-  typed (é, ö, ñ, ó and the like, dead keys included): the game runs there in the C locale, and Wine then can't
-  turn other letters (Cyrillic, Greek, Czech ě š č ř, Polish ł ą ż) into characters; the mod can't change that.
-  If it is so on your system, `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`. With Russian or
-  another layout without Latin letters as your only layout, N doesn't open the notebook there: set `key` to an
-  F-key or a digit.
+  digit or F1..F12); don't also list that key in key-map. Under Proton started by Steam the game gets
+  your system's locale and every layout types. If the game runs in the C locale instead (Proton started some
+  other way), only Western European letters can be typed (é, ö, ñ, ó and the like, dead keys included), and
+  `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`; with Russian or another layout without
+  Latin letters as your only layout, N then doesn't open the notebook: set `key` to an F-key or a digit.
 - **portraits** (on, next release): your own character portraits. Put PNG or BMP pictures (any size; they are
   scaled to the game's 70×70 and its colours) in `mods\portraits\` next to the game, then right-click a portrait,
   choose CHANGE PORTRAIT and press **More** (it takes Suggest's place while the folder holds pictures) to pick

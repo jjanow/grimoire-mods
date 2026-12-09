@@ -17,9 +17,15 @@
 //!   Shopkeepers are only met through story scripts, so this is how the shop code (and game-fixes' shop hooks) is
 //!   reached on a test party. Spellbook sellers: NPC 4 (Crowl Archives), NPC 6 (Crusader Temple); more in
 //!   docs/re/items.md. Without Ctrl the action runs as usual.
+//! - `levelup_test = true`: Shift + left-click on a character's action icon sets that character's experience to
+//!   its Next Level and runs the game's level check 0x589C10 (thiscall: exploring screen), so the level-up (the
+//!   review screen in level-up mode, BONUS and skill points, SCRIBE) is reached on a test party; game-fixes
+//!   `skill_points_kept` (docs/re/skills.md) is checked this way.
 //! - `leave_test = true`: Ctrl + Shift + left-click on an action icon moves the item in party slot 0 (game
 //!   +0x48F0) into the TAKE/LEAVE window 0x5720C0 through the game's hand-over 0x5715F0, with LEAVE live (its
 //!   count patched from 1 to −1, so every hand-over in the game has LEAVE while this is on), so LEAVE of a quest item (game-fixes `leave_follows_lock`, docs/re/critical-items.md) can be checked on a test party.
+//!   `leave_test_items = N` (s54, 1..20): party slots 0..N−1 go into that window (empty slots skipped), for
+//!   game-fixes `leave_all`: the hand-over's call of the window (0x571796) adds slots 1..N−1 to its list first.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
@@ -37,7 +43,11 @@ pub static MOD: ModDef = ModDef {
                # Ctrl + left-click on an action icon opens this NPC's shop (-1 = off).\n\
                shop_npc = -1\n\
                # Ctrl + Shift + left-click on an action icon: party slot 0 into the TAKE/LEAVE window.\n\
-               leave_test = false",
+               leave_test = false\n\
+               # How many party slots (0..N-1) the Ctrl + Shift + click puts into that window.\n\
+               leave_test_items = 1\n\
+               # Shift + left-click on an action icon: that character levels up (experience set to Next Level).\n\
+               levelup_test = false",
     init,
 };
 
@@ -212,6 +222,14 @@ const MET_NPC: usize = 0x27E;
 
 static SHOP_NPC: AtomicU32 = AtomicU32::new(u32::MAX);
 static LEAVE_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static LEVELUP_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The level check (thiscall: exploring screen; no stack arguments): every party member whose experience (+0x404)
+/// reached Next Level (+0x408) levels up (0x588920), as after a fight (0x5C5620) or in exploring (0x5A12E8).
+const LEVEL_CHECK: u32 = 0x0058_9C10;
+static LEVEL_CHECK_VA: AtomicUsize = AtomicUsize::new(0);
+const CHAR_SIZE: usize = 0x43C;
+const EXPERIENCE: usize = 0x404;
+const NEXT_LEVEL: usize = 0x408;
 /// One item handed over into the TAKE/LEAVE window (thiscall: exploring screen; five values; `ret 0x14`).
 const TAKE_LEAVE: u32 = 0x0057_15F0;
 /// Its `push 1` (count) for the window 0x5720C0; −1 makes LEAVE and TAKE ALL live.
@@ -223,6 +241,12 @@ static SCREEN_PTR_VA: AtomicUsize = AtomicUsize::new(0);
 const GAME_PTR: u32 = 0x006C_34B0;
 const SLOT0: usize = 0x48F0;
 static TAKE_LEAVE_VA: AtomicUsize = AtomicUsize::new(0);
+/// In the hand-over: `call 0x40219E` (the thunk of the window 0x5720C0; stack: caption, list, count).
+const HAND_WINDOW_CALL: u32 = 0x0057_1796;
+const HAND_WINDOW_OLD: [u8; 5] = [0xE8, 0x03, 0x0A, 0xE9, 0xFF];
+const WINDOW_THUNK: u32 = 0x0040_219E;
+static WINDOW_VA: AtomicUsize = AtomicUsize::new(0);
+static LEAVE_ITEMS: AtomicUsize = AtomicUsize::new(1);
 static GAME_PTR_VA: AtomicUsize = AtomicUsize::new(0);
 static DO_ACTION_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static SHOP_ENTRY_VA: AtomicUsize = AtomicUsize::new(0);
@@ -264,6 +288,81 @@ mod shop {
         }
     }
 
+    /// Character `who` (party index 0..7, or its record) to its Next Level, then the game's level check.
+    unsafe fn level_up(screen: *mut u8, who: u32) {
+        // SAFETY: the game object's party records (8 × 0x43C); the level check with its own convention.
+        unsafe {
+            let game = *(GAME_PTR_VA.load(Ordering::Relaxed) as *const usize);
+            let i = if who < 8 {
+                who as usize
+            } else {
+                (who as usize).wrapping_sub(game) / CHAR_SIZE
+            };
+            if i >= 8 {
+                grim_runtime::log(&format!(
+                    "selftest: level-up: character {who:#x} not in the party"
+                ));
+                return;
+            }
+            let ch = (game + i * CHAR_SIZE) as *mut u8;
+            let next = (ch.add(NEXT_LEVEL) as *const u32).read_unaligned();
+            (ch.add(EXPERIENCE) as *mut u32).write_unaligned(next);
+            grim_runtime::log(&format!(
+                "selftest: party member {i}: experience set to {next}, level check"
+            ));
+            type CheckFn = unsafe extern "thiscall" fn(*mut u8);
+            let f: CheckFn = std::mem::transmute(LEVEL_CHECK_VA.load(Ordering::Relaxed));
+            f(screen);
+            grim_runtime::log("selftest: level check done");
+        }
+    }
+
+    /// Party slots 1..N−1 into the window's list (first empty records), each slot then emptied. Flags keep their
+    /// high 16 bits (critical bit 24, identified bit 25); the low ones are the slot's own (a record the game
+    /// builds for the window has them 0).
+    extern "C" fn fill(list: *mut u8) {
+        let n = LEAVE_ITEMS.load(Ordering::Relaxed).clamp(1, 20);
+        // SAFETY: the game object's item slots and the hand-over's list of 20 8-byte records on its stack.
+        unsafe {
+            let game = *(GAME_PTR_VA.load(Ordering::Relaxed) as *const usize);
+            for k in 1..n {
+                let slot = (game + SLOT0 + 8 * k) as *mut u8;
+                let id = (slot as *const u16).read_unaligned();
+                if id == 0 {
+                    continue;
+                }
+                let Some(i) =
+                    (0..20).find(|&i| (list.add(i * 8) as *const u16).read_unaligned() == 0)
+                else {
+                    break;
+                };
+                let r = list.add(i * 8);
+                std::ptr::copy_nonoverlapping(slot, r, 8);
+                let flags = (r.add(4) as *const u32).read_unaligned() & 0xFFFF_0000;
+                (r.add(4) as *mut u32).write_unaligned(flags);
+                std::ptr::write_bytes(slot, 0, 8);
+                grim_runtime::log(&format!(
+                    "selftest: slot {k} (item {id}, flags {flags:#010x}) added as record {i}"
+                ));
+            }
+        }
+    }
+
+    /// In place of the hand-over's call of the window: fill the list, then the window as called.
+    #[unsafe(naked)]
+    pub extern "C" fn window_call() {
+        core::arch::naked_asm!(
+            "pushad",
+            "push dword ptr [esp + 40]",
+            "call {fill}",
+            "add esp, 4",
+            "popad",
+            "jmp dword ptr [{win}]",
+            fill = sym fill,
+            win = sym WINDOW_VA,
+        )
+    }
+
     pub unsafe extern "thiscall" fn do_action_detour(screen: *mut u8, character: u32) {
         let npc = SHOP_NPC.load(Ordering::Relaxed);
         // SAFETY: a plain Win32 call.
@@ -280,7 +379,9 @@ mod shop {
             || false,
         );
         unsafe {
-            if ctrl && shift && LEAVE_TEST.load(Ordering::Relaxed) {
+            if !ctrl && shift && LEVELUP_TEST.load(Ordering::Relaxed) {
+                level_up(screen, character);
+            } else if ctrl && shift && LEAVE_TEST.load(Ordering::Relaxed) {
                 leave_window();
             } else if ctrl && npc != u32::MAX {
                 let at = screen.add(MET_NPC) as *mut u32;
@@ -301,7 +402,9 @@ mod shop {
 }
 
 #[cfg(target_arch = "x86")]
-fn hook_shop(ctx: &mut ModCtx, npc: Option<u32>, leave: bool) -> Result<(), String> {
+fn hook_shop(ctx: &mut ModCtx, npc: Option<u32>, leave: bool, levelup: bool) -> Result<(), String> {
+    LEVELUP_TEST.store(levelup, Ordering::Relaxed);
+    LEVEL_CHECK_VA.store(ctx.va(LEVEL_CHECK), Ordering::Relaxed);
     SHOP_NPC.store(npc.unwrap_or(u32::MAX), Ordering::Relaxed);
     LEAVE_TEST.store(leave, Ordering::Relaxed);
     SHOP_ENTRY_VA.store(ctx.va(SHOP_ENTRY), Ordering::Relaxed);
@@ -310,6 +413,20 @@ fn hook_shop(ctx: &mut ModCtx, npc: Option<u32>, leave: bool) -> Result<(), Stri
     SCREEN_PTR_VA.store(ctx.va(SCREEN_PTR), Ordering::Relaxed);
     if leave {
         ctx.patch(HAND_COUNT, &[0x6A, 0x01], &[0x6A, 0xFF])?;
+        let n = ctx.int("leave_test_items").unwrap_or(1).clamp(1, 20) as usize;
+        LEAVE_ITEMS.store(n, Ordering::Relaxed);
+        if n > 1 {
+            WINDOW_VA.store(ctx.va(WINDOW_THUNK), Ordering::Relaxed);
+            let at = ctx.va(HAND_WINDOW_CALL) as u32;
+            let rel = (shop::window_call as *const () as usize as u32)
+                .wrapping_sub(at + 5)
+                .to_le_bytes();
+            ctx.patch(
+                HAND_WINDOW_CALL,
+                &HAND_WINDOW_OLD,
+                &[0xE8, rel[0], rel[1], rel[2], rel[3]],
+            )?;
+        }
     }
     // SAFETY: thiscall detour with the action's signature; trampoline stored before the game runs.
     let t = unsafe {
@@ -328,11 +445,14 @@ fn hook_shop(ctx: &mut ModCtx, npc: Option<u32>, leave: bool) -> Result<(), Stri
     if leave {
         ctx.log("Ctrl + Shift + click on an action icon: party slot 0 into the TAKE/LEAVE window");
     }
+    if levelup {
+        ctx.log("Shift + click on an action icon: that character levels up");
+    }
     Ok(())
 }
 
 #[cfg(not(target_arch = "x86"))]
-fn hook_shop(_: &mut ModCtx, _: Option<u32>, _: bool) -> Result<(), String> {
+fn hook_shop(_: &mut ModCtx, _: Option<u32>, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 
@@ -342,8 +462,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         .filter(|n| (0..1000).contains(n))
         .map(|n| n as u32);
     let leave = ctx.bool("leave_test");
-    if npc.is_some() || leave {
-        hook_shop(ctx, npc, leave)?;
+    let levelup = ctx.bool("levelup_test");
+    if npc.is_some() || leave || levelup {
+        hook_shop(ctx, npc, leave, levelup)?;
     }
     // SAFETY: `Sleep` is `void WINAPI Sleep(DWORD)`, matched by `sleep_detour`.
     let orig =

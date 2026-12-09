@@ -41,6 +41,8 @@
 //! `thrown_ammo` sends the thrown branch there too (one byte: `je` at 0x5D20FA to 0x5D208C).
 
 //!
+//! **Merging stacks of charged items loses uses** (B11: Caduceus 7 + 5 gives "2"): see `merge.rs`.
+//!
 //! **Mouse lag with fast mice** (B4): see `mouse.rs`.
 //!
 //! **Music slider sets a garbled MIDI device volume; effects slider skips playing sounds** (B10): see `sound.rs`.
@@ -66,6 +68,7 @@ pub mod difficulty;
 mod itembar;
 mod leave;
 mod locksmith;
+mod merge;
 pub mod metabol;
 mod mouse;
 mod npc_difficulty;
@@ -74,6 +77,7 @@ pub mod quest_bags;
 mod racial;
 mod shield_guard;
 pub mod silence;
+pub mod skill_points;
 mod sound;
 pub mod spells;
 pub mod terrain;
@@ -89,7 +93,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a power cell found in treasure fires 99 shots instead of one, the Locksmith's Key opens any lock but vaults without setting off its trap, as its text promises, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, every fight uses DIFFICULTY LEVEL (fights used to drift below it) and NPCs' stats follow it too, a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\" and show a monster's own verb (SINGS, YELLS, FIRES CANNONS ...), spells bound to water or to ordinary ground stop at \"NOTHING HAPPENS\" elsewhere instead of working anyway, a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, the Quest Locker and Quest Pouch hold quest items and quests find items inside the party's containers, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, Admiral Boondoggle and Jaqque Nefarge can join the party (FEL and DEV 10, Nefarge with a portrait), and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a power cell found in treasure fires 99 shots instead of one, the Locksmith's Key opens any lock but vaults without setting off its trap, as its text promises, a thrown dart or lead ball that hits costs one from the stack, not two, merging two stacks of charged items (Caduceus of Life, berries, rations) keeps every charge and item, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, Rainbow Rays damages instead of healing, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, every fight uses DIFFICULTY LEVEL (fights used to drift below it) and NPCs' stats follow it too, a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\" and show a monster's own verb (SINGS, YELLS, FIRES CANNONS ...), spells bound to water or to ordinary ground stop at \"NOTHING HAPPENS\" elsewhere instead of working anyway, a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, the Quest Locker and Quest Pouch hold quest items and quests find items inside the party's containers, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, Admiral Boondoggle and Jaqque Nefarge can join the party (FEL and DEV 10, Nefarge with a portrait), skill points left unspent at a level-up are still there after the next one, and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer. A shortcut (on by default): in the TAKE/LEAVE window, Shift + click on LEAVE ITEM leaves every item still offered.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -110,6 +114,11 @@ pub static MOD: ModDef = ModDef {
                # Thrown darts, lead balls and stones with a spell on hit lost an extra one from the stack on a hit\n\
                # (every Quick Start lead ball that hit cost two). true = a throw costs one.\n\
                thrown_ammo = true\n\
+               # Merging two stacks of charged items lost uses: two Caducei of Life with 7 and 5 charges made\n\
+               # \"2\" (the second one's charges gone), berries with 3 + 1 made 2, rations from treasure merged by\n\
+               # charges lost the whole second stack. true = every charge and item is kept (7 + 5 is one staff of\n\
+               # 12; berries 3 + 1 are 4). Arrows and other ammunition, wands and potions merge as before.\n\
+               charged_stacks = true\n\
                # A power cell found in treasure (one cell with 99 charges) was used up by a single shot of the Muon\n\
                # Beamgun or Phased Plasma Rifle. true = every cell holds its shots in its count, as the cells the\n\
                # game makes elsewhere do: a found cell fires 99 times (a stack of 99 stays 99 shots). Cells in a\n\
@@ -129,6 +138,7 @@ pub static MOD: ModDef = ModDef {
                # and Drain Cloud did nothing, Glory Trumpet didn't cure fear, Power Nimbus didn't restore magic.\n\
                # Revealer Mist did nothing, Shrill Sound never shattered crystal creatures. Magic Drain raised the\n\
                # caster's maximum spell points on every cast, Life Drain the maximum hit points on every hit.\n\
+               # Rainbow Rays healed its target by the damage it reported.\n\
                # Others ran the wrong thing: the Hold spells cursed instead of holding, Mental Law and Universal\n\
                # Law never raised mental skills, Aquagenesis never summoned, Ventriloquism never confused, Crypt\n\
                # Clarion and Comet of Doom ignored the save, Death Cloud killed golems and Suffocate elementals.\n\
@@ -249,6 +259,10 @@ pub static MOD: ModDef = ModDef {
                nefarge_joins = true\n\
                # ENCHANT said it needs Devotion 32 and then enchanted anyway. true = below 32 it stops there.\n\
                enchant_devotion = true\n\
+               # Skill points left unspent at a level-up were wiped at the next one: the game stored the new\n\
+               # points over the old instead of adding them (BONUS points and spells to scribe were kept). true =\n\
+               # they add up, for each category that still has a skill below 100.\n\
+               skill_points_kept = true\n\
                # The Quest Locker and Quest Pouch refused quest (critical) items, and quests could not see inside\n\
                # any container. true = quests and map events find items in the containers the party carries (and\n\
                # take them from there); the Locker and the Pouch take quest items (the Pouch keeps its item kinds);\n\
@@ -261,6 +275,10 @@ pub static MOD: ModDef = ModDef {
                # NONE a quest item left goes to the floor (pick it up again there; other left items are gone, as\n\
                # before); ALWAYS and ADAPTIVE still refuse. Selling still refuses quest items whatever the setting.\n\
                leave_follows_lock = true\n\
+               # Leave all (not a bug, a convenience): in the TAKE/LEAVE window, Shift + click on LEAVE ITEM leaves\n\
+               # every item still offered, one by one, each as a single LEAVE would (quest items are kept or go to\n\
+               # the floor as above). Select an item first: LEAVE ITEM is grey until one is. false = no shortcut.\n\
+               leave_all = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
                # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
@@ -776,6 +794,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("power_cells") {
         cells::install(ctx)?;
     }
+    if ctx.bool("charged_stacks") {
+        merge::install(ctx)?;
+    }
     if ctx.bool("thrown_ammo") {
         ctx.patch(THROWN_SPELL, &THROWN_SPELL_OLD, &THROWN_SPELL_NEW)?;
         ctx.log("a thrown item's spell on hit takes nothing more from the stack");
@@ -843,9 +864,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("leave_follows_lock") {
         leave::install(ctx)?;
     }
+    if ctx.bool("leave_all") {
+        leave::install_leave_all(ctx)?;
+    }
     let (boondoggle, nefarge) = (ctx.bool("boondoggle_joins"), ctx.bool("nefarge_joins"));
     if boondoggle || nefarge {
         npcs::install_joins(ctx, boondoggle, nefarge)?;
+    }
+    if ctx.bool("skill_points_kept") {
+        skill_points::install(ctx)?;
     }
     if ctx.bool("missing_area_cells") {
         crashes::install(ctx)?;
@@ -881,6 +908,7 @@ mod tests {
             "cursor_reset",
             "ammo_stacks",
             "thrown_ammo",
+            "charged_stacks",
             "mouse_moves",
             "music_volume",
             "effects_volume",
@@ -909,9 +937,11 @@ mod tests {
             "npc_return",
             "quest_bags",
             "leave_follows_lock",
+            "leave_all",
             "boondoggle_joins",
             "nefarge_joins",
             "enchant_devotion",
+            "skill_points_kept",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

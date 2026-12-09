@@ -93,6 +93,13 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   hold Ctrl+Shift and click Flint's action icon (game 165,45): party slot 0 (the Quick Start owl) is handed over
   into the window with LEAVE live. The owl at game 360,530, TAKE ITEM 652,645, LEAVE ITEM 652,685; the refusal
   text in the box at 553..753,600..624; the floor button 760,512, bar cell 0 342,515.
+- Level-up check (s54, `docs/re/skills.md` "Skill points kept"): `[selftest] enabled = true`, `levelup_test =
+  true`; `qstart.sh`, `keys.sh Return` ×8, hold Shift (`xdotool keydown shift`) and click a character's action icon
+  (Zoltan, a wizard: game 850,45): its experience goes to Next Level and the level-up runs. CONTINUE at game
+  870,678 ends each phase (Escape and right-click don't, in level-up mode); in SCRIBE a spell row (570,250), SCRIBE
+  575,563, CANCEL 698,563 (ends the level-up). Skill + arrows at x 700 (rows 20 px from y 168); the portrait's
+  up/down arrows 232,78 / 232,200 switch character. Pools: read the record ([0x6C34B0] + i × 0x43C, +0x414..+0x41C,
+  +0x3F8) with a /proc/PID/mem reader (sudo) on this copy's game PID (match `WINEPREFIX`, other lanes run games).
 
 ## s23 additions (audio, mouse)
 

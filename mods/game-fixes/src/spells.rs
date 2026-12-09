@@ -28,6 +28,11 @@
 //! (0x5F17E0 clamps to the slot's +0x42..+0x44), so that line becomes a remark. LIFE DRAIN did the same with the
 //! maximum hit points on each successful drain; same fix.
 //!
+//! RAINBOW RAYS (84) adds its damage to the target's hit points (`ADDCND(CASTEE,HITPOINTS,DAMAGE)`, where every
+//! other damage spell writes `-DAMAGE`): it healed the target while its line said "[tgt] DAMAGE [num]!" (community
+//! B22). Now `-DAMAGE`. (Energy Bolt, Leaping Sparks and Lightning Bolt's positive line is inside
+//! `CASE(ELECTRICAL)`: electrical creatures are healed by them on purpose.)
+//!
 //! Lines that run but do the wrong thing (keyword notes: docs/re/spell-scripts.md, "Script bugs"):
 //!
 //! - HOLD MONSTERS, HOLD BEASTS, HOLD UNDEAD: `ADDCND(CASTEE,PARALYSIS,…)` passes the resistance PARALYSIS (16),
@@ -576,6 +581,12 @@ const FIXES: &[Fix] = &[
         0,
     ),
     (
+        "\"RAINBOW RAYS\"",
+        "RESULT=ADDCND(CASTEE,HITPOINTS,DAMAGE)",
+        "RESULT=ADDCND(CASTEE,HITPOINTS,-DAMAGE)",
+        0,
+    ),
+    (
         "\"SUMMONING II\"",
         "IFTHEN(RAND(1,100)<SPELLSKILL)",
         "IFTHEN(RAND(1,100)>SPELLSKILL)",
@@ -738,6 +749,17 @@ mod tests {
         assert_eq!(own_verb(&row, 99), None);
         row[0x20] = 57;
         assert_eq!(own_verb(&row, 194), None);
+    }
+
+    #[test]
+    fn rainbow_rays_damages() {
+        let s = b"\"RAINBOW RAYS\"\r\n\r\nRESULT=ADDCND(CASTEE,HITPOINTS,DAMAGE)\r\n\r\nRESULT=ADDCND(CASTEE,CND,DEGREE)\r\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 1);
+        assert_eq!(
+            out,
+            b"\"RAINBOW RAYS\"\r\n\r\nRESULT=ADDCND(CASTEE,HITPOINTS,-DAMAGE)\r\n\r\nRESULT=ADDCND(CASTEE,CND,DEGREE)\r\n"
+        );
     }
 
     #[test]
