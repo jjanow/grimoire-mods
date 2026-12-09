@@ -1,6 +1,7 @@
 //! A spell's script (data pack type SPL) turned into a few plain lines for the spell panel. The language and every
 //! keyword are in docs/re/spell-scripts.md; this renders what the lines say, it does not run them. Messages
-//! (SETTEXT, TEXT, EFX) and bookkeeping (EFFECTED, RESULT) are left out.
+//! (SETTEXT, TEXT, EFX) and bookkeeping (RESULT, an EFFECTED inside a block) are left out; a top-level EFFECTED
+//! becomes how many targets the spell reaches (Magic Missile: 1 + POWER/3, where the game's text says one).
 
 /// Constants shown as their number (fractions, save attacks, SLICE); every other constant is shown as a word.
 const NUMBERS: [(&str, i32); 13] = [
@@ -650,6 +651,90 @@ fn fold_at(v: &[String], i: usize) -> Option<(String, usize)> {
     Some((line, used))
 }
 
+/// The value of an expression of numbers and POWER only, at this power (the game's integer arithmetic).
+fn at_power(e: &E, power: i64) -> Option<i64> {
+    match e {
+        E::Num(n) => Some(*n),
+        E::Name(n) if n == "POWER" => Some(power),
+        E::Neg(a) => at_power(a, power).map(|v| -v),
+        E::Bin(a, op, b) => {
+            let (a, b) = (at_power(a, power)?, at_power(b, power)?);
+            match op {
+                '+' => Some(a + b),
+                '-' => Some(a - b),
+                '*' => Some(a * b),
+                '/' => a.checked_div(b),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// A top-level `EFFECTED = …`: how many targets the spell reaches (docs/re/spell-scripts.md, EFFECTED: targets in
+/// order, those that resist don't count; 100 = all), per power where the line depends on POWER only. None for 1
+/// at every power (the default, nothing to say).
+fn reach(e: &E) -> Option<String> {
+    let n: Option<Vec<i64>> = (1..=7).map(|p| at_power(e, p)).collect();
+    let Some(n) = n else {
+        return Some(format!(
+            "Reaches up to {} targets (those that resist don't count).",
+            show(e)
+        ));
+    };
+    if n.iter().all(|&v| v >= 100) {
+        return Some("Reaches every target.".into());
+    }
+    if n.iter().all(|&v| v == 1) {
+        return None;
+    }
+    // Runs of equal counts: "1 at power 1..2, 2 at 3..5, 3 at 6..7".
+    let mut runs: Vec<(i64, usize, usize)> = Vec::new();
+    for (i, &v) in n.iter().enumerate() {
+        match runs.last_mut() {
+            Some(r) if r.0 == v => r.2 = i + 1,
+            _ => runs.push((v, i + 1, i + 1)),
+        }
+    }
+    let target = |v: i64| if v == 1 { "target" } else { "targets" };
+    let part = |(v, a, b): (i64, usize, usize), first: bool| {
+        let p = if a == b {
+            format!("{a}")
+        } else {
+            format!("{a}..{b}")
+        };
+        if first {
+            format!("{v} {} at power {p}", target(v))
+        } else {
+            format!("{v} at {p}")
+        }
+    };
+    let s: Vec<String> = runs
+        .iter()
+        .enumerate()
+        .map(|(i, &r)| part(r, i == 0))
+        .collect();
+    if runs.len() > 3 {
+        let v: Vec<String> = n.iter().map(i64::to_string).collect();
+        return Some(format!(
+            "Reaches {} targets: {} at power 1..7 (those that resist don't count).",
+            show(e),
+            v.join(" ")
+        ));
+    }
+    if runs.len() == 1 {
+        let v = runs[0].0;
+        return Some(format!(
+            "Reaches {v} {} (those that resist don't count).",
+            target(v)
+        ));
+    }
+    Some(format!(
+        "Reaches {} (those that resist don't count).",
+        s.join(", ")
+    ))
+}
+
 /// The script's lines as plain text (at most `MAX` lines; the title line and messages left out).
 pub fn lines(text: &[u8]) -> Vec<String> {
     const MAX: usize = 20;
@@ -687,6 +772,10 @@ pub fn lines(text: &[u8]) -> Vec<String> {
         let pad = "  ".repeat(depth as usize);
         depth = (depth + after).max(0);
         let line = match lhs.as_deref() {
+            Some("EFFECTED") if depth == 0 => match reach(&e) {
+                Some(l) => l,
+                None => continue,
+            },
             Some("TEXT" | "EFFECTED") => continue,
             Some("EXIT") => format!("Stops here if {}.", show(&e)),
             Some("RESULT") => match statement(&e) {
@@ -739,21 +828,48 @@ HURT = SAVREDUCT(HURT,FIRE,HALFSAVE,50)\r\nRESULT=ADDCND(CASTEE,HITPOINTS,-HURT)
 TEXT=CHOOSE(RESULT+1,(026),(001),(030))\r\nSETTEXT(FREESLOT(0),TEXT,CASTEE,HURT)\r\nELSEIF(0)\r\n\
 ADDCND(CASTEE,PARALYSIS,POWER*10)\r\nENDIF(0)\r\nRESMAGIC(CASTER,FEAR,20)\r\nX = (POWER+3)*10\r\nY = 2 < POWER + 1\r\n";
         let l = lines(s);
-        assert_eq!(l[0], "If target is undead:");
-        assert_eq!(l[1], "  hurt = power d6");
-        assert!(
-            l[2].starts_with("  hurt = hurt, cut by up to 50% × the target's Fire"),
-            "{}",
-            l[2]
+        assert_eq!(
+            l[0],
+            "Reaches power targets: 1 2 3 4 5 6 7 at power 1..7 (those that resist don't count)."
         );
-        assert_eq!(l[3], "  target hitpoints - hurt");
-        assert_eq!(l[4], "Otherwise:");
+        assert_eq!(l[1], "If target is undead:");
+        assert_eq!(l[2], "  hurt = power d6");
+        assert!(
+            l[3].starts_with("  hurt = hurt, cut by up to 50% × the target's Fire"),
+            "{}",
+            l[3]
+        );
+        assert_eq!(l[4], "  target hitpoints - hurt");
+        assert_eq!(l[5], "Otherwise:");
         // PARALYSIS is 16, which as a condition is Curse.
-        assert_eq!(l[5], "  target curse + (power × 10)");
+        assert_eq!(l[6], "  target curse + (power × 10)");
         // FEAR is 10, which as a resistance is Cold.
-        assert_eq!(l[6], "caster Cold resistance + 20 (wears off)");
-        assert_eq!(l[7], "x = (power + 3) × 10");
-        assert_eq!(l[8], "y = (2 < power) + 1");
+        assert_eq!(l[7], "caster Cold resistance + 20 (wears off)");
+        assert_eq!(l[8], "x = (power + 3) × 10");
+        assert_eq!(l[9], "y = (2 < power) + 1");
+    }
+
+    #[test]
+    fn reach_per_power() {
+        // Magic Missile (script 067): one group, 1 + POWER/3 enemies.
+        let l = lines(b"EFFECTED = 1+POWER/3\n");
+        assert_eq!(
+            l[0],
+            "Reaches 1 target at power 1..2, 2 at 3..5, 3 at 6..7 (those that resist don't count)."
+        );
+        assert_eq!(lines(b"EFFECTED = 100\n")[0], "Reaches every target.");
+        assert!(lines(b"EFFECTED = 1\n").is_empty());
+        assert_eq!(
+            lines(b"EFFECTED = 2\n")[0],
+            "Reaches 2 targets (those that resist don't count)."
+        );
+        assert!(lines(b"EFFECTED = SPELLSKILL/10\n")[0].starts_with("Reaches up to"));
+        // Inside a block it stays bookkeeping (Phantasm sets it in a branch).
+        assert!(
+            !lines(b"IFTHEN(1)\nEFFECTED = 0\nENDIF(0)\n")
+                .iter()
+                .any(|l| l.contains("Reaches"))
+        );
     }
 
     #[test]

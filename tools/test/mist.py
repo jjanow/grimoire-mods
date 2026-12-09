@@ -2,9 +2,10 @@
 #   list            combatants: slot, monster id (+0x20), side (+0x18 bit 3), group (+0x31), Invisibility
 #                   (condition 25: 0xB-byte slot at +0x40 + 0xB*25), Magic (condition 4)
 #   invis VAL       party (side 0) Invisibility current = VAL (slot dumped before)
-#   force SPELLGRP_FILE  every monster in the fight casts spell 90: their SPELLGRP rows (found in memory by the
-#                   decoded table) get spell 90 in category 7 at power 7, their Magic 999, and the action choice
-#                   0x5C7EC0 returns 11 (cast a category-7 spell): `mov eax,11; ret 4` (bytes checked first)
+#   force SPELLGRP_FILE [SPELL [TAG]]  every monster in the fight casts SPELL (default 90): their SPELLGRP rows
+#                   (found in memory by the decoded table) get SPELL in category 7 at power 7 with cast verb TAG
+#                   (@SPELLTAG entry, default 1), their Magic 999, and the action choice 0x5C7EC0 returns 11 (cast
+#                   a category-7 spell): `mov eax,11; ret 4` (bytes checked first)
 #   force15 SPELLGRP_FILE SPELL... same, but the row gets SPELL... (cycled) in category 13 and the action choice
 #                   returns 15 (the reveal-spell action, 0x5BAC70)
 #   tbl             the combat object's table at +0x206 (eight 0x26-byte records, and the ninth read by the
@@ -57,7 +58,9 @@ elif cmd in ('force', 'force15'):
     ids = sorted({rd(r + 0x20, 1)[0] for i, r in slots() if (u32(r + 0x18) >> 3) & 1})
     for mid in ids:
         if cmd == 'force':
-            row = bytes([90] * 16) + bytes([7] * 16) + bytes([1] * 16) + bytes([7] * 16) + bytes([7] * 16)
+            sp = int(sys.argv[4]) if len(sys.argv) > 4 else 90
+            tg = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+            row = bytes([sp] * 16) + bytes([7] * 16) + bytes([tg] * 16) + bytes([7] * 16) + bytes([7] * 16)
         else:
             sp = [int(x) for x in sys.argv[4:]]
             row = bytes(sp[i % len(sp)] for i in range(16)) + bytes([13] * 16) + bytes([1] * 16) + bytes([7] * 32)

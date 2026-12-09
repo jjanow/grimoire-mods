@@ -22,6 +22,21 @@
 //!   on the area's spot cells): only his own cell meets him, as before.
 //!
 //! Each fix runs only while the NPC's record in the game's NPCDAT.DBS still holds the shipped flags.
+//!
+//! **Two NPCs can't join** (B25). Recruiting (0x5E52F0, the meeting's RECRUIT action) refuses an NPC without
+//! flag bit 1, saying "NO ROOM IN PARTY FOR <npc>" whatever the party's size:
+//! - **Admiral Boondoggle** (33, 0x02000085), shipwrecked on the H.M.S. Intrepid, begs to be rescued, and his
+//!   script's recruit handler has his join lines ("Providence be praised! I'm saved!! Let's get out of here!",
+//!   "At least I will die on dry land ..." the next time); only bit 1 is missing (a player remembers him joining
+//!   before v3.0). `boondoggle_joins`: bit 1 is added when he is recruited.
+//! - **Jaqque Nefarge** (23, 0x0A0404C5), Black Pierre's man in the Smuggler's Hideout: no bit 1 and no recruit
+//!   handler. `nefarge_joins` (the user's decision, s45: his stats are in line with the NPCs who join): bit 1 is
+//!   added when he is recruited; he joins as the game joins an NPC without a handler (Little Rosy): no line.
+//!
+//! The bit is added at the start of 0x5E52F0 for the NPC being recruited, so it works in every saved game, and
+//! stays in the save (the load refresh 0x5DE8B0 only adds bit 1). Dismissed, both go home and are met again by
+//! their cells' enable (76) and meeting (89) events, as before. Their data has no FEL or DEV for the join
+//! (NPC bytes +0x1C, +0x11 are 0), so both join with FEL 0 and DEV 0, and Nefarge has no portrait (+5 = 0).
 
 use super::ID;
 use grim_runtime::ModCtx;
@@ -58,10 +73,27 @@ const WAKE: [(usize, &str, u32); 2] = [(48, "Mistral", 0x0600_0286), (19, "Medea
 /// Kroondergraf and his shipped NPCDAT flags.
 const RETURNS: (usize, &str, u32) = (51, "Kroondergraf", 0x0300_009F);
 
+/// Recruiting 0x5E52F0 (thiscall: ECX = the world object, the NPC at world +0x27E): `push ebp; mov ebp, esp;
+/// push -1`.
+const JOIN: u32 = 0x005E_52F0;
+const JOIN_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
+/// World object: the NPC being met.
+const WORLD_NPC: usize = 0x27E;
+/// Flag bit 1: can join (0x5E52F0 refuses without it).
+const CAN_JOIN: u32 = 1 << 1;
+/// (NPC, name, shipped NPCDAT flags) of the NPCs who can't join.
+const JOINS: [(usize, &str, u32); 2] = [
+    (33, "Admiral Boondoggle", 0x0200_0085),
+    (23, "Jaqque Nefarge", 0x0A04_04C5),
+];
+
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
+static JOIN_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// Bit i: `JOINS[i]` is switched on.
+static JOIN_ON: AtomicU32 = AtomicU32::new(0);
 
 /// Mistral and Medea: the flags with bit 8, and whether the countdown is to be restarted (woken here).
 fn wake(live: u32, met: bool) -> (u32, bool) {
@@ -80,6 +112,13 @@ fn returns(live: u32, party_area: u8, npc_area: u8) -> u32 {
     } else {
         live
     }
+}
+
+/// The flags with bit 1 when `npc` is one of the switched-on `JOINS` and its data still holds the shipped flags.
+fn join_flags(npc: usize, on: u32, data: Option<u32>, live: u32) -> Option<(u32, &'static str)> {
+    let (i, &(_, name, shipped)) = JOINS.iter().enumerate().find(|(_, j)| j.0 == npc)?;
+    (on & (1 << i) != 0 && data == Some(shipped) && live & CAN_JOIN == 0)
+        .then_some((live | CAN_JOIN, name))
 }
 
 fn note(msg: String) {
@@ -159,6 +198,41 @@ extern "C" fn before_tick(world: usize) {
     );
 }
 
+/// At the start of recruiting: bit 1 for Boondoggle or Nefarge.
+#[cfg(target_arch = "x86")]
+extern "C" fn before_join(world: usize) {
+    guard::call_or(
+        ID,
+        || {
+            let rec = RECORD_VA.load(Ordering::Relaxed);
+            if world == 0 || rec == 0 {
+                return;
+            }
+            // SAFETY: the world object the game passes in ECX: the NPC being met and the NPC table pointer.
+            let (npc, table) = unsafe {
+                (
+                    ((world + WORLD_NPC) as *const u32).read_unaligned() as usize,
+                    *((world + WORLD_NPCS) as *const usize) as *mut u8,
+                )
+            };
+            if table.is_null() || !JOINS.iter().any(|j| j.0 == npc) {
+                return;
+            }
+            // SAFETY: record npc (33 or 23) of the live NPC table.
+            let fp = unsafe { table.add(npc * NPC_SIZE + FLAGS) } as *mut u32;
+            // SAFETY: as above.
+            let live = unsafe { fp.read_unaligned() };
+            let on = JOIN_ON.load(Ordering::Relaxed);
+            if let Some((new, name)) = join_flags(npc, on, data_flags(rec, npc), live) {
+                // SAFETY: as above.
+                unsafe { fp.write_unaligned(new) };
+                note(format!("{name} (NPC {npc}) can join"));
+            }
+        },
+        || (),
+    );
+}
+
 /// The flag dword of NPC n in the game's NPCDAT.DBS.
 #[cfg(target_arch = "x86")]
 fn data_flags(rec: usize, npc: usize) -> Option<u32> {
@@ -191,6 +265,23 @@ mod detours {
             t = sym TICK_TRAMP,
         )
     }
+
+    /// At 0x5E52F0: `before_join(ECX)`, every register and flag kept, then recruiting.
+    #[unsafe(naked)]
+    pub extern "C" fn join_stub() {
+        core::arch::naked_asm!(
+            "pushfd",
+            "pushad",
+            "push ecx",
+            "call {f}",
+            "add esp, 4",
+            "popad",
+            "popfd",
+            "jmp dword ptr [{t}]",
+            f = sym before_join,
+            t = sym JOIN_TRAMP,
+        )
+    }
 }
 
 #[cfg(target_arch = "x86")]
@@ -212,8 +303,39 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
     Ok(())
 }
 
+/// `boondoggle_joins`, `nefarge_joins`: bit 1 for the NPC being recruited.
+#[cfg(target_arch = "x86")]
+pub fn install_joins(ctx: &mut ModCtx, boondoggle: bool, nefarge: bool) -> Result<(), String> {
+    JOIN_ON.store(
+        u32::from(boondoggle) | u32::from(nefarge) << 1,
+        Ordering::Relaxed,
+    );
+    RECORD_VA.store(ctx.va(super::RECORD), Ordering::Relaxed);
+    // SAFETY: the stub keeps every register, flag and the stack; the trampoline is stored before the game runs.
+    let t = unsafe {
+        ctx.hook(
+            JOIN,
+            &JOIN_PROLOGUE,
+            detours::join_stub as *const () as usize,
+        )?
+    };
+    JOIN_TRAMP.store(t, Ordering::Relaxed);
+    let who: Vec<&str> = JOINS
+        .iter()
+        .zip([boondoggle, nefarge])
+        .filter_map(|(j, on)| on.then_some(j.1))
+        .collect();
+    ctx.log(&format!("{} can join the party", who.join(" and ")));
+    Ok(())
+}
+
 #[cfg(not(target_arch = "x86"))]
 pub fn install(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn install_joins(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 
@@ -247,6 +369,26 @@ mod tests {
             wake(MET & !DORMANT, true),
             ((MET & !DORMANT) | WAKES, false)
         );
+    }
+
+    #[test]
+    fn boondoggle_and_nefarge_gain_bit_1() {
+        let boon = 0x8200_0085;
+        assert_eq!(
+            join_flags(33, 1, Some(0x0200_0085), boon),
+            Some((boon | CAN_JOIN, "Admiral Boondoggle"))
+        );
+        // Switched off, changed data, already set, another NPC.
+        assert_eq!(join_flags(33, 2, Some(0x0200_0085), boon), None);
+        assert_eq!(join_flags(33, 1, Some(0x0200_0087), boon), None);
+        assert_eq!(join_flags(33, 1, Some(0x0200_0085), boon | CAN_JOIN), None);
+        assert_eq!(join_flags(2, 3, Some(0x0600_8247), 0x0600_8247), None);
+        let jaq = 0x8A04_04C5;
+        assert_eq!(
+            join_flags(23, 2, Some(0x0A04_04C5), jaq),
+            Some((jaq | CAN_JOIN, "Jaqque Nefarge"))
+        );
+        assert_eq!(join_flags(23, 1, Some(0x0A04_04C5), jaq), None);
     }
 
     #[test]

@@ -166,6 +166,15 @@ pub struct Caster<'a> {
     pub skill_name: &'a str,
 }
 
+/// What happens to a terrain spell cast in the wrong place (game-fixes `terrain_spells`).
+fn terrain_note() -> &'static str {
+    if crate::texts::fixes_on(&grim_mod_game_fixes::terrain::ON) {
+        ": elsewhere NOTHING HAPPENS and its points are spent"
+    } else {
+        ": elsewhere the game says NOTHING HAPPENS, but the spell works anyway"
+    }
+}
+
 fn where_castable(d: &Dat) -> String {
     let m = d.flags & 0x3F;
     match (m & 1 != 0, m & 4 != 0) {
@@ -207,10 +216,13 @@ pub fn spell(
     b += "\n";
     b += &where_castable(d);
     if d.bit(22) {
-        b += " Works only in water.";
+        b += &format!(" Works only in water{}.", terrain_note());
     }
     if d.bit(23) {
-        b += " Works only on open ground (not in water).";
+        b += &format!(
+            " Works only on ordinary ground (not in water, not on the hazard floor Fire Walking guards against){}.",
+            terrain_note()
+        );
     }
     if d.bit(15) {
         b += " In water it is REVERSE CONDUCTED back at the caster.";
@@ -371,12 +383,14 @@ pub fn icon(k: u8, d: Option<&Dat>, w: &Win) -> (String, String) {
         ),
         5 => (
             "WATER ICON".into(),
-            "Lit: the spell works only in water (NOTHING HAPPENS elsewhere).".into(),
+            format!("Lit: the spell works only in water{}.", terrain_note()),
         ),
         6 => (
             "GROUND ICON".into(),
-            "Lit: the spell works only on open ground; in water or special zones NOTHING HAPPENS."
-                .into(),
+            format!(
+                "Lit: the spell works only on ordinary ground, not in water or on the hazard floor{}.",
+                terrain_note()
+            ),
         ),
         _ => (
             "FLAG: CASTABLE HERE".into(),

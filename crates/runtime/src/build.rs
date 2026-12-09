@@ -1,4 +1,4 @@
-//! Build guard: mods load only into the one `Grimoire.exe` they were written for (PLAN §0). The in-memory header
+//! Build guard: mods load only into the one `Grimoire.exe` they were written for (docs/plan/reference.md §0). The in-memory header
 //! (link timestamp, image size) is checked first, then the SHA-256 of the exe file on disk (3 MB, a few ms).
 
 use std::io::Read;

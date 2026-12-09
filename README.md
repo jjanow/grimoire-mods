@@ -179,6 +179,24 @@ running.
       the one they shielded; now the guard has to be able to act (always on).
     - The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway; now below 32 it stops there
       (`enchant_devotion`).
+    - Admiral Boondoggle, shipwrecked on the H.M.S. Intrepid, has his rescue lines but could never join; now
+      he does ("Providence be praised! ... I'm saved!!") (`boondoggle_joins`). Jaqque Nefarge can join too
+      (`nefarge_joins`; he has no lines of his own for it). Both work in existing saves.
+    - The Locksmith's Key opened only the nine locks made for it, though its text says it "opens many chests and
+      doors everywhere ... with no risk at all of setting off a trap". Now, held on the pointer with PICK LOCK,
+      it opens any lock except vaults and unpickable (level 0) locks, without setting off the trap, and is used
+      up as before (`locksmith_key`).
+    - A power cell found in treasure (one cell with 99 charges) fired once; now every found cell holds 99 shots,
+      cells already in your saves included, and a stack of 99 stays 99 shots (`power_cells`).
+    - The Quest Locker and Quest Pouch refused quest items, and quests could not see items in containers anyway.
+      Now quests and map events find items inside the containers you carry, and the two quest containers take
+      quest items. A container holding a quest item counts as one itself, so it can't be dropped or lost
+      (`quest_bags`; take quest items out before turning it off).
+    - Aquagenesis and Hurricane (water only) and twelve ground-only spells (Teleport, Earthquake, Dimension Door,
+      Feather Fall ...) said "NOTHING HAPPENS" on the wrong terrain and then worked anyway. Now they stop there,
+      the spell points spent as for a fizzle; monsters too (`terrain_spells`).
+    - Monsters' own cast verbs from the game's data are shown ("DREAMDUSTER SINGS") instead of a plain cast line
+      (`spell_scripts`).
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
     lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
     DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
@@ -240,7 +258,8 @@ running.
     its school, target, spellbook circles, cost per power, where it can be cast, this caster's fizzle chance at
     each power, the save it allows and the save attack at each power, and what its script does, line by line in
     plain words (damage dice, how much a resistance cuts, conditions it adds, who it does not affect; for a spell
-    game-fixes corrects, the corrected lines). On a die:
+    game-fixes corrects, the corrected lines), and how many targets it reaches at each power (Magic Missile: 1 at
+    power 1..2, 2 at 3..5, 3 at 6..7, though its own text says a single monster). On a die:
     that power's cost, fizzle and backfire chance, and the share of targets that fail their save. The school
     buttons, the eight icons above the description and the POWER LEVEL ball are explained too.
   - Item stats on the item bar, in the Inventory Workshop grid and for worn items: damage dice and their average,

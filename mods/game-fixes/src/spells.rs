@@ -182,6 +182,13 @@ const REVEAL_PICK_NEW: [u8; 6] = [0x8B, 0x95, 0x78, 0xFF, 0xFF, 0xFF];
 /// Web, Beholden, Acid Splash, Firebreath ...) have 0 there, and entry 0 of a text group is the group's own name:
 /// the line read "@SPELLTAG". At 0x5B993A, `movzx ecx, byte [eax]; mov [ebp-0x54], ecx` (ECX is reloaded at
 /// 0x5B9943); the stub makes a 0 into 1, "[sub] CASTS [des]", and goes on at 0x5B9940.
+///
+/// A monster's own SPELLGRP row (group = monster id, byte +0x20 + i next to spell i) carries a cast verb for each
+/// entry too, which the spell choice 0x5C95A0 reads (0x5B9580 copies it) and drops. Nearly all are 1 (CASTS);
+/// seven category-7 entries name the monster's own way (DreamDuster and Siren SING, Torpedo-Bot FIRES CANNONS, Crusher Brother YELLS, Dark Fairy INVOKES, DreamDuster BLOWS KISS).
+/// Actions 4/5 (0x5C9D50, 0x5C9F80) keep theirs in +0x3E1 and their line 0x5B9AA0 shows it. The stub asks
+/// `cast_tag`: in combat, for a monster, its row's verb for this spell when that verb is not plain CASTS (2 and
+/// above); otherwise SPELLDAT's, 0 read as 1.
 #[cfg(target_arch = "x86")]
 const CAST_TAG: u32 = 0x005B_993A;
 #[cfg(target_arch = "x86")]
@@ -191,17 +198,94 @@ const CAST_TAG_BACK: u32 = 0x005B_9940;
 #[cfg(target_arch = "x86")]
 static CAST_TAG_BACK_VA: AtomicUsize = AtomicUsize::new(0);
 
+/// The combat object (pointer at 0x6C36B8, its one writer 0x4CEA5F); its +0x1FE points at the SPELLGRP table the
+/// monsters' spell choice reads (0x5B9580): 0x50-byte groups, 16 spells, 16 categories at +0x10, 16 verbs at
+/// +0x20.
+const COMBAT_PTR: u32 = 0x006C_36B8;
+const COMBAT_SPELLGRP: usize = 0x1FE;
+static COMBAT_PTR_VA: AtomicUsize = AtomicUsize::new(0);
+const SPELLGRP_SIZE: usize = 0x50;
+/// Combatant: +0x18 bit 3 = the monsters' side; +0x20 byte = monster id (= its SPELLGRP group).
+const SIDE: usize = 0x18;
+const MONSTER_ID: usize = 0x20;
+/// `@SPELLTAG` entries 1..56 (1 = "[sub] CASTS [des]").
+const TAG_LAST: u32 = 56;
+static VERBS_LOGGED: AtomicU64 = AtomicU64::new(0);
+
+/// The verb a monster's SPELLGRP row gives this spell, when it is more than plain CASTS: an entry with the spell
+/// in categories 5..10 (the spell actions; 13 is the spell-id rows of counter-spells, 1 and 4 actions 4/5).
+pub fn own_verb(row: &[u8], spell: u32) -> Option<u32> {
+    (0..16).find_map(|i| {
+        let (s, cat, tag) = (row[i] as u32, row[0x10 + i], row[0x20 + i] as u32);
+        (s == spell && s != 0 && (5..=10).contains(&cat) && (2..=TAG_LAST).contains(&tag))
+            .then_some(tag)
+    })
+}
+
+/// The cast line's `@SPELLTAG` entry: the monster's own verb, else SPELLDAT's with 0 read as 1.
+extern "C" fn cast_tag(caster: usize, combat: u32, spell: u32, stored: u32) -> u32 {
+    let plain = if stored == 0 { 1 } else { stored };
+    guard::call_or(
+        ID,
+        || {
+            if combat != 1 || caster == 0 || spell > 0xFF {
+                return plain;
+            }
+            // SAFETY: the caster record 0x5B97D0 works on; in combat the combat object and its SPELLGRP table (256
+            // groups, the monster id a byte) are loaded.
+            let row = unsafe {
+                let side = std::ptr::read_unaligned((caster + SIDE) as *const u32);
+                if side >> 3 & 1 == 0 {
+                    return plain;
+                }
+                let id = *((caster + MONSTER_ID) as *const u8) as usize;
+                let combat = *(COMBAT_PTR_VA.load(Ordering::Relaxed) as *const usize);
+                if combat == 0 {
+                    return plain;
+                }
+                let table = std::ptr::read_unaligned((combat + COMBAT_SPELLGRP) as *const usize);
+                if table == 0 {
+                    return plain;
+                }
+                (
+                    id,
+                    std::slice::from_raw_parts(
+                        (table + id * SPELLGRP_SIZE) as *const u8,
+                        SPELLGRP_SIZE,
+                    ),
+                )
+            };
+            let Some(tag) = own_verb(row.1, spell) else {
+                return plain;
+            };
+            let bit = 1u64 << (row.0 & 63);
+            if VERBS_LOGGED.fetch_or(bit, Ordering::Relaxed) & bit == 0 {
+                grim_runtime::log(&format!(
+                    "{ID}: monster {} casts spell {spell} with its own verb (@SPELLTAG {tag}, was {plain})",
+                    row.0
+                ));
+            }
+            tag
+        },
+        || plain,
+    )
+}
+
 #[cfg(target_arch = "x86")]
 #[unsafe(naked)]
 extern "C" fn cast_tag_stub() {
     core::arch::naked_asm!(
+        // EAX = the SPELLDAT record; EAX, ECX, EDX are free here (0x5B9940 on reloads them).
         "movzx ecx, byte ptr [eax]",
-        "test ecx, ecx",
-        "jnz 2f",
-        "mov ecx, 1",
-        "2:",
-        "mov dword ptr [ebp-0x54], ecx",
+        "push ecx",
+        "push dword ptr [ebp-0x44]", // spell id
+        "push dword ptr [ebp-0x5c]", // 1 in combat
+        "push dword ptr [ebp+8]",    // the caster
+        "call {f}",
+        "add esp, 16",
+        "mov dword ptr [ebp-0x54], eax",
         "jmp dword ptr [{back}]",
+        f = sym cast_tag,
         back = sym CAST_TAG_BACK_VA,
     )
 }
@@ -211,6 +295,7 @@ fn hook_cast_tag(ctx: &mut ModCtx) -> Result<(), String> {
     // The stub returns there: check it holds the instruction it expects (`mov edx, [ebp-0x10]`).
     ctx.patch(CAST_TAG_BACK, &[0x8B, 0x55, 0xF0], &[0x8B, 0x55, 0xF0])?;
     CAST_TAG_BACK_VA.store(ctx.va(CAST_TAG_BACK), Ordering::Relaxed);
+    COMBAT_PTR_VA.store(ctx.va(COMBAT_PTR), Ordering::Relaxed);
     // SAFETY: the stub does the two replaced instructions (tag 0 read as 1) with the same registers and frame and
     // jumps back after them; the trampoline is not used.
     unsafe { ctx.hook(CAST_TAG, &CAST_TAG_OLD, cast_tag_stub as *const () as usize)? };
@@ -626,12 +711,34 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     ctx.log("Revealer Mist (monster spell) reaches the whole party instead of \"nothing happens\"");
     ctx.log("monsters' counter-spells answer a spell the party cast this fight (was one read past the list)");
     ctx.log("a spell with no cast text (Curse, Web, Insanity ...) says \"CASTS\" instead of \"@SPELLTAG\"");
+    ctx.log("monsters' cast lines use their own verb where their spell list has one (SINGS, YELLS, FIRES CANNONS ...)");
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn own_verb_only_above_casts() {
+        let mut row = [0u8; 0x50];
+        // DreamDuster-like row: Insanity (194) sung in category 7, a spell with plain CASTS, a category-13 entry.
+        row[0] = 194;
+        row[0x10] = 7;
+        row[0x20] = 33;
+        row[1] = 15;
+        row[0x11] = 7;
+        row[0x21] = 1;
+        row[2] = 21;
+        row[0x12] = 13;
+        row[0x22] = 33;
+        assert_eq!(own_verb(&row, 194), Some(33));
+        assert_eq!(own_verb(&row, 15), None);
+        assert_eq!(own_verb(&row, 21), None);
+        assert_eq!(own_verb(&row, 99), None);
+        row[0x20] = 57;
+        assert_eq!(own_verb(&row, 194), None);
+    }
 
     #[test]
     fn fixes_only_the_named_line() {

@@ -143,7 +143,7 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 
 ## s42 additions (monster spells)
 
-- `mist.py PID list|invis VAL|force SPELLGRP_FILE|unforce` (sudo) — combatants' side, group, Invisibility and
+- `mist.py PID list|invis VAL|force SPELLGRP_FILE [SPELL [TAG]]|unforce` (sudo; SPELL and its cast verb TAG, s45) — combatants' side, group, Invisibility and
   Magic; set the party's Invisibility; make every monster in the fight cast Revealer Mist (90): its SPELLGRP row (found in
   memory by the decoded SPELLGRP.DBS, `tools/re/rsf.py` `Pack.entry`) gets that spell in category 7, and the action
   choice 0x5C7EC0 is patched to return 11 (bytes checked; `unforce` restores). Edit the row's spell byte in
@@ -155,3 +155,15 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   gets Invisibility and Silence, monsters Magic 999/999, the action choice 0x5C7EC0 returns 15 (bytes checked);
   `show` prints the ring, the 0x5BAD81 bytes and each monster's chosen spell. `counterrounds.sh PID N LABEL`: N
   rounds of all-DEFEND and `show` after each. `mist.py force15` does the same with a forced SPELLGRP row.
+
+## s45 additions (terrain spells, monster cast verbs)
+
+- `terrain_survey.py GAME_DIR` — environment 0..3 (no floor, ground, water, hazard floor) per cell with an area,
+  per area (docs/re/spell-window.md, "Environment"). Prints only.
+- `tofight.sh PID` (`GRIM_DISPLAY`) — clear the Quick Start messages, walk until an encounter, print the combat
+  object's SPELLGRP table address (`runs/sgbase`) and the monsters.
+- `sround.sh PID LABEL SPELL TAG` (`NOFORCE=1` after the first) — first attacks then all HIDE, monsters forced to
+  cast SPELL with cast verb TAG (`mist.py force`), Magic 999, BATTLE, frames, combatants and the new log lines.
+  The first forced round still runs the old order.
+- `setrow.py PID BASE SPELL TAG ID...` — once `mist.py force` has changed the table (it then no longer finds it),
+  write rows directly at BASE (`runs/sgbase`). The environment byte is `P+0xA39F` (`m.py w8`).

@@ -244,7 +244,7 @@ const ACTIONS: [(&str, &str); 7] = [
     ),
     (
         "PICK LOCK",
-        "The lock puzzle: pick = Lockpicking + AGI/4, inspect = Inspection + INT/4, against difficulty = level + 10 + Curse.",
+        "The lock puzzle: pick = Lockpicking + AGI/4, inspect = Inspection + INT/4, against difficulty = level + 10 + Curse.\nHolding the lock's own key opens it (the key is used up). With game-fixes locksmith_key the Locksmith's Key opens any lock but vaults and unpickable ones, trap skipped.",
     ),
     (
         "EQUIP",
