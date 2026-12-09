@@ -187,6 +187,7 @@ fn where_castable(d: &Dat) -> String {
 
 /// The spell's panel: costs, chances, save, where it works, then the script's lines.
 pub fn spell(
+    id: u8,
     name: &str,
     d: &Dat,
     w: &Win,
@@ -217,6 +218,11 @@ pub fn spell(
     b += &where_castable(d);
     if d.bit(22) {
         b += &format!(" Works only in water{}.", terrain_note());
+        if u32::from(id) == grim_mod_game_fixes::terrain::HURRICANE
+            && crate::texts::fixes_on(&grim_mod_game_fixes::terrain::SEA_ON)
+        {
+            b += " Ship decks count as water for it (the Intrepid and the Snark Mistress).";
+        }
     }
     if d.bit(23) {
         b += &format!(
@@ -498,7 +504,7 @@ mod tests {
             mode: 2,
             ..Default::default()
         };
-        let (t, b) = spell("Energy Bolt", &d, &w, Some(&c), &["x".into()], false);
+        let (t, b) = spell(1, "Energy Bolt", &d, &w, Some(&c), &["x".into()], false);
         assert_eq!(t, "ENERGY BOLT");
         assert!(b.contains("Never fizzles"), "{b}");
         assert!(b.contains("Galvanic"), "{b}");

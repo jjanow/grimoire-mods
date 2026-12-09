@@ -4,8 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v1.16.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the sixteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v1.17.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the seventeen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## The loader
@@ -43,6 +43,12 @@ running.
   places; a check that passes now costs nothing (a failing one is handled as before), everywhere in the game. The
   LOADING bar is redrawn at most `loading_bar_fps` times a second (default 60; 0 = after each of its ~10 000
   entries, as the game does). What the game loads is unchanged.
+- **cpu-trim** (on, since v1.17.0): the game uses less CPU for the same picture and timing. Its timed pauses (each
+  frame of a step or turn, bumping into a wall, the loading screen) kept a whole core busy checking the clock;
+  now they check it once a millisecond and sleep in between (`sleep_waits`; under Proton/Wine only, Windows is
+  left as it is). The 3D view's scrolling sky is drawn without a division per pixel (`sky_copy`; the same
+  picture, byte for byte). On the test rig, walking went from about 75 % to 32 % of a core, holding a move key
+  from 60 % to 23 %, and standing still from 12 % to 9 %.
 - **escape-back** (on): Escape backs out. The game's own windows (map, quest notes, inventory workshop, character
   review, game menu, settings) already close on Escape; this adds the places that ignored it. Escape closes a
   pop-up list, such as the action list you get by right-clicking a character's action icon, without picking
@@ -159,7 +165,7 @@ running.
     - The action icon's right-click list offered every action, also those the icon shows grey (a Blind
       character's LOOK and EQUIP, a sleeping one's everything). Now the list greys what the icon greys and a grey
       entry can't be picked (`action_list_grey`).
-  - Fixes since v1.16.0:
+  - Crash, NPC and spell fixes (since v1.16.0):
     - Revealer Mist reached only one party member per cast and per round of its mist (its script, alone among
       the cloud spells, sets no number of targets); now the whole party, like Detect Invisible (`spell_scripts`).
     - A click on a grey action icon still performed EQUIP (Blind or Berserk), SPELL (Lycanthrope) and Autoheal
@@ -179,6 +185,7 @@ running.
       the one they shielded; now the guard has to be able to act (always on).
     - The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway; now below 32 it stops there
       (`enchant_devotion`).
+  - NPC, lock, item and spell fixes (since v1.17.0):
     - Admiral Boondoggle, shipwrecked on the H.M.S. Intrepid, has his rescue lines but could never join; now
       he does ("Providence be praised! ... I'm saved!!") (`boondoggle_joins`). Jaqque Nefarge can join too
       (`nefarge_joins`; he has no lines of his own for it, and gets a portrait from the game's own set). Both
@@ -196,6 +203,9 @@ running.
     - Aquagenesis and Hurricane (water only) and twelve ground-only spells (Teleport, Earthquake, Dimension Door,
       Feather Fall ...) said "NOTHING HAPPENS" on the wrong terrain and then worked anyway. Now they stop there,
       the spell points spent as for a fizzle; monsters too (`terrain_spells`).
+    - Ship decks are ordinary ground in the game's map, so Hurricane failed in every fight on a deck. It now counts
+      the decks and berths of the H.M.S. Intrepid and the Snark Mistress as water, for the pirates and the party
+      alike; nothing else changes there (`hurricane_at_sea`).
     - Monsters' own cast verbs from the game's data are shown ("DREAMDUSTER SINGS") instead of a plain cast line
       (`spell_scripts`).
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped

@@ -144,6 +144,10 @@ pub static MOD: ModDef = ModDef {
                # Fire Walking on ordinary ground (not in water, not on the burning floor). true = in the wrong\n\
                # terrain the spell stops there and its points are spent, as for a fizzle; monsters too.\n\
                terrain_spells = true\n\
+               # Ship decks are ordinary ground in the map, so Hurricane (a water spell) failed in every fight on\n\
+               # a deck, for the pirates as for the party. true = Hurricane counts the decks and berths of the\n\
+               # H.M.S. Intrepid and the Snark Mistress as water (only Hurricane; no swimming there).\n\
+               hurricane_at_sea = true\n\
                # Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake\n\
                # Firebreath) of characters made in the game were cast at power 1, so the ones with a save almost\n\
                # never worked, while NPCs who join have the race's full power. true = each cast uses the power that\n\
@@ -772,6 +776,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("terrain_spells") {
         terrain::install(ctx)?;
     }
+    if ctx.bool("hurricane_at_sea") {
+        terrain::install_sea(ctx)?;
+    }
     if ctx.bool("racial_power") {
         racial::hook(ctx)?;
     }
@@ -851,6 +858,7 @@ mod tests {
             "effects_volume",
             "spell_scripts",
             "terrain_spells",
+            "hurricane_at_sea",
             "racial_power",
             "racial_skill_training",
             "condition_modifiers",

@@ -95,6 +95,8 @@ static MODS: &[&grim_runtime::ModDef] = &[
     // After fast-blit and fit-screen: it hooks SetDIBitsToDevice too and must see the frame first (the panel is
     // drawn onto a copy that the others then cut and scale).
     &grim_mod_info::MOD,
+    // Last but selftest: it replaces whole spin loops; anything an earlier mod changed there is left alone.
+    &grim_mod_cpu_trim::MOD,
     &grim_mod_selftest::MOD,
 ];
 

@@ -382,7 +382,7 @@ fn after_spell_pass(win: usize) {
                 let d = spell_dat(id)?;
                 let name = spell_name(id);
                 let (lines, fixed) = spell_lines(id);
-                spells::spell(&name, &d, &win_now, caster.as_ref(), &lines, fixed)
+                spells::spell(id, &name, &d, &win_now, caster.as_ref(), &lines, fixed)
             }
             spells::Spot::Die(p) => spells::die(p, chosen_ref, &win_now, caster.as_ref()),
             spells::Spot::School(k) => spells::school(k, caster.as_ref()),
