@@ -100,10 +100,18 @@ fn cond_text(n: usize) -> &'static str {
     match n {
         7 => "Loses every turn and can't dodge. Wears off by a tenth (at least 2) each period.",
         8 => {
-            "Loses every turn and can't dodge. A hit usually wakes the sleeper. Falling to 0 Vitality can put you to sleep."
+            if crate::texts::fixes_on(&grim_mod_game_fixes::vitality::COLLAPSE_ON) {
+                "Loses every turn and can't dodge. A hit usually wakes the sleeper. Vitality falling to 0, or below 10% of its maximum, can put you to sleep (CON check)."
+            } else {
+                "Loses every turn and can't dodge. A hit usually wakes the sleeper. Falling to 0 Vitality can put you to sleep."
+            }
         }
         9 => {
-            "Can't talk. Stops monsters' spells; party casting is not checked for it in this version. Wears off."
+            if crate::texts::fixes_on(&grim_mod_game_fixes::silence::SILENCE_ON) {
+                "Can't talk or cast: in combat SPELL is greyed for a silenced party member (game-fixes silence_blocks_spells). Stops monsters' spells. Wears off."
+            } else {
+                "Can't talk. Stops monsters' spells; party casting is not checked for it in this version. Wears off."
+            }
         }
         10 => "At 50 or more: a Mental save each turn or the turn is lost. Wears off.",
         11 => {
@@ -116,7 +124,11 @@ fn cond_text(n: usize) -> &'static str {
         14 => "At 30 or more: a System save each turn or the turn is lost.",
         15 => "At 75 or more: a Luma save each turn or the turn is lost. Can't hide or shield.",
         16 => {
-            "Armour +50. Never wears off by itself; at 10 or more it may bring Disease (System save).\n- As coded, a cursed character loses every turn unless it passes a save it can hardly ever pass."
+            if crate::texts::fixes_on(&grim_mod_game_fixes::turnloss::TURNS_ON) {
+                "Armour +50. Never wears off by itself; at 10 or more it may bring Disease (System save).\nEach turn it is lost with a chance of the Curse value (game-fixes curse_encumbrance_turns)."
+            } else {
+                "Armour +50. Never wears off by itself; at 10 or more it may bring Disease (System save).\n- As coded, a cursed character loses every turn unless it passes a save it can hardly ever pass."
+            }
         }
         17 => {
             "Each step at 1 or more: a Toxin save or lose 4d6 hitpoints; at 90 or more a Toxin save each turn or the turn is lost. Wears off."
@@ -236,7 +248,12 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
     let agi = s.attr(6);
     match n {
         8 | 13 | 20 | 26 | 29 | 37 | 44 | 10 | 5 | 38 => format!(
-            "Weapon skill for weapons that name it.\nTo-hit: added in full to AGI + to-hit bonuses.\nStrike: d{v} is added to STR x Vitality/100 (beats parries and armour).\nHit location: d{v} + d(AGI).\nHalved in frenzy (MELEE) or while Berserk.\nTrains on hits, kills and (with a WIS check) misses."
+            "Weapon skill for weapons that name it.\nTo-hit: added in full to AGI + to-hit bonuses.\nStrike: d{v} is added to STR x Vitality/100 (beats parries and armour).\n{}\nHalved in frenzy (MELEE) or while Berserk.\nTrains on hits, kills and (with a WIS check) misses.",
+            if crate::texts::fixes_on(&grim_mod_game_fixes::attack::HIT_LOCATIONS_ON) {
+                "Hit location on monsters: d{v} + d(AGI) (blows on the party land by a fixed spread: Upper 30%, Lower 30%, Arms 15%, Feet 15%, Head 10%)."
+            } else {
+                "Hit location: d{v} + d(AGI)."
+            }
         ),
         47 => "The skill of every THROW attack, whatever the item names. Used as the weapon skill (to-hit, strike, hit location).".to_string(),
         35 => format!("Added to the weapon skill for THROW and SHOOT attacks (+{v}), so it counts in to-hit, strike and hit location."),
@@ -250,7 +267,12 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
             "Fist hits get 8 x the dice count in extra dice, each landing when d{v} beats d100.\nWith something in the left hand (not Berserk): 4 x d{v}/100 extra sets of attacks (0..4)."
         ),
         25 => format!(
-            "Opens the frenzy (MELEE) attack: 2 x the dice count in extra dice, each landing when d({v} + to-hit) beats d100.\nHelps the Mental save that keeps a Berserk character under control.\n- The Berserk extra-attack branch reads inverted in the code."
+            "Opens the frenzy (MELEE) attack: 2 x the dice count in extra dice, each landing when d({v} + to-hit) beats d100.\nHelps the Mental save that keeps a Berserk character under control.\n{}",
+            if crate::texts::fixes_on(&grim_mod_game_fixes::combat::BERSERK_SETS_ON) {
+                "While Berserk with something in the left hand: an AGI check against d50 each round gives 1..2 extra sets of attacks, a failed one 4 x d(Berserking)/100 (0..4)."
+            } else {
+                "- The Berserk extra-attack branch reads inverted in the code."
+            }
         ),
         9 => format!(
             "While you are hidden or invisible and the foe is not: d{v} beating d(foe's AGI) doubles the weapon dice; winning a second roll triples them."
@@ -264,7 +286,15 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
             "SHIELD an ally: attackers who fail an AGI check against {v} hit you instead.\nShield yourself: AGI + {v} = {} joins your parry (needs something in hand).",
             agi + v
         ),
-        21 => "Has no effect in this version of the game: it is stored when retreating but never used.".to_string(),
+        21 => {
+            if crate::texts::fixes_on(&grim_mod_game_fixes::combat::EVASION_ON) {
+                format!(
+                    "While you RETREAT, a foe can strike you only if your d(AGI + Evasion) falls short of its AGI (you: {agi} + {v})."
+                )
+            } else {
+                "Has no effect in this version of the game: it is stored when retreating but never used.".to_string()
+            }
+        }
         12 => format!(
             "HIDE (needs another standing party member): hidden if d({v} + 2 x standing allies) >= d100. Hidden, you can backstab; foes test their IQ against {} to see you.\nTrains on each successful hide.",
             v + 1

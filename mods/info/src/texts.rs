@@ -157,7 +157,12 @@ fn attr(i: usize, s: &Snap) -> Option<(String, String)> {
         4 => {
             b += "Slows the Vitality burn: every Vitality period is 12% of CON longer.\n";
             b += &format!(
-                "At 0 Vitality: d{v} against d100 or fall asleep ({} to stay awake).\n",
+                "{}: d{v} against d100 or fall asleep ({} to stay awake).\n",
+                if fixes_on(&grim_mod_game_fixes::vitality::COLLAPSE_ON) {
+                    "At 0 Vitality, or on a fall below 10% of its maximum"
+                } else {
+                    "At 0 Vitality"
+                },
                 pct(chance_ge(v, 100))
             );
             b += &format!(
@@ -322,7 +327,11 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
         "Vitality" => {
             b += &format!("!{}.\n", cond_line(s, 3));
             b += &regen(s, 3, "While awake burns");
-            b += "Rises instead while asleep or resting. Scales effective strength (STR x Vitality / 100). At 0: CON check or fall asleep. Forcing doors costs 10%.";
+            b += if fixes_on(&grim_mod_game_fixes::vitality::COLLAPSE_ON) {
+                "Rises instead while asleep or resting. Scales effective strength (STR x Vitality / 100). At 0, and on each fall below 10% of the maximum: CON check or fall asleep. Forcing doors costs 10%."
+            } else {
+                "Rises instead while asleep or resting. Scales effective strength (STR x Vitality / 100). At 0: CON check or fall asleep. Forcing doors costs 10%."
+            };
         }
         "Magic" => {
             b += &format!("!{}.\n", cond_line(s, 4));
@@ -339,6 +348,9 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
                 s.load, s.max_load
             );
             b += "Over the limit, Encumbrance = the % over. Encumbrance over 90 blocks RETREAT.\n";
+            if fixes_on(&grim_mod_game_fixes::turnloss::TURNS_ON) {
+                b += "At 60 or more each combat turn is lost with a chance of the Encumbrance % (game-fixes curse_encumbrance_turns; unfixed: every turn).\n";
+            }
             if fixes_on(&grim_mod_game_fixes::conditions::MODIFIERS_ON) {
                 b += "- Encumbrance halves SPE and AGI (game-fixes condition_modifiers; the unfixed game halves CON instead).";
             } else {

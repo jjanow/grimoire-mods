@@ -120,6 +120,32 @@ running.
     (`concealment`, since v1.13.0).
   - The item bar's double-right arrow on the last page stored a position one past the last cell (no visible
     effect found); now it wraps to the first (`item_bar_wrap`, since v1.13.0).
+  - Combat and condition fixes (next release):
+    - Vitality falling below 10 % of its maximum now makes the Constitution check against collapsing; before,
+      only 0 did (always on).
+    - METABOL.DBS (how fast each condition wears off or regenerates) was read with rows one byte short, so most
+      conditions got a neighbour's pace (Disease wore off 12× too fast for a Barrower). Now the data's own
+      values; saved characters get theirs when the game loads (`metabol_rows`).
+    - Any Curse, or Encumbrance of 60 % or more, lost every combat turn (a save against a resistance nobody
+      has). Now the turn is lost with a chance equal to the condition's percent (`curse_encumbrance_turns`).
+    - Silence didn't stop a party member's spells. Now in combat SPELL is greyed or refused for a silenced party
+      member, and one silenced after ordering doesn't cast (`silence_blocks_spells`). Outside combat as before.
+    - Evasion did nothing: a retreating combatant could never be struck. Now a foe strikes it when its
+      d(Agility + Evasion) falls short of the foe's Agility, the game's own test (always on).
+    - Berserk extra sets of attacks went only to characters without the Berserking skill; now with it (always on).
+    - Blows on party members nearly always hit the Lower armour (shown as "Chest"), never Head, Arms or Feet. Now
+      Upper 30 %, Lower 30 %, Arms 15 %, Feet 15 %, Head 10 %; that piece's armour protects and the message
+      names it (`hit_locations`).
+    - An equipped weapon's to-hit bonus counted twice; now once, inside the capped to-hit bonus (0..40), so a big
+      bonus stops at the cap (`weapon_to_hit_once`).
+    - More spell scripts (`spell_scripts`): Crypt Clarion, Devil Wind, Dread, Comet of Doom and Ventriloquism
+      cut fear by Cold resistance, now Mental; Comet of Doom now spares monsters of low intelligence, as its
+      description says (a failed save and IQ 20 or more); Summon Undead, Summoning II and Summon Elemental
+      backfired more the better the caster, now when the roll is above the skill.
+  - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
+    lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
+    DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
+    (`trap_disarm`; `false` = as the game has it).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time

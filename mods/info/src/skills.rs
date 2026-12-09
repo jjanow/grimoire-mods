@@ -173,8 +173,16 @@ fn body(n: usize, s: &Snap) -> String {
             v + agi / 4
         ),
         18 => format!(
-            "Lock puzzle: inspecting a pin shows its partner if d(0..{v} + INT/4 = {}) beats lock level x 6.\nAdded to Assaying for tools, cloaks and containers.\n- Cannot disarm traps (the game's text says it can). Trains only with a teacher.",
-            v + int / 4
+            "Lock puzzle: inspecting a pin shows its partner if d(0..{v} + INT/4 = {}) beats lock level x 6.\nAdded to Assaying for tools, cloaks and containers.\n{}",
+            v + int / 4,
+            if crate::texts::fixes_on(&grim_mod_game_fixes::traps::ON) {
+                format!(
+                    "Disarms a trapped lock on PICK LOCK before it goes off: d({}) above lock level x 5 (game-fixes trap_disarm; not in the original game). Trains on each trap disarmed and with a teacher.",
+                    v + int / 4
+                )
+            } else {
+                "- Cannot disarm traps (the game's text says it can). Trains only with a teacher.".to_string()
+            }
         ),
         36 => format!(
             "STEAL from NPCs: d({v} + AGI/10 = {}) against the NPC's guard (10 or more). Failing may get you caught and sours the NPC.",

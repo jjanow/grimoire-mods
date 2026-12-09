@@ -111,3 +111,11 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   entry). Combatant records: `[[0x6C36B8] + 0x4DD] + 13·i` points at each (44 slots, party and monsters, the
   0x43C record layout; HP at +0x4B/+0x4F).
 - Item bar position: `P+0x4C12` (first cell shown, 0..99); the double-right arrow is at game (712, 515).
+
+## s38 additions (locks, spell script variables)
+
+- `locks.py PID [trapped]` (sudo, read-only) — the loaded map's lock records (level, trap tag, key, vault flag) and
+  the kind-9 event records each trap fires; `trapped` lists only trapped locks (the trap_disarm check: WARP to a
+  vault, turn to face it, PICK LOCK from a character's action icon).
+- `mon.py PID list|set SLOT OFF VAL|vars` (sudo) — combatants' IQ, Mental and Cold resistance, Fear and Confusion;
+  write a byte into one; `vars` = the last spell script run's variables (RES, RESFIX, ...), read right after a cast.

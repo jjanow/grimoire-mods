@@ -45,6 +45,16 @@
 //!   succeeded); VENTRILOQUISM `(NOT(save) & IQ) > 15` (never true: the spell only ever said "does not believe");
 //!   CRYPT CLARION and COMET OF DOOM `(NOT(save) | IQ) < 20` (the save ignored). The lines get brackets (the
 //!   parser takes them; Mindflay and Psyonic Blast already write `IFTHEN((ATTRIBUTE(CASTEE,IQ)<20))`).
+//!   COMET OF DOOM's line also follows its description ("Less intelligent monsters will be unaffected by this
+//!   portent"): it lands on a failed save **and** IQ 20 or more (`& (IQ>19)`), where the script had `| IQ<20`.
+//!   Crypt Clarion's description says nothing of intelligence; it keeps "failed save or IQ < 20".
+//! - CRYPT CLARION, DEVIL WIND, DREAD, COMET OF DOOM, VENTRILOQUISM: `RESIST(CASTEE,FEAR)` cut the fear by the
+//!   resistance numbered FEAR (10), which is Cold; no fear resistance exists. The lines read MENTAL (5), the
+//!   resistance Ventriloquism's description names ("the resistance of the monsters to mental attacks").
+//! - SUMMON ELEMENTAL, SUMMON UNDEAD, SUMMONING II: after a failed summon, a second roll *below* the skill
+//!   brought the summons in hostile (the better the caster, the likelier the backfire). Summon Hellspawn and
+//!   Aquagenesis backfire when the roll is *above* the skill; these three now do too (`<` becomes `>`; in
+//!   Summoning II only the second of its two identical rolls).
 //! - DEATH CLOUD: `ISRACE(CASTEE,GOLEM)` (no race 26: golems died) → `ISTYPE`. SUFFOCATE:
 //!   `ISSUBTYPE(CASTEE,ELEMENTAL)` tests subtype 24 (Robot, already excluded), so elementals suffocated → `ISTYPE`.
 //!
@@ -66,182 +76,268 @@ static LOGGED: AtomicU64 = AtomicU64::new(0);
 /// Whether the first script of this run was logged (shows the hook runs at all).
 static FIRST: AtomicBool = AtomicBool::new(false);
 
-/// (script title as its first line, the line as stored, the corrected line).
-const FIXES: &[(&str, &str, &str)] = &[
+type Fix = (&'static str, &'static str, &'static str, u8);
+
+/// (script title as its first line, the line as stored, the corrected line, which occurrence of the stored line
+/// to correct: 0 every one, n only the n-th).
+const FIXES: &[Fix] = &[
     (
         "\"SUFFOCATE\"",
         "CLEARCND(HITPOINTS)",
         "CLEARCND(CASTEE,HITPOINTS)",
+        0,
     ),
     (
         "\"DETECT INVISIBLE\"",
         "RESULT = ADDCND(CASTEE,INVISIBLE,-DECREASE)",
         "RESULT = ADDCND(CASTEE,INVISIBILITY,-DECREASE)",
+        0,
     ),
     (
         "\"DRAIN CLOUD\"",
         "RESULT = ADDCND(CASTEE,VITALITY,-VMG)",
         "RESULT = ADDCND(CASTEE,VITALITY,-VDMG)",
+        0,
     ),
     (
         "\"DRAIN CLOUD\"",
         "SETTEXT(FREESLOT(0),TEXT,CASTEE,VMG)",
         "SETTEXT(FREESLOT(0),TEXT,CASTEE,VDMG)",
+        0,
     ),
     (
         "\"GLORY TRUMPET\"",
         "ADDCND(CASTEE,MORALE,INCREASE)",
         "ADDCND(CASTEE,SPIRIT,INCREASE)",
+        0,
     ),
     (
         "\"POWER NIMBUS\"",
         "ADDCND(CASTEE,MORALE,CURE)",
         "ADDCND(CASTEE,SPIRIT,CURE)",
+        0,
     ),
     (
         "\"CRYPT CLARION\"",
         " ADDCND(CASTEE,MORALE,-DOOM)",
         " ADDCND(CASTEE,SPIRIT,-DOOM)",
+        0,
     ),
     (
         "\"COMET OF DOOM\"",
         " ADDCND(CASTEE,MORALE,-DOOM)",
         " ADDCND(CASTEE,SPIRIT,-DOOM)",
+        0,
     ),
     (
         "\"MAGIC DRINK\"",
         "ADDCND(CASTEE,MORALE,INCREASE)",
         "ADDCND(CASTEE,SPIRIT,INCREASE)",
+        0,
     ),
     (
         "\"MAGIC DRAIN\"",
         "ADDMAXCND(CASTER,MAGIC,POWER)",
         "REM ADDMAXCND(CASTER,MAGIC,POWER)",
+        0,
     ),
     (
         "\"LIFE DRAIN\"",
         "ADDMAXCND(CASTER,HITPOINTS,POWER)",
         "REM ADDMAXCND(CASTER,HITPOINTS,POWER)",
+        0,
     ),
     (
         "\"SHRILL SOUND\"",
         "IFTHEN(ISSUBTYPE(CASTEE,CRYSTAL) & NOT(SAVEVS(CASTEE,SONIC,FULLSAVE))",
         "IFTHEN(ISSUBTYPE(CASTEE,CRYSTAL) & NOT(SAVEVS(CASTEE,SONIC,FULLSAVE)))",
+        0,
     ),
     (
         "\"REVEALER MIST\"",
         "RESULT = ADDCND(CASTEE,INVISIBLE,DECREASE)",
         "RESULT = ADDCND(CASTEE,INVISIBILITY,-DECREASE)",
+        0,
     ),
     (
         "\"COSMIC GATE\"",
         "SETTEXT(TXTDEAD,(029),CASTEE,DAMAGE)",
         "SETTEXT(TXTDEAD,(029),CASTEE,0)",
+        0,
     ),
     (
         "\"HOLY WORD\"",
         "SETTEXT(TXTDEAD,(029),CASTEE,DAMAGE)",
         "SETTEXT(TXTDEAD,(029),CASTEE,0)",
+        0,
     ),
     (
         "\"HOLD MONSTERS\"",
         "RESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)",
         "RESULT=ADDCND(CASTEE,PARALYZED,DEGREE)",
+        0,
     ),
     (
         "\"HOLD MONSTERS\"",
         "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
         "EFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))",
+        0,
     ),
     (
         "\"HOLD BEASTS\"",
         "RESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)",
         "RESULT=ADDCND(CASTEE,PARALYZED,DEGREE)",
+        0,
     ),
     (
         "\"HOLD BEASTS\"",
         "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
         "EFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))",
+        0,
     ),
     (
         "\"HOLD UNDEAD\"",
         "RESULT=ADDCND(CASTEE,PARALYSIS,DEGREE)",
         "RESULT=ADDCND(CASTEE,PARALYZED,DEGREE)",
+        0,
     ),
     (
         "\"HOLD UNDEAD\"",
         "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
         "EFX(CASTEE,PARALYZED,IF(RESULT,0,(014)))",
+        0,
     ),
     (
         "\"HOLD\"",
         "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
         "EFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))",
+        0,
     ),
     (
         "\"BEHOLDEN\"",
         "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
         "EFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))",
+        0,
     ),
     (
         "\"DRAGON CONTROL\"",
         "EFX(CASTEE,PARALYSIS,IF(RESULT,0,(014)))",
         "EFX(CASTEE,BEHOLDEN,IF(RESULT,0,(014)))",
+        0,
     ),
     (
         "\"MENTAL LAW\"",
         "BOOST(CASTEE,MENTAL,POWER*SLICE)",
         "BOOST(CASTEE,3,POWER*SLICE)",
+        0,
     ),
     (
         "\"UNIVERSAL LAW\"",
         "BOOST(CASTEE,MENTAL,POWER*SLICE)",
         "BOOST(CASTEE,3,POWER*SLICE)",
+        0,
     ),
     (
         "\"AQUAGENESIS\"",
         "SUBCRITTER=PACKBYTES(0,MARINE)",
         "SUBCRITTER=MARINE*256",
+        0,
     ),
     (
         "\"SUMMON ELEMENTAL\"",
         "IFTHEN(RAND(1,100)<SPELLSKILL+MODIFIER)",
         "IFTHEN(RAND(1,100)<(SPELLSKILL+MODIFIER))",
+        0,
     ),
     (
         "\"SUMMON HELLSPAWN\"",
         "IFTHEN(RAND(1,100)<SPELLSKILL+MODIFIER)",
         "IFTHEN(RAND(1,100)<(SPELLSKILL+MODIFIER))",
+        0,
     ),
     (
         "\"SUMMON UNDEAD\"",
         "IFTHEN(RAND(1,25)<SPELLSKILL+MODIFIER)",
         "IFTHEN(RAND(1,25)<(SPELLSKILL+MODIFIER))",
+        0,
     ),
     (
         "\"VENTRILOQUISM\"",
         "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) & ATTRIBUTE(CASTEE,IQ)>15)",
         "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) & (ATTRIBUTE(CASTEE,IQ)>15))",
+        0,
     ),
     (
         "\"CRYPT CLARION\"",
         "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | ATTRIBUTE(CASTEE,IQ)<20)",
         "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | (ATTRIBUTE(CASTEE,IQ)<20))",
+        0,
     ),
     (
         "\"COMET OF DOOM\"",
         "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) | ATTRIBUTE(CASTEE,IQ)<20)",
-        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) | (ATTRIBUTE(CASTEE,IQ)<20))",
+        "IFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) & (ATTRIBUTE(CASTEE,IQ)>19))",
+        0,
     ),
     (
         "\"DEATH CLOUD\"",
         "EXIT=ISRACE(CASTEE,GOLEM)",
         "EXIT=ISTYPE(CASTEE,GOLEM)",
+        0,
     ),
     (
         "\"SUFFOCATE\"",
         "EXIT=ISSUBTYPE(CASTEE,ELEMENTAL)",
         "EXIT=ISTYPE(CASTEE,ELEMENTAL)",
+        0,
+    ),
+    (
+        "\"CRYPT CLARION\"",
+        " RES = RESIST(CASTEE,FEAR)",
+        " RES = RESIST(CASTEE,MENTAL)",
+        0,
+    ),
+    (
+        "\"DEVIL WIND\"",
+        "RES = RESIST(CASTEE,FEAR)",
+        "RES = RESIST(CASTEE,MENTAL)",
+        0,
+    ),
+    (
+        "\"DREAD\"",
+        "RES = RESIST(CASTEE,FEAR)",
+        "RES = RESIST(CASTEE,MENTAL)",
+        0,
+    ),
+    (
+        "\"COMET OF DOOM\"",
+        " RES = RESIST(CASTEE,FEAR)",
+        " RES = RESIST(CASTEE,MENTAL)",
+        0,
+    ),
+    (
+        "\"VENTRILOQUISM\"",
+        " RES = RESIST(CASTEE,FEAR)",
+        " RES = RESIST(CASTEE,MENTAL)",
+        0,
+    ),
+    (
+        "\"SUMMON ELEMENTAL\"",
+        "IFTHEN(RAND(1,100)<SPELLSKILL)",
+        "IFTHEN(RAND(1,100)>SPELLSKILL)",
+        0,
+    ),
+    (
+        "\"SUMMON UNDEAD\"",
+        "IFTHEN(RAND(1,25)<SPELLSKILL)",
+        "IFTHEN(RAND(1,25)>SPELLSKILL)",
+        0,
+    ),
+    (
+        "\"SUMMONING II\"",
+        "IFTHEN(RAND(1,100)<SPELLSKILL)",
+        "IFTHEN(RAND(1,100)>SPELLSKILL)",
+        2,
     ),
 ];
 
@@ -250,7 +346,7 @@ const FIXES: &[(&str, &str, &str)] = &[
 pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u64)> {
     let first = text.split(|&c| c == b'\r' || c == b'\n').next()?;
     let title = first.trim_ascii_end();
-    let fixes: Vec<(usize, &(&str, &str, &str))> = FIXES
+    let fixes: Vec<(usize, &Fix)> = FIXES
         .iter()
         .enumerate()
         .filter(|(_, f)| f.0.as_bytes() == title)
@@ -261,13 +357,32 @@ pub fn fix_script(text: &[u8]) -> Option<(Vec<u8>, u64)> {
     let mut out = Vec::with_capacity(text.len() + 64);
     let mut applied = 0u64;
     let mut rest = text;
+    // Lines already seen that some row names, with their count (for rows that fix one occurrence only).
+    let mut seen: Vec<(&[u8], u8)> = Vec::new();
     while !rest.is_empty() {
         let end = rest
             .iter()
             .position(|&c| c == b'\r' || c == b'\n')
             .unwrap_or(rest.len());
         let (line, tail) = rest.split_at(end);
-        match fixes.iter().find(|(_, f)| f.1.as_bytes() == line) {
+        let nth = if fixes.iter().any(|(_, f)| f.1.as_bytes() == line) {
+            match seen.iter_mut().find(|(l, _)| *l == line) {
+                Some((_, n)) => {
+                    *n = n.saturating_add(1);
+                    *n
+                }
+                None => {
+                    seen.push((line, 1));
+                    1
+                }
+            }
+        } else {
+            0
+        };
+        match fixes
+            .iter()
+            .find(|(_, f)| f.1.as_bytes() == line && (f.3 == 0 || f.3 == nth))
+        {
             Some((i, f)) => {
                 out.extend_from_slice(f.2.as_bytes());
                 applied |= 1u64 << i;
@@ -342,6 +457,7 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     RUN_SCRIPT_TRAMP.store(t, Ordering::Relaxed);
     ON.store(true, Ordering::Relaxed);
     ctx.log("spell scripts with a broken line run corrected (Suffocate, Detect Invisible, Drain Cloud, …)");
+    ctx.log("fear spells resisted by Mental, Comet of Doom spares low IQ, summons backfire above the skill");
     Ok(())
 }
 
@@ -384,7 +500,12 @@ mod tests {
         assert!(FIXES.len() <= 64);
         for (i, a) in FIXES.iter().enumerate() {
             for b in &FIXES[i + 1..] {
-                assert!(!(a.0 == b.0 && a.1 == b.1), "{} {}", a.0, a.1);
+                assert!(
+                    !(a.0 == b.0 && a.1 == b.1 && (a.3 == 0 || b.3 == 0 || a.3 == b.3)),
+                    "{} {}",
+                    a.0,
+                    a.1
+                );
             }
             // A corrected line must not be another row's stored line of the same script (fixed once only).
             for b in FIXES {
@@ -416,6 +537,46 @@ mod tests {
         assert_eq!(
             out,
             b"\"CRYPT CLARION\"\r\nIFTHEN(NOT(SAVEVS(CASTEE,MENTAL,HALF)) | (ATTRIBUTE(CASTEE,IQ)<20))\r\n DOOM=1\r\n ADDCND(CASTEE,SPIRIT,-DOOM)\r\nENDIF(0)\r\n"
+        );
+    }
+
+    #[test]
+    fn comet_follows_its_description_and_fear_reads_mental() {
+        let s = b"\"COMET OF DOOM\"\r\nIFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) | ATTRIBUTE(CASTEE,IQ)<20)\r\n RES = RESIST(CASTEE,FEAR)\r\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 2);
+        assert_eq!(
+            out,
+            b"\"COMET OF DOOM\"\r\nIFTHEN(NOT(SAVEVS(CASTEE,MENTAL,FULLSAVE)) & (ATTRIBUTE(CASTEE,IQ)>19))\r\n RES = RESIST(CASTEE,MENTAL)\r\n"
+        );
+        // Unindented in Dread; Devil Wind's other RESIST line (Air) is kept.
+        let (out, _) = fix_script(b"\"DREAD\" \r\nRES = RESIST(CASTEE,FEAR)\r\n").unwrap();
+        assert_eq!(out, b"\"DREAD\" \r\nRES = RESIST(CASTEE,MENTAL)\r\n");
+        let (out, _) =
+            fix_script(b"\"DEVIL WIND\"\nRES = RESIST(CASTEE,AIR)\nRES = RESIST(CASTEE,FEAR)\n")
+                .unwrap();
+        assert_eq!(
+            out,
+            b"\"DEVIL WIND\"\nRES = RESIST(CASTEE,AIR)\nRES = RESIST(CASTEE,MENTAL)\n"
+        );
+    }
+
+    #[test]
+    fn summoning_ii_turns_only_its_second_roll() {
+        let s = b"\"SUMMONING II\"\r\nIFTHEN(RAND(1,100)<SPELLSKILL)\r\n SUMMON(A)\r\nENDIF(0)\r\nIFTHEN(RAND(1,100)<SPELLSKILL)\r\n SUMMON(B)\r\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 1);
+        assert_eq!(
+            out,
+            b"\"SUMMONING II\"\r\nIFTHEN(RAND(1,100)<SPELLSKILL)\r\n SUMMON(A)\r\nENDIF(0)\r\nIFTHEN(RAND(1,100)>SPELLSKILL)\r\n SUMMON(B)\r\n"
+        );
+        // Summon Elemental: the allied roll gets brackets, the backfire roll turns.
+        let s = b"\"SUMMON ELEMENTAL\"\nIFTHEN(RAND(1,100)<SPELLSKILL+MODIFIER)\nIFTHEN(RAND(1,100)<SPELLSKILL)\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 2);
+        assert_eq!(
+            out,
+            b"\"SUMMON ELEMENTAL\"\nIFTHEN(RAND(1,100)<(SPELLSKILL+MODIFIER))\nIFTHEN(RAND(1,100)>SPELLSKILL)\n"
         );
     }
 

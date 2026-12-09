@@ -52,14 +52,20 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
-mod combat;
+pub mod attack;
+pub mod combat;
 pub mod conditions;
 mod itembar;
+pub mod metabol;
 mod mouse;
 mod racial;
+pub mod silence;
 mod sound;
 pub mod spells;
 mod timestop;
+pub mod traps;
+pub mod turnloss;
+pub mod vitality;
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -106,6 +112,10 @@ pub static MOD: ModDef = ModDef {
                # Others ran the wrong thing: the Hold spells cursed instead of holding, Mental Law and Universal\n\
                # Law never raised mental skills, Aquagenesis never summoned, Ventriloquism never confused, Crypt\n\
                # Clarion and Comet of Doom ignored the save, Death Cloud killed golems and Suffocate elementals.\n\
+               # Crypt Clarion, Devil Wind, Dread, Comet of Doom and Ventriloquism cut fear by Cold resistance\n\
+               # (now Mental); Comet of Doom hit dim monsters, which its text says it spares (now: a failed save\n\
+               # and IQ 20 or more); Summon Elemental, Summon Undead and Summoning II turned hostile more often\n\
+               # the better the caster (now, like Summon Hellspawn, when the roll is above the skill).\n\
                # true = those lines run corrected.\n\
                spell_scripts = true\n\
                # Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake\n\
@@ -132,6 +142,31 @@ pub static MOD: ModDef = ModDef {
                # strike you, one who didn't could, and True Seeing made hidden foes harder to hit. true = only a\n\
                # foe who sees through them can strike.\n\
                concealment = true\n\
+               # METABOL.DBS (how fast each condition steps: wears off, regenerates) was read with rows one byte\n\
+               # short, so most conditions got a neighbour's pace (Encumbrance 50 for a Human instead of 10,\n\
+               # Disease 10 for a Barrower instead of 120). true = the data's own values; saved characters get\n\
+               # theirs when the game is loaded.\n\
+               metabol_rows = true\n\
+               # Any Curse, or Encumbrance of 60 % or more, lost every turn in combat (a save against a resistance\n\
+               # nobody has). true = the turn is lost with a chance of the condition's percent.\n\
+               curse_encumbrance_turns = true\n\
+               # Silence stopped talking but not a party member's spells. true = in combat a silenced party\n\
+               # member can't take the SPELL order (greyed), and one silenced after ordering doesn't cast.\n\
+               # Monsters as before.\n\
+               silence_blocks_spells = true\n\
+               # An equipped weapon's to-hit bonus counted twice: once inside the capped to-hit bonus (0..40)\n\
+               # and once more on top. true = it counts once, inside the cap (a big bonus stops at the cap, a\n\
+               # negative one can vanish at 0). Fists, natural attacks and item-bar items are unchanged.\n\
+               weapon_to_hit_once = true\n\
+               # Blows on party members nearly always hit the Lower armour (named \"Chest\"), sometimes the\n\
+               # Upper; Head, Arms and Feet armour never. true = Upper 30%, Lower 30%, Arms 15%, Feet 15%,\n\
+               # Head 10%; that piece's armour protects and the message names it. Monsters unchanged.\n\
+               hit_locations = true\n\
+               # New, not in the game: a trapped lock went off as soon as anyone tried PICK LOCK, whoever tried.\n\
+               # true = the character first tries to disarm it: random(1..Inspection + INT/4) above the lock\n\
+               # level x 5 disarms it (\"TRAP DISARMED!\", Inspection learns a point; PICK LOCK again for the\n\
+               # lock); otherwise it goes off as before. false = as the game has it.\n\
+               trap_disarm = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
                # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
@@ -672,11 +707,25 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("old_age") {
         conditions::fix_old_age(ctx)?;
     }
+    vitality::install(ctx)?;
+    if ctx.bool("metabol_rows") {
+        metabol::install(ctx)?;
+    }
+    if ctx.bool("curse_encumbrance_turns") {
+        turnloss::install(ctx)?;
+    }
+    if ctx.bool("silence_blocks_spells") {
+        silence::install(ctx)?;
+    }
     if ctx.bool("item_bar_wrap") {
         itembar::patch(ctx)?;
     }
+    if ctx.bool("trap_disarm") {
+        traps::install(ctx)?;
+    }
     timestop::install(ctx)?;
     combat::install(ctx)?;
+    attack::install(ctx)?;
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -708,6 +757,12 @@ mod tests {
             "old_age",
             "item_bar_wrap",
             "concealment",
+            "metabol_rows",
+            "curse_encumbrance_turns",
+            "silence_blocks_spells",
+            "weapon_to_hit_once",
+            "hit_locations",
+            "trap_disarm",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

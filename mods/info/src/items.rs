@@ -198,7 +198,13 @@ pub fn describe(it: &Item) -> String {
     if it.super_id {
         let th = it.sw(0x27);
         if th != 0 {
-            b += &format!("To-hit {th:+} (a wielded weapon's counts twice).\n");
+            if crate::texts::fixes_on(&grim_mod_game_fixes::attack::TO_HIT_ONCE_ON) {
+                b += &format!(
+                    "To-hit {th:+} (with your other to-hit bonuses, at most 40 in all).\n"
+                );
+            } else {
+                b += &format!("To-hit {th:+} (a wielded weapon's counts twice).\n");
+            }
         }
         let a = usize::from(it.b(0x10));
         if a > 0 && a < 12 && it.sw(0x11) != 0 {

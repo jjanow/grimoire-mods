@@ -39,6 +39,17 @@ not listed here; see the release notes for those.
 | Death Cloud kills golems and Suffocate kills elementals, which both scripts meant to exempt (a race or subtype test where the type was meant) | `game-fixes`, `spell_scripts` | 1.13.0 |
 | The item bar's double-right arrow from the last page stores position 100, one past the last cell (shown as cell 0, so no visible effect found) | `game-fixes`, `item_bar_wrap` | 1.13.0 |
 | Invisibility, Blink and HIDE work backwards in combat: an attacker who sees through them can't strike the target, one who doesn't can, and True Seeing makes concealed foes harder to hit (rig: monsters held hidden were struck only by a party that failed to see them; fixed, the reverse) | `game-fixes`, `concealment` | 1.13.0 |
+| Vitality falling below 10 % of its maximum never made the Constitution check against collapsing; only 0 did (the test compared with the value just set) | `game-fixes` (always on) | next |
+| METABOL.DBS (how fast each condition wears off or regenerates) was read with rows one byte short, so most conditions got a neighbour's pace (Disease wore off 12× too fast for a Barrower). Saved characters get the right values when a game loads | `game-fixes`, `metabol_rows` | next |
+| Any Curse, or Encumbrance of 60 % or more, lost every turn in combat: the save was against a resistance nobody has. Now the turn is lost with a chance equal to the condition's percent | `game-fixes`, `curse_encumbrance_turns` | next |
+| Silence stopped talking and monsters' spells, but not a party member's SPELL order | `game-fixes`, `silence_blocks_spells` | next |
+| Evasion did nothing: a retreating combatant could never be struck, so its Evasion test never ran. Now a foe strikes it when its d(Agility + Evasion) falls short of the foe's Agility | `game-fixes` (always on) | next |
+| Berserk extra sets of attacks went only to Berserk characters without the Berserking skill (an inverted test) | `game-fixes` (always on) | next |
+| Blows on party members nearly always hit the Lower armour (shown as "Chest"), sometimes the Upper, never Head, Arms or Feet; the name didn't match the armour piece. Now a fixed spread (Upper 30 %, Lower 30 %, Arms 15 %, Feet 15 %, Head 10 %), named by the piece hit | `game-fixes`, `hit_locations` | next |
+| An equipped weapon's to-hit bonus counted twice, once inside the capped to-hit bonus and once more on top (monsters' weapons too) | `game-fixes`, `weapon_to_hit_once` | next |
+| Crypt Clarion, Devil Wind, Dread, Comet of Doom and Ventriloquism cut the fear they cause by the target's Cold resistance (the script names FEAR, which as a resistance number is Cold); now Mental | `game-fixes`, `spell_scripts` | next |
+| Comet of Doom hit monsters of low intelligence, which its description says it spares; it now needs a failed save and IQ 20 or more | `game-fixes`, `spell_scripts` | next |
+| Summon Undead, Summoning II and Summon Elemental turned their summons hostile when a second roll was below the caster's skill, so better casters backfired more; now above the skill, as Summon Hellspawn and Aquagenesis have it (Summon Elemental's script never runs in the game: its spell record sends it to a handler with no case for it) | `game-fixes`, `spell_scripts` | next |
 
 ## Wine / Proton problems
 
