@@ -56,10 +56,13 @@ mod action_list;
 pub mod attack;
 pub mod combat;
 pub mod conditions;
+mod crashes;
 mod itembar;
 pub mod metabol;
 mod mouse;
+mod npcs;
 mod racial;
+mod shield_guard;
 pub mod silence;
 mod sound;
 pub mod spells;
@@ -75,7 +78,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, and a grey action icon refuses the action. An option (off by default) makes Time Stop last longer.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\", a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -182,6 +185,19 @@ pub static MOD: ModDef = ModDef {
                # the same way: the party member best at it tries first. The temple chests' guardians always come (a scene, not a\n\
                # trap: no roll there). false = as the game has it.\n\
                trap_disarm = true\n\
+               # Crash fix: a few cells the party can step or fall into (the Skulheim pier's water, the pit behind\n\
+               # the Alien Barracks' broken glass, pits in the Tower of Knossos) belong to no area, and entering one\n\
+               # crashed the game. true = such a cell takes the area the party came from (a pit is a fall, water is\n\
+               # water). false = as the game has it.\n\
+               missing_area_cells = true\n\
+               # Mistral and Medea (raised from their bones) and Kroondergraf could never be met again after\n\
+               # a talk ended without them joining, or after they were dismissed (\"LEAVES PARTY AND GOES TO\n\
+               # ...\": they never got there). true = they come back as the other NPCs do: Mistral and Medea\n\
+               # after a while, in their home area or nearby (saved games included); Kroondergraf at his fire\n\
+               # once the party has been elsewhere.\n\
+               npc_return = true\n\
+               # ENCHANT said it needs Devotion 32 and then enchanted anyway. true = below 32 it stops there.\n\
+               enchant_devotion = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
                # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
@@ -743,8 +759,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("trap_disarm") {
         traps::install(ctx)?;
     }
+    if ctx.bool("npc_return") {
+        npcs::install(ctx)?;
+    }
+    if ctx.bool("missing_area_cells") {
+        crashes::install(ctx)?;
+    }
     timestop::install(ctx)?;
     combat::install(ctx)?;
+    shield_guard::install(ctx)?;
     attack::install(ctx)?;
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
@@ -785,6 +808,9 @@ mod tests {
             "weapon_to_hit_once",
             "hit_locations",
             "trap_disarm",
+            "missing_area_cells",
+            "npc_return",
+            "enchant_devotion",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

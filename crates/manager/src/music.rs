@@ -1,4 +1,4 @@
-//! Music instruments for Proton: Microsoft's General MIDI set `gm.dls` in the game's Wine prefix.
+//! Music instruments for Proton and Wine bottles: Microsoft's General MIDI set `gm.dls` in the game's Wine prefix.
 //!
 //! The game's music is a MIDI file played through DirectMusic, which needs a General MIDI instrument set. On
 //! Windows that is `C:\Windows\System32\drivers\gm.dls`. A Proton prefix has none, and Proton's fallback (a
@@ -11,6 +11,10 @@
 //! prefix's `syswow64\drivers` (what the 32-bit game sees as System32 in a 64-bit prefix) and
 //! `system32\drivers`. A `gm.dls` already there is never replaced. Uninstall removes only copies we wrote that
 //! are unchanged.
+//!
+//! A game inside a Wine bottle (CrossOver, Whisky, Wineskin on a Mac; a Windows Steam in a plain Wine prefix)
+//! gets the file in that bottle's own `windows` folder. Whether a Mac wrapper's Wine lacks the instruments the
+//! same way is not checked `[?]`; a bottle that has a `gm.dls` keeps it.
 
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
@@ -24,12 +28,15 @@ pub const REDIST_SHA256: &str = "dd8c3d401efe4561b67bd88475201b2f62f43cd23e4acc9
 const REDIST_NAME: &str = "directx_apr2006_redist.exe";
 pub const GM_DLS_SHA256: &str = "3229b09b9d7d9f3f4793b0d9b34fe6abc75cfa4a2503c0c90f43ff651ba7f2c0";
 
-/// The game's Proton prefix (`steamapps/compatdata/650670/pfx` of the library holding the game), if it exists.
-/// It is made the first time the game runs under Proton.
+/// The game's Wine prefix, if it exists: the Proton prefix (`steamapps/compatdata/650670/pfx` of the library
+/// holding the game; made the first time the game runs under Proton), else the bottle the game sits in.
 pub fn prefix(game_dir: &Path) -> Option<PathBuf> {
-    let steamapps = game_dir.parent()?.parent()?;
-    let pfx = steamapps.join("compatdata").join(APP_ID).join("pfx");
-    pfx.join("drive_c").join("windows").is_dir().then_some(pfx)
+    let proton = game_dir
+        .parent()
+        .and_then(Path::parent)
+        .map(|steamapps| steamapps.join("compatdata").join(APP_ID).join("pfx"))
+        .filter(|pfx| pfx.join("drive_c").join("windows").is_dir());
+    proton.or_else(|| crate::bottle::prefix_of(game_dir))
 }
 
 /// Where `gm.dls` goes in `pfx`: `syswow64\drivers` if the prefix has one (64-bit), and `system32\drivers`.
@@ -228,6 +235,23 @@ mod tests {
         assert_eq!(state(&game32), State::Missing);
         let none = tempfile::tempdir().unwrap();
         assert_eq!(state(&none.path().join("a/b/c")), State::NoPrefix);
+    }
+
+    #[test]
+    fn bottle_prefix() {
+        if cfg!(windows) {
+            return;
+        }
+        let t = tempfile::tempdir().unwrap();
+        let bottle = t.path().join("Bottles/Steam");
+        std::fs::create_dir_all(bottle.join("drive_c/windows/syswow64")).unwrap();
+        let game = bottle.join("drive_c/Program Files (x86)/Steam/steamapps/common/G");
+        std::fs::create_dir_all(&game).unwrap();
+        let bottle = std::fs::canonicalize(bottle).unwrap();
+        assert_eq!(prefix(&game).as_deref(), Some(bottle.as_path()));
+        assert_eq!(state(&game), State::Missing);
+        assert_eq!(place(&bottle, b"dls").unwrap().len(), 2);
+        assert_eq!(state(&game), State::Present);
     }
 
     #[test]

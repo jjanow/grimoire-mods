@@ -13,11 +13,15 @@
 //!   has no wait at all and spins its main loop. The wait ends early as soon as input arrives, and is skipped
 //!   while input is queued, since the pump takes only one message per pass.
 //!
-//! - under Wine only: before each `PlaySegment`, asks the segment to download its instruments with
-//!   `SetParam(GUID_DownloadToAudioPath, performance)`. The game asks with `GUID_Download`, which Wine's band track
-//!   ignores ("not handled yet"), so no instrument reached the synthesizer and the music was silent. Wine's band
-//!   download unloads before it loads, so repeating it per play is safe. Wine's MIDI-file band also leaves out the
-//!   drum kit (channel 10 has no program change), so once, the GM collection's drum kit is downloaded too.
+//! - under Wine only: downloads the instruments the music needs. The game asks each segment to download its band
+//!   with `SetParam(GUID_Download)`, which Wine's band track ignores ("not handled yet"), so no instrument reached
+//!   the synthesizer and the music was silent. The mod wraps the game's loader's `GetObject`, reads the program
+//!   changes of every MIDI file the game loads from memory, and before each `PlaySegment` downloads the
+//!   instruments not yet downloaded (plus piano and the GM drum kit, which Wine's MIDI band leaves out) from its
+//!   own copy of the default GM collection, once per run, and keeps them. It never asks Wine's band code to
+//!   download (s25-s43 did, per play: under Wine that reloaded each band's instruments at every track start and
+//!   kept a new copy of them for every track; a crash in the synthesizer's wave list was seen once on that path,
+//!   cause not pinned down, s44).
 //!   Native DirectMusic is left alone.
 //! - under Wine only: ends the old track's notes when the game stops it (2.19, a "mash of several songs"). Wine's
 //!   `Stop` throws away the queued note-offs of notes already sounding, so at every track change (area, fight,
@@ -73,14 +77,6 @@ const CLSID_DIRECT_MUSIC_PERFORMANCE: Guid = Guid(
     [0x87, 0x04, 0x00, 0x60, 0x08, 0x93, 0xB1, 0xBD],
 );
 
-/// `GUID_DownloadToAudioPath` (dmusici.h), the download request Wine's band track implements.
-const GUID_DOWNLOAD_TO_AUDIO_PATH: Guid = Guid(
-    0x9F2C_0341,
-    0xC5C4,
-    0x11D3,
-    [0x9B, 0xD1, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00],
-);
-
 const CLSID_DIRECT_MUSIC_LOADER: Guid = Guid(
     0xD2AC_2892,
     0xB39B,
@@ -114,9 +110,19 @@ const GUID_DEFAULT_GM_COLLECTION: Guid = Guid(
 const CLSCTX_INPROC_SERVER: u32 = 1;
 const DMUS_OBJ_OBJECT: u32 = 1;
 const DMUS_OBJ_CLASS: u32 = 2;
+/// `DMUS_OBJ_MEMORY`: the object is loaded from `pbMemData` / `llMemLength`.
+const DMUS_OBJ_MEMORY: u32 = 0x400;
+/// `DMUS_OBJECTDESC.llMemLength` and `pbMemData`, as indexes into `ObjDesc::rest` (byte offsets 832 and 840).
+const DESC_MEM_LENGTH: usize = 198;
+const DESC_MEM_DATA: usize = 200;
+/// Largest MIDI file read for its program changes (the game's largest is 51 070 bytes).
+const MIDI_MAX: usize = 1 << 20;
 /// The GM drum kit's patch (`F_INSTRUMENT_DRUMS`, bank 0, program 0), on MIDI channel 10.
 const DRUM_KIT_PATCH: u32 = 0x8000_0000;
 const DRUM_PCHANNEL: u32 = 9;
+/// Index of the drum kit in the wanted/downloaded sets (0..127 are GM programs).
+const DRUM_KIT: usize = 128;
+const N_PATCHES: usize = 129;
 
 /// `DMUS_OBJECTDESC` (dmusici.h), 848 bytes on x86; every field after the two GUIDs is left zero.
 #[repr(C)]
@@ -185,7 +191,6 @@ const COLL_GET_INSTRUMENT: usize = 3;
 /// `IDirectMusicSegment` vtable slots.
 const SEG_GET_LENGTH: usize = 3;
 const SEG_GET_REPEATS: usize = 5;
-const SEG_SET_PARAM: usize = 19;
 const DMUS_SEG_REPEAT_INFINITE: u32 = 0xFFFF_FFFF;
 /// DirectMusic's ticks per quarter note.
 const DMUS_PPQ: u64 = 768;
@@ -219,20 +224,39 @@ type RefToMusicFn = extern "system" fn(*mut c_void, i64, *mut i32) -> i32;
 type AllocPMsgFn = extern "system" fn(*mut c_void, u32, *mut *mut MidiPMsg) -> i32;
 type FreePMsgFn = extern "system" fn(*mut c_void, *mut MidiPMsg) -> i32;
 type GetLatencyFn = extern "system" fn(*mut c_void, *mut i64) -> i32;
-type SetParamFn = extern "system" fn(*mut c_void, *const Guid, u32, u32, i32, *mut c_void) -> i32;
 
 static CO_CREATE_ORIG: AtomicUsize = AtomicUsize::new(0);
 static PLAY_ORIG: AtomicUsize = AtomicUsize::new(0);
 static STOP_ORIG: AtomicUsize = AtomicUsize::new(0);
 static IS_PLAYING_ORIG: AtomicUsize = AtomicUsize::new(0);
+static GET_OBJECT_ORIG: AtomicUsize = AtomicUsize::new(0);
 
 /// Running under Wine: download instruments ourselves (see the module notes).
 static WINE: AtomicBool = AtomicBool::new(false);
-/// Instrument downloads made and failed, and whether the first result was logged.
+/// Instruments downloaded (one per patch per run).
 static N_DOWNLOADS: AtomicU32 = AtomicU32::new(0);
-static DOWNLOAD_LOGGED: AtomicBool = AtomicBool::new(false);
-/// The drum kit download was tried (once per run).
-static DRUMS_TRIED: AtomicBool = AtomicBool::new(false);
+
+/// Under Wine: the instruments the music needs and the ones already downloaded (see `download_instruments`).
+struct Instruments {
+    /// Patches seen in the MIDI files the game loaded (GM program 0..127, `DRUM_KIT`).
+    wanted: [bool; N_PATCHES],
+    /// Patches already tried (downloaded or failed): each is tried once per run.
+    tried: [bool; N_PATCHES],
+    /// The last segments read from MIDI data; a segment played that isn't here gets every GM instrument.
+    parsed: Vec<usize>,
+    /// Our own loader's default GM collection, kept for the run (0 until loaded; `usize::MAX`: failed).
+    collection: usize,
+    logged: bool,
+}
+static INSTRUMENTS: Mutex<Instruments> = Mutex::new(Instruments {
+    wanted: [false; N_PATCHES],
+    tried: [false; N_PATCHES],
+    parsed: Vec::new(),
+    collection: 0,
+    logged: false,
+});
+/// Segments remembered in `Instruments::parsed`.
+const PARSED_KEEP: usize = 64;
 
 /// Reference time of the last All Notes Off sent after a `Stop` (0 = none); the next `PlaySegment` starts after it.
 static NOTES_OFF_AT: AtomicU64 = AtomicU64::new(0);
@@ -283,7 +307,20 @@ extern "system" fn co_create_detour(
         || {
             // SAFETY: CoCreateInstance's arguments as the game passed them; `out` is valid on success.
             unsafe {
-                if clsid.is_null() || *clsid != CLSID_DIRECT_MUSIC_PERFORMANCE {
+                if clsid.is_null() {
+                    return;
+                }
+                if *clsid == CLSID_DIRECT_MUSIC_LOADER {
+                    if hr >= 0
+                        && !out.is_null()
+                        && !(*out).is_null()
+                        && WINE.load(Ordering::Relaxed)
+                    {
+                        wrap_loader(*out);
+                    }
+                    return;
+                }
+                if *clsid != CLSID_DIRECT_MUSIC_PERFORMANCE {
                     return;
                 }
                 if hr < 0 || out.is_null() || (*out).is_null() {
@@ -298,6 +335,31 @@ extern "system" fn co_create_detour(
         || (),
     );
     hr
+}
+
+/// Wraps the game's DirectMusic loader's `GetObject` (under Wine only), to read the MIDI files it loads.
+///
+/// # Safety
+/// `loader` is a live `IDirectMusicLoader`.
+unsafe fn wrap_loader(loader: *mut c_void) {
+    // SAFETY: a loader's vtable has more than 3 entries; the detour matches GetObject's signature.
+    let r = unsafe {
+        swap_vtable(
+            *(loader as *const *const usize),
+            LOADER_GET_OBJECT,
+            get_object_detour as *const () as usize,
+        )
+    };
+    match r {
+        Ok(Some(orig)) => {
+            GET_OBJECT_ORIG.store(orig, Ordering::Relaxed);
+            grim_runtime::log(&format!(
+                "{ID}: Wine: DirectMusic loader wrapped (GetObject)"
+            ));
+        }
+        Ok(None) => {} // already wrapped (shared vtable)
+        Err(e) => guard::fail(ID, &format!("loader vtable: {e}")),
+    }
 }
 
 /// # Safety
@@ -376,14 +438,227 @@ unsafe fn segment_duration(perf: *mut c_void, seg: *mut c_void) -> Option<Durati
     }
 }
 
-/// Downloads the default GM collection's drum kit to the performance and keeps it (and the loader holding the
-/// collection) for the rest of the run.
+/// GM programs (0..127) a Standard MIDI File selects with program changes, as Wine's MIDI reader turns them into
+/// band instruments (program number only, any channel). Reads only within `data`; stops at the first malformed
+/// event of a track.
+fn midi_programs(data: &[u8], out: &mut [bool; N_PATCHES]) {
+    fn be32(d: &[u8], o: usize) -> Option<usize> {
+        d.get(o..o + 4)
+            .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize)
+    }
+    /// A variable-length quantity at `*p`, advancing `*p`.
+    fn vlq(d: &[u8], p: &mut usize) -> Option<usize> {
+        let mut v = 0usize;
+        for _ in 0..4 {
+            let b = *d.get(*p)?;
+            *p += 1;
+            v = (v << 7) | (b & 0x7F) as usize;
+            if b & 0x80 == 0 {
+                return Some(v);
+            }
+        }
+        None
+    }
+    if data.len() < 14 || &data[..4] != b"MThd" {
+        return;
+    }
+    let Some(hlen) = be32(data, 4) else { return };
+    let mut o = 8usize.saturating_add(hlen);
+    while let (Some(id), Some(len)) = (data.get(o..o + 4), be32(data, o + 4)) {
+        let start = o + 8;
+        let end = start.saturating_add(len).min(data.len());
+        if id == b"MTrk" {
+            let trk = &data[..end];
+            let (mut p, mut running) = (start, 0u8);
+            while p < end {
+                if vlq(trk, &mut p).is_none() {
+                    break;
+                }
+                let Some(&b) = trk.get(p) else { break };
+                let status = if b & 0x80 != 0 {
+                    p += 1;
+                    if b < 0xF0 {
+                        running = b;
+                    }
+                    b
+                } else {
+                    running
+                };
+                match status {
+                    0xFF => {
+                        p += 1; // meta type
+                        match vlq(trk, &mut p) {
+                            Some(l) => p = p.saturating_add(l),
+                            None => break,
+                        }
+                    }
+                    0xF0 | 0xF7 => match vlq(trk, &mut p) {
+                        Some(l) => p = p.saturating_add(l),
+                        None => break,
+                    },
+                    0xC0..=0xCF => {
+                        let Some(&prog) = trk.get(p) else { break };
+                        out[(prog & 0x7F) as usize] = true;
+                        p += 1;
+                    }
+                    0xD0..=0xDF => p += 1,
+                    0x80..=0xEF => p += 2,
+                    _ => break, // data byte without a running status, or a system common message
+                }
+            }
+        }
+        o = start.saturating_add(len);
+    }
+}
+
+/// `IDirectMusicLoader::GetObject` of the game's loader: after a segment is loaded from a MIDI file in memory,
+/// notes the programs it selects (see `download_instruments`).
+extern "system" fn get_object_detour(
+    loader: *mut c_void,
+    desc: *mut ObjDesc,
+    iid: *const Guid,
+    out: *mut *mut c_void,
+) -> i32 {
+    // SAFETY: the original method, stored before the slot was swapped.
+    let orig: GetObjectFn = unsafe { std::mem::transmute(GET_OBJECT_ORIG.load(Ordering::Relaxed)) };
+    let hr = orig(loader, desc, iid, out);
+    if WINE.load(Ordering::Relaxed) && hr >= 0 && !desc.is_null() && !out.is_null() {
+        guard::call_or(
+            ID,
+            || {
+                // SAFETY: the caller's DMUS_OBJECTDESC (848 bytes, checked by its dwSize) and its memory block,
+                // which the loader has just read whole.
+                unsafe {
+                    let d = &*desc;
+                    if d.size as usize != std::mem::size_of::<ObjDesc>()
+                        || d.valid & DMUS_OBJ_MEMORY == 0
+                        || (*out).is_null()
+                    {
+                        return;
+                    }
+                    let len = d.rest[DESC_MEM_LENGTH] as usize;
+                    let hi = d.rest[DESC_MEM_LENGTH + 1];
+                    let ptr = d.rest[DESC_MEM_DATA] as usize as *const u8;
+                    if ptr.is_null() || hi != 0 || !(14..=MIDI_MAX).contains(&len) {
+                        return;
+                    }
+                    let data = std::slice::from_raw_parts(ptr, len);
+                    if &data[..4] != b"MThd" {
+                        return;
+                    }
+                    let mut ins = INSTRUMENTS.lock().unwrap_or_else(|e| e.into_inner());
+                    midi_programs(data, &mut ins.wanted);
+                    if ins.parsed.len() >= PARSED_KEEP {
+                        ins.parsed.remove(0);
+                    }
+                    ins.parsed.push(*out as usize);
+                }
+            },
+            || (),
+        );
+    }
+    hr
+}
+
+/// Downloads to the performance every wanted instrument not yet tried, from our own loader's default GM
+/// collection, and keeps them for the rest of the run (never unloaded). Piano and the drum kit are always
+/// wanted; a segment whose MIDI data wasn't read gets every GM program. Called before each `PlaySegment`.
 ///
 /// # Safety
 /// `perf` is a live `IDirectMusicPerformance`; COM is initialised on this thread (the game made the performance).
-unsafe fn download_drums(perf: *mut c_void) -> Result<(), String> {
-    // SAFETY: the original CoCreateInstance; slots of IDirectMusicLoader, IDirectMusicCollection and
-    // IDirectMusicPerformance per dmusici.h / dmusicc.h.
+unsafe fn download_instruments(perf: *mut c_void, seg: *mut c_void) {
+    let mut ins = INSTRUMENTS.lock().unwrap_or_else(|e| e.into_inner());
+    ins.wanted[0] = true;
+    ins.wanted[DRUM_KIT] = true;
+    if !ins.parsed.contains(&(seg as usize)) && !ins.tried[1..DRUM_KIT].iter().all(|&t| t) {
+        grim_runtime::log(&format!(
+            "{ID}: Wine: segment {seg:p} wasn't read from MIDI data; downloading every GM instrument"
+        ));
+        ins.wanted[..DRUM_KIT].fill(true);
+    }
+    if (0..N_PATCHES).all(|i| !ins.wanted[i] || ins.tried[i]) {
+        return;
+    }
+    if ins.collection == 0 {
+        // SAFETY: the caller's contract.
+        ins.collection = match unsafe { load_gm_collection() } {
+            Ok(c) => c,
+            Err(e) => {
+                grim_runtime::log(&format!("{ID}: Wine: no instruments downloaded: {e}"));
+                usize::MAX
+            }
+        };
+    }
+    if ins.collection == usize::MAX {
+        return;
+    }
+    let coll = ins.collection as *mut c_void;
+    let (mut done, mut failed) = (Vec::new(), Vec::new());
+    for i in 0..N_PATCHES {
+        if !ins.wanted[i] || ins.tried[i] {
+            continue;
+        }
+        ins.tried[i] = true;
+        let (patch, pchannel) = if i == DRUM_KIT {
+            (DRUM_KIT_PATCH, DRUM_PCHANNEL)
+        } else {
+            (i as u32, 0)
+        };
+        // SAFETY: slots of IDirectMusicCollection and IDirectMusicPerformance per dmusici.h / dmusicc.h. The
+        // instrument and its download are kept (never released), so Wine never unloads them.
+        let hr = unsafe {
+            let get_instrument: GetInstrumentFn =
+                std::mem::transmute(method(coll, COLL_GET_INSTRUMENT));
+            let mut inst = std::ptr::null_mut();
+            let hr = get_instrument(coll, patch, &mut inst);
+            if hr < 0 || inst.is_null() {
+                hr
+            } else {
+                let download: DownloadInstrumentFn =
+                    std::mem::transmute(method(perf, PERF_DOWNLOAD_INSTRUMENT));
+                let (mut dl, mut port, mut group, mut mch) =
+                    (std::ptr::null_mut(), std::ptr::null_mut(), 0, 0);
+                download(
+                    perf,
+                    inst,
+                    pchannel,
+                    &mut dl,
+                    std::ptr::null_mut(),
+                    0,
+                    &mut port,
+                    &mut group,
+                    &mut mch,
+                )
+            }
+        };
+        if hr < 0 {
+            failed.push(format!("{patch:#x} (hr {hr:#010x})"));
+        } else {
+            N_DOWNLOADS.fetch_add(1, Ordering::Relaxed);
+            done.push(format!("{patch:#x}"));
+        }
+    }
+    let first = !std::mem::replace(&mut ins.logged, true);
+    if first || !failed.is_empty() {
+        grim_runtime::log(&format!(
+            "{ID}: Wine: instruments downloaded: {}{}",
+            done.join(" "),
+            if failed.is_empty() {
+                String::new()
+            } else {
+                format!("; failed: {}", failed.join(" "))
+            }
+        ));
+    }
+}
+
+/// Our own loader's default GM collection (the game's loader drops its cache before every track, so its
+/// collection changes with each segment). Kept for the run.
+///
+/// # Safety
+/// COM is initialised on this thread.
+unsafe fn load_gm_collection() -> Result<usize, String> {
+    // SAFETY: the original CoCreateInstance; slot 3 of IDirectMusicLoader.
     unsafe {
         let co_create: CoCreateInstanceFn =
             std::mem::transmute(CO_CREATE_ORIG.load(Ordering::Relaxed));
@@ -411,32 +686,7 @@ unsafe fn download_drums(perf: *mut c_void) -> Result<(), String> {
         if hr < 0 || coll.is_null() {
             return Err(format!("GM collection not loaded (hr {hr:#010x})"));
         }
-        let get_instrument: GetInstrumentFn =
-            std::mem::transmute(method(coll, COLL_GET_INSTRUMENT));
-        let mut inst = std::ptr::null_mut();
-        let hr = get_instrument(coll, DRUM_KIT_PATCH, &mut inst);
-        if hr < 0 || inst.is_null() {
-            return Err(format!("no drum kit in the GM collection (hr {hr:#010x})"));
-        }
-        let download: DownloadInstrumentFn =
-            std::mem::transmute(method(perf, PERF_DOWNLOAD_INSTRUMENT));
-        let (mut dl, mut port, mut group, mut mch) =
-            (std::ptr::null_mut(), std::ptr::null_mut(), 0, 0);
-        let hr = download(
-            perf,
-            inst,
-            DRUM_PCHANNEL,
-            &mut dl,
-            std::ptr::null_mut(),
-            0,
-            &mut port,
-            &mut group,
-            &mut mch,
-        );
-        if hr < 0 {
-            return Err(format!("DownloadInstrument failed (hr {hr:#010x})"));
-        }
-        Ok(())
+        Ok(coll as usize)
     }
 }
 
@@ -448,28 +698,8 @@ extern "system" fn play_detour(
     state: *mut *mut c_void,
 ) -> i32 {
     if WINE.load(Ordering::Relaxed) && !seg.is_null() {
-        guard::call_or(
-            ID,
-            || {
-                // SAFETY: the game's live segment and performance; slot 19 is IDirectMusicSegment::SetParam.
-                let hr = unsafe {
-                    let set_param: SetParamFn = std::mem::transmute(method(seg, SEG_SET_PARAM));
-                    set_param(seg, &GUID_DOWNLOAD_TO_AUDIO_PATH, u32::MAX, 0, 0, perf)
-                };
-                N_DOWNLOADS.fetch_add(1, Ordering::Relaxed);
-                if !DRUMS_TRIED.swap(true, Ordering::Relaxed) {
-                    // SAFETY: the game's live performance.
-                    let r = unsafe { download_drums(perf) };
-                    grim_runtime::log(&format!("{ID}: Wine: GM drum kit download: {r:?}"));
-                }
-                if !DOWNLOAD_LOGGED.swap(true, Ordering::Relaxed) {
-                    grim_runtime::log(&format!(
-                        "{ID}: Wine: instruments downloaded for segment {seg:p} (hr {hr:#x})"
-                    ));
-                }
-            },
-            || (),
-        );
+        // SAFETY: the game's live performance, on the game's thread.
+        guard::call_or(ID, || unsafe { download_instruments(perf, seg) }, || ());
     }
     // SAFETY: the original method, stored before the slot was swapped.
     let orig: PlaySegmentFn = unsafe { std::mem::transmute(PLAY_ORIG.load(Ordering::Relaxed)) };
@@ -954,5 +1184,87 @@ fn stats_loop(secs: u64) {
                 list.join(" ")
             ));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn smf(tracks: &[&[u8]]) -> Vec<u8> {
+        let mut v = b"MThd\0\0\0\x06\0\x01".to_vec();
+        v.extend_from_slice(&(tracks.len() as u16).to_be_bytes());
+        v.extend_from_slice(&[0, 120]);
+        for t in tracks {
+            v.extend_from_slice(b"MTrk");
+            v.extend_from_slice(&(t.len() as u32).to_be_bytes());
+            v.extend_from_slice(t);
+        }
+        v
+    }
+
+    fn programs(data: &[u8]) -> Vec<usize> {
+        let mut out = [false; N_PATCHES];
+        midi_programs(data, &mut out);
+        (0..N_PATCHES).filter(|&i| out[i]).collect()
+    }
+
+    #[test]
+    fn program_changes_with_running_status_meta_and_sysex() {
+        let t: &[u8] = &[
+            0x00, 0xFF, 0x51, 0x03, 0x07, 0xA1, 0x20, // tempo
+            0x00, 0xC0, 0x30, // program 48 on channel 1
+            0x00, 0x90, 0x40, 0x7F, 0x10, 0x40, 0x00, // note on, running status
+            0x00, 0xF0, 0x03, 0x7E, 0x09, 0xF7, // sysex
+            0x00, 0xC9, 0x05, // channel 10: program 5
+            0x81, 0x00, 0xB0, 0x07, 0x64, // two-byte delta, controller
+            0x00, 0xD0, 0x10, // channel pressure
+            0x00, 0xC3, 0x63, 0x00, 0x00, // program 99, then program 0 under running status
+            0x00, 0xFF, 0x2F, 0x00,
+        ];
+        assert_eq!(programs(&smf(&[t])), vec![0, 5, 48, 99]);
+    }
+
+    #[test]
+    fn malformed_input_stops_without_panicking() {
+        assert!(programs(b"").is_empty());
+        assert!(programs(b"RIFF\0\0\0\x06\0\0\0\x01\0\x78").is_empty());
+        // A chunk length running past the end of the data.
+        let mut v = smf(&[&[0x00, 0xC0, 0x0A]]);
+        let n = v.len();
+        v[18..22].copy_from_slice(&0xFFFF_FFF0u32.to_be_bytes());
+        assert_eq!(programs(&v), vec![10]);
+        // Truncated in the middle of an event, a meta length and a delta.
+        for cut in 14..n {
+            programs(&v[..cut]);
+        }
+        assert!(programs(&smf(&[&[0x00, 0xFF, 0x01, 0xFF, 0xFF, 0xFF, 0xFF]])).is_empty());
+        assert!(programs(&smf(&[&[0x80, 0x80, 0x80, 0x80, 0x80]])).is_empty());
+    }
+
+    /// The game's own MIDI files, extracted to a scratch folder (never into the repo): `MIDI_DIR=... cargo test
+    /// -p grim-mod-music-fix -- --ignored --nocapture`. Prints each file's programs.
+    #[test]
+    #[ignore]
+    fn game_midis() {
+        let dir = std::env::var("MIDI_DIR").expect("MIDI_DIR");
+        let mut all = [false; N_PATCHES];
+        let mut names: Vec<_> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .collect();
+        names.sort();
+        for p in names {
+            let d = std::fs::read(&p).unwrap();
+            let mut out = [false; N_PATCHES];
+            midi_programs(&d, &mut out);
+            midi_programs(&d, &mut all);
+            let list: Vec<usize> = (0..N_PATCHES).filter(|&i| out[i]).collect();
+            println!("{} {:?}", p.display(), list);
+        }
+        println!(
+            "all {:?}",
+            (0..N_PATCHES).filter(|&i| all[i]).collect::<Vec<_>>()
+        );
     }
 }

@@ -8,6 +8,7 @@
 //! hides it: the program is a console program so that commands typed in
 //! `cmd` or PowerShell print their output.
 
+mod bottle;
 mod cli;
 mod config;
 mod gui;
@@ -53,7 +54,12 @@ fn main() -> ExitCode {
         None => {
             #[cfg(windows)]
             let gui = detach_own_console();
-            #[cfg(not(windows))]
+            // macOS: a double-click in Finder runs the program in a new
+            // Terminal window, so a terminal says nothing there; always the
+            // app (`--help` shows the commands) `[?]` not tried on a Mac.
+            #[cfg(target_os = "macos")]
+            let gui = true;
+            #[cfg(all(unix, not(target_os = "macos")))]
             let gui = {
                 use std::io::IsTerminal;
                 !std::io::stdin().is_terminal()

@@ -4,6 +4,7 @@ use std::io::{BufRead, IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use crate::bottle::{self, OverrideState, WineSetup};
 use crate::config::{self, ConfigFile};
 use crate::install::{self, DllState, InstallManifest, InstallOpts, UninstallOpts};
 use crate::launch::{self, LaunchState};
@@ -260,7 +261,12 @@ fn cmd_install(a: &Args) -> Result<(), String> {
         }
     );
     if launch::needed() {
-        launch_option_step(&g, a.has("--set-launch-option"))?;
+        let set = a.has("--set-launch-option");
+        match bottle::setup_for(&g.dir) {
+            WineSetup::Bottle(prefix) => override_step(&prefix, set),
+            WineSetup::ByHand => println!("{}", tr!("override_by_hand")),
+            WineSetup::SteamLaunchOption | WineSetup::None => launch_option_step(&g, set)?,
+        }
         if !a.has("--no-music") {
             music_step(&g.dir);
         }
@@ -268,7 +274,8 @@ fn cmd_install(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
-/// Linux: the music instruments in the Proton prefix (`music.rs`); reports, never fails the command.
+/// Linux and macOS: the music instruments in the game's Wine prefix (`music.rs`); reports, never fails the
+/// command.
 fn music_step(dir: &std::path::Path) {
     if let Some(t) = music::outcome_text(&music::ensure(dir)) {
         println!("{t}");
@@ -285,7 +292,40 @@ fn cmd_music(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
-/// Prints (and with `set`, writes) the Linux/Wine launch option.
+/// A game in a Wine bottle: shows (and with `set`, writes) the bottle's DLL override (`bottle.rs`).
+fn override_step(prefix: &std::path::Path, set: bool) {
+    let state = bottle::state(prefix);
+    if state == OverrideState::Set {
+        println!("{}", tr!("override_already_set"));
+        return;
+    }
+    println!("{}: {}", tr!("label_override"), override_state_text(&state));
+    if set && !matches!(state, OverrideState::Other(_)) {
+        match bottle::set(prefix) {
+            Ok(Some(backup)) => {
+                println!("{}", tr!("override_set_done", backup.display()));
+                return;
+            }
+            Ok(None) => return,
+            Err(e) => println!("{}", tr!("override_set_failed", e)),
+        }
+    }
+    println!("{}", tr!("override_help", bottle::wrapper_name(prefix)));
+    if !set {
+        println!("{}", tr!("override_hint_set"));
+    }
+}
+
+fn override_state_text(s: &OverrideState) -> String {
+    match s {
+        OverrideState::Set => tr!("override_state_set"),
+        OverrideState::Missing => tr!("override_state_missing"),
+        OverrideState::Other(v) => tr!("override_state_other", v),
+        OverrideState::Unreadable(e) => tr!("override_state_unreadable", e),
+    }
+}
+
+/// Prints (and with `set`, writes) the Linux/Proton launch option.
 fn launch_option_step(g: &GameInstall, set: bool) -> Result<(), String> {
     let accounts = g
         .steam_root
@@ -354,6 +394,24 @@ fn launch_state_text(s: &LaunchState) -> String {
     }
 }
 
+/// The Steam launch option per account, for `status`.
+fn launch_status(accounts: &[launch::AccountLaunch]) {
+    if accounts.is_empty() {
+        println!("{}: {}", tr!("label_launch"), tr!("launch_unknown"));
+    }
+    for acc in accounts {
+        println!(
+            "{} ({}): {}",
+            tr!("label_launch"),
+            launch::short_account(&acc.account),
+            launch_state_text(&acc.state)
+        );
+    }
+    if !accounts.iter().any(|a| a.state == LaunchState::Set) {
+        println!("  {}", tr!("launch_paste", launch::LAUNCH_OPTION));
+    }
+}
+
 fn cmd_status(a: &Args) -> Result<(), String> {
     let g = pick_game(a)?;
     let st = status::gather(&g);
@@ -370,19 +428,15 @@ fn cmd_status(a: &Args) -> Result<(), String> {
         println!("  {e}");
     }
     if launch::needed() {
-        if st.launch.is_empty() {
-            println!("{}: {}", tr!("label_launch"), tr!("launch_unknown"));
-        }
-        for acc in &st.launch {
-            println!(
+        match &st.wine {
+            WineSetup::Bottle(prefix) => println!(
                 "{} ({}): {}",
-                tr!("label_launch"),
-                launch::short_account(&acc.account),
-                launch_state_text(&acc.state)
-            );
-        }
-        if !st.launch.iter().any(|a| a.state == LaunchState::Set) {
-            println!("  {}", tr!("launch_paste", launch::LAUNCH_OPTION));
+                tr!("label_override"),
+                bottle::wrapper_name(prefix),
+                override_state_text(&bottle::state(prefix))
+            ),
+            WineSetup::ByHand => println!("{}", tr!("override_by_hand")),
+            WineSetup::SteamLaunchOption | WineSetup::None => launch_status(&st.launch),
         }
         let m = match music::state(&g.dir) {
             music::State::Present => tr!("music_state_present"),
@@ -563,8 +617,12 @@ fn cmd_uninstall(a: &Args) -> Result<(), String> {
         println!("{}", tr!("kept_config"));
     }
     println!("{}", tr!("done_uninstalled"));
-    if launch::needed() {
-        println!("{}", tr!("launch_after_uninstall"));
+    match bottle::setup_for(&g.dir) {
+        WineSetup::SteamLaunchOption => println!("{}", tr!("launch_after_uninstall")),
+        WineSetup::Bottle(_) | WineSetup::ByHand => {
+            println!("{}", tr!("override_after_uninstall"))
+        }
+        WineSetup::None => {}
     }
     Ok(())
 }
@@ -595,7 +653,7 @@ fn cmd_update(a: &Args) -> Result<(), String> {
         return Ok(());
     };
     let current = update::current_version();
-    let self_newer = update::is_newer(&rel.version, &current);
+    let self_newer = update::is_newer(&rel.version, &current) && update::has_manager(&rel);
     // The game part is optional: no install found just skips it.
     let game = if a.game.is_some() {
         Some(pick_game(a)?)

@@ -8,8 +8,10 @@
 //! [`check`] only reads.
 //!
 //! Release assets (see `.github/workflows/build.yml`):
-//! - `grimoire-mods-windows-x64.exe`, `grimoire-mods-linux-x64.tar.gz`: the
-//!   manager.
+//! - `grimoire-mods-windows-x64.exe`, `grimoire-mods-linux-x64.tar.gz`,
+//!   `grimoire-mods-macos-arm64.tar.gz`: the manager. The macOS one may be
+//!   missing from a release (its CI build is allowed to fail); a Mac manager
+//!   then doesn't offer to update itself.
 //! - `grimoire-mods-loader-windows-x86.zip`: `version.dll`, the default
 //!   settings file and a readme.
 //! - `SHA256SUMS`: `sha256sum` output for all of the above.
@@ -74,9 +76,16 @@ pub fn manager_asset() -> Option<&'static str> {
         Some("grimoire-mods-windows-x64.exe")
     } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
         Some("grimoire-mods-linux-x64.tar.gz")
+    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        Some("grimoire-mods-macos-arm64.tar.gz")
     } else {
         None
     }
+}
+
+/// Whether `rel` has a manager for this platform (to offer a self-update).
+pub fn has_manager(rel: &Release) -> bool {
+    manager_asset().is_some_and(|n| rel.asset(n).is_some())
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -429,6 +438,20 @@ mod tests {
         r.sums.insert(RUNTIME_ASSET.into(), "ab".into());
         assert_eq!(expected_sha(&r, &rt).unwrap(), "ab");
         assert!(parse_release(&serde_json::json!({"message": "Not Found"})).is_err());
+    }
+
+    #[test]
+    fn self_update_needs_this_platforms_asset() {
+        let mut r = sample();
+        assert!(!has_manager(&r));
+        if let Some(name) = manager_asset() {
+            r.assets.push(Asset {
+                name: name.into(),
+                url: "https://example.invalid/m".into(),
+                digest: None,
+            });
+            assert!(has_manager(&r));
+        }
     }
 
     #[test]

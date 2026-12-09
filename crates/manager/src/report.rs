@@ -8,6 +8,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use crate::bottle::OverrideState;
 use crate::install::{self, DllState};
 use crate::launch::LaunchState;
 use crate::status::{Build, Status};
@@ -118,6 +119,21 @@ pub fn build_report(st: &Status) -> String {
             LaunchState::Unreadable(e) => format!("unreadable ({e})"),
         };
         let _ = writeln!(r, "launch option (a Steam account): {state}");
+    }
+    if let crate::bottle::WineSetup::Bottle(prefix) = &st.wine {
+        let state = match &st.wine_override {
+            Some(OverrideState::Set) => "set".to_string(),
+            Some(OverrideState::Missing) | None => "not set".to_string(),
+            Some(OverrideState::Other(v)) => format!("other ({v})"),
+            Some(OverrideState::Unreadable(e)) => format!("unreadable ({e})"),
+        };
+        let _ = writeln!(
+            r,
+            "Wine bottle ({}): DLL override {state}",
+            crate::bottle::wrapper_name(prefix)
+        );
+    } else if st.wine == crate::bottle::WineSetup::ByHand {
+        let _ = writeln!(r, "Wine bottle: not found around the game folder");
     }
 
     let _ = writeln!(r, "\n--- mods ---");

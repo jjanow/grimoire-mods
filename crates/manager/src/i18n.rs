@@ -95,12 +95,13 @@ Commands:
   detect                      find Grimoire installs and show their game build
   install [--game PATH] [--dll PATH] [--force] [--set-launch-option] [--no-music]
                               install the mod loader (version.dll) into the game;
-                              on Linux also the music instruments (see music)
-  music [--game PATH]         Linux/Proton: put Microsoft's General MIDI
-                              instruments (gm.dls) into the game's Proton prefix,
+                              on Linux and macOS also the music instruments (see music)
+  music [--game PATH]         Linux/Proton, Wine bottles: put Microsoft's General MIDI
+                              instruments (gm.dls) into the game's Wine prefix,
                               so the music plays (downloads the DirectX 2006
                               redistributable once, 54 MB)
-  status [--game PATH]        game build, install, launch option and mods
+  status [--game PATH]        game build, install, launch option (or Wine DLL
+                              override) and mods
   enable <mod>                turn a mod on
   disable <mod>               turn a mod off
   config <mod> [<key> [<value>]] [--reset]
@@ -122,8 +123,11 @@ Options:
   --force              install over a version.dll grimoire-mods didn't install (it's
                        kept and put back on uninstall); uninstall files that
                        changed since install
-  --set-launch-option  Linux/Wine: also set the Steam launch option, if Steam
-                       isn't running and the game has no other launch options
+  --set-launch-option  Linux/Proton: also set the Steam launch option, if Steam
+                       isn't running and the game has no other launch options.
+                       Game in a Wine bottle (CrossOver, Whisky, Wineskin, a
+                       Windows Steam in Wine): set the bottle's DLL override
+                       instead, if no Wine program is running
   --purge              uninstall: also remove the settings file
   --reset              config: go back to the mod's default for <key>
   -y, --yes            don't ask for confirmation
@@ -132,11 +136,14 @@ Options:
   -V, --version        the version
 
 Started without a command, grimoire-mods opens the app, except from a terminal,
-where it shows this help. Files are never changed while the game runs.
+where it shows this help (on macOS it always opens the app). Files are never changed while the game runs.
 
 On Linux / Steam Deck (Proton) the game needs this launch option in Steam
 (Properties > Launch Options):
   {}
+In a Wine bottle (macOS: CrossOver, Whisky, Wineskin) it needs a DLL override
+instead: in the bottle's Wine configuration, Libraries tab, \"version\" set to
+Native then Builtin (`install --set-launch-option` adds it for the game).
 ",
     ),
     ("err_opt_value", "{} needs a value"),
@@ -228,6 +235,54 @@ On Linux / Steam Deck (Proton) the game needs this launch option in Steam
         "(or close Steam and run `grimoire-mods install --set-launch-option`)",
     ),
     ("launch_state_set", "set"),
+    ("label_override", "Wine DLL override"),
+    ("override_state_set", "set (version: native, then built-in)"),
+    (
+        "override_state_missing",
+        "not set: Wine uses its own version.dll and no mod loads",
+    ),
+    (
+        "override_state_other",
+        "not set (version is \"{}\" for the game)",
+    ),
+    (
+        "override_state_unreadable",
+        "can't read the bottle's registry ({})",
+    ),
+    (
+        "override_help",
+        "The game is in a Wine bottle ({}). Wine must load the game's version.dll: in the bottle's Wine configuration (winecfg), Libraries tab, add \"version\" and set it to Native then Builtin; or let grimoire-mods add it for the game alone.",
+    ),
+    (
+        "override_by_hand",
+        "In a Wine wrapper (CrossOver, Whisky, Wineskin): open the bottle's Wine configuration (winecfg), Libraries tab, add \"version\" and set it to Native then Builtin. Without it no mod loads. (grimoire-mods found no bottle around the game folder to check this.)",
+    ),
+    (
+        "override_wine_running",
+        "A Wine program is running (the bottle's Steam, the game or another one), so the bottle's registry can't be changed now (Wine would write over it when it quits). Quit them all, then try again, or set the override in the bottle's Wine configuration.",
+    ),
+    ("override_already_set", "The Wine DLL override is set."),
+    (
+        "override_set_done",
+        "Wine DLL override set for the game in the bottle (registry backed up to {}).",
+    ),
+    (
+        "override_set_failed",
+        "Couldn't set the Wine DLL override: {}",
+    ),
+    (
+        "override_hint_set",
+        "(or quit every Wine program and run `grimoire-mods install --set-launch-option`)",
+    ),
+    (
+        "override_after_uninstall",
+        "The Wine DLL override can stay in the bottle (it does nothing without the loader), or remove it in the bottle's Wine configuration.",
+    ),
+    ("gui_set_override", "Set it in the bottle for me"),
+    (
+        "gui_override_set_done",
+        "DLL override set (the bottle's registry was backed up first).",
+    ),
     ("launch_state_empty", "not set"),
     ("launch_state_other", "not set (other options: {})"),
     (
@@ -310,18 +365,18 @@ On Linux / Steam Deck (Proton) the game needs this launch option in Steam
     ),
     (
         "music_installed",
-        "Music instruments (gm.dls) put into the game's Proton prefix: the music plays under Proton now.",
+        "Music instruments (gm.dls) put into the game's Wine prefix: the music plays now.",
     ),
     (
         "music_no_prefix",
-        "No Proton prefix for the game yet: start the game once, then run `grimoire-mods music` for the music.",
+        "No Wine prefix for the game yet (Proton makes it the first time the game runs): start the game once, then run `grimoire-mods music` for the music.",
     ),
     ("music_failed", "Music instruments not installed: {}"),
     (
         "err_music_extract",
         "can't unpack the music instruments: {}",
     ),
-    ("label_music", "Music instruments (Proton)"),
+    ("label_music", "Music instruments (Wine)"),
     ("music_state_present", "installed (gm.dls)"),
     (
         "music_state_missing",
@@ -329,7 +384,7 @@ On Linux / Steam Deck (Proton) the game needs this launch option in Steam
     ),
     (
         "music_state_noprefix",
-        "no Proton prefix yet (start the game once)",
+        "no Wine prefix found (under Proton: start the game once)",
     ),
     ("btn_music", "Install music instruments"),
     (
@@ -384,6 +439,10 @@ On Linux / Steam Deck (Proton) the game needs this launch option in Steam
     (
         "err_launch_no_app",
         "Steam has no entry for Grimoire in this account yet",
+    ),
+    (
+        "err_override_other",
+        "the bottle already sets version to \"{}\" for the game; change it in its Wine configuration",
     ),
     (
         "err_launch_other",

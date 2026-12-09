@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, CornerRadius, Margin, RichText, Stroke, ThemePreference, Vec2};
 
+use crate::bottle::{self, OverrideState, WineSetup};
 use crate::config::{self, ConfigFile};
 use crate::install::{self, DllState, InstallOpts, UninstallOpts};
 use crate::launch::{self, LaunchState};
@@ -763,6 +764,25 @@ impl App {
     }
 
     fn launch_card(&mut self, ui: &mut egui::Ui) {
+        let wine = match (&self.status, &self.game) {
+            (Some(st), _) => st.wine.clone(),
+            (None, Some(g)) => bottle::setup_for(&g.dir),
+            (None, None) => return,
+        };
+        match wine {
+            WineSetup::Bottle(prefix) => {
+                self.override_card(ui, &prefix);
+                self.music_row(ui);
+                return;
+            }
+            WineSetup::ByHand => {
+                section_title(ui, &tr!("label_override"));
+                ui.label(RichText::new(tr!("override_by_hand")).color(WARN_AMBER));
+                self.music_row(ui);
+                return;
+            }
+            WineSetup::SteamLaunchOption | WineSetup::None => {}
+        }
         section_title(ui, &tr!("label_launch"));
         ui.label(RichText::new(tr!("gui_launch_help")).weak());
         ui.horizontal_wrapped(|ui| {
@@ -822,7 +842,42 @@ impl App {
         self.music_row(ui);
     }
 
-    /// The Proton music instruments (`music.rs`): state, and a button while they are missing.
+    /// A game in a Wine bottle: the bottle's DLL override (`bottle.rs`), and a button to set it.
+    fn override_card(&mut self, ui: &mut egui::Ui, prefix: &std::path::Path) {
+        section_title(ui, &tr!("label_override"));
+        let state = self
+            .status
+            .as_ref()
+            .and_then(|st| st.wine_override.clone())
+            .unwrap_or_else(|| bottle::state(prefix));
+        let (text, color) = match &state {
+            OverrideState::Set => (tr!("override_state_set"), OK_GREEN),
+            OverrideState::Missing => (tr!("override_state_missing"), WARN_AMBER),
+            OverrideState::Other(v) => (tr!("override_state_other", v), WARN_AMBER),
+            OverrideState::Unreadable(e) => (tr!("override_state_unreadable", e), BAD_RED),
+        };
+        ui.label(RichText::new(text).color(color));
+        if state == OverrideState::Set {
+            return;
+        }
+        ui.label(RichText::new(tr!("override_help", bottle::wrapper_name(prefix))).weak());
+        if state == OverrideState::Missing
+            && ui
+                .add_enabled(
+                    !self.game_running,
+                    egui::Button::new(tr!("gui_set_override")),
+                )
+                .clicked()
+        {
+            match bottle::set(prefix) {
+                Ok(_) => self.set_msg(tr!("gui_override_set_done"), false),
+                Err(e) => self.set_msg(e, true),
+            }
+            self.refresh();
+        }
+    }
+
+    /// The music instruments in the game's Wine prefix (`music.rs`): state, and a button while they are missing.
     fn music_row(&mut self, ui: &mut egui::Ui) {
         let Some(g) = self.game.clone() else { return };
         let state = music::state(&g.dir);
@@ -1070,7 +1125,7 @@ fn plan_update(game: Option<&GameInstall>) -> Result<Option<UpdatePlan>, String>
         .is_some_and(|m| update::is_newer(&rel.version, &m.runtime_version));
     Ok(Some(UpdatePlan {
         self_newer: update::is_newer(&rel.version, &update::current_version())
-            && update::manager_asset().is_some(),
+            && update::has_manager(&rel),
         runtime_newer,
         rel,
     }))

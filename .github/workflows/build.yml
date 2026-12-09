@@ -64,11 +64,16 @@ jobs:
     strategy:
       fail-fast: false
       # ubuntu-22.04: an older glibc, so the Linux build runs on more distros.
+      # macos-15: Apple silicon, for players running the game in CrossOver,
+      # Whisky or Wineskin. Nobody here can test it on a Mac, so its build may
+      # fail without holding up the release (which then ships without it).
       matrix:
         include:
           - { os: windows-latest, name: windows-x64, bin: grimoire-mods.exe }
           - { os: ubuntu-22.04, name: linux-x64, bin: grimoire-mods }
+          - { os: macos-15, name: macos-arm64, bin: grimoire-mods }
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.name == 'macos-arm64' }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -87,7 +92,9 @@ jobs:
           path: dist/*
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Runs even if a manager build failed: the Windows and Linux managers are
+    # required by the Package step below, the macOS one is optional.
+    if: startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.runtime.result == 'success'
     needs: [runtime, manager]
     runs-on: ubuntu-latest
     steps:
@@ -121,9 +128,15 @@ jobs:
           cp docs/loader-readme.txt loader/README.txt
           (cd loader && zip -9 ../out/grimoire-mods-loader-windows-x86.zip version.dll grimoire-mods.toml README.txt)
           cp artifacts/grimoire-mods-manager-windows-x64/grimoire-mods.exe out/grimoire-mods-windows-x64.exe
-          # upload-artifact drops file modes: make the manager executable again.
+          # upload-artifact drops file modes: make the managers executable again.
           chmod 755 artifacts/grimoire-mods-manager-linux-x64/grimoire-mods
           tar -C artifacts/grimoire-mods-manager-linux-x64 -czf out/grimoire-mods-linux-x64.tar.gz grimoire-mods
+          if [ -f artifacts/grimoire-mods-manager-macos-arm64/grimoire-mods ]; then
+            chmod 755 artifacts/grimoire-mods-manager-macos-arm64/grimoire-mods
+            tar -C artifacts/grimoire-mods-manager-macos-arm64 -czf out/grimoire-mods-macos-arm64.tar.gz grimoire-mods
+          else
+            echo "::warning::No macOS manager (its build failed): released without it"
+          fi
           (cd out && sha256sum * > SHA256SUMS)
       - uses: softprops/action-gh-release@v3
         with:

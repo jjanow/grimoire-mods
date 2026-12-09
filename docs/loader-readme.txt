@@ -12,6 +12,10 @@ Install
    General > Launch Options and enter
        WINEDLLOVERRIDES="version=n,b" %command%
    Windows needs no launch option.
+4. Mac (CrossOver, Whisky, Wineskin) only: the launch option doesn't work
+   there. Instead open the bottle's Wine configuration (winecfg), and on the
+   Libraries tab add "version" and set it to "Native then Builtin".
+   Not tested on a Mac; see install.md (link below) for details.
 
 On the first start the loader creates a "mods" folder next to Grimoire.exe with
 your settings (mods\grimoire-mods.toml) and a log (mods\loader.log).
@@ -28,7 +32,8 @@ Delete the file to get the defaults back.
 Uninstall
 ---------
 Delete version.dll from the game folder, and the "mods" folder if you don't
-want to keep your settings. On Linux, also remove the launch option.
+want to keep your settings. On Linux, also remove the launch option (on a
+Mac, the bottle's "version" override); both do nothing without the loader.
 
 The grimoire-mods manager app does all of this for you, and updates the loader.
 Full instructions: https://github.com/jjanow/grimoire-mods/blob/main/docs/install.md

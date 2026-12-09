@@ -1,6 +1,13 @@
-//! Finding Grimoire's Steam installs on Windows and Linux (native Steam,
-//! Flatpak, Snap, Proton, Wine prefixes). Library folders and app manifests
+//! Finding Grimoire's Steam installs on Windows, Linux (native Steam,
+//! Flatpak, Snap, Proton, Wine prefixes) and macOS (a Windows Steam inside a
+//! CrossOver, Whisky or Wineskin bottle). Library folders and app manifests
 //! are read with the VDF parser in [`crate::vdf`].
+//!
+//! The macOS bottle folders below are the wrappers' usual places: CrossOver
+//! and Whisky as in the sibling underkeep-qol manager, Wineskin / Kegworks
+//! from the wrapper layout as remembered, not looked up. None was checked on
+//! a Mac `[?]`. A bottle elsewhere is found by picking the game folder by
+//! hand.
 
 use std::path::{Path, PathBuf};
 
@@ -31,16 +38,17 @@ fn push_unique(v: &mut Vec<PathBuf>, p: PathBuf) {
     }
 }
 
-/// Wine and Bottles prefixes that might contain a Windows Steam install.
-fn wine_prefixes() -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let Some(home) = dirs::home_dir() else {
-        return out;
-    };
-    out.push(home.join(".wine"));
+/// Wine prefixes under `home` that might contain a Windows Steam install:
+/// `~/.wine`, Bottles (Linux), CrossOver and Whisky bottles, and Wineskin /
+/// Kegworks wrappers (macOS).
+fn wine_prefixes(home: &Path) -> Vec<PathBuf> {
+    let mut out = vec![home.join(".wine")];
     let bottle_parents = [
         home.join(".local/share/bottles/bottles"),
-        flatpak_data(&home, "com.usebottles.bottles").join("data/bottles/bottles"),
+        flatpak_data(home, "com.usebottles.bottles").join("data/bottles/bottles"),
+        home.join("Library/Application Support/CrossOver/Bottles"),
+        home.join("Library/Containers/com.isaacmarovitz.Whisky/Bottles"),
+        home.join("Library/Application Support/com.isaacmarovitz.Whisky/Bottles"),
     ];
     for parent in bottle_parents {
         if let Ok(rd) = std::fs::read_dir(&parent) {
@@ -50,6 +58,20 @@ fn wine_prefixes() -> Vec<PathBuf> {
                     out.push(p);
                 } else if p.join("pfx/drive_c").is_dir() {
                     out.push(p.join("pfx"));
+                }
+            }
+        }
+    }
+    // A Wineskin (or Kegworks) wrapper is an app bundle holding its prefix.
+    for parent in [
+        home.join("Applications/Wineskin"),
+        home.join("Applications/Kegworks"),
+    ] {
+        if let Ok(rd) = std::fs::read_dir(&parent) {
+            for e in rd.flatten() {
+                let p = e.path().join("Contents/SharedSupport/prefix");
+                if p.join("drive_c").is_dir() {
+                    out.push(p);
                 }
             }
         }
@@ -64,6 +86,11 @@ pub fn flatpak_data(home: &Path, app: &str) -> PathBuf {
 
 /// Candidate Steam installation roots for the current platform.
 pub fn steam_roots() -> Vec<PathBuf> {
+    steam_roots_in(dirs::home_dir().as_deref())
+}
+
+/// [`steam_roots`] with the home folder given (tests use a fake one).
+fn steam_roots_in(home: Option<&Path>) -> Vec<PathBuf> {
     let mut out = Vec::new();
 
     #[cfg(windows)]
@@ -92,7 +119,7 @@ pub fn steam_roots() -> Vec<PathBuf> {
         }
     }
 
-    if let Some(home) = dirs::home_dir() {
+    if let Some(home) = home {
         for rel in [
             ".steam/steam",
             ".steam/root",
@@ -104,20 +131,19 @@ pub fn steam_roots() -> Vec<PathBuf> {
                 push_unique(&mut out, p);
             }
         }
-        let flatpak = flatpak_data(&home, "com.valvesoftware.Steam").join(".local/share/Steam");
+        let flatpak = flatpak_data(home, "com.valvesoftware.Steam").join(".local/share/Steam");
         if flatpak.is_dir() {
             push_unique(&mut out, flatpak);
         }
-    }
-
-    for prefix in wine_prefixes() {
-        for rel in [
-            "drive_c/Program Files (x86)/Steam",
-            "drive_c/Program Files/Steam",
-        ] {
-            let p = prefix.join(rel);
-            if p.is_dir() {
-                push_unique(&mut out, p);
+        for prefix in wine_prefixes(home) {
+            for rel in [
+                "drive_c/Program Files (x86)/Steam",
+                "drive_c/Program Files/Steam",
+            ] {
+                let p = prefix.join(rel);
+                if p.is_dir() {
+                    push_unique(&mut out, p);
+                }
             }
         }
     }
@@ -204,7 +230,7 @@ fn game_dir_in_library(lib: &Path) -> PathBuf {
 pub fn source_label(root: &Path) -> String {
     let s = root.to_string_lossy();
     let kind = if root.ancestors().any(|a| a.ends_with("drive_c")) {
-        Some("Wine")
+        Some(crate::bottle::wrapper_name(root))
     } else if s.contains("com.valvesoftware.Steam") {
         Some("Flatpak")
     } else if s.contains("/snap/steam/") {
@@ -220,8 +246,13 @@ pub fn source_label(root: &Path) -> String {
 
 /// Every Grimoire install found, in Steam root order.
 pub fn find_installs() -> Vec<GameInstall> {
+    installs_in(steam_roots())
+}
+
+/// The Grimoire installs in the libraries of `roots`.
+fn installs_in(roots: Vec<PathBuf>) -> Vec<GameInstall> {
     let mut out: Vec<GameInstall> = Vec::new();
-    for root in steam_roots() {
+    for root in roots {
         for lib in library_folders(&root) {
             let dir = game_dir_in_library(&lib);
             if !is_game_dir(&dir) {
@@ -350,6 +381,55 @@ mod tests {
             "Steam (Wine)"
         );
         assert_eq!(source_label(Path::new("/opt/steam")), "Steam");
+    }
+
+    /// Puts a Windows Steam with the game into the bottle `prefix`.
+    fn steam_in_bottle(prefix: &Path) -> PathBuf {
+        let game = prefix.join(
+            "drive_c/Program Files (x86)/Steam/steamapps/common/Grimoire_Heralds_of_the_Winged_Exemplar",
+        );
+        std::fs::create_dir_all(&game).unwrap();
+        std::fs::create_dir_all(prefix.join("drive_c/windows")).unwrap();
+        std::fs::write(game.join(GAME_EXE), b"MZ").unwrap();
+        game
+    }
+
+    #[test]
+    fn finds_games_in_mac_bottles() {
+        let tmp = tempfile::tempdir().unwrap();
+        let home = tmp.path();
+        steam_in_bottle(&home.join("Library/Application Support/CrossOver/Bottles/Steam"));
+        steam_in_bottle(&home.join("Library/Containers/com.isaacmarovitz.Whisky/Bottles/5A1B"));
+        steam_in_bottle(
+            &home.join("Applications/Wineskin/Grimoire.app/Contents/SharedSupport/prefix"),
+        );
+        // A bottle without the game, and a wrapper without a prefix.
+        std::fs::create_dir_all(
+            home.join("Library/Application Support/CrossOver/Bottles/Empty/drive_c"),
+        )
+        .unwrap();
+        std::fs::create_dir_all(home.join("Applications/Wineskin/Other.app/Contents")).unwrap();
+        let mut sources: Vec<String> = installs_in(steam_roots_in(Some(home)))
+            .into_iter()
+            .map(|g| {
+                assert!(is_game_dir(&g.dir));
+                assert!(g.steam_root.is_some());
+                g.source
+            })
+            .collect();
+        sources.sort();
+        assert_eq!(
+            sources,
+            ["Steam (CrossOver)", "Steam (Whisky)", "Steam (Wineskin)"]
+        );
+        let picked = describe(
+            &home.join("Library/Application Support/CrossOver/Bottles/Steam/drive_c/Program Files (x86)/Steam/steamapps/common/Grimoire_Heralds_of_the_Winged_Exemplar"),
+        );
+        assert!(
+            picked
+                .dir
+                .ends_with("Grimoire_Heralds_of_the_Winged_Exemplar")
+        );
     }
 
     #[test]

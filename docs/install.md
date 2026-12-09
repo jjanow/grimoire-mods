@@ -13,6 +13,7 @@ Everything is on the [Releases page](https://github.com/jjanow/grimoire-mods/rel
 | `grimoire-mods-loader-windows-x86.zip` | the loader (`version.dll`), a copy of the default settings and a short readme |
 | `grimoire-mods-windows-x64.exe` | the manager app for Windows |
 | `grimoire-mods-linux-x64.tar.gz` | the manager app for Linux and Steam Deck |
+| `grimoire-mods-macos-arm64.tar.gz` | the manager app for Macs with Apple silicon (not tested on a Mac, see below) |
 | `SHA256SUMS` | checksums of the files above |
 
 You can install by hand or let the manager do it. The manager also changes mod settings and keeps everything up
@@ -74,6 +75,62 @@ WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d;versio
 
 The manager does this merge for you.
 
+## macOS (CrossOver, Whisky, Wineskin)
+
+**Not tested on a Mac.** Nobody working on grimoire-mods has one. The steps below follow how Wine works and were
+checked with plain Wine on Linux, not in CrossOver, Whisky or Wineskin. If you try it, please report what happened
+(see the end of this page), whether it worked or not.
+
+Grimoire has no Mac version. On a Mac you run the Windows game in a Wine wrapper: you install the Windows Steam
+into a bottle, and the game into that Steam. grimoire-mods then works as on Linux, with one difference: the
+setting that makes Wine use the game folder's `version.dll` goes into the bottle, not into Steam. The Proton launch
+option from the Linux section is for the Linux Steam client: don't set it in the bottle's Steam (it isn't expected
+to work there, and may stop the game from starting).
+
+The game folder is inside the bottle:
+
+```
+<bottle>/drive_c/Program Files (x86)/Steam/steamapps/common/Grimoire_Heralds_of_the_Winged_Exemplar
+```
+
+The usual bottle folders are (not checked on a Mac):
+
+- CrossOver: `~/Library/Application Support/CrossOver/Bottles/<bottle name>`
+- Whisky: `~/Library/Containers/com.isaacmarovitz.Whisky/Bottles/<bottle id>`
+- Wineskin: `~/Applications/Wineskin/<name>.app/Contents/SharedSupport/prefix`
+
+In a file dialog, press Cmd+Shift+G and paste the path to reach the hidden `Library` folder.
+
+**With the manager:** the Mac manager is for Apple silicon (M1 and later) only. Download
+`grimoire-mods-macos-arm64.tar.gz` and double-click it to unpack `grimoire-mods`. The app isn't signed by Apple, so
+macOS blocks it the first time. Then either open **System Settings** > **Privacy & Security** and click **Open
+Anyway**, or run this once in Terminal, in the folder that holds it:
+
+```
+xattr -d com.apple.quarantine grimoire-mods
+./grimoire-mods
+```
+
+The manager looks for the game in CrossOver, Whisky and Wineskin bottles. If it doesn't find it, click **Browse…**
+and pick the game folder. Quit the bottle's Steam (and every other program running in a bottle), then click
+**Install** and **Set it in the bottle for me**. That adds the setting for `Grimoire.exe` only and backs up the
+bottle's registry file first. **Install** also puts the music instruments (`gm.dls`, see "Music under Proton"
+above) into the bottle. On the command line, use
+`./grimoire-mods install --game "<game folder>" --set-launch-option`.
+
+**By hand:** copy `version.dll` from the loader zip into the game folder. Then open the bottle's Wine configuration
+(winecfg). Under **Libraries**, type `version` into "New override for library", click **Add**, then **Edit** and
+choose **Native then Builtin**. To find the Wine configuration:
+
+- CrossOver: select the bottle, then **Wine Configuration** in its control panels.
+- Whisky: open the bottle, then **Wine Configuration** (in the bottle's configuration).
+- Wineskin: open the wrapper app with **Advanced** (or the `Wineskin.app` inside it), then **Tools** >
+  **Config Utility (winecfg)**.
+- Plain Wine: `WINEPREFIX=<bottle> winecfg`.
+
+These menu names are not checked against the wrappers and may differ in your version. Without this setting Wine
+uses its own `version.dll`: the game runs as before, but no mod loads and there is no `mods` folder.
+
 ## Checking that it works
 
 After the first start of the game there is a `mods` folder in the game folder with two files:
@@ -84,7 +141,8 @@ After the first start of the game there is a `mods` folder in the game folder wi
   1 MB (since v1.10.0).
 
 No `mods` folder after starting the game means the loader didn't run: check that `version.dll` is in the same
-folder as `Grimoire.exe`, and on Linux that the launch option is set.
+folder as `Grimoire.exe`, on Linux that the launch option is set, and on a Mac that the bottle's DLL override is
+set.
 
 ## Settings
 
@@ -94,7 +152,7 @@ other lines are its settings. Change them while the game is closed. Delete the f
 The manager has switches and fields for all of this, and on the command line:
 
 ```
-grimoire-mods status                       # game build, loader, launch option, mods
+grimoire-mods status                       # game build, loader, launch option (or bottle override), mods
 grimoire-mods enable <mod>                 # or disable <mod>
 grimoire-mods config <mod>                 # list a mod's settings
 grimoire-mods config <mod> <key> <value>   # change one
@@ -119,12 +177,13 @@ Quit the game before updating: files can't be replaced while it runs.
 
 **With the manager:** click **Uninstall**, or run `grimoire-mods uninstall`. It removes the loader and its log and
 keeps your settings file, in case you come back. `grimoire-mods uninstall --purge` removes the settings too. On Linux
-it also removes the `gm.dls` it put into the game's Proton prefix (unless it changed since).
+and macOS it also removes the `gm.dls` it put into the game's Wine prefix (unless it changed since).
 
 **By hand:** delete `version.dll` from the game folder, and the `mods` folder if you don't want to keep your
 settings.
 
-On Linux, also remove the launch option in Steam (or leave it; it does nothing without the loader).
+On Linux, also remove the launch option in Steam (or leave it; it does nothing without the loader). On a Mac the
+bottle's `version` override can stay too, or remove it in the bottle's Wine configuration.
 
 ## Reporting a problem
 

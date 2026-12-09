@@ -34,6 +34,13 @@ pub fn is_steam(p: &Proc) -> bool {
     is(&p.name) || is(&p.exe) || is(&p.argv0)
 }
 
+/// A Wine server (each running bottle or prefix has one; CrossOver's and
+/// Whisky's have the same name `[?]` not seen on a Mac).
+pub fn is_wineserver(p: &Proc) -> bool {
+    let is = |s: &str| file_name_of(s).starts_with("wineserver");
+    is(&p.name) || is(&p.exe)
+}
+
 #[cfg(target_os = "linux")]
 pub fn processes() -> Vec<Proc> {
     let Ok(rd) = std::fs::read_dir("/proc") else {
@@ -105,6 +112,11 @@ pub fn steam_running() -> bool {
     processes().iter().any(is_steam)
 }
 
+/// Any Wine program running (a bottle's Steam, the game, a wineserver).
+pub fn wine_running() -> bool {
+    processes().iter().any(is_wineserver)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,6 +164,21 @@ mod tests {
         )));
         assert!(!is_steam(&p("steamwebhelper", "", "")));
         assert!(!is_steam(&p("steam-runtime-launcher", "", "")));
+    }
+
+    #[test]
+    fn matches_wineserver() {
+        assert!(is_wineserver(&p("wineserver", "/usr/bin/wineserver", "")));
+        assert!(is_wineserver(&p(
+            "",
+            "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/lib/wine/x86_64-unix/wineserver",
+            ""
+        )));
+        assert!(!is_wineserver(&p(
+            "wine-preloader",
+            "/usr/bin/wine-preloader",
+            ""
+        )));
     }
 
     #[test]

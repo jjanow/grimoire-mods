@@ -177,6 +177,51 @@ const REVEAL_PICK: u32 = 0x005B_AD81;
 const REVEAL_PICK_OLD: [u8; 6] = [0x8B, 0x95, 0x7C, 0xFF, 0xFF, 0xFF];
 const REVEAL_PICK_NEW: [u8; 6] = [0x8B, 0x95, 0x78, 0xFF, 0xFF, 0xFF];
 
+/// The cast line of a SPELL order (0x5B97D0, monsters' spells from SPELLGRP categories 5..10 and 13 too) is
+/// `@SPELLTAG` entry n, n = SPELLDAT byte +0 of the spell. 35 monster and item spells (Curse, Insanity, Nausea,
+/// Web, Beholden, Acid Splash, Firebreath ...) have 0 there, and entry 0 of a text group is the group's own name:
+/// the line read "@SPELLTAG". At 0x5B993A, `movzx ecx, byte [eax]; mov [ebp-0x54], ecx` (ECX is reloaded at
+/// 0x5B9943); the stub makes a 0 into 1, "[sub] CASTS [des]", and goes on at 0x5B9940.
+#[cfg(target_arch = "x86")]
+const CAST_TAG: u32 = 0x005B_993A;
+#[cfg(target_arch = "x86")]
+const CAST_TAG_OLD: [u8; 6] = [0x0F, 0xB6, 0x08, 0x89, 0x4D, 0xAC];
+#[cfg(target_arch = "x86")]
+const CAST_TAG_BACK: u32 = 0x005B_9940;
+#[cfg(target_arch = "x86")]
+static CAST_TAG_BACK_VA: AtomicUsize = AtomicUsize::new(0);
+
+#[cfg(target_arch = "x86")]
+#[unsafe(naked)]
+extern "C" fn cast_tag_stub() {
+    core::arch::naked_asm!(
+        "movzx ecx, byte ptr [eax]",
+        "test ecx, ecx",
+        "jnz 2f",
+        "mov ecx, 1",
+        "2:",
+        "mov dword ptr [ebp-0x54], ecx",
+        "jmp dword ptr [{back}]",
+        back = sym CAST_TAG_BACK_VA,
+    )
+}
+
+#[cfg(target_arch = "x86")]
+fn hook_cast_tag(ctx: &mut ModCtx) -> Result<(), String> {
+    // The stub returns there: check it holds the instruction it expects (`mov edx, [ebp-0x10]`).
+    ctx.patch(CAST_TAG_BACK, &[0x8B, 0x55, 0xF0], &[0x8B, 0x55, 0xF0])?;
+    CAST_TAG_BACK_VA.store(ctx.va(CAST_TAG_BACK), Ordering::Relaxed);
+    // SAFETY: the stub does the two replaced instructions (tag 0 read as 1) with the same registers and frame and
+    // jumps back after them; the trampoline is not used.
+    unsafe { ctx.hook(CAST_TAG, &CAST_TAG_OLD, cast_tag_stub as *const () as usize)? };
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_cast_tag(_: &mut ModCtx) -> Result<(), String> {
+    Ok(())
+}
+
 /// Which fixes were applied this run (bit per entry of `FIXES`), so each is logged once.
 static LOGGED: AtomicU64 = AtomicU64::new(0);
 /// Whether the first script of this run was logged (shows the hook runs at all).
@@ -573,12 +618,14 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     RUN_SCRIPT_TRAMP.store(t, Ordering::Relaxed);
     hook_target_kind(ctx)?;
     ctx.patch(REVEAL_PICK, &REVEAL_PICK_OLD, &REVEAL_PICK_NEW)?;
+    hook_cast_tag(ctx)?;
     ON.store(true, Ordering::Relaxed);
     ctx.log("spell scripts with a broken line run corrected (Suffocate, Detect Invisible, Drain Cloud, …)");
     ctx.log("fear spells resisted by Mental, Comet of Doom spares low IQ, summons backfire above the skill");
     ctx.log("Summon Elemental (Sack Of Elementals) summons instead of \"nothing happens\"");
     ctx.log("Revealer Mist (monster spell) reaches the whole party instead of \"nothing happens\"");
     ctx.log("monsters' counter-spells answer a spell the party cast this fight (was one read past the list)");
+    ctx.log("a spell with no cast text (Curse, Web, Insanity ...) says \"CASTS\" instead of \"@SPELLTAG\"");
     Ok(())
 }
 

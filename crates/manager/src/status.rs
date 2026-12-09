@@ -4,6 +4,7 @@
 
 use std::path::Path;
 
+use crate::bottle::{OverrideState, WineSetup};
 use crate::config::ConfigFile;
 use crate::install::{self, DllState, InstallManifest};
 use crate::launch::{self, AccountLaunch};
@@ -32,8 +33,12 @@ pub struct Status {
     pub manifest: Result<Option<InstallManifest>, String>,
     pub dll: DllState,
     pub config: Result<ConfigFile, String>,
-    /// Empty on Windows or when no Steam root is known.
+    /// What Wine needs to load the loader for this install.
+    pub wine: WineSetup,
+    /// Empty on Windows, for a game in a Wine bottle, or when no Steam root is known.
     pub launch: Vec<AccountLaunch>,
+    /// The bottle's DLL override, for a game in a Wine bottle.
+    pub wine_override: Option<OverrideState>,
     pub mods: Vec<ModStatus>,
     pub log: Option<LogSummary>,
 }
@@ -110,9 +115,14 @@ pub fn gather(g: &GameInstall) -> Status {
     let manifest = InstallManifest::read(dir);
     let dll = install::dll_state(dir, manifest.as_ref().ok().and_then(Option::as_ref));
     let config = ConfigFile::load(&crate::config::path(dir));
-    let launch = match (&g.steam_root, launch::needed()) {
-        (Some(root), true) => launch::check(root),
+    let wine = crate::bottle::setup_for(dir);
+    let launch = match (&g.steam_root, &wine) {
+        (Some(root), WineSetup::SteamLaunchOption) => launch::check(root),
         _ => Vec::new(),
+    };
+    let wine_override = match &wine {
+        WineSetup::Bottle(prefix) => Some(crate::bottle::state(prefix)),
+        _ => None,
     };
     let log = read_log(dir);
     let mods = mods::builtin()
@@ -135,7 +145,9 @@ pub fn gather(g: &GameInstall) -> Status {
         manifest,
         dll,
         config,
+        wine,
         launch,
+        wine_override,
         mods,
         log,
     }

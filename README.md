@@ -1,9 +1,10 @@
 # grimoire-mods
 
 A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
-Windows and for Linux (Proton).
+Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
+Wineskin; untested on a real Mac).
 
-Status: **v1.13.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v1.16.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the sixteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -20,7 +21,7 @@ running.
 - **music-fix** (on): fixes the game stalling under Proton/Wine, where the mouse crawled and the game was hard to
   even quit (details below). It also caps the main loop at 60 passes a second (`frame_pace_fps`), so the game no
   longer keeps a CPU core at 100 %. Under Proton it also makes the music play at all: Wine skipped loading the
-  music's instruments (and its drum kit). The instruments themselves (Microsoft's `gm.dls`) are put into the game's
+  music's instruments (and its drum kit), so music-fix loads them itself, each once per session. The instruments themselves (Microsoft's `gm.dls`) are put into the game's
   Proton prefix by the manager (see "Music under Proton" below). And under Proton it ends the old song's notes
   when the music changes: Wine left a few of them sounding for good, so after some area changes and fights the
   music sounded like several songs at once.
@@ -158,13 +159,26 @@ running.
     - The action icon's right-click list offered every action, also those the icon shows grey (a Blind
       character's LOOK and EQUIP, a sleeping one's everything). Now the list greys what the icon greys and a grey
       entry can't be picked (`action_list_grey`).
-  - Fixes in the next release:
+  - Fixes since v1.16.0:
     - Revealer Mist reached only one party member per cast and per round of its mist (its script, alone among
       the cloud spells, sets no number of targets); now the whole party, like Detect Invisible (`spell_scripts`).
     - A click on a grey action icon still performed EQUIP (Blind or Berserk), SPELL (Lycanthrope) and Autoheal
       (Berserk). Now a grey action is refused everywhere ("FLINT IN NO SHAPE TO "EQUIP""): the icon, its
       right-click list and the key-map action keys (`action_list_grey`). A blind or berserk character can't
       change equipment until it wears off.
+    - Stepping or falling into a cell that belongs to no area crashed the game: the water off the Skulheim pier,
+      the pit behind the Alien Barracks' glass once it breaks, pits in the Tower of Knossos, one spot in the
+      Mystic Forge. Such a cell now counts as part of the area you came from, so a pit is a fall and water is
+      water (`missing_area_cells`).
+    - Mistral and Medea (raised from their bones) and Kroondergraf could never be met again after a talk ended
+      without them joining, or after Dismiss: the game sent them home and they never arrived. Now they come back
+      as the other NPCs do, also in saved games where they were already lost (`npc_return`).
+    - Monsters casting Curse, Insanity, Nausea, Web, Beholden, Acid Splash or Firebreath showed "@SPELLTAG"
+      instead of a cast line; now "[monster] CASTS [spell]" (`spell_scripts`).
+    - A SHIELDing character who couldn't act (asleep, paralysed, unconscious, dead) still took the blows meant for
+      the one they shielded; now the guard has to be able to act (always on).
+    - The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway; now below 32 it stops there
+      (`enchant_devotion`).
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
     lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
     DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
@@ -275,12 +289,16 @@ equipment and the party's items side by side, in place of the row of item slots 
 
 ## Installing, and the manager app
 
-[docs/install.md](docs/install.md) covers installing on Windows and on Linux / Steam Deck (Proton), updating and
-uninstalling. In short: copy `version.dll` into the game folder; on Linux also set one launch option in Steam.
+[docs/install.md](docs/install.md) covers installing on Windows, on Linux / Steam Deck (Proton) and on a Mac in a
+Wine wrapper (CrossOver, Whisky, Wineskin), updating and uninstalling. In short: copy `version.dll` into the game
+folder; on Linux also set one launch option in Steam; on a Mac set one DLL override in the bottle's Wine
+configuration (`version`, Native then Builtin).
 
-The **manager** (`grimoire-mods`, for Windows x64 and Linux x64, on the Releases page) does this for you. It finds
-the game in your Steam libraries, installs and uninstalls the loader (keeping your settings), switches mods and
-changes their settings, sets the Proton launch option, and checks for a new release each time it starts. Updates
+The **manager** (`grimoire-mods`, for Windows x64, Linux x64 and macOS on Apple silicon, on the Releases page) does
+this for you. It finds the game in your Steam libraries and in CrossOver, Whisky and Wineskin bottles, installs and
+uninstalls the loader (keeping your settings), switches mods and changes their settings, sets the Proton launch
+option (or the bottle's DLL override), and checks for a new release each time it starts. Mac support is untested:
+nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
 command line (`grimoire-mods --help`), for example `grimoire-mods update --check`.
 
