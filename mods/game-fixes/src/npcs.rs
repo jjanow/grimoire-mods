@@ -35,8 +35,13 @@
 //!
 //! The bit is added at the start of 0x5E52F0 for the NPC being recruited, so it works in every saved game, and
 //! stays in the save (the load refresh 0x5DE8B0 only adds bit 1). Dismissed, both go home and are met again by
-//! their cells' enable (76) and meeting (89) events, as before. Their data has no FEL or DEV for the join
-//! (NPC bytes +0x1C, +0x11 are 0), so both join with FEL 0 and DEV 0, and Nefarge has no portrait (+5 = 0).
+//! their cells' enable (76) and meeting (89) events, as before.
+//!
+//! Their data has no FEL or DEV for the join (NPC bytes +0x1C, +0x11 are 0, every other NPC who joins has them),
+//! and Nefarge has no portrait (+5 = 0: an empty frame, and CHANGE PORTRAIT is greyed for NPCs). User decision
+//! s46: FEL and DEV are raised to the game's floor of 10 and Nefarge gets a stock portrait. Both are set on the
+//! new character record itself, right after the game filled it in (0x5E5FFD), so the NPC table, which some 20
+//! routines read through 0x5DA890, stays as shipped; only values still 0 are changed.
 
 use super::ID;
 use grim_runtime::ModCtx;
@@ -87,6 +92,21 @@ const JOINS: [(usize, &str, u32); 2] = [
     (23, "Jaqque Nefarge", 0x0A04_04C5),
 ];
 
+/// 0x5E52F0 after the new character record (heap, [ebp-0x428]) got FEL +0x1B5, DEV +0x1B9 and the portrait
+/// +0x3EC, before "GRIMOIRE 1.0" is copied into it: `push 0x6872D8` (the string). [ebp-0x14] = the world object.
+const FILLED: u32 = 0x005E_5FFD;
+const FILLED_OLD: [u8; 5] = [0x68, 0xD8, 0x72, 0x68, 0x00];
+/// Character record: FEL, DEV, portrait.
+const CHAR_FEL: usize = 0x1B5;
+const CHAR_DEV: usize = 0x1B9;
+const CHAR_PORTRAIT: usize = 0x3EC;
+/// The game's floor for FEL and DEV (user decision s46).
+const FLOOR: u8 = 10;
+/// Nefarge's stock portrait: NP027.BMP, the bearded swashbuckler (also the Sword Ego's face; every NPC portrait
+/// belongs to one NPC). A joined NPC's +0x3EC indexes NP001..NP033 (rig s46).
+const NEFARGE_PORTRAIT: u8 = 27;
+const NEFARGE: usize = 23;
+
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -94,6 +114,7 @@ static LOGGED: AtomicU32 = AtomicU32::new(0);
 static JOIN_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// Bit i: `JOINS[i]` is switched on.
 static JOIN_ON: AtomicU32 = AtomicU32::new(0);
+static FILLED_TRAMP: AtomicUsize = AtomicUsize::new(0);
 
 /// Mistral and Medea: the flags with bit 8, and whether the countdown is to be restarted (woken here).
 fn wake(live: u32, met: bool) -> (u32, bool) {
@@ -119,6 +140,30 @@ fn join_flags(npc: usize, on: u32, data: Option<u32>, live: u32) -> Option<(u32,
     let (i, &(_, name, shipped)) = JOINS.iter().enumerate().find(|(_, j)| j.0 == npc)?;
     (on & (1 << i) != 0 && data == Some(shipped) && live & CAN_JOIN == 0)
         .then_some((live | CAN_JOIN, name))
+}
+
+/// FEL, DEV and portrait of a character `npc` just joined as: values still 0 raised for the switched-on `JOINS`
+/// whose data still holds the shipped flags. None when nothing changes.
+fn filled(
+    npc: usize,
+    on: u32,
+    data: Option<u32>,
+    fel: u8,
+    dev: u8,
+    portrait: u8,
+) -> Option<(u8, u8, u8)> {
+    let (i, j) = JOINS.iter().enumerate().find(|(_, j)| j.0 == npc)?;
+    if on & (1 << i) == 0 || data != Some(j.2) {
+        return None;
+    }
+    let up = |v: u8| if v == 0 { FLOOR } else { v };
+    let p = if npc == NEFARGE && portrait == 0 {
+        NEFARGE_PORTRAIT
+    } else {
+        portrait
+    };
+    let new = (up(fel), up(dev), p);
+    (new != (fel, dev, portrait)).then_some(new)
 }
 
 fn note(msg: String) {
@@ -233,6 +278,42 @@ extern "C" fn before_join(world: usize) {
     );
 }
 
+/// After the game filled in the character of a joining NPC: FEL, DEV (and Nefarge's portrait) if still 0.
+#[cfg(target_arch = "x86")]
+extern "C" fn after_fill(world: usize, ch: usize) {
+    guard::call_or(
+        ID,
+        || {
+            let rec = RECORD_VA.load(Ordering::Relaxed);
+            if world == 0 || ch == 0 || rec == 0 {
+                return;
+            }
+            // SAFETY: the world object from the routine's frame: the NPC being recruited.
+            let npc = unsafe { ((world + WORLD_NPC) as *const u32).read_unaligned() } as usize;
+            if !JOINS.iter().any(|j| j.0 == npc) {
+                return;
+            }
+            let c = ch as *mut u8;
+            // SAFETY: the new character record (0x43C bytes) the routine allocated and filled in.
+            let (fel, dev, portrait) =
+                unsafe { (*c.add(CHAR_FEL), *c.add(CHAR_DEV), *c.add(CHAR_PORTRAIT)) };
+            let on = JOIN_ON.load(Ordering::Relaxed);
+            if let Some((f, d, p)) = filled(npc, on, data_flags(rec, npc), fel, dev, portrait) {
+                // SAFETY: as above.
+                unsafe {
+                    *c.add(CHAR_FEL) = f;
+                    *c.add(CHAR_DEV) = d;
+                    *c.add(CHAR_PORTRAIT) = p;
+                }
+                note(format!(
+                    "NPC {npc} joins with FEL {f}, DEV {d}, portrait {p}"
+                ));
+            }
+        },
+        || (),
+    );
+}
+
 /// The flag dword of NPC n in the game's NPCDAT.DBS.
 #[cfg(target_arch = "x86")]
 fn data_flags(rec: usize, npc: usize) -> Option<u32> {
@@ -263,6 +344,24 @@ mod detours {
             "jmp dword ptr [{t}]",
             f = sym before_tick,
             t = sym TICK_TRAMP,
+        )
+    }
+
+    /// At 0x5E5FFD: `after_fill([ebp-0x14], [ebp-0x428])`, every register and flag kept, then the `push`.
+    #[unsafe(naked)]
+    pub extern "C" fn filled_stub() {
+        core::arch::naked_asm!(
+            "pushfd",
+            "pushad",
+            "push dword ptr [ebp-0x428]",
+            "push dword ptr [ebp-0x14]",
+            "call {f}",
+            "add esp, 8",
+            "popad",
+            "popfd",
+            "jmp dword ptr [{t}]",
+            f = sym after_fill,
+            t = sym FILLED_TRAMP,
         )
     }
 
@@ -320,12 +419,29 @@ pub fn install_joins(ctx: &mut ModCtx, boondoggle: bool, nefarge: bool) -> Resul
         )?
     };
     JOIN_TRAMP.store(t, Ordering::Relaxed);
+    // SAFETY: as above; `push imm32` moves to the trampoline unchanged (relocated by the loader if need be).
+    let t = unsafe {
+        ctx.hook(
+            FILLED,
+            &FILLED_OLD,
+            detours::filled_stub as *const () as usize,
+        )?
+    };
+    FILLED_TRAMP.store(t, Ordering::Relaxed);
     let who: Vec<&str> = JOINS
         .iter()
         .zip([boondoggle, nefarge])
         .filter_map(|(j, on)| on.then_some(j.1))
         .collect();
-    ctx.log(&format!("{} can join the party", who.join(" and ")));
+    ctx.log(&format!(
+        "{} can join the party (FEL and DEV at least {FLOOR}{})",
+        who.join(" and "),
+        if nefarge {
+            ", Nefarge with a portrait"
+        } else {
+            ""
+        }
+    ));
     Ok(())
 }
 
@@ -389,6 +505,24 @@ mod tests {
             Some((jaq | CAN_JOIN, "Jaqque Nefarge"))
         );
         assert_eq!(join_flags(23, 1, Some(0x0A04_04C5), jaq), None);
+    }
+
+    #[test]
+    fn joiners_get_fel_dev_and_a_portrait() {
+        let (b, n) = (Some(0x0200_0085), Some(0x0A04_04C5));
+        assert_eq!(filled(33, 1, b, 0, 0, 7), Some((FLOOR, FLOOR, 7)));
+        assert_eq!(
+            filled(23, 2, n, 0, 0, 0),
+            Some((FLOOR, FLOOR, NEFARGE_PORTRAIT))
+        );
+        // Values already there are kept; nothing to change gives None.
+        assert_eq!(filled(33, 1, b, 14, 0, 7), Some((14, FLOOR, 7)));
+        assert_eq!(filled(33, 1, b, 14, 12, 7), None);
+        // Boondoggle's portrait is left alone even at 0; switched off; changed data; another NPC.
+        assert_eq!(filled(33, 1, b, 10, 10, 0), None);
+        assert_eq!(filled(23, 1, n, 0, 0, 0), None);
+        assert_eq!(filled(23, 2, Some(0x0A04_04C7), 0, 0, 0), None);
+        assert_eq!(filled(2, 3, Some(0x0600_8247), 0, 0, 0), None);
     }
 
     #[test]
