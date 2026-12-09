@@ -71,7 +71,8 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 - `qstart.sh N SECS LABEL` — launch (the game is killed after SECS), wait for the main menu, Quick Start. Then
   `keys.sh Return` ×8 clears the opening messages.
 - (display `GRIM_DISPLAY`, default 41) `fsclick.sh GX GY [BUTTON]` — held click at game pixel (GX, GY); `fsshot.sh OUT.png` — the picture at 1024×768;
-  `keys.sh KEY...` — held key presses.
+  `keys.sh KEY...` — held key presses. F keys sent this way do not reach the game (s53): use raw keycodes,
+  `DISPLAY=:N python3 tools/xk.py k 75` (F9; F1..F8 = 67..74, Escape 9).
 - `console.sh "TEXT"` — the developer console (backquote), TEXT typed key by key (fast typing drops keys).
   Cheats need `SUPACHEETA` first in each run.
 - `mem.py PID CMD` (sudo) — read and write the running game's party items (`slots`, `set SLOT HEX16`), known item
