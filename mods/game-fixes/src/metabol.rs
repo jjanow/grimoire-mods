@@ -10,9 +10,19 @@
 //! `metabol_rows` makes both multiplies 0x2D. Characters made before (the Quick Start party, every saved one)
 //! hold old delays, so at each game start (0x5A3E70: new game, Quick Start, a loaded save) every party member's
 //! delays 5..30 but 18 are recomputed from the 45-byte rows (same arithmetic as 0x496F60, byte wrap included),
-//! and a counter above its new delay is cut to it. Left alone: delays 1..4 (live records hold other values there:
-//! Vitality = CON, Hitpoints = 200 − CON) and 18 (Charm: 39..70 per character on the Quick Start party, a value
-//! neither reading gives), whose writer was not found `[?]`.
+//! and a counter above its new delay is cut to it. Left alone: delays 1..4 and 18 of saved characters. 0x496F60
+//! (loop 1..30, one byte store at 0x497012) is the exe's only writer of a step delay; a character made in the game
+//! gets all thirty from METABOL. The Quick Start party's other values (Hitpoints 200 − CON, Vitality = CON,
+//! Magic 10..128, Charm 39..70) are in its records in `fast.qst` (eight raw 0x43C-byte records, loaded as
+//! they are), so they come from whatever made that file, not from the game's code (s40) `[?]` whether to bring
+//! them in line with a made character.
+//!
+//! Sums over 255 wrap (16-bit sum, byte store at 0x497012), as coded. With 45-byte rows no reachable pair wraps:
+//! the over-255 sums need a monster class (19, 22, 24..28) and a race of 1 or more, and no MONSTERS.DBS record
+//! has both (records of 0xAA bytes, class +0, race +4, as 0x549BD0 copies them) `[?]` the record size, inferred.
+//! With the game's 44-byte reading, Charm (18) wraps for a Warrior who is a Leonar, Durendil or Giant (a new
+//! character made with the fix gets 10 instead). The only reader is the step countdown 0x5F28F0 (reload with
+//! min(delay [+ 12 % CON for Vitality], 254)).
 
 use super::ID;
 use grim_runtime::{ModCtx, guard};

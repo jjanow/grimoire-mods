@@ -120,7 +120,7 @@ running.
     (`concealment`, since v1.13.0).
   - The item bar's double-right arrow on the last page stored a position one past the last cell (no visible
     effect found); now it wraps to the first (`item_bar_wrap`, since v1.13.0).
-  - Combat and condition fixes (next release):
+  - Combat and condition fixes (since v1.14.0):
     - Vitality falling below 10 % of its maximum now makes the Constitution check against collapsing; before,
       only 0 did (always on).
     - METABOL.DBS (how fast each condition wears off or regenerates) was read with rows one byte short, so most
@@ -129,8 +129,8 @@ running.
     - Any Curse, or Encumbrance of 60 % or more, lost every combat turn (a save against a resistance nobody
       has). Now the turn is lost with a chance equal to the condition's percent (`curse_encumbrance_turns`).
     - Silence didn't stop a party member's spells. Now a silenced party member can't cast, in combat or while
-      exploring: SPELL and Autoheal are greyed or refused, and one silenced after ordering doesn't cast
-      (`silence_blocks_spells`). Items and the racial power as before.
+      exploring: SPELL and Autoheal are greyed on the action icon and in its right-click list, and one silenced
+      after ordering doesn't cast (`silence_blocks_spells`). Items and the racial power as before.
     - Evasion did nothing: a retreating combatant could never be struck. Now a foe strikes it when its
       d(Agility + Evasion) falls short of the foe's Agility, the game's own test (always on).
     - Berserk extra sets of attacks went only to characters without the Berserking skill; now with it (always on).
@@ -142,11 +142,14 @@ running.
     - More spell scripts (`spell_scripts`): Crypt Clarion, Devil Wind, Dread, Comet of Doom and Ventriloquism
       cut fear by Cold resistance, now Mental; Comet of Doom now spares monsters of low intelligence, as its
       description says (a failed save and IQ 20 or more); Summon Undead, Summoning II and Summon Elemental
-      backfired more the better the caster, now when the roll is above the skill.
+      backfired more the better the caster, now when the roll is above the skill. Summon Elemental (the spell the
+      Sack Of Elementals casts) did nothing at all; now it summons elementals.
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
     lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
     DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
-    (`trap_disarm`; `false` = as the game has it).
+    (`trap_disarm`, since v1.14.0; `false` = as the game has it). A disarm skips the trap's punishment: at the
+    Vanguard vaults Lieutenant Shrike doesn't catch you (you can still meet him the usual way), at guarded chests
+    the guardians don't appear, nor their loot. No trap carries story the game needs later.
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time

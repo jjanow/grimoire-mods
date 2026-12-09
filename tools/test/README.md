@@ -119,3 +119,14 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   vault, turn to face it, PICK LOCK from a character's action icon).
 - `mon.py PID list|set SLOT OFF VAL|vars` (sudo) — combatants' IQ, Mental and Cold resistance, Fear and Confusion;
   write a byte into one; `vars` = the last spell script run's variables (RES, RESFIX, ...), read right after a cast.
+
+## s40 additions (summon checks)
+
+- `cast.sh` pitfalls: give every character an order first (`orders.sh`, or `orders2.sh` once the fight has more
+  than one group), or BATTLE stays disabled; the caster needs the spell known (character +0x35D bitset) and enough
+  Magic (condition 4: current +0x6C, max +0x70; Quick Start Zoltan has 7, a power-3 Summon Undead costs 36), else
+  the order is dropped without a message; look the caster's slot up by name each round (records reorder).
+- Monsters disable a lone caster quickly (sleep, stun, death): for repeated casts in one fight, hold the monsters
+  each round (Sleep, condition 8, and Paralyzation, 22: word at record +0x40 + 0xB·n, record pointers in the
+  combatant table, see `mon.py`) and refill the party. The combat object's monster groups +0x27A, monsters +0x26A,
+  cap +0x266, summoned allies +0x276 (docs/re/spell-scripts.md, SUMMON).

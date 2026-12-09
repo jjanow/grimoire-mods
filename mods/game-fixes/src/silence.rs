@@ -6,7 +6,15 @@
 //!
 //! `silence_blocks_spells`, for party members with Silence above 0, in combat and outside it (user s39):
 //! - the gate refuses capability 4 (SPELL) and 10 (Autoheal), so both are greyed on the action icon and SPELL
-//!   in party-orders' lists;
+//!   in party-orders' lists. The icon is redrawn (0x555BA0 asks the gate) on dirty bit 4 of the record (+0x1C):
+//!   a Silence change through 0x5F17E0 rings 0x44, so a silenced character's icon greys at once; clearing it
+//!   with 0x5F00C0 rings only 0x40, so the icon stays grey until the next redraw (as for every condition in the
+//!   game) `[?]` which cures clear Silence that way. (s39's "not greyed" came from writing Silence into memory,
+//!   which rings nothing; rig s40: with bit 4 rung the SPELL icon is grey, as it is for Sleep);
+//! - the icon's right-click list (0x594CF0, every mode) greys SPELL and AUTOHEAL: its call of the list pop-up
+//!   0x595040 (at 0x594E0D) gets those entries in the pop-up's disabled-entry mask (its fifth argument, which
+//!   the portrait menu 0x597400 uses and the action list leaves 0). A greyed entry can't be picked: the list
+//!   stays open. Exploring, this replaces the "IN NO SHAPE TO "SPELL"" line the pick gave (s39);
 //! - the SPELL handler (right-click list, icon click; exploring and combat) calls the game's "can't" routine
 //!   (0x58ECB0, action 7; nothing visible on the rig in combat) instead of opening CHOOSE SPELL (in combat the
 //!   right-click list has already stored the pick and cleared the old order);
@@ -41,6 +49,18 @@ const CANT: u32 = 0x0040_5033;
 const ROUND_CAST: u32 = 0x005C_EBC8;
 const ROUND_CAST_OLD: [u8; 5] = [0xE8, 0xE7, 0x5B, 0xE3, 0xFF];
 const CAST: u32 = 0x0040_47B4;
+/// 0x594CF0: `call 0x403B9D` (thunk of the list pop-up 0x595040; thiscall: screen; stack: x, y, width, the
+/// strings, the disabled mask; `ret 0x14`). The character's party index is 0x594CF0's argument, [ebp+8].
+const LIST_CALL: u32 = 0x0059_4E0D;
+const LIST_CALL_OLD: [u8; 5] = [0xE8, 0x8B, 0xED, 0xE6, 0xFF];
+const LIST_FN: u32 = 0x0040_3B9D;
+const LIST_BACK: u32 = 0x0059_4E12;
+/// The panels' play mode (dword; 0 exploring, 2 combat) and the per-mode action lists the pop-up is built from
+/// (0x5573B0): 8 bytes per mode, a pointer to the action ids (dwords) and their count.
+const PANEL_MODE: u32 = 0x006C_4EF8;
+const MODE_LISTS: u32 = 0x006B_5524;
+const MODES: u32 = 8;
+const ACT_AUTOHEAL: u32 = 4;
 
 const CAP_SPELL: u32 = 4;
 const CAP_AUTOHEAL: u32 = 10;
@@ -67,6 +87,10 @@ static HANDLER_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static HEAL_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static CANT_VA: AtomicUsize = AtomicUsize::new(0);
 static CAST_VA: AtomicUsize = AtomicUsize::new(0);
+static LIST_FN_VA: AtomicUsize = AtomicUsize::new(0);
+static LIST_BACK_VA: AtomicUsize = AtomicUsize::new(0);
+static PANEL_MODE_VA: AtomicUsize = AtomicUsize::new(0);
+static MODE_LISTS_VA: AtomicUsize = AtomicUsize::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
 
 /// Set once the fix is in (the `info` mod describes the fixed game then).
@@ -98,6 +122,15 @@ fn silenced(ch: *const u8) -> Option<usize> {
         let v = (ch.add(COND_VALUE + COND_SIZE * SILENCE) as *const i16).read_unaligned();
         (v > 0).then_some(i)
     }
+}
+
+/// The pop-up mask for a list of action ids: SPELL and AUTOHEAL entries (at most 32).
+pub fn spell_mask(ids: &[u32]) -> u32 {
+    ids.iter()
+        .take(32)
+        .enumerate()
+        .filter(|&(_, &id)| id == ACTION_SPELL || id == ACT_AUTOHEAL)
+        .fold(0, |m, (i, _)| m | 1 << i)
 }
 
 fn note(what: &str, i: usize) {
@@ -192,6 +225,56 @@ mod detours {
         unsafe { f::<IndexFn>(&HEAL_TRAMP)(screen, index) }
     }
 
+    /// Disabled-entry mask for the right-click list of party member `index`: SPELL and AUTOHEAL when silenced.
+    pub extern "C" fn list_mask(index: u32) -> u32 {
+        guard::call_or(
+            ID,
+            || {
+                let Some(i) = silenced(record(index)) else {
+                    return 0;
+                };
+                // SAFETY: the exe's mode global and its static mode table, read as 0x5573B0 reads them.
+                let m = unsafe {
+                    let mode = *(PANEL_MODE_VA.load(Ordering::Relaxed) as *const u32);
+                    if mode >= MODES {
+                        return 0;
+                    }
+                    let e =
+                        (MODE_LISTS_VA.load(Ordering::Relaxed) + 8 * mode as usize) as *const usize;
+                    let (list, n) = (*e as *const u32, *e.add(1));
+                    if list.is_null() || n > 32 {
+                        return 0;
+                    }
+                    spell_mask(std::slice::from_raw_parts(list, n))
+                };
+                if m != 0 {
+                    note("SPELL greyed in the right-click list", i);
+                }
+                m
+            },
+            || 0,
+        )
+    }
+
+    /// Replaces `call 0x403B9D` in 0x594CF0 (ECX = screen, the five arguments pushed, [ebp+8] = party index):
+    /// ORs `list_mask` into the fifth argument, then calls the pop-up with the return address the call had.
+    #[unsafe(naked)]
+    pub extern "C" fn list_stub() {
+        core::arch::naked_asm!(
+            "push ecx",
+            "push dword ptr [ebp+8]",
+            "call {m}",
+            "add esp, 4",
+            "pop ecx",
+            "or dword ptr [esp+16], eax",
+            "push dword ptr [{b}]",
+            "jmp dword ptr [{f}]",
+            m = sym list_mask,
+            b = sym LIST_BACK_VA,
+            f = sym LIST_FN_VA,
+        )
+    }
+
     /// The round's SPELL call: skipped for a party member silenced since the order was given.
     pub extern "thiscall" fn round_cast(combat: *mut u8, ch: *mut u8) -> u32 {
         if let Some(i) = guard::call_or(ID, || silenced(ch), || None) {
@@ -208,6 +291,10 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
     GAME_VA.store(ctx.va(super::GAME_PTR), Ordering::Relaxed);
     CANT_VA.store(ctx.va(CANT), Ordering::Relaxed);
     CAST_VA.store(ctx.va(CAST), Ordering::Relaxed);
+    LIST_FN_VA.store(ctx.va(LIST_FN), Ordering::Relaxed);
+    LIST_BACK_VA.store(ctx.va(LIST_BACK), Ordering::Relaxed);
+    PANEL_MODE_VA.store(ctx.va(PANEL_MODE), Ordering::Relaxed);
+    MODE_LISTS_VA.store(ctx.va(MODE_LISTS), Ordering::Relaxed);
     // SAFETY: each detour has its function's exact convention (thiscall, one stack argument, `ret 4`) and
     // calls the trampoline, which is stored before the game runs.
     unsafe {
@@ -231,6 +318,12 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
             detours::heal_pick as *const () as usize,
         )?;
         HEAL_TRAMP.store(t, Ordering::Relaxed);
+        // The stub calls the pop-up as the replaced `call` did; the trampoline is not used.
+        ctx.hook(
+            LIST_CALL,
+            &LIST_CALL_OLD,
+            detours::list_stub as *const () as usize,
+        )?;
     }
     let site = ctx.va(ROUND_CAST) as u32;
     let to = detours::round_cast as *const () as usize as u32;
@@ -258,6 +351,22 @@ mod tests {
         assert_eq!(party_offset(8 * CHAR_SIZE), None);
         assert_eq!(party_offset(CHAR_SIZE + 4), None);
         assert_eq!(party_offset(usize::MAX - 3), None);
+    }
+
+    #[test]
+    fn mask_marks_spell_and_autoheal() {
+        // Mode 0 (Autoheal, Look, Assay, Spell, Use, Pick Lock, Equip) and a combat-like list.
+        assert_eq!(spell_mask(&[4, 6, 5, 7, 11, 10, 9]), 0b1001);
+        assert_eq!(spell_mask(&[3, 7, 11, 12, 13]), 0b10);
+        assert_eq!(spell_mask(&[]), 0);
+    }
+
+    #[test]
+    fn list_call_reaches_the_popup_thunk() {
+        let o = LIST_CALL_OLD;
+        let rel = i32::from_le_bytes([o[1], o[2], o[3], o[4]]);
+        assert_eq!((LIST_CALL as i64 + 5 + rel as i64) as u32, LIST_FN);
+        assert_eq!(LIST_BACK, LIST_CALL + 5);
     }
 
     #[test]

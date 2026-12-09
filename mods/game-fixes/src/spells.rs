@@ -20,6 +20,8 @@
 //!   spells, are harmless: the evaluator stops at the end of the expression and never looks at the rest.)
 //! - REVEALER MIST (a monster spell, listed with Detect Invisible in the monsters' spell groups): `INVISIBLE` is
 //!   no keyword, and the amount has no minus. Corrected to take invisibility away, as Detect Invisible does.
+//!   (Its SPELLDAT target kind is 6, special, and 0x5C10E0 has no case for it, so the script never runs; which
+//!   kind it should have is open.)
 //!
 //! Not a broken line but a bug all the same: MAGIC DRAIN ends with `ADDMAXCND(CASTER,MAGIC,POWER)`, which raised
 //! the caster's *maximum* spell points by the power on every cast, hit or miss (players farmed it). Its
@@ -58,6 +60,13 @@
 //! - DEATH CLOUD: `ISRACE(CASTEE,GOLEM)` (no race 26: golems died) → `ISTYPE`. SUFFOCATE:
 //!   `ISSUBTYPE(CASTEE,ELEMENTAL)` tests subtype 24 (Robot, already excluded), so elementals suffocated → `ISTYPE`.
 //!
+//! Not a script line: SUMMON ELEMENTAL (109) never ran its script at all. Its SPELLDAT target kind (byte +9) is 6,
+//! "special", so 0x5BA900 marks the cast for the special-spell handler 0x5C10E0, which has no case for 109 and
+//! says "NOTHING HAPPENS". No character learns the spell and no monster casts it; it is the INCANT spell of the
+//! Sack Of Elementals (item 766), whose twin the Sack Of Evil casts Summon Hellspawn (target kind 8, summon). The
+//! target-kind getter 0x5B3290 now gives 8 for spell 109 (stored 6), so the cast takes the summon path every
+//! working summon takes, and its script runs.
+//!
 //! `spell_scripts` replaces 0x516DC0's entry: a script whose first line is one of those titles gets the bad
 //! line corrected in a copy, and the copy runs. Every other script, and every other line, runs as stored.
 
@@ -71,6 +80,72 @@ const RUN_SCRIPT: u32 = 0x0051_6DC0;
 const RUN_SCRIPT_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x20];
 
 static RUN_SCRIPT_TRAMP: AtomicUsize = AtomicUsize::new(0);
+
+/// The spell's target kind (thiscall, one stack argument: the spell id; returns SPELLDAT byte +9, `ret 4`).
+/// Prologue `push ebp; mov ebp, esp; push ecx; mov dword [ebp-4], 0xCCCCCCCC`.
+const TARGET_KIND: u32 = 0x005B_3290;
+const TARGET_KIND_PROLOGUE: [u8; 11] = [
+    0x55, 0x8B, 0xEC, 0x51, 0xC7, 0x45, 0xFC, 0xCC, 0xCC, 0xCC, 0xCC,
+];
+static TARGET_KIND_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// Summon Elemental, its stored target kind (special) and the summon kind it gets.
+const SUMMON_ELEMENTAL: u32 = 109;
+const KIND_SPECIAL: u32 = 6;
+const KIND_SUMMON: u32 = 8;
+/// Whether the Summon Elemental correction was logged this run.
+static ELEMENTAL_LOGGED: AtomicBool = AtomicBool::new(false);
+
+/// The target kind the game should use: 8 (summon) for Summon Elemental where the data has 6.
+pub fn target_kind(spell: u32, stored: u32) -> u32 {
+    if spell == SUMMON_ELEMENTAL && stored == KIND_SPECIAL {
+        KIND_SUMMON
+    } else {
+        stored
+    }
+}
+
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn target_kind_detour(this: usize, spell: u32) -> u32 {
+    type KindFn = unsafe extern "thiscall" fn(usize, u32) -> u32;
+    // SAFETY: the trampoline runs the game's own getter with the same `this` and argument.
+    let stored = unsafe {
+        let f: KindFn = std::mem::transmute(TARGET_KIND_TRAMP.load(Ordering::Relaxed));
+        f(this, spell)
+    };
+    guard::call_or(
+        ID,
+        || {
+            let kind = target_kind(spell, stored);
+            if kind != stored && !ELEMENTAL_LOGGED.swap(true, Ordering::Relaxed) {
+                grim_runtime::log(&format!(
+                    "{ID}: Summon Elemental cast as a summon (target kind {stored} -> {kind})"
+                ));
+            }
+            kind
+        },
+        || stored,
+    )
+}
+
+#[cfg(target_arch = "x86")]
+fn hook_target_kind(ctx: &mut ModCtx) -> Result<(), String> {
+    // SAFETY: the detour has the getter's thiscall signature and cannot panic; the trampoline is stored before
+    // the game runs.
+    let t = unsafe {
+        ctx.hook(
+            TARGET_KIND,
+            &TARGET_KIND_PROLOGUE,
+            target_kind_detour as *const () as usize,
+        )?
+    };
+    TARGET_KIND_TRAMP.store(t, Ordering::Relaxed);
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_target_kind(_: &mut ModCtx) -> Result<(), String> {
+    Ok(())
+}
 /// Which fixes were applied this run (bit per entry of `FIXES`), so each is logged once.
 static LOGGED: AtomicU64 = AtomicU64::new(0);
 /// Whether the first script of this run was logged (shows the hook runs at all).
@@ -455,9 +530,11 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     RUN_SCRIPT_TRAMP.store(t, Ordering::Relaxed);
+    hook_target_kind(ctx)?;
     ON.store(true, Ordering::Relaxed);
     ctx.log("spell scripts with a broken line run corrected (Suffocate, Detect Invisible, Drain Cloud, …)");
     ctx.log("fear spells resisted by Mental, Comet of Doom spares low IQ, summons backfire above the skill");
+    ctx.log("Summon Elemental (Sack Of Elementals) summons instead of \"nothing happens\"");
     Ok(())
 }
 
@@ -591,6 +668,15 @@ mod tests {
             out,
             b"\"SUFFOCATE\"\nEXIT=ISTYPE(CASTEE,ELEMENTAL)\nCLEARCND(CASTEE,HITPOINTS)\n"
         );
+    }
+
+    #[test]
+    fn only_summon_elemental_changes_target_kind() {
+        assert_eq!(target_kind(109, 6), 8);
+        assert_eq!(target_kind(109, 8), 8);
+        assert_eq!(target_kind(90, 6), 6);
+        assert_eq!(target_kind(112, 8), 8);
+        assert_eq!(target_kind(88, 6), 6);
     }
 
     #[test]

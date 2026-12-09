@@ -15,6 +15,16 @@
 //! Inspection learns "Inspected Trap" (1 point) and the trap is cleared; the action ends there, as it does after a trap goes off, and the next PICK LOCK opens the lock puzzle. (Going on
 //! into the puzzle in the same action works too, but the puzzle covers the message line, so the message was only
 //! seen after it closed: rig s38.) Failed: the trap goes off exactly as before.
+//!
+//! **What a disarm skips (s40, docs/re/scene-script.md).** Every trapped lock in the world is a punishment, none
+//! carries story: at the four Vanguard vaults Lieutenant Shrike is called in "VERY MAD" (his Enmity towards the
+//! party +6, which makes his script refuse the Vanguard line while it is above 5), at Black Pierre's door the
+//! same with +8, and the chest and door locks start a guardian fight (Spawn of Shelach, Naga Firstborn, a coven
+//! of Warlocks; ordinary groups with the common treasure table 133). The meetings are the NPCs' ordinary
+//! meetings (their scripts have no trap case) and the game has them elsewhere too (Shrike on stepping into
+//! (156, 33), rig s40: met there after a disarm, Enmity untouched). So a disarm skips only the punishment and the
+//! guardians' loot, and the s38 rule stays as it is. Not covered: a trapped vault also goes off when the party
+//! bumps into its door three times (0x573B40), with no disarm roll, as in the game.
 
 #[cfg(target_arch = "x86")]
 use super::ID;

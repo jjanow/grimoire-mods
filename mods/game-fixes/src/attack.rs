@@ -17,6 +17,12 @@
 //! spread, Upper 30 %, Lower 30 %, Arms 15 %, Feet 15 %, Head 10 % (the game's own rand), and the name read at
 //! 0x5D1BAA is that slot's (`@HITLOCS` Head, Arm, Upper Body, Lower Body, Foot). The armour piece of that slot
 //! (+0x2DD + 12 * slot) protects and wears as before. Monsters keep their own body parts and chances.
+//!
+//! **Developer log** (`hit_log`, not in the defaults; works with `hit_locations` on or off): every blow that
+//! reaches the hit location on a party member (name, Sleep value, the game's slot, the slot used) and every
+//! damage line's location name (the read at 0x5D1BAA comes right before the line is shown), and every
+//! message line shown in combat (0x6118B0, the raw text with its `[..]` fields), at most `HIT_LOG_MAX` lines a
+//! run.
 
 use grim_runtime::ModCtx;
 #[cfg(target_arch = "x86")]
@@ -26,6 +32,19 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// Set once each fix is in (the `info` mod describes the fixed game then).
 pub static TO_HIT_ONCE_ON: AtomicBool = AtomicBool::new(false);
 pub static HIT_LOCATIONS_ON: AtomicBool = AtomicBool::new(false);
+static HIT_LOG: AtomicBool = AtomicBool::new(false);
+#[cfg(target_arch = "x86")]
+static HIT_LOGGED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+#[cfg(target_arch = "x86")]
+const HIT_LOG_MAX: u32 = 1500;
+/// The message box's show-a-line routine (thiscall: message object; stack: text, four values; `ret 0x14`):
+/// `push ebp; mov ebp, esp; push ecx; push esi`.
+#[cfg(target_arch = "x86")]
+const MSG_SHOW: u32 = 0x0061_18B0;
+#[cfg(target_arch = "x86")]
+const MSG_SHOW_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x51, 0x56];
+#[cfg(target_arch = "x86")]
+static MSG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 
 /// 0x5CF0F0: `movsx edx, word [eax+0x27]; add edx, [ebp-0xc4]` (weapon def +0x27 into the to-hit score).
 #[cfg(target_arch = "x86")]
@@ -119,6 +138,29 @@ fn party_member(rec: usize) -> bool {
     rec != 0 && unsafe { ((rec + FLAGS) as *const u32).read_unaligned() } & 2 != 0
 }
 
+/// The record's name (+4, 16 bytes, NUL-padded).
+#[cfg(target_arch = "x86")]
+fn name_of(rec: usize) -> String {
+    // SAFETY: a live character record.
+    let b = unsafe { std::slice::from_raw_parts((rec + 4) as *const u8, 16) };
+    let n = b.iter().position(|&c| c == 0).unwrap_or(16);
+    String::from_utf8_lossy(&b[..n]).into_owned()
+}
+
+/// Condition 8 (Sleep) of a record (+0x40 + 11 * 8, a word).
+#[cfg(target_arch = "x86")]
+fn sleep_of(rec: usize) -> i16 {
+    // SAFETY: a live character record.
+    unsafe { ((rec + 0x40 + 11 * 8) as *const i16).read_unaligned() }
+}
+
+#[cfg(target_arch = "x86")]
+fn hit_log(what: impl FnOnce() -> String) {
+    if HIT_LOG.load(Ordering::Relaxed) && HIT_LOGGED.fetch_add(1, Ordering::Relaxed) < HIT_LOG_MAX {
+        grim_runtime::log(&format!("{}: hit_log {}", super::ID, what()));
+    }
+}
+
 #[cfg(target_arch = "x86")]
 mod detours {
     use super::*;
@@ -128,21 +170,65 @@ mod detours {
         if !party_member(target) {
             return slot;
         }
-        // SAFETY: the C runtime's rand, cdecl, no arguments.
-        let rand: extern "C" fn() -> i32 =
-            unsafe { std::mem::transmute(RAND_VA.load(Ordering::Relaxed)) };
-        slot_for_roll(rand() as u32 % 100)
+        let used = if HIT_LOCATIONS_ON.load(Ordering::Relaxed) {
+            // SAFETY: the C runtime's rand, cdecl, no arguments.
+            let rand: extern "C" fn() -> i32 =
+                unsafe { std::mem::transmute(RAND_VA.load(Ordering::Relaxed)) };
+            slot_for_roll(rand() as u32 % 100)
+        } else {
+            slot
+        };
+        hit_log(|| {
+            format!(
+                "blow on {} (Sleep {}): game slot {slot}, used {used}",
+                name_of(target),
+                sleep_of(target)
+            )
+        });
+        used
     }
 
     /// The `@HITLOCS` id shown for slot `off / 12` of `target`.
     pub extern "C" fn hit_name(target: usize, off: usize) -> u32 {
-        if party_member(target)
-            && let Some(n) = slot_name((off / SLOT_SIZE) as u32)
-        {
-            return n;
+        let party = party_member(target);
+        let slot = (off / SLOT_SIZE) as u32;
+        let n = match slot_name(slot) {
+            Some(n) if party && HIT_LOCATIONS_ON.load(Ordering::Relaxed) => n,
+            // SAFETY: the byte the replaced instruction read.
+            _ => u32::from(unsafe { *((target + off + 0x2DA) as *const u8) }),
+        };
+        if party {
+            hit_log(|| {
+                format!(
+                    "damage line for {} (Sleep {}): slot {slot}, HITLOCS {n}",
+                    name_of(target),
+                    sleep_of(target)
+                )
+            });
         }
-        // SAFETY: the byte the replaced instruction read.
-        u32::from(unsafe { *((target + off + 0x2DA) as *const u8) })
+        n
+    }
+
+    type MsgFn = unsafe extern "thiscall" fn(*mut u8, *const u8, u32, u32, u32, u32) -> u32;
+
+    /// Message line shown: logged in combat (play mode 2), then the game's routine.
+    pub extern "thiscall" fn msg_show(
+        o: *mut u8,
+        text: *const u8,
+        a: u32,
+        b: u32,
+        c: u32,
+        d: u32,
+    ) -> u32 {
+        let g = crate::game();
+        // SAFETY: the game object's play mode word, and the text the game is about to show (a C string).
+        if !g.is_null() && unsafe { *(g.add(0x4C10) as *const i16) } == 2 && !text.is_null() {
+            let t = unsafe { std::ffi::CStr::from_ptr(text as *const std::ffi::c_char) };
+            hit_log(|| format!("message {:?} ({a}, {b}, {c}, {d})", t.to_string_lossy()));
+        }
+        let f = MSG_TRAMP.load(Ordering::Relaxed);
+        // SAFETY: the trampoline of 0x6118B0, called with the game's own arguments.
+        unsafe { std::mem::transmute::<usize, MsgFn>(f)(o, text, a, b, c, d) }
     }
 
     /// Whether the weapon's +0x27 is added to the to-hit score directly (not already in the attacker's +0x3F).
@@ -269,10 +355,31 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         TO_HIT_ONCE_ON.store(true, Ordering::Relaxed);
         ctx.log("an equipped weapon's to-hit bonus counts once, in the capped to-hit bonus");
     }
-    if ctx.bool("hit_locations") {
+    let (on, log) = (ctx.bool("hit_locations"), ctx.bool("hit_log"));
+    if on || log {
         hook_hit_locations(ctx)?;
+    }
+    if on {
         HIT_LOCATIONS_ON.store(true, Ordering::Relaxed);
         ctx.log("blows on party members land Upper 30%, Lower 30%, Arms 15%, Feet 15%, Head 10%, named by slot");
+    }
+    if log {
+        #[cfg(target_arch = "x86")]
+        {
+            // SAFETY: the detour has 0x6118B0's convention (thiscall, five stack arguments, `ret 0x14`) and
+            // calls the trampoline, stored before the game runs.
+            let t = unsafe {
+                ctx.hook(
+                    MSG_SHOW,
+                    &MSG_SHOW_PROLOGUE,
+                    detours::msg_show as *const () as usize,
+                )?
+            };
+            MSG_TRAMP.store(t, Ordering::Relaxed);
+            super::GAME_PTR_VA.store(ctx.va(super::GAME_PTR), Ordering::Relaxed);
+        }
+        HIT_LOG.store(true, Ordering::Relaxed);
+        ctx.log("hit_log: logging blows on party members (developer key)");
     }
     Ok(())
 }
