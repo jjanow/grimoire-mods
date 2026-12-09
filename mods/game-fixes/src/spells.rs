@@ -73,6 +73,11 @@
 //! picker 0x5D2590 and its concealment test, so a reveal spell of kind 5 could not be ordered against a party it
 //! cannot see. Destroyer Vortex and Earthquake are kind-4 clouds as well.
 //!
+//! Alone among the cloud scripts, REVEALER MIST sets no `EFFECTED` (the number of targets, read after a dry run;
+//! 1 when unset), so each cast and each round-end recast of its mist reached one party member. It gets
+//! `EFFECTED = 100` before its `CLOUD` line, as Detect Invisible, Destroyer Vortex and Earthquake have it (user
+//! s43: the whole party).
+//!
 //! COUNTER-SPELLS: a monster's action 15 answers a spell the party cast this fight with one listed for that spell
 //! (SPELLGRP row = spell id, category 13: Invisibility → Detect Invisible, Revealer Mist, True Seeing). 0x5BAC70
 //! drew one of the party's last eight casts and then read the entry past them, so monsters answered whatever byte
@@ -258,6 +263,12 @@ const FIXES: &[Fix] = &[
         "\"REVEALER MIST\"",
         "RESULT = ADDCND(CASTEE,INVISIBLE,DECREASE)",
         "RESULT = ADDCND(CASTEE,INVISIBILITY,-DECREASE)",
+        0,
+    ),
+    (
+        "\"REVEALER MIST\"",
+        "CLOUD(POWER,50,0,0)",
+        "EFFECTED = 100\r\n\r\nCLOUD(POWER,50,0,0)",
         0,
     ),
     (
@@ -525,7 +536,11 @@ extern "C" fn run_script(text: *mut u8) -> u64 {
             let new = applied & !LOGGED.fetch_or(applied, Ordering::Relaxed);
             for (i, f) in FIXES.iter().enumerate() {
                 if new & (1u64 << i) != 0 {
-                    grim_runtime::log(&format!("{ID}: spell script {} runs with `{}`", f.0, f.2));
+                    grim_runtime::log(&format!(
+                        "{ID}: spell script {} runs with `{}`",
+                        f.0,
+                        f.2.replace("\r\n\r\n", " / ")
+                    ));
                 }
             }
             Some(out)
@@ -562,7 +577,7 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     ctx.log("spell scripts with a broken line run corrected (Suffocate, Detect Invisible, Drain Cloud, …)");
     ctx.log("fear spells resisted by Mental, Comet of Doom spares low IQ, summons backfire above the skill");
     ctx.log("Summon Elemental (Sack Of Elementals) summons instead of \"nothing happens\"");
-    ctx.log("Revealer Mist (monster spell) reaches the party instead of \"nothing happens\"");
+    ctx.log("Revealer Mist (monster spell) reaches the whole party instead of \"nothing happens\"");
     ctx.log("monsters' counter-spells answer a spell the party cast this fight (was one read past the list)");
     Ok(())
 }
@@ -618,6 +633,17 @@ mod tests {
                 assert!(!(a.0 == b.0 && a.2 == b.1), "{} {}", a.0, a.2);
             }
         }
+    }
+
+    #[test]
+    fn revealer_mist_reaches_everyone() {
+        let s = b"\"REVEALER MIST\"\r\n\r\nCLOUD(POWER,50,0,0)\r\n\r\nRESULT = ADDCND(CASTEE,INVISIBLE,DECREASE)\r\n";
+        let (out, applied) = fix_script(s).unwrap();
+        assert_eq!(applied.count_ones(), 2);
+        assert_eq!(
+            out,
+            &b"\"REVEALER MIST\"\r\n\r\nEFFECTED = 100\r\n\r\nCLOUD(POWER,50,0,0)\r\n\r\nRESULT = ADDCND(CASTEE,INVISIBILITY,-DECREASE)\r\n"[..]
+        );
     }
 
     #[test]

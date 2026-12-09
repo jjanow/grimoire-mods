@@ -10,8 +10,17 @@
 //! the list and the icon always agree. Silence (game-fixes `silence_blocks_spells`) is one of the gate's
 //! refusals: its gate hook greys SPELL and AUTOHEAL here too.
 //!
+//! **A grey icon still acted** (rig s42; user s43: grey always means no). A left click on a grey icon performs
+//! the action through 0x594370, and only some handlers ask the gate themselves; EQUIP (Blind or Berserk), SPELL
+//! (Lycanthrope) and Autoheal (Berserk), FIGHT and ids 2, 8, 15 don't. With `action_list_grey` on, a hook on
+//! 0x594370 asks the gate for the action the panel's icon shows (0x557930), as the icon asks it, and on a refusal
+//! calls the game's "can't" routine 0x58ECB0 ("<NAME> IN NO SHAPE TO "EQUIP"" exploring; nothing shown in
+//! combat) instead of the handler. Every route to an action goes through 0x594370: the icon click, the
+//! right-click list's pick, key-map's action keys and party-orders' presets, so a grey action is refused on
+//! all of them.
+//!
 //! With `action_list_grey` off and `silence_blocks_spells` on, the stub greys only SPELL and AUTOHEAL for a
-//! silenced party member (as built in s40).
+//! silenced party member (as built in s40); icon clicks are left to the game (and Silence's own SPELL hook).
 
 #[cfg(target_arch = "x86")]
 use super::ID;
@@ -40,6 +49,15 @@ const CAPS_EXPECT: [u32; 17] = [
     0, 5, 0xE, 0x10, 0xA, 1, 1, 4, 0xF, 0x12, 0x13, 7, 0x14, 0x11, 0x16, 5, 0xC,
 ];
 
+/// The perform routine 0x594370 (thiscall: screen; stack: party index; `ret 4`) and the panel's current action
+/// id 0x557930 (thiscall: panel; returns the id), panel = screen + 0x178 + 4 · index.
+const PERFORM: u32 = grim_runtime::addr::PERFORM;
+const PERFORM_PROLOGUE: [u8; 6] = grim_runtime::addr::PERFORM_PROLOGUE;
+const PANEL_ACTION: u32 = 0x0055_7930;
+const SCREEN_PANELS: usize = grim_runtime::addr::SCREEN_PANELS;
+/// "<name> can't …" 0x58ECB0 through its thunk (thiscall: screen; stack: action id, party index; `ret 8`).
+const CANT: u32 = 0x0040_5033;
+
 const CHAR_SIZE: usize = 0x43C;
 const PARTY_SLOTS: usize = 8;
 
@@ -50,6 +68,11 @@ static LIST_FN_VA: AtomicUsize = AtomicUsize::new(0);
 static LIST_BACK_VA: AtomicUsize = AtomicUsize::new(0);
 static PANEL_MODE_VA: AtomicUsize = AtomicUsize::new(0);
 static MODE_LISTS_VA: AtomicUsize = AtomicUsize::new(0);
+static PERFORM_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static PANEL_ACTION_VA: AtomicUsize = AtomicUsize::new(0);
+static CANT_VA: AtomicUsize = AtomicUsize::new(0);
+/// Refusals logged so far (at most 32 a run).
+static REFUSED_LOGGED: AtomicU32 = AtomicU32::new(0);
 /// Every gate refusal (`action_list_grey`); otherwise only Silence's.
 static ALL: AtomicBool = AtomicBool::new(false);
 /// The last mask logged per party slot + 1 (0 = none yet), so each change is logged once.
@@ -145,6 +168,52 @@ mod detours {
         )
     }
 
+    type PerformFn = unsafe extern "thiscall" fn(*mut u8, u32);
+    type PanelFn = unsafe extern "thiscall" fn(*mut u8) -> u32;
+    type CantFn = unsafe extern "thiscall" fn(*mut u8, u32, u32);
+
+    /// The action id party member `index`'s icon shows and whether the gate refuses it, or `None` (no panel,
+    /// no record).
+    fn refused_action(screen: *mut u8, index: u32) -> Option<u32> {
+        let ch = record(index);
+        if screen.is_null() || ch.is_null() {
+            return None;
+        }
+        // SAFETY: the screen's panel table, as 0x594370 reads it, and the panel's own action getter.
+        let id = unsafe {
+            let panel = *(screen.add(SCREEN_PANELS + 4 * index as usize) as *const *mut u8);
+            if panel.is_null() {
+                return None;
+            }
+            let f: PanelFn = std::mem::transmute(PANEL_ACTION_VA.load(Ordering::Relaxed));
+            f(panel)
+        };
+        gate_refuses(ch, id).then_some(id)
+    }
+
+    /// 0x594370: a grey action is refused with the game's "can't" line instead of performed.
+    pub unsafe extern "thiscall" fn perform_detour(screen: *mut u8, index: u32) {
+        let refused = guard::call_or(ID, || refused_action(screen, index), || None);
+        if let Some(id) = refused {
+            if REFUSED_LOGGED.fetch_add(1, Ordering::Relaxed) < 32 {
+                grim_runtime::log(&format!(
+                    "{ID}: party slot {index}: action {id} is grey, refused"
+                ));
+            }
+            // SAFETY: the game's own "can't" routine with the arguments the handlers give it.
+            unsafe {
+                let f: CantFn = std::mem::transmute(CANT_VA.load(Ordering::Relaxed));
+                f(screen, id, index);
+            }
+            return;
+        }
+        // SAFETY: the trampoline runs the next hook or the original with the same arguments.
+        unsafe {
+            let f: PerformFn = std::mem::transmute(PERFORM_TRAMP.load(Ordering::Relaxed));
+            f(screen, index);
+        }
+    }
+
     /// Replaces `call 0x403B9D` in 0x594CF0 (ECX = screen, the five arguments pushed, [ebp+8] = party index):
     /// ORs `list_mask` into the fifth argument, then calls the pop-up with the return address the call had.
     #[unsafe(naked)]
@@ -194,8 +263,22 @@ pub fn install(ctx: &mut ModCtx, all: bool) -> Result<(), String> {
             detours::list_stub as *const () as usize,
         )?;
     }
+    if all {
+        PANEL_ACTION_VA.store(ctx.va(PANEL_ACTION), Ordering::Relaxed);
+        CANT_VA.store(ctx.va(CANT), Ordering::Relaxed);
+        // SAFETY: the detour has 0x594370's thiscall signature and cannot unwind; the trampoline is stored
+        // before the game runs.
+        let t = unsafe {
+            ctx.hook(
+                PERFORM,
+                &PERFORM_PROLOGUE,
+                detours::perform_detour as *const () as usize,
+            )?
+        };
+        PERFORM_TRAMP.store(t, Ordering::Relaxed);
+    }
     ctx.log(if all {
-        "the action icon's right-click list greys every action the icon would grey"
+        "a grey action (icon, right-click list, action keys) is refused; the list greys what the icon greys"
     } else {
         "the action icon's right-click list greys SPELL and AUTOHEAL for the silenced"
     });

@@ -158,6 +158,13 @@ running.
     - The action icon's right-click list offered every action, also those the icon shows grey (a Blind
       character's LOOK and EQUIP, a sleeping one's everything). Now the list greys what the icon greys and a grey
       entry can't be picked (`action_list_grey`).
+  - Fixes in the next release:
+    - Revealer Mist reached only one party member per cast and per round of its mist (its script, alone among
+      the cloud spells, sets no number of targets); now the whole party, like Detect Invisible (`spell_scripts`).
+    - A click on a grey action icon still performed EQUIP (Blind or Berserk), SPELL (Lycanthrope) and Autoheal
+      (Berserk). Now a grey action is refused everywhere ("FLINT IN NO SHAPE TO "EQUIP""): the icon, its
+      right-click list and the key-map action keys (`action_list_grey`). A blind or berserk character can't
+      change equipment until it wears off.
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
     lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
     DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before

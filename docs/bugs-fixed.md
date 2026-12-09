@@ -52,9 +52,11 @@ not listed here; see the release notes for those.
 | Summon Undead, Summoning II and Summon Elemental turned their summons hostile when a second roll was below the caster's skill, so better casters backfired more; now above the skill, as Summon Hellspawn and Aquagenesis have it | `game-fixes`, `spell_scripts` | 1.14.0 |
 | Summon Elemental (the spell the Sack Of Elementals casts) did nothing: its spell record sends it to the special-spell handler, which has no case for it. Now cast as the summon it is: elementals join the party, or turn hostile on a backfire | `game-fixes`, `spell_scripts` | 1.14.0 |
 | Revealer Mist did nothing: its spell record sends it to the special-spell handler, which has no case for it, so a monster casting it paid the Magic and nothing happened. Now it strips the party's invisibility like Detect Invisible | `game-fixes`, `spell_scripts` | 1.15.0 |
+| Revealer Mist reached one party member per cast and per round of its mist: its script, alone among the cloud spells, sets no number of targets. Now the whole party, like Detect Invisible | `game-fixes`, `spell_scripts` | next |
 | Monsters answering the party's spells (Detect Invisible or Revealer Mist against Invisibility, a cure against Silence) drew one of the party's recent spells but then read the entry past the list, so they answered a spell nobody had cast (always Sonic Shield on the test rig); now they answer the one drawn | `game-fixes`, `spell_scripts` | 1.15.0 |
 | A fight never held more than three monster groups: the game made room for a fourth and then put nobody in it, so a summon that turned hostile said "NOTHING APPEARS!" and encounters never brought a fourth group | `game-fixes`, `monster_groups` | 1.15.0 |
 | The action icon's right-click list offered every action, also those the icon showed grey (a Blind character's LOOK and EQUIP, a sleeping one's everything); now it greys what the icon greys, and a grey entry can't be picked | `game-fixes`, `action_list_grey` | 1.15.0 |
+| A click on a grey action icon still performed EQUIP (Blind or Berserk), SPELL (Lycanthrope) and Autoheal (Berserk); the other grey actions were refused. Now every grey action is refused with the game's "IN NO SHAPE TO" line, from the icon, its list and the action keys | `game-fixes`, `action_list_grey` | next |
 
 ## Wine / Proton problems
 
