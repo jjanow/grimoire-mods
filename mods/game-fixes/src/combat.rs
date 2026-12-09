@@ -30,6 +30,18 @@
 //! "needs Devotion 32" (0x61BC60(4, 4, 9, 32), at 0x61CE78) when Devotion is below 32 and then goes on and
 //! enchants; the Litany check after it prints the same kind of line and stops (0x61CED9: result 0, leave). The
 //! fix sends the Devotion message's path to that same exit.
+//!
+//! **A fight holds only three monster groups** (`monster_groups`). 0x5CA6A0 (thiscall on the combat object;
+//! monster, no-companions flag) adds a monster group: the fight set-up 0x5C57E0 (the leader's group, then up to
+//! two companion groups from the monster record +0x3A, recursively), the call for help 0x5CABB0 (from 0x5CDCF0
+//! and 0x5DC740) and a summon onto the monsters' side 0x5CAE80 all use it. It goes on only while the group count
+//! +0x27A < 4, counts the new group (+0x27A + 1) and then fills it while +0x27A < 4 (`cmp dword [edx+0x27A], 4;
+//! jge` at 0x5CA882): for a 4th group that test fails at once, nothing is placed and the group is withdrawn. The
+//! rest of the combat code is built for four: the group records [combat +0x212] are 0x262 bytes = 5 x 0x7A
+//! (totals + groups 1..4, allocated in 0x56A390, cleared 0..4 by 0x5C4DB0), the position table [+0x216] 0xF0 =
+//! 5 x 0x30 (rows for groups 1..4, 0x5C44F0), the VERSUS list 0x5C74F0 pads to four rows, and the group loops
+//! 0x5C65F0, 0x5C6940, 0x5C6AA0 run 1..4. The fix makes the fill test `cmp ..., 5`: the 4th group fills (within
+//! the fight's monster cap +0x266 as before).
 
 use grim_runtime::ModCtx;
 #[cfg(target_arch = "x86")]
@@ -50,6 +62,11 @@ const EVASION_NEW: [u8; 5] = [0x83, 0xE0, 0x01, 0xEB, 0x04];
 const BERSERK_JNE: u32 = 0x005F_0646;
 const BERSERK_OLD: [u8; 6] = [0x83, 0x7D, 0xE0, 0x00, 0x75, 0x6F];
 const BERSERK_NEW: [u8; 6] = [0x83, 0x7D, 0xE0, 0x00, 0x74, 0x6F];
+
+/// 0x5CA6A0, the new group's fill loop: `cmp dword [edx+0x27A], 4` (at 0x5CA882; `jge` out follows); 5 = fixed.
+const GROUP_FILL: u32 = 0x005C_A882;
+const GROUP_FILL_OLD: [u8; 7] = [0x83, 0xBA, 0x7A, 0x02, 0x00, 0x00, 0x04];
+const GROUP_FILL_NEW: [u8; 7] = [0x83, 0xBA, 0x7A, 0x02, 0x00, 0x00, 0x05];
 
 /// Set once each fix is in (the `info` mod describes the fixed game then).
 pub static EVASION_ON: AtomicBool = AtomicBool::new(false);
@@ -126,6 +143,10 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         ctx.patch(CONCEAL_JE, &CONCEAL_OLD, &CONCEAL_NEW)?;
         ctx.log("concealment: a foe that sees through invisibility, blink or hiding may strike, one that doesn't may not");
     }
+    if ctx.bool("monster_groups") {
+        ctx.patch(GROUP_FILL, &GROUP_FILL_OLD, &GROUP_FILL_NEW)?;
+        ctx.log("monster groups: a fight holds up to four (the 4th group's slot fills)");
+    }
     if ctx.bool("enchant_devotion") {
         hook_enchant(ctx)?;
         ctx.log("ENCHANT needs Devotion 32, as its message says");
@@ -150,6 +171,12 @@ mod tests {
             // The displacement byte after it stays.
             assert_eq!(d[0].0 ^ d[0].1, x);
         }
+    }
+
+    #[test]
+    fn group_fill_changes_the_bound_only() {
+        assert_eq!(GROUP_FILL_OLD[..6], GROUP_FILL_NEW[..6]);
+        assert_eq!((GROUP_FILL_OLD[6], GROUP_FILL_NEW[6]), (4, 5));
     }
 
     #[test]

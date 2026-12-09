@@ -130,3 +130,28 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   each round (Sleep, condition 8, and Paralyzation, 22: word at record +0x40 + 0xB·n, record pointers in the
   combatant table, see `mon.py`) and refill the party. The combat object's monster groups +0x27A, monsters +0x26A,
   cap +0x266, summoned allies +0x276 (docs/re/spell-scripts.md, SUMMON).
+
+## s42 additions (METABOL)
+
+- `delays.py PID OUT.json` (sudo, read-only) — the party's 30 step delays and counters (+0x46/+0x47 + 0xB·n),
+  race, class, CON; finds METABOL.DBS in the game's memory (by two known cells) and recomputes 0x496F60's
+  delays with 45- and 44-byte rows; prints per member whether the live delays match either. The `metabol_rows`
+  check (s42): Quick Start on the old and new DLL, then a save made on the old one loaded on the new one.
+- Saving and loading on the rig (fit-screen): Escape, SAVE & RESUME (game 512,340), a slot (230,170), type a
+  comment, OK (305,407): `game/001.SVG`. QUIT W/O SAVE (512,424), YES (512,362), LOAD GAME (97,476), click the
+  slot twice (the first click lands while the screen opens).
+
+## s42 additions (monster spells)
+
+- `mist.py PID list|invis VAL|force SPELLGRP_FILE|unforce` (sudo) — combatants' side, group, Invisibility and
+  Magic; set the party's Invisibility; make every monster in the fight cast Revealer Mist (90): its SPELLGRP row (found in
+  memory by the decoded SPELLGRP.DBS, `tools/re/rsf.py` `Pack.entry`) gets that spell in category 7, and the action
+  choice 0x5C7EC0 is patched to return 11 (bytes checked; `unforce` restores). Edit the row's spell byte in
+  memory to switch spells (`force` finds the table only while it is unchanged).
+- `mistround.sh PID LABEL` (`NOFORCE=1` after the first round) — all DEFEND, Invisibility 50, monsters' Magic and
+  its maximum 999, BATTLE, frames, combatants before and after, the script variables and the new loader lines.
+  Monsters pick their order for the next round during a round: the first forced round still runs the old order.
+- `counter.py PID setup|show` (sudo) — counter-spell check: the combat object's ring of the party's casts (+0x206)
+  gets Invisibility and Silence, monsters Magic 999/999, the action choice 0x5C7EC0 returns 15 (bytes checked);
+  `show` prints the ring, the 0x5BAD81 bytes and each monster's chosen spell. `counterrounds.sh PID N LABEL`: N
+  rounds of all-DEFEND and `show` after each. `mist.py force15` does the same with a forced SPELLGRP row.

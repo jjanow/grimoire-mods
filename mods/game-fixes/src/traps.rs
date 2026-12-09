@@ -16,15 +16,28 @@
 //! into the puzzle in the same action works too, but the puzzle covers the message line, so the message was only
 //! seen after it closed: rig s38.) Failed: the trap goes off exactly as before.
 //!
+//! **The temple guardians always come (user decision s41).** The three chests of the Tabernacle temple, (68, 85),
+//! (54, 88) and (57, 89), are a scripted scene, not a trap: their events prepare the guardian fight (action 61),
+//! show a message and a text page ("None may take these treasures from the Tabernacle!"), then start it
+//! (action 62). `trap_disarm` leaves those to the game: no roll, no message, the scene runs as in the game. They
+//! are recognised by their events, not their position (`temple_guardian_scene`): the kind-9 records with the
+//! trap's tag on the cell the game runs them on hold action 61, which no other trap in the world has (the plain
+//! fights at (110, 55) and (2, 96) use action 2 and stay disarmable).
+//!
 //! **What a disarm skips (s40, docs/re/scene-script.md).** Every trapped lock in the world is a punishment, none
 //! carries story: at the four Vanguard vaults Lieutenant Shrike is called in "VERY MAD" (his Enmity towards the
 //! party +6, which makes his script refuse the Vanguard line while it is above 5), at Black Pierre's door the
-//! same with +8, and the chest and door locks start a guardian fight (Spawn of Shelach, Naga Firstborn, a coven
-//! of Warlocks; ordinary groups with the common treasure table 133). The meetings are the NPCs' ordinary
+//! same with +8, and the chest and door locks start a guardian fight (Spawn of Shelach, Naga Firstborn; ordinary
+//! groups with the common treasure table 133; the temple chests' Warlocks are the scene above, never skipped). The meetings are the NPCs' ordinary
 //! meetings (their scripts have no trap case) and the game has them elsewhere too (Shrike on stepping into
 //! (156, 33), rig s40: met there after a disarm, Enmity untouched). So a disarm skips only the punishment and the
-//! guardians' loot, and the s38 rule stays as it is. Not covered: a trapped vault also goes off when the party
-//! bumps into its door three times (0x573B40), with no disarm roll, as in the game.
+//! guardians' loot, and the s38 rule stays as it is.
+//!
+//! **The vault bump (s42, user decision s41).** A trapped vault also goes off when the party bumps into its door
+//! three times (0x598350 → 0x573B40, which would otherwise offer FORCE OPEN): the same call, the same clear. It gets
+//! the same roll (`bump_stub`); with no acting character there, the party member best at it rolls (see
+//! [`bump_roller`]). Disarmed or not, the bump ends there as the game's trap does; the next three bumps reach
+//! FORCE OPEN.
 
 #[cfg(target_arch = "x86")]
 use super::ID;
@@ -75,6 +88,19 @@ const LOCK_LEVEL: usize = 5;
 const LOCK_TRAP: usize = 6;
 /// Our factor: disarmed when random(1..inspect) > level × this.
 const LEVEL_FACTOR: i32 = 5;
+/// The party's cell (y × 180 + x), the cell 0x591FA0 passes to 0x584E80: word at game +0xA37F.
+const PARTY_CELL: usize = 0xA37F;
+/// Map object at screen +0x4E9: per-cell first record index (i16) at +0x62E5C, 0x3000 records of 12 bytes at
+/// +0x72B7C (+0 kind, +2 action, +7 tag & 0x7F, i16 +10 next). docs/re/scene-script.md.
+const SCREEN_MAP: usize = 0x4E9;
+const MAP_HEADS: usize = 0x6_2E5C;
+const MAP_RECS: usize = 0x7_2B7C;
+const MAP_CELLS: usize = 180 * 180;
+const MAP_REC_COUNT: i16 = 0x3000;
+const REC_SIZE: usize = 12;
+const KIND_EVENT: u8 = 9;
+/// Event action 61, "prepare a fight" (group, level), followed by the scene's message/speech and action 62.
+const ACTION_PREPARE_FIGHT: u8 = 61;
 
 static FIRE_VA: AtomicUsize = AtomicUsize::new(0);
 static AFTER_FIRE_VA: AtomicUsize = AtomicUsize::new(0);
@@ -102,6 +128,47 @@ pub fn disarmed(roll: i32, level: i32) -> bool {
 /// Inspect value as the game computes it for the lock puzzle: Inspection + INT/4 (division toward zero).
 pub fn inspect_value(inspection: i32, int: i32) -> i32 {
     inspection + int / 4
+}
+
+/// The temple guardians' scene: a trap whose events (the actions of the kind-9 records with its tag on the cell)
+/// include "prepare a fight" (61). In the world map only the three temple chests have it (group 237, then a
+/// message, a speech page and the fight, 62); the plain trap fights use action 2, the NPC traps 76/117/89.
+pub fn is_guardian_scene(actions: impl IntoIterator<Item = u8>) -> bool {
+    actions.into_iter().any(|a| a == ACTION_PREPARE_FIGHT)
+}
+
+/// Is the trap with this tag on this cell the temple guardians' scene ([`is_guardian_scene`])? Walks the cell's
+/// map records as 0x55FCF0/0x55FDD0 do (kind 9, tag & 0x7F), bounded. Any doubt (no map, bad index) = false,
+/// so the trap is treated as an ordinary one. `trap_disarm` leaves a scene to the game; any other route that
+/// sets a lock's trap off (the vault bump, 0x573B40) should ask the same.
+///
+/// # Safety
+/// `screen` must be the live exploring screen (the ECX of 0x591FA0).
+#[cfg(target_arch = "x86")]
+pub unsafe fn temple_guardian_scene(screen: usize, cell: usize, tag: u8) -> bool {
+    if screen == 0 || cell >= MAP_CELLS || tag == 0 {
+        return false;
+    }
+    // SAFETY: the map object the screen holds, read inside its fixed-size tables (indices checked).
+    unsafe {
+        let map = *((screen + SCREEN_MAP) as *const usize);
+        if map == 0 {
+            return false;
+        }
+        let rec = |i: i16| (map + MAP_RECS + i as usize * REC_SIZE) as *const u8;
+        let mut i = *((map + MAP_HEADS + cell * 2) as *const i16);
+        let mut actions = Vec::new();
+        let mut n = 0;
+        while i > 0 && i < MAP_REC_COUNT && n < 64 {
+            let r = rec(i);
+            if *r == KIND_EVENT && *r.add(7) & 0x7F == tag & 0x7F {
+                actions.push(*r.add(2));
+            }
+            i = *(r.add(10) as *const i16);
+            n += 1;
+        }
+        is_guardian_scene(actions)
+    }
 }
 
 #[cfg(target_arch = "x86")]
@@ -142,6 +209,17 @@ extern "C" fn try_disarm(screen: usize, who: u32, lock: *mut u8) -> u32 {
                 let tag = *lock.add(LOCK_TRAP);
                 if level == 0 {
                     // Level 0 can't be picked (the game says so after the trap); its trap stays the game's.
+                    return 0;
+                }
+                let cell = *((party + PARTY_CELL) as *const u16) as usize;
+                if temple_guardian_scene(screen, cell, tag) {
+                    if LOGGED.fetch_add(1, Ordering::Relaxed) < 16 {
+                        grim_runtime::log(&format!(
+                            "{ID}: trap {tag} at cell ({}, {}) is the temple guardians' scene: left to the game",
+                            cell % 180,
+                            cell / 180
+                        ));
+                    }
                     return 0;
                 }
                 let roll = rand(0, inspect);
@@ -242,11 +320,128 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
             detours::trap_stub as *const () as usize,
         )?
     };
+    bump::install(ctx)?;
     ON.store(true, Ordering::Relaxed);
     ctx.log(
-        "trap disarming: before a trapped lock goes off, random(1..Inspection + INT/4) > lock level x 5 disarms it",
+        "trap disarming: before a trapped lock goes off, random(1..Inspection + INT/4) > lock level x 5 disarms it \
+         (the temple guardians' scene excepted)",
     );
     Ok(())
+}
+
+/// Who rolls at a vault bump: of the party slots that may (in the party and able to pick a lock), the one with the
+/// highest inspect value; ties go to the lowest slot. `None`: nobody, the trap goes off as in the game.
+pub fn bump_roller(candidates: &[(u32, i32)]) -> Option<u32> {
+    candidates
+        .iter()
+        .fold(None, |best: Option<(u32, i32)>, &(slot, v)| match best {
+            Some((_, b)) if b >= v => best,
+            _ => Some((slot, v)),
+        })
+        .map(|(slot, _)| slot)
+}
+
+/// The vault bump: 0x573B40 (the third bump into a vault door, from the move handler 0x598350) sets a trapped
+/// vault off with the same call as PICK LOCK and clears +6 the same way. No acting character there: the stub
+/// picks one with [`bump_roller`] and hands it to [`try_disarm`], so the roll, the message and the learning are
+/// PICK LOCK's.
+#[cfg(target_arch = "x86")]
+mod bump {
+    use super::*;
+
+    /// 0x573B40, trapped vault: `call 0x408F17` (cell, tag, 9, -1) at 0x573CFD with ECX the screen, then 0x573D02
+    /// `mov ecx, [ebp-0x2c]; mov byte [ecx+6], 0` (the lock record; clear the trap) and the exit.
+    const BUMP_CALL: u32 = 0x0057_3CFD;
+    const BUMP_CALL_OLD: [u8; 5] = [0xE8, 0x15, 0x52, 0xE9, 0xFF];
+    const AFTER_BUMP: u32 = 0x0057_3D02;
+    /// Capability gate 0x5F3EC0 (thiscall: character; capability; `ret 4`); 0x13 is PICK LOCK's.
+    const GATE: u32 = 0x005F_3EC0;
+    const CAP_PICK_LOCK: u32 = 0x13;
+    /// Character flags dword +0x18, bit 1 = in the party.
+    const R_FLAGS: usize = 0x18;
+    const IN_PARTY: u32 = 1 << 1;
+
+    static AFTER_BUMP_VA: AtomicUsize = AtomicUsize::new(0);
+    static GATE_VA: AtomicUsize = AtomicUsize::new(0);
+
+    extern "C" fn try_disarm_bump(screen: usize, lock: *mut u8) -> u32 {
+        let who = guard::call_or(
+            ID,
+            || {
+                type Get2 = unsafe extern "thiscall" fn(usize, i32, i32) -> i32;
+                type Gate = unsafe extern "thiscall" fn(usize, u32) -> u32;
+                // SAFETY: the live party block; the game's own skill, attribute and gate routines with their
+                // conventions.
+                unsafe {
+                    let party = *(va(&GAME_PTR_VA) as *const usize);
+                    if party == 0 {
+                        return None;
+                    }
+                    let skill: Get2 = std::mem::transmute(va(&SKILL_VA));
+                    let attr: Get2 = std::mem::transmute(va(&ATTR_VA));
+                    let gate: Gate = std::mem::transmute(va(&GATE_VA));
+                    let mut cands = Vec::with_capacity(8);
+                    for slot in 0..8u32 {
+                        let ch = party + slot as usize * CHAR_SIZE;
+                        if *((ch + R_FLAGS) as *const u32) & IN_PARTY == 0
+                            || gate(ch, CAP_PICK_LOCK) & 0xFF == 0
+                        {
+                            continue;
+                        }
+                        cands.push((
+                            slot,
+                            inspect_value(skill(ch, INSPECTION, 0), attr(ch, INT, 0)),
+                        ));
+                    }
+                    let who = bump_roller(&cands);
+                    grim_runtime::log(&format!(
+                        "{ID}: vault bump on a trapped lock: roller {who:?} of (slot, inspect) {cands:?}"
+                    ));
+                    who
+                }
+            },
+            || None,
+        );
+        match who {
+            Some(w) => try_disarm(screen, w, lock),
+            None => 0,
+        }
+    }
+
+    /// Replaces the trap's `call` at 0x573CFD. On entry: ECX the screen, the four arguments of 0x584E80 on the
+    /// stack, EBP 0x573B40's frame ([ebp-0x2c] the lock record). Either way it goes on at 0x573D02.
+    #[unsafe(naked)]
+    extern "C" fn bump_stub() {
+        core::arch::naked_asm!(
+            "push ecx",
+            "push dword ptr [ebp-0x2c]",
+            "push ecx",
+            "call {f}",
+            "add esp, 8",
+            "pop ecx",
+            "test eax, eax",
+            "jnz 2f",
+            "call dword ptr [{fire}]",
+            "jmp dword ptr [{after}]",
+            "2:",
+            "add esp, 16",
+            "jmp dword ptr [{after}]",
+            f = sym try_disarm_bump,
+            fire = sym FIRE_VA,
+            after = sym AFTER_BUMP_VA,
+        )
+    }
+
+    pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
+        // The place the stub jumps to must hold what it expects (the same bytes as after PICK LOCK's call).
+        ctx.patch(AFTER_BUMP, &AFTER_FIRE_OLD, &AFTER_FIRE_OLD)?;
+        AFTER_BUMP_VA.store(ctx.va(AFTER_BUMP), Ordering::Relaxed);
+        GATE_VA.store(ctx.va(GATE), Ordering::Relaxed);
+        // SAFETY: as for PICK LOCK's stub: the replaced call is made with the same registers and stack, or its
+        // four arguments are dropped as the callee would have; both go on at the next instruction.
+        unsafe { ctx.hook(BUMP_CALL, &BUMP_CALL_OLD, bump_stub as *const () as usize)? };
+        Ok(())
+    }
 }
 
 #[cfg(not(target_arch = "x86"))]
@@ -267,5 +462,24 @@ mod tests {
         assert!(disarmed(41, 8));
         // No skill and a low roll never disarm.
         assert!(!disarmed(0, 1));
+    }
+
+    #[test]
+    fn bump_roller_picks_best() {
+        assert_eq!(bump_roller(&[]), None);
+        assert_eq!(bump_roller(&[(0, 5), (2, 40), (3, 12)]), Some(2));
+        // Ties go to the lowest slot.
+        assert_eq!(bump_roller(&[(1, 30), (4, 30)]), Some(1));
+    }
+
+    #[test]
+    fn guardian_scene_sets() {
+        // The world's trap event sets (docs/re/scene-script.md): only the temple chests' is the scene.
+        assert!(is_guardian_scene([61, 1, 50, 62]));
+        assert!(!is_guardian_scene([2])); // (110, 55), (2, 96)
+        assert!(!is_guardian_scene([76, 117, 89])); // Shrike
+        assert!(!is_guardian_scene([117, 76, 89])); // Black Pierre
+        assert!(!is_guardian_scene([40])); // level 0
+        assert!(!is_guardian_scene([]));
     }
 }

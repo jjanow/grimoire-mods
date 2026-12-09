@@ -9,13 +9,18 @@
 //!
 //! `metabol_rows` makes both multiplies 0x2D. Characters made before (the Quick Start party, every saved one)
 //! hold old delays, so at each game start (0x5A3E70: new game, Quick Start, a loaded save) every party member's
-//! delays 5..30 but 18 are recomputed from the 45-byte rows (same arithmetic as 0x496F60, byte wrap included),
-//! and a counter above its new delay is cut to it. Left alone: delays 1..4 and 18 of saved characters. 0x496F60
-//! (loop 1..30, one byte store at 0x497012) is the exe's only writer of a step delay; a character made in the game
-//! gets all thirty from METABOL. The Quick Start party's other values (Hitpoints 200 − CON, Vitality = CON,
-//! Magic 10..128, Charm 39..70) are in its records in `fast.qst` (eight raw 0x43C-byte records, loaded as
-//! they are), so they come from whatever made that file, not from the game's code (s40) `[?]` whether to bring
-//! them in line with a made character.
+//! delays 1..30 but Hitpoints and Vitality (see below) are set to what creation gives a character made with the fix (user, s41): 0x496F60's value
+//! from the 45-byte rows (one loop over 1..30, no case for any condition; byte wrap included), then, as the
+//! creation routine 0x4EB450 does right after it on its stack copy of the record, Hitpoints (1) = 200 − CON
+//! clamped to 100..255 (0x4EBDA7..0x4EBE46) and Vitality (3) = CON (0x4EBE4C..0x4EBE93), CON being the base byte
+//! +0x1A9. A counter above its new delay is cut to it (creation sets counter = delay; a refresh lets a running
+//! countdown go on). Those two stack stores and 0x496F60's byte store at 0x497012 are the only writers of a
+//! step delay (s42; the s40 scan of record stores missed the stack copy). The Quick Start party (`fast.qst`,
+//! eight raw 0x43C-byte records loaded as they are) already holds creation's Hitpoints and Vitality delays for
+//! its CON; its Magic (10..128) and Charm (39..70) delays match no reading of the table `[?]` what produced
+//! them, and are replaced like the rest. Hitpoints and Vitality are left as they are (s42): they never came from
+//! the rows, and the game keeps them from creation on even when CON changes later; a refresh from today's CON
+//! would be a new rule.
 //!
 //! Sums over 255 wrap (16-bit sum, byte store at 0x497012), as coded. With 45-byte rows no reachable pair wraps:
 //! the over-255 sums need a monster class (19, 22, 24..28) and a race of 1 or more, and no MONSTERS.DBS record
@@ -48,10 +53,9 @@ const ROWS: usize = 31;
 const CLASS_COL: usize = 15;
 const MAX_RACE: u8 = 14;
 const MAX_CLASS: u8 = 29;
-/// Conditions refreshed on saved characters.
-const REFRESHED: std::ops::RangeInclusive<usize> = 5..=30;
-/// Charm's delay: live records hold values no table cell gives (writer not found).
-const KEEP: usize = 18;
+/// Conditions refreshed on saved characters: all that creation sets (0x496F60 loops 1..30, `cmp [ebp-8], 0x1F`
+/// at 0x496F93).
+const REFRESHED: std::ops::RangeInclusive<usize> = 1..=30;
 
 const CHAR_SIZE: usize = 0x43C;
 const PARTY_SLOTS: usize = 8;
@@ -60,6 +64,11 @@ const CLASS: usize = 0x2C;
 const DELAY: usize = 0x46;
 const COUNTER: usize = 0x47;
 const COND_SIZE: usize = 0xB;
+/// CON's base byte (attribute 5 at +0x195 + 4·5), as creation reads it.
+const CON_BASE: usize = 0x1A9;
+/// Conditions whose delay creation overwrites after 0x496F60.
+const HITPOINTS: usize = 1;
+const VITALITY: usize = 3;
 
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
@@ -77,20 +86,34 @@ fn delay(table: &[u8], stride: usize, n: usize, race: u8, class: u8) -> u8 {
     sum.max(10) as u8
 }
 
-/// New (delay, counter) for condition `n` of a saved character, or `None` when it already holds it.
+/// New (delay, counter) for condition `n` of a saved character, or `None` when it already holds it. Hitpoints
+/// and Vitality are never changed: creation sets them from CON, not from the rows, so the row bug never touched
+/// them, and the game keeps them from creation on (s42 call: no new rule for a CON that changed since).
 fn refreshed(
     table: &[u8],
     n: usize,
-    race: u8,
-    class: u8,
+    (race, class, con): (u8, u8, u8),
     cur: u8,
     counter: u8,
 ) -> Option<(u8, u8)> {
-    let new = delay(table, ROW, n, race, class);
+    if n == HITPOINTS || n == VITALITY {
+        return None;
+    }
+    let new = made_delay(table, n, race, class, con);
     (cur != new).then_some((new, counter.min(new)))
 }
 
-/// At every game start: the party's delays 5..30 recomputed from the 45-byte rows.
+/// Delay `n` as creation (0x4EB450) leaves it: 0x496F60's value, then Hitpoints (1) = 200 − CON, at least 100
+/// and at most 255 (0x4EBDA7..0x4EBE46), and Vitality (3) = CON (0x4EBE4C..0x4EBE93); CON is the base byte.
+fn made_delay(table: &[u8], n: usize, race: u8, class: u8, con: u8) -> u8 {
+    match n {
+        HITPOINTS => (200 - con as i32).clamp(100, 255) as u8,
+        VITALITY => con,
+        _ => delay(table, ROW, n, race, class),
+    }
+}
+
+/// At every game start: the party's delays 1..30 recomputed from the 45-byte rows.
 extern "C" fn before_start() {
     guard::call_or(
         ID,
@@ -112,15 +135,15 @@ extern "C" fn before_start() {
                 // SAFETY: a party record slot inside the live game object.
                 unsafe {
                     let ch = party.add(i * CHAR_SIZE);
-                    let (race, class) = (*ch.add(RACE), *ch.add(CLASS));
+                    let (race, class, con) = (*ch.add(RACE), *ch.add(CLASS), *ch.add(CON_BASE));
                     if !(1..=MAX_RACE).contains(&race) || !(1..=MAX_CLASS).contains(&class) {
                         continue;
                     }
                     let mut changed = Vec::new();
-                    for n in REFRESHED.filter(|&n| n != KEEP) {
+                    for n in REFRESHED {
                         let d = ch.add(DELAY + COND_SIZE * n);
                         let c = ch.add(COUNTER + COND_SIZE * n);
-                        if let Some((nd, nc)) = refreshed(table, n, race, class, *d, *c) {
+                        if let Some((nd, nc)) = refreshed(table, n, (race, class, con), *d, *c) {
                             changed.push(format!("{n}: {} -> {nd}", *d));
                             *d = nd;
                             *c = nc;
@@ -128,7 +151,7 @@ extern "C" fn before_start() {
                     }
                     if !changed.is_empty() && LOGGED.fetch_add(1, Ordering::Relaxed) < 24 {
                         grim_runtime::log(&format!(
-                            "{ID}: party slot {i} (race {race}, class {class}) step delays from METABOL's 45-byte rows: {}",
+                            "{ID}: party slot {i} (race {race}, class {class}, CON {con}) step delays as creation sets them with 45-byte rows: {}",
                             changed.join(", ")
                         ));
                     }
@@ -192,7 +215,7 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     START_TRAMP.store(t, Ordering::Relaxed);
-    ctx.log("METABOL.DBS read in 45-byte rows (step delays of conditions); saved characters get theirs at game start");
+    ctx.log("METABOL.DBS read in 45-byte rows (step delays of conditions); saved and Quick Start party members get theirs at game start (Hitpoints and Vitality kept)");
     METABOL_ON.store(true, Ordering::Relaxed);
     Ok(())
 }
@@ -234,11 +257,39 @@ mod tests {
     #[test]
     fn refresh_to_45_byte_rows() {
         let t = table();
-        assert_eq!(refreshed(&t, 5, 1, 6, 50, 37), Some((10, 10)));
-        assert_eq!(refreshed(&t, 5, 1, 6, 50, 4), Some((10, 4)));
-        assert_eq!(refreshed(&t, 19, 3, 2, 10, 10), Some((120, 10)));
+        assert_eq!(refreshed(&t, 5, (1, 6, 45), 50, 37), Some((10, 10)));
+        assert_eq!(refreshed(&t, 5, (1, 6, 45), 50, 4), Some((10, 4)));
+        assert_eq!(refreshed(&t, 19, (3, 2, 45), 10, 10), Some((120, 10)));
         // Already the new value: left alone.
-        assert_eq!(refreshed(&t, 5, 1, 6, 10, 4), None);
+        assert_eq!(refreshed(&t, 5, (1, 6, 45), 10, 4), None);
+    }
+
+    #[test]
+    fn refresh_matches_creation_for_every_condition() {
+        // 0x496F60 loops n = 1..30; the last cell it reads stays inside the 1395 bytes.
+        assert_eq!(*REFRESHED.start(), 1);
+        assert_eq!(*REFRESHED.end(), ROWS - 1);
+        assert!(REFRESHED.end() * ROW + CLASS_COL + (MAX_CLASS as usize) < ROWS * ROW);
+        let mut t = table();
+        // Table cells for Hitpoints, Vitality, Magic (4) and Charm (18), Human class 6.
+        for n in [1, 3, 4, 18] {
+            t[n * ROW + 1] = 20;
+            t[n * ROW + CLASS_COL + 6] = 25;
+        }
+        // Creation overwrites Hitpoints with 200 − CON (100..255) and Vitality with CON.
+        assert_eq!(made_delay(&t, 1, 1, 6, 45), 155);
+        assert_eq!(made_delay(&t, 1, 1, 6, 150), 100);
+        assert_eq!(made_delay(&t, 3, 1, 6, 45), 45);
+        assert_eq!(made_delay(&t, 4, 1, 6, 45), 45);
+        assert_eq!(made_delay(&t, 18, 1, 6, 45), 45);
+        // Quick Start Flint (CON 45): Hitpoints 155 and Vitality 45 kept; Magic 128 and Charm 40 replaced.
+        assert_eq!(refreshed(&t, 1, (1, 6, 45), 155, 120), None);
+        assert_eq!(refreshed(&t, 3, (1, 6, 45), 45, 3), None);
+        // A CON changed since creation: Hitpoints and Vitality stay the game's.
+        assert_eq!(refreshed(&t, 1, (1, 6, 60), 155, 120), None);
+        assert_eq!(refreshed(&t, 3, (1, 6, 60), 45, 3), None);
+        assert_eq!(refreshed(&t, 4, (1, 6, 45), 128, 100), Some((45, 45)));
+        assert_eq!(refreshed(&t, 18, (1, 6, 45), 40, 7), Some((45, 7)));
     }
 
     #[test]

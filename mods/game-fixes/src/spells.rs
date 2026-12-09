@@ -20,8 +20,7 @@
 //!   spells, are harmless: the evaluator stops at the end of the expression and never looks at the rest.)
 //! - REVEALER MIST (a monster spell, listed with Detect Invisible in the monsters' spell groups): `INVISIBLE` is
 //!   no keyword, and the amount has no minus. Corrected to take invisibility away, as Detect Invisible does.
-//!   (Its SPELLDAT target kind is 6, special, and 0x5C10E0 has no case for it, so the script never runs; which
-//!   kind it should have is open.)
+//!   (That script never ran either: see the target kinds below.)
 //!
 //! Not a broken line but a bug all the same: MAGIC DRAIN ends with `ADDMAXCND(CASTER,MAGIC,POWER)`, which raised
 //! the caster's *maximum* spell points by the power on every cast, hit or miss (players farmed it). Its
@@ -67,6 +66,18 @@
 //! target-kind getter 0x5B3290 now gives 8 for spell 109 (stored 6), so the cast takes the summon path every
 //! working summon takes, and its script runs.
 //!
+//! REVEALER MIST (90) has target kind 6 too and no case in 0x5C10E0 either, so monsters casting it got "NOTHING
+//! HAPPENS". It gets kind 4, the kind of Detect Invisible, its neighbour in the monsters' spell lists: 0x5BA900
+//! sets only the side for kind 4, so every combatant of the other side is a candidate (kind 5 adds the target's
+//! group), and the monsters' spell choice 0x5C95A0 picks a target first only for kinds 1, 3 and 5, through the
+//! picker 0x5D2590 and its concealment test, so a reveal spell of kind 5 could not be ordered against a party it
+//! cannot see. Destroyer Vortex and Earthquake are kind-4 clouds as well.
+//!
+//! COUNTER-SPELLS: a monster's action 15 answers a spell the party cast this fight with one listed for that spell
+//! (SPELLGRP row = spell id, category 13: Invisibility → Detect Invisible, Revealer Mist, True Seeing). 0x5BAC70
+//! drew one of the party's last eight casts and then read the entry past them, so monsters answered whatever byte
+//! lay there; it now reads the drawn one (0x5BAD81).
+//!
 //! `spell_scripts` replaces 0x516DC0's entry: a script whose first line is one of those titles gets the bad
 //! line corrected in a copy, and the copy runs. Every other script, and every other line, runs as stored.
 
@@ -88,20 +99,24 @@ const TARGET_KIND_PROLOGUE: [u8; 11] = [
     0x55, 0x8B, 0xEC, 0x51, 0xC7, 0x45, 0xFC, 0xCC, 0xCC, 0xCC, 0xCC,
 ];
 static TARGET_KIND_TRAMP: AtomicUsize = AtomicUsize::new(0);
-/// Summon Elemental, its stored target kind (special) and the summon kind it gets.
-const SUMMON_ELEMENTAL: u32 = 109;
+/// Spells stored as special (kind 6) that 0x5C10E0 has no case for: (id, name, the kind they get).
+/// Summon Elemental takes the summon path (8); Revealer Mist the whole enemy side (4, as Detect Invisible).
 const KIND_SPECIAL: u32 = 6;
-const KIND_SUMMON: u32 = 8;
-/// Whether the Summon Elemental correction was logged this run.
-static ELEMENTAL_LOGGED: AtomicBool = AtomicBool::new(false);
+const KIND_FIXES: [(u32, &str, u32); 2] = [(109, "Summon Elemental", 8), (90, "Revealer Mist", 4)];
+/// Which `KIND_FIXES` entries were logged this run (bit per entry).
+static KIND_LOGGED: AtomicU64 = AtomicU64::new(0);
 
-/// The target kind the game should use: 8 (summon) for Summon Elemental where the data has 6.
+/// The target kind the game should use: the `KIND_FIXES` kind where the data has 6, else the stored one.
 pub fn target_kind(spell: u32, stored: u32) -> u32 {
-    if spell == SUMMON_ELEMENTAL && stored == KIND_SPECIAL {
-        KIND_SUMMON
-    } else {
-        stored
+    kind_fix(spell, stored).map_or(stored, |i| KIND_FIXES[i].2)
+}
+
+/// The `KIND_FIXES` entry that applies to this spell and stored kind.
+fn kind_fix(spell: u32, stored: u32) -> Option<usize> {
+    if stored != KIND_SPECIAL {
+        return None;
     }
+    KIND_FIXES.iter().position(|f| f.0 == spell)
 }
 
 #[cfg(target_arch = "x86")]
@@ -115,10 +130,13 @@ unsafe extern "thiscall" fn target_kind_detour(this: usize, spell: u32) -> u32 {
     guard::call_or(
         ID,
         || {
-            let kind = target_kind(spell, stored);
-            if kind != stored && !ELEMENTAL_LOGGED.swap(true, Ordering::Relaxed) {
+            let Some(i) = kind_fix(spell, stored) else {
+                return stored;
+            };
+            let (_, name, kind) = KIND_FIXES[i];
+            if KIND_LOGGED.fetch_or(1 << i, Ordering::Relaxed) & (1 << i) == 0 {
                 grim_runtime::log(&format!(
-                    "{ID}: Summon Elemental cast as a summon (target kind {stored} -> {kind})"
+                    "{ID}: {name} cast with target kind {kind} (stored {stored})"
                 ));
             }
             kind
@@ -146,6 +164,14 @@ fn hook_target_kind(ctx: &mut ModCtx) -> Result<(), String> {
 fn hook_target_kind(_: &mut ModCtx) -> Result<(), String> {
     Ok(())
 }
+/// The monsters' counter-spell choice 0x5BAC70 (action 15, SPELLGRP category 13 of the *spell's* row) lists the
+/// used entries of the combat object's ring of the party's last eight casts (+0x206, 0x26-byte records, spell id
+/// first, filled by 0x5BAB40), draws one into [ebp-0x88], then indexes the ring with the loop counter [ebp-0x84]
+/// instead (8 after the loop: the byte past the ring). `mov edx, [ebp-0x84]` → `[ebp-0x88]`.
+const REVEAL_PICK: u32 = 0x005B_AD81;
+const REVEAL_PICK_OLD: [u8; 6] = [0x8B, 0x95, 0x7C, 0xFF, 0xFF, 0xFF];
+const REVEAL_PICK_NEW: [u8; 6] = [0x8B, 0x95, 0x78, 0xFF, 0xFF, 0xFF];
+
 /// Which fixes were applied this run (bit per entry of `FIXES`), so each is logged once.
 static LOGGED: AtomicU64 = AtomicU64::new(0);
 /// Whether the first script of this run was logged (shows the hook runs at all).
@@ -531,10 +557,13 @@ pub fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     };
     RUN_SCRIPT_TRAMP.store(t, Ordering::Relaxed);
     hook_target_kind(ctx)?;
+    ctx.patch(REVEAL_PICK, &REVEAL_PICK_OLD, &REVEAL_PICK_NEW)?;
     ON.store(true, Ordering::Relaxed);
     ctx.log("spell scripts with a broken line run corrected (Suffocate, Detect Invisible, Drain Cloud, …)");
     ctx.log("fear spells resisted by Mental, Comet of Doom spares low IQ, summons backfire above the skill");
     ctx.log("Summon Elemental (Sack Of Elementals) summons instead of \"nothing happens\"");
+    ctx.log("Revealer Mist (monster spell) reaches the party instead of \"nothing happens\"");
+    ctx.log("monsters' counter-spells answer a spell the party cast this fight (was one read past the list)");
     Ok(())
 }
 
@@ -671,12 +700,16 @@ mod tests {
     }
 
     #[test]
-    fn only_summon_elemental_changes_target_kind() {
+    fn only_the_listed_specials_change_target_kind() {
         assert_eq!(target_kind(109, 6), 8);
         assert_eq!(target_kind(109, 8), 8);
-        assert_eq!(target_kind(90, 6), 6);
+        assert_eq!(target_kind(90, 6), 4);
+        assert_eq!(target_kind(90, 4), 4);
+        assert_eq!(target_kind(90, 5), 5);
         assert_eq!(target_kind(112, 8), 8);
         assert_eq!(target_kind(88, 6), 6);
+        assert_eq!(target_kind(32, 4), 4);
+        assert!(KIND_FIXES.len() <= 64);
     }
 
     #[test]

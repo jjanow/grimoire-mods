@@ -52,6 +52,7 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
+mod action_list;
 pub mod attack;
 pub mod combat;
 pub mod conditions;
@@ -74,7 +75,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, and invisible, blinking and hidden characters can only be struck by foes who see through it. An option (off by default) makes Time Stop last longer.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, and a fight can hold the four monster groups its screens are made for. An option (off by default) makes Time Stop last longer.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -116,6 +117,8 @@ pub static MOD: ModDef = ModDef {
                # (now Mental); Comet of Doom hit dim monsters, which its text says it spares (now: a failed save\n\
                # and IQ 20 or more); Summon Elemental, Summon Undead and Summoning II turned hostile more often\n\
                # the better the caster (now, like Summon Hellspawn, when the roll is above the skill).\n\
+               # Monsters answering a party spell (Detect Invisible against Invisibility ...) answered one read\n\
+               # past the list of the party's casts instead.\n\
                # true = those lines run corrected.\n\
                spell_scripts = true\n\
                # Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake\n\
@@ -142,10 +145,15 @@ pub static MOD: ModDef = ModDef {
                # strike you, one who didn't could, and True Seeing made hidden foes harder to hit. true = only a\n\
                # foe who sees through them can strike.\n\
                concealment = true\n\
+               # A fight held at most three monster groups: the game counted a 4th group and then refused to put\n\
+               # anyone in it, so a 4th group (an encounter's companions, monsters calling for help, a summon that\n\
+               # turned hostile: \"NOTHING APPEARS!\") never came, though its screens have room for four.\n\
+               # true = up to four groups (the fight's monster limit stays as it was).\n\
+               monster_groups = true\n\
                # METABOL.DBS (how fast each condition steps: wears off, regenerates) was read with rows one byte\n\
                # short, so most conditions got a neighbour's pace (Encumbrance 50 for a Human instead of 10,\n\
-               # Disease 10 for a Barrower instead of 120). true = the data's own values; saved characters get\n\
-               # theirs when the game is loaded.\n\
+               # Disease 10 for a Barrower instead of 120). true = the data's own values; saved characters and\n\
+               # the Quick Start party get theirs when the game starts.\n\
                metabol_rows = true\n\
                # Any Curse, or Encumbrance of 60 % or more, lost every turn in combat (a save against a resistance\n\
                # nobody has). true = the turn is lost with a chance of the condition's percent.\n\
@@ -154,6 +162,10 @@ pub static MOD: ModDef = ModDef {
                # cast, in combat or outside it: SPELL and Autoheal are greyed and refused, and one silenced\n\
                # after ordering doesn't cast. Monsters, items and the racial power as before.\n\
                silence_blocks_spells = true\n\
+               # The action icon's right-click list offered every action even when the icon was grey (a Blind\n\
+               # character's LOOK and EQUIP, a sleeping one's everything). true = the list greys what the icon\n\
+               # greys; a grey entry can't be picked.\n\
+               action_list_grey = true\n\
                # An equipped weapon's to-hit bonus counted twice: once inside the capped to-hit bonus (0..40)\n\
                # and once more on top. true = it counts once, inside the cap (a big bonus stops at the cap, a\n\
                # negative one can vanish at 0). Fists, natural attacks and item-bar items are unchanged.\n\
@@ -165,7 +177,9 @@ pub static MOD: ModDef = ModDef {
                # New, not in the game: a trapped lock went off as soon as anyone tried PICK LOCK, whoever tried.\n\
                # true = the character first tries to disarm it: random(1..Inspection + INT/4) above the lock\n\
                # level x 5 disarms it (\"TRAP DISARMED!\", Inspection learns a point; PICK LOCK again for the\n\
-               # lock); otherwise it goes off as before. false = as the game has it.\n\
+               # lock); otherwise it goes off as before. Bumping into a trapped vault door three times sets it off\n\
+               # the same way: the party member best at it tries first. The temple chests' guardians always come (a scene, not a\n\
+               # trap: no roll there). false = as the game has it.\n\
                trap_disarm = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
@@ -714,8 +728,13 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("curse_encumbrance_turns") {
         turnloss::install(ctx)?;
     }
-    if ctx.bool("silence_blocks_spells") {
+    let silence = ctx.bool("silence_blocks_spells");
+    if silence {
         silence::install(ctx)?;
+    }
+    let list_grey = ctx.bool("action_list_grey");
+    if list_grey || silence {
+        action_list::install(ctx, list_grey)?;
     }
     if ctx.bool("item_bar_wrap") {
         itembar::patch(ctx)?;
@@ -757,9 +776,11 @@ mod tests {
             "old_age",
             "item_bar_wrap",
             "concealment",
+            "monster_groups",
             "metabol_rows",
             "curse_encumbrance_turns",
             "silence_blocks_spells",
+            "action_list_grey",
             "weapon_to_hit_once",
             "hit_locations",
             "trap_disarm",

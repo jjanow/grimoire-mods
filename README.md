@@ -125,7 +125,8 @@ running.
       only 0 did (always on).
     - METABOL.DBS (how fast each condition wears off or regenerates) was read with rows one byte short, so most
       conditions got a neighbour's pace (Disease wore off 12× too fast for a Barrower). Now the data's own
-      values; saved characters get theirs when the game loads (`metabol_rows`).
+      values; saved characters and the Quick Start party get theirs when the game starts, since v1.15.0 their
+      Magic regeneration and Charm too (`metabol_rows`).
     - Any Curse, or Encumbrance of 60 % or more, lost every combat turn (a save against a resistance nobody
       has). Now the turn is lost with a chance equal to the condition's percent (`curse_encumbrance_turns`).
     - Silence didn't stop a party member's spells. Now a silenced party member can't cast, in combat or while
@@ -144,12 +145,27 @@ running.
       description says (a failed save and IQ 20 or more); Summon Undead, Summoning II and Summon Elemental
       backfired more the better the caster, now when the roll is above the skill. Summon Elemental (the spell the
       Sack Of Elementals casts) did nothing at all; now it summons elementals.
+  - Spell and combat fixes (since v1.15.0):
+    - Revealer Mist did nothing (its spell record sends it to a handler with no case for it); now monsters
+      casting it strip the party's invisibility (`spell_scripts`).
+    - Monsters answering the party's spells (Detect Invisible or Revealer Mist against Invisibility, a cure
+      against Silence) read the wrong entry of the party's recent spells and answered one nobody had cast; now
+      they answer the one they drew (`spell_scripts`).
+    - A fight never held more than three monster groups: the game made room for a fourth (the VERSUS list has
+      four rows) but never filled it, so a summon that turned hostile said NOTHING APPEARS! and encounters
+      stopped at three groups. Now a fourth group can appear; the number of monsters is limited as before
+      (`monster_groups`).
+    - The action icon's right-click list offered every action, also those the icon shows grey (a Blind
+      character's LOOK and EQUIP, a sleeping one's everything). Now the list greys what the icon greys and a grey
+      entry can't be picked (`action_list_grey`).
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
     lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
     DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
-    (`trap_disarm`, since v1.14.0; `false` = as the game has it). A disarm skips the trap's punishment: at the
-    Vanguard vaults Lieutenant Shrike doesn't catch you (you can still meet him the usual way), at guarded chests
-    the guardians don't appear, nor their loot. No trap carries story the game needs later.
+    (`trap_disarm`, since v1.14.0; `false` = as the game has it). Since v1.15.0 bumping into a trapped vault door
+    three times gets the same roll, made by the party member best at it. A disarm skips the trap's punishment: at
+    the Vanguard vaults Lieutenant Shrike doesn't catch you (you can still meet him the usual way), at guarded
+    chests the guardians don't appear, nor their loot. No trap carries story the game needs later. The three
+    temple chests are a scene, not a trap: their guardians always appear (since v1.15.0).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
