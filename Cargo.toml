@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/party-orders", "mods/audio", "mods/info", "mods/cpu-trim", "mods/inventory-switch", "mods/notebook"]
+members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/party-orders", "mods/audio", "mods/info", "mods/cpu-trim", "mods/inventory-switch", "mods/notebook", "mods/portraits"]
 # The manager is a host program (Windows x64, Linux x64); the loader DLL is built for
 # i686-pc-windows-gnu. A plain `cargo build --target i686-pc-windows-gnu` builds only the loader
 # side; build the manager with `-p grim-manager` for the host.
-default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/party-orders", "mods/audio", "mods/info", "mods/cpu-trim", "mods/inventory-switch", "mods/notebook"]
+default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/party-orders", "mods/audio", "mods/info", "mods/cpu-trim", "mods/inventory-switch", "mods/notebook", "mods/portraits"]
 
 [workspace.package]
 version = "1.18.0"
@@ -34,6 +34,7 @@ grim-mod-party-orders = { path = "mods/party-orders" }
 grim-mod-info = { path = "mods/info" }
 grim-mod-cpu-trim = { path = "mods/cpu-trim" }
 grim-mod-notebook = { path = "mods/notebook" }
+grim-mod-portraits = { path = "mods/portraits" }
 
 # `panic = "unwind"`: the runtime catches a panic in a mod's code (the mod is switched off, the game keeps running),
 # which needs unwinding. Cargo can't set `panic` per package.

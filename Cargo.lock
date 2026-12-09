@@ -1590,6 +1590,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-portraits"
+version = "1.18.0"
+dependencies = [
+ "grim-runtime",
+ "png",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-quick-text"
 version = "1.18.0"
 dependencies = [
@@ -1647,6 +1656,7 @@ dependencies = [
  "grim-mod-music-fix",
  "grim-mod-notebook",
  "grim-mod-party-orders",
+ "grim-mod-portraits",
  "grim-mod-quick-text",
  "grim-mod-selftest",
  "grim-mod-skip-intro",

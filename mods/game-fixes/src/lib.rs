@@ -67,6 +67,7 @@ mod itembar;
 mod locksmith;
 pub mod metabol;
 mod mouse;
+mod npc_difficulty;
 mod npcs;
 pub mod quest_bags;
 mod racial;
@@ -87,7 +88,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a power cell found in treasure fires 99 shots instead of one, the Locksmith's Key opens any lock but vaults without setting off its trap, as its text promises, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, every fight uses DIFFICULTY LEVEL (fights used to drift below it), a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\" and show a monster's own verb (SINGS, YELLS, FIRES CANNONS ...), spells bound to water or to ordinary ground stop at \"NOTHING HAPPENS\" elsewhere instead of working anyway, a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, the Quest Locker and Quest Pouch hold quest items and quests find items inside the party's containers, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, Admiral Boondoggle and Jaqque Nefarge can join the party (FEL and DEV 10, Nefarge with a portrait), and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a power cell found in treasure fires 99 shots instead of one, the Locksmith's Key opens any lock but vaults without setting off its trap, as its text promises, a thrown dart or lead ball that hits costs one from the stack, not two, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, every fight uses DIFFICULTY LEVEL (fights used to drift below it) and NPCs' stats follow it too, a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\" and show a monster's own verb (SINGS, YELLS, FIRES CANNONS ...), spells bound to water or to ordinary ground stop at \"NOTHING HAPPENS\" elsewhere instead of working anyway, a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, the Quest Locker and Quest Pouch hold quest items and quests find items inside the party's containers, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, Admiral Boondoggle and Jaqque Nefarge can join the party (FEL and DEV 10, Nefarge with a portrait), and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -183,6 +184,12 @@ pub static MOD: ModDef = ModDef {
                # grades (and a change mid-game) hardly showed. true = every fight takes the setting (or its\n\
                # encounter's own).\n\
                fight_difficulty = true\n\
+               # NPCs' stats (hit points, vitality, magic, level, INT) were rolled once at the new game and kept\n\
+               # that DIFFICULTY LEVEL for good. true = they follow the setting: set at each game start (a loaded\n\
+               # save too) and when SETTINGS is accepted, met or not; a hurt NPC keeps its share of its hit points\n\
+               # and a dead one stays dead. NPCs who are or were in the party keep their own stats. The game's own\n\
+               # rolls are replaced once by fixed ones in the same range.\n\
+               npc_difficulty = true\n\
                # METABOL.DBS (how fast each condition steps: wears off, regenerates) was read with rows one byte\n\
                # short, so most conditions got a neighbour's pace (Encumbrance 50 for a Human instead of 10,\n\
                # Disease 10 for a Barrower instead of 120). true = the data's own values; saved characters and\n\
@@ -841,6 +848,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("fight_difficulty") {
         difficulty::install(ctx)?;
     }
+    if ctx.bool("npc_difficulty") {
+        npc_difficulty::install(ctx)?;
+    }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -876,6 +886,7 @@ mod tests {
             "concealment",
             "monster_groups",
             "fight_difficulty",
+            "npc_difficulty",
             "metabol_rows",
             "curse_encumbrance_turns",
             "silence_blocks_spells",

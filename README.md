@@ -213,6 +213,12 @@ running.
       down to NOVICE and back to the setting (at MASTER: 2, 1, 0, 3, 2 ...), so the grades, and a change of the
       setting in SETTINGS mid-game, hardly showed. Now every fight takes the setting: the higher it is, the
       bigger the monster groups and the better their rolls (`fight_difficulty`).
+  - New, not in the original game (on by default, next release): NPCs' stats follow DIFFICULTY LEVEL too. The
+    game rolled their hit points, vitality, magic, level and INT once when the game began and kept them; now they
+    are set from the same ranges at the level you play at, each time a game starts or loads and when you change
+    the setting (hurt NPCs keep the same share of their maximum; NPCs who are or were in your party are left
+    alone). Their first roll is replaced once by a fixed one in the same range (`npc_difficulty`; `false` = as
+    the game has it).
   - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
     lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
     DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
@@ -314,11 +320,17 @@ running.
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
 - **notebook** (on, next release): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
-  Ctrl+Home/End, the mouse wheel scrolls). **Ctrl+L** writes where the party stands, e.g. `(x 4, y 12, facing E)`,
-  and **Ctrl+V** pastes. **Escape** closes it. Not in a fight. The notes are one plain text file,
+  Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
+  stands, e.g. `Briarpatch Woods (x 4, y 12, facing E)`, and **Ctrl+V** pastes. **Escape** closes it. Not in a fight. The notes are one plain text file,
   `mods\notebook.txt` next to the game, shared by all your games; it is saved when you close the page and a few
   seconds after you stop typing, and you can edit it outside the game too. `key` picks another key (a letter, a
   digit or F1..F12); don't also list that key in key-map.
+- **portraits** (on, next release): your own character portraits. Put PNG or BMP pictures (any size; they are
+  scaled to the game's 70×70 and its colours) in `mods\portraits\` next to the game, then right-click a portrait,
+  choose CHANGE PORTRAIT and press **More** (it takes Suggest's place while the folder holds pictures) to pick
+  one of yours. Up to 40; the choice is saved with the game, and `mods\portraits\slots.txt` keeps each file on
+  its number. A picture added while the game runs shows the next time the window opens (the very first one needs
+  a restart). If a file goes missing, the character shows a stock portrait.
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
@@ -335,10 +347,12 @@ Every game bug these mods fix, with the setting and the release: [docs/bugs-fixe
 Changing difficulty mid-game: the game already has it. Open the game menu (the dice icon or F5), SETTINGS, and
 change DIFFICULTY LEVEL. But a bug kept fights from taking the setting (each came out a level lower than the
 last, so the grades felt alike); game-fixes' `fight_difficulty` (on) fixes that, so
-each fight now takes the level you set. Only the stats of NPCs were set when the game began. The info mod's text
-on the game menu icon says so.
+each fight now takes the level you set; `npc_difficulty` (on) makes NPCs' stats follow it too. The info mod's
+text on the game menu icon says so.
 
-Planned: an easier-to-find Critical Item Lock and custom portraits.
+Dropping quest items: SETTINGS, CRITICAL ITEM LOCK, set to NONE, lets you drop quest items on the floor (ALWAYS
+and ADAPTIVE both keep them; quest items can't be sold either way). The info mod (`critical_hint`, on, next
+release) adds this to the game's "CRITICAL!" message when it refuses.
 
 ## Installing, and the manager app
 

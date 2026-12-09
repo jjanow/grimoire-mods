@@ -216,7 +216,8 @@ fn portrait(s: &Snap) -> (String, String) {
         b += &format!("!Unspent: {u} points or spells to scribe.\n");
     }
     b += "Click: the character sheet (review screen). Right-click: change name, portrait or profession \
-          (level 4+), the workshop, move to another place, or dismiss forever.";
+          (level 4+), the workshop, move to another place, or dismiss forever.\n- With portraits: your own \
+          pictures in mods\\portraits can be picked in CHANGE PORTRAIT (the More button).";
     (format!("{}: PORTRAIT", s.name), b)
 }
 
@@ -306,7 +307,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         ),
         Ctl::Menu => (
             "GAME CONTROL",
-            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats were rolled when the game began.".into(),
+            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats (hit points, vitality, magic, level) follow it too (game-fixes npc_difficulty; the game itself kept the level the game began with), except NPCs who are or were in the party. CRITICAL ITEM LOCK (SETTINGS): NONE lets quest items be dropped on the floor (they still can't be sold); ALWAYS and ADAPTIVE keep them.".into(),
         ),
         Ctl::Inventory => (
             "INVENTORY",
@@ -321,7 +322,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         ),
         Ctl::Floor => (
             "FLOOR",
-            "The floor of this square. Empty-handed: a click picks up the top item lying here (its picture shows). Holding an item: a click drops it here.\n- A critical item will not drop while CRITICAL ITEM LOCK is on.".into(),
+            "The floor of this square. Empty-handed: a click picks up the top item lying here (its picture shows). Holding an item: a click drops it here.\n- A critical (quest) item drops only with SETTINGS > CRITICAL ITEM LOCK at NONE; ALWAYS and ADAPTIVE both refuse it (\"CRITICAL!\").".into(),
         ),
         Ctl::BarArrow(n) => (
             "ITEM BAR",

@@ -11,6 +11,7 @@
 pub mod combat;
 pub mod explore;
 pub mod items;
+pub mod lock_hint;
 pub mod overlay;
 pub mod review;
 pub mod script;
@@ -33,7 +34,9 @@ pub static MOD: ModDef = ModDef {
     defaults: "# How long the pointer rests on something before its description shows, in milliseconds.\n\
                delay_ms = 300\n\
                # Width of the description panel in game pixels (the picture is 1024 wide).\n\
-               width = 330",
+               width = 330\n\
+               # A quest (critical) item refused at the floor or the shop: the message names SETTINGS > CRITICAL ITEM LOCK.\n\
+               critical_hint = true",
     init,
 };
 
@@ -623,5 +626,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     DELAY_MS.store(d, Ordering::Relaxed);
     let w = ctx.int("width").unwrap_or(330).clamp(200, 700) as usize;
     overlay::WIDTH.store(w, Ordering::Relaxed);
+    if ctx.bool("critical_hint") {
+        lock_hint::install(ctx)?;
+    }
     install(ctx)
 }

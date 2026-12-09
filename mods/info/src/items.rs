@@ -185,6 +185,9 @@ pub fn describe(it: &Item) -> String {
     if !tags.is_empty() {
         b += &format!("{}.\n", tags.join(", "));
     }
+    if it.flags() >> 24 & 1 == 1 {
+        b += "Critical (a quest item): can't be sold; drops on the floor only with SETTINGS > CRITICAL ITEM LOCK at NONE (ALWAYS and ADAPTIVE both keep it). A quest may lift the mark once the item is used.\n";
+    }
     let poison = it.level(17);
     if poison > 0 {
         b += &format!(

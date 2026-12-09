@@ -40,6 +40,18 @@ const PARTY_X: usize = 0xA379;
 const PARTY_Y: usize = 0xA37B;
 const PARTY_FACING: usize = 0xA37D;
 const PARTY_COMBAT: usize = 0x4C10;
+/// Party block: the area (checkpoint) the party stands in (byte; map cell +8, set by the step 0x585020).
+const PARTY_AREA: usize = 0xA387;
+
+/// Text manager (global pointer) and its raw lookup (thiscall: manager, group, id, GString*; `ret 0xC`); group
+/// 0xC is `@CHKPOINTS`, the area names: the teleport 0x586CB0 and the scene-script interpreter 0x57C620 (after its
+/// teleports) look up group 0xC with +0xA387 and hand it to the view's panes; rig: "Briarpatch Woods", as shown
+/// under the view. GString construct and destroy (thiscall), as info uses.
+const TEXT_MGR: u32 = 0x006C_34A8;
+const TEXT_GET: u32 = 0x0060_E980;
+const TEXT_AREAS: u32 = 0xC;
+const GS_NEW: u32 = 0x004F_A340;
+const GS_DROP: u32 = 0x0041_2A40;
 
 const FILE: &str = "notebook.txt";
 
@@ -58,6 +70,9 @@ static GAME: AtomicUsize = AtomicUsize::new(0);
 static PENDING: AtomicBool = AtomicBool::new(false);
 /// The notebook is up: frames get the page.
 static OPEN: AtomicBool = AtomicBool::new(false);
+/// From the open key on until the notebook closes, the window thread posts composed characters to the game
+/// thread (set only while `win::forward_chars` has the window).
+static CAPTURE: AtomicBool = AtomicBool::new(false);
 /// The rendered page (palette indices, `page::W * page::H`).
 static PAGE: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 /// The composed frame (kept, so its address stays valid for the hooks after ours).
@@ -110,7 +125,8 @@ fn read<T: Copy>(addr: usize) -> T {
     unsafe { (addr as *const T).read_unaligned() }
 }
 
-/// Where the party stands, for a note: "(x 94, y 147, facing S)".
+/// Where the party stands, for a note: "Briarpatch Woods (x 94, y 147, facing S)" (the name left out when the
+/// area has none).
 fn location() -> Option<String> {
     let party: usize = read(PARTY_VA.load(Ordering::Relaxed));
     if party == 0 {
@@ -119,7 +135,60 @@ fn location() -> Option<String> {
     let x: i16 = read(party + PARTY_X);
     let y: i16 = read(party + PARTY_Y);
     let f: u8 = read(party + PARTY_FACING);
-    Some(format!("(x {x}, y {y}, facing {})", facing_name(f)))
+    let cell = format!("(x {x}, y {y}, facing {})", facing_name(f));
+    let area: u8 = read(party + PARTY_AREA);
+    let name = if area == 0 {
+        String::new()
+    } else {
+        area_name(area)
+    };
+    let name = name.trim();
+    Some(if name.is_empty() {
+        cell
+    } else {
+        format!("{name} {cell}")
+    })
+}
+
+/// The area's name (`@CHKPOINTS`), as the game shows it under the view.
+#[cfg(target_arch = "x86")]
+fn area_name(area: u8) -> String {
+    let mgr: usize = read(grim_runtime::va(TEXT_MGR));
+    if mgr == 0 {
+        return String::new();
+    }
+    type GsFn = unsafe extern "thiscall" fn(usize);
+    type TextFn = unsafe extern "thiscall" fn(usize, u32, u32, usize);
+    // SAFETY: the game's GString constructor, text lookup and destructor (as info and party-orders call them),
+    // on 32 bytes of our stack, on the game's thread.
+    unsafe {
+        let new: GsFn = std::mem::transmute(grim_runtime::va(GS_NEW));
+        let get: TextFn = std::mem::transmute(grim_runtime::va(TEXT_GET));
+        let drop: GsFn = std::mem::transmute(grim_runtime::va(GS_DROP));
+        let mut g = [0u32; 8];
+        let p = g.as_mut_ptr() as usize;
+        new(p);
+        get(mgr, TEXT_AREAS, u32::from(area), p);
+        let buf = g[1] as usize;
+        let len = (g[3] as usize).min(80);
+        // The game's text is single-byte: each byte is kept as its Latin-1 character.
+        let out = if buf == 0 {
+            String::new()
+        } else {
+            std::slice::from_raw_parts(buf as *const u8, len)
+                .iter()
+                .map(|&b| char::from(b))
+                .filter(|c| !c.is_control())
+                .collect()
+        };
+        drop(p);
+        out
+    }
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn area_name(_: u8) -> String {
+    String::new()
 }
 
 fn in_combat() -> bool {
@@ -340,6 +409,41 @@ fn redraw() {
 
 // ---- the notebook's loop ----
 
+/// Typed characters (UTF-16 units from WM_CHAR) into the editor.
+struct Chars {
+    /// No key yet since the notebook opened: a character of the open key is dropped.
+    first_key: bool,
+    /// The high half of a surrogate pair.
+    high: Option<u16>,
+    open_vk: u32,
+}
+
+impl Chars {
+    /// Inserts the character; true when the text changed.
+    fn take(&mut self, ed: &mut editor::Editor, u: u16) -> bool {
+        if self.first_key {
+            self.first_key = false;
+            if upper(u) == self.open_vk {
+                return false;
+            }
+        }
+        let s = match (self.high.take(), u) {
+            (None, 0xD800..=0xDBFF) => {
+                self.high = Some(u);
+                return false;
+            }
+            (Some(h), 0xDC00..=0xDFFF) => String::from_utf16_lossy(&[h, u]),
+            (_, u) => String::from_utf16_lossy(&[u]),
+        };
+        let mut changed = false;
+        for ch in s.chars().filter(|c| !c.is_control()) {
+            ed.insert(ch);
+            changed = true;
+        }
+        changed
+    }
+}
+
 #[cfg(target_arch = "x86")]
 mod win {
     #[repr(C)]
@@ -368,6 +472,19 @@ mod win {
             mask: u32,
         ) -> u32;
         pub fn GetKeyState(vk: i32) -> i16;
+        pub fn GetForegroundWindow() -> usize;
+        pub fn GetWindowThreadProcessId(hwnd: usize, pid: *mut u32) -> u32;
+        pub fn PostThreadMessageW(tid: u32, message: u32, wparam: usize, lparam: isize) -> i32;
+        pub fn IsWindow(hwnd: usize) -> i32;
+        pub fn GetWindowLongW(hwnd: usize, index: i32) -> usize;
+        pub fn SetWindowLongW(hwnd: usize, index: i32, value: usize) -> usize;
+        pub fn CallWindowProcW(
+            proc: usize,
+            hwnd: usize,
+            message: u32,
+            wparam: usize,
+            lparam: isize,
+        ) -> isize;
         pub fn OpenClipboard(hwnd: usize) -> i32;
         pub fn CloseClipboard() -> i32;
         pub fn GetClipboardData(format: u32) -> usize;
@@ -376,6 +493,8 @@ mod win {
     unsafe extern "system" {
         pub fn GlobalLock(h: usize) -> *const u16;
         pub fn GlobalUnlock(h: usize) -> i32;
+        pub fn GetCurrentProcessId() -> u32;
+        pub fn GetCurrentThreadId() -> u32;
     }
 
     pub const WM_CLOSE: u32 = 0x10;
@@ -389,6 +508,89 @@ mod win {
     pub const XBUTTONS: std::ops::RangeInclusive<u32> = 0x20B..=0x20D;
     pub const PM_REMOVE: u32 = 1;
     pub const QS_ALLINPUT: u32 = 0x4FF;
+
+    const GWL_WNDPROC: i32 = -4;
+    const WM_IME_CHAR: u32 = 0x286;
+
+    /// The game window and its own procedure while the notebook forwards its characters (0 = not).
+    static OLD_PROC: AtomicUsize = AtomicUsize::new(0);
+    static SUB_HWND: AtomicUsize = AtomicUsize::new(0);
+    /// The game thread (the notebook's loop), where the characters go.
+    static LOOP_TID: AtomicU32 = AtomicU32::new(0);
+
+    use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
+
+    /// In front of the game window's procedure (window thread) while the notebook is open: what a dead key or an
+    /// input method composes goes only to the window (Wine: a `WM_CHAR` with no scan code after a key 0xFC; the
+    /// game thread's translation of that key gives nothing), and the game's procedure drops it. It is posted on
+    /// to the notebook's loop.
+    extern "system" fn sub_proc(hwnd: usize, message: u32, wparam: usize, lparam: isize) -> isize {
+        let old = OLD_PROC.load(Ordering::Acquire);
+        if crate::CAPTURE.load(Ordering::Relaxed) {
+            match message {
+                // Composed text only (no scan code); the characters of ordinary keys are made on the game
+                // thread, in UTF-16 (here they have been through the ANSI code page: a Czech ě never comes).
+                WM_CHAR if (lparam >> 16) & 0xFF != 0 => {}
+                WM_CHAR | WM_IME_CHAR => {
+                    // SAFETY: a plain Win32 call; the loop reads it with PeekMessageW (UTF-16).
+                    unsafe {
+                        PostThreadMessageW(
+                            LOOP_TID.load(Ordering::Relaxed),
+                            WM_CHAR,
+                            wparam,
+                            lparam,
+                        )
+                    };
+                    return 0;
+                }
+                WM_DEADCHAR => return 0,
+                _ => {}
+            }
+        }
+        // SAFETY: the window's own procedure, stored when ours was put in front of it.
+        unsafe { CallWindowProcW(old, hwnd, message, wparam, lparam) }
+    }
+
+    /// Puts `sub_proc` in front of the game window's procedure, from the moment the open key is taken (so what is
+    /// composed while the notebook comes up is kept); false if the window wasn't found (composed characters
+    /// are then lost, as before).
+    pub fn forward_chars() -> bool {
+        if SUB_HWND.load(Ordering::Relaxed) != 0 {
+            return true;
+        }
+        // SAFETY: plain Win32 calls; the window is the foreground one and must belong to this process (the
+        // notebook opens on a key press, so the game has the focus).
+        unsafe {
+            let h = GetForegroundWindow();
+            let mut pid = 0u32;
+            if h == 0 || GetWindowThreadProcessId(h, &mut pid) == 0 || pid != GetCurrentProcessId()
+            {
+                return false;
+            }
+            let old = GetWindowLongW(h, GWL_WNDPROC);
+            if old == 0 {
+                return false;
+            }
+            LOOP_TID.store(GetCurrentThreadId(), Ordering::Relaxed);
+            OLD_PROC.store(old, Ordering::Release);
+            if SetWindowLongW(h, GWL_WNDPROC, sub_proc as *const () as usize) == 0 {
+                return false;
+            }
+            SUB_HWND.store(h, Ordering::Relaxed);
+            crate::CAPTURE.store(true, Ordering::Relaxed);
+            true
+        }
+    }
+
+    /// Gives the window its own procedure back (`OLD_PROC` stays valid for a call still under way).
+    pub fn stop_forwarding() {
+        crate::CAPTURE.store(false, Ordering::Relaxed);
+        let h = SUB_HWND.swap(0, Ordering::Relaxed);
+        // SAFETY: as above; only if the window still exists.
+        if h != 0 && unsafe { IsWindow(h) } != 0 {
+            unsafe { SetWindowLongW(h, GWL_WNDPROC, OLD_PROC.load(Ordering::Acquire)) };
+        }
+    }
 
     pub fn ctrl() -> bool {
         // SAFETY: a plain Win32 call.
@@ -486,8 +688,11 @@ fn run() {
     // The open key may still be down: its auto-repeats are ignored until it comes up or is pressed afresh, and
     // its character, if the game's pump made one, is dropped when it comes before any other key.
     let mut open_held = true;
-    let mut first_key = true;
-    let mut high: Option<u16> = None;
+    let mut chars = Chars {
+        first_key: true,
+        high: None,
+        open_vk: open_vk as u32,
+    };
     let mut last_edit = Instant::now();
     let mut quit: Option<usize> = None;
     'outer: loop {
@@ -511,7 +716,7 @@ fn run() {
                         continue;
                     }
                     open_held = false;
-                    first_key = false;
+                    chars.first_key = false;
                     let c = ctrl();
                     changed = true;
                     match vk {
@@ -541,7 +746,8 @@ fn run() {
                             }
                         }
                         _ => {
-                            // Characters come as WM_CHAR, in the player's keyboard layout.
+                            // Characters come as WM_CHAR, in the player's keyboard layout (composed ones
+                            // from the window thread, see `win::forward_chars`).
                             // SAFETY: as above.
                             unsafe { TranslateMessage(&msg) };
                         }
@@ -552,30 +758,11 @@ fn run() {
                         open_held = false;
                     }
                 }
-                WM_CHAR | WM_DEADCHAR => {
-                    let u = msg.wparam as u16;
-                    if msg.message == WM_DEADCHAR {
-                        continue;
-                    }
-                    if first_key {
-                        first_key = false;
-                        if upper(u) == open_vk as u32 {
-                            continue;
-                        }
-                    }
-                    let s = match (high.take(), u) {
-                        (None, 0xD800..=0xDBFF) => {
-                            high = Some(u);
-                            continue;
-                        }
-                        (Some(h), 0xDC00..=0xDFFF) => String::from_utf16_lossy(&[h, u]),
-                        (_, u) => String::from_utf16_lossy(&[u]),
-                    };
-                    for ch in s.chars().filter(|c| !c.is_control()) {
-                        ed.insert(ch);
-                        changed = true;
-                    }
+                WM_CHAR => {
+                    changed |= chars.take(&mut ed, msg.wparam as u16);
                 }
+                // A dead key alone types nothing; the character it composes comes as WM_CHAR.
+                WM_DEADCHAR => {}
                 WM_MOUSEWHEEL => {
                     let notches = (msg.wparam >> 16) as u16 as i16 / 120;
                     ed.scroll(-(notches as isize) * 3);
@@ -643,6 +830,8 @@ fn before_translate() {
     // SAFETY: the game's stored key, which the translation reads next.
     unsafe { *(KEY_VK_VA.load(Ordering::Relaxed) as *mut u32) = 0 };
     PENDING.store(true, Ordering::Relaxed);
+    #[cfg(target_arch = "x86")]
+    win::forward_chars();
 }
 
 extern "C" fn translate_detour() {
@@ -670,6 +859,8 @@ unsafe extern "thiscall" fn explore_detour(game: *mut u8) -> u64 {
         guard::call_or(ID, run, || ());
         OPEN.store(false, Ordering::Relaxed);
     }
+    // Also when the notebook didn't open after all (or `run` stopped early).
+    guard::call_or(ID, win::stop_forwarding, || ());
     r
 }
 
