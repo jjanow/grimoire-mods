@@ -310,7 +310,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         ),
         Ctl::Inventory => (
             "INVENTORY",
-            "The Inventory Workshop: the party's 100 item cells, crafting and sorting.".into(),
+            "The Inventory Workshop: the party's 100 item cells, crafting and sorting.\n- With inventory-switch: in the workshop, Tab or a character's hand slot opens their equipment screen; there, Tab or this icon comes back. An item on the pointer stays on it.".into(),
         ),
         Ctl::Gold => (
             "PARTY GOLD",

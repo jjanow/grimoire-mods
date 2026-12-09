@@ -300,6 +300,13 @@ running.
   them back. Stacks counted by quantity (arrows, darts, lead balls) split. Items counted by charges (wands,
   potions, rations) split their charges only with `split_charges = true` (off by default: a shop pays full price
   for each part, so a split wand would sell for twice as much). `modifier`: `shift` (default), `ctrl` or `alt`.
+- **inventory-switch** (on, since v1.18.0): the equipment screen and the Inventory Workshop work as one place.
+  On the equipment screen (click a character's hand slot), press **Tab** or click the **backpack icon** to switch
+  to the workshop with that character selected; in the workshop, press **Tab** for the selected character's
+  equipment screen, or click any character's **hand slot** in the side panels for theirs. An item on the pointer
+  stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
+  slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
+  equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
