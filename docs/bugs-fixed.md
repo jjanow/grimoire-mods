@@ -42,7 +42,7 @@ not listed here; see the release notes for those.
 | Vitality falling below 10 % of its maximum never made the Constitution check against collapsing; only 0 did (the test compared with the value just set) | `game-fixes` (always on) | next |
 | METABOL.DBS (how fast each condition wears off or regenerates) was read with rows one byte short, so most conditions got a neighbour's pace (Disease wore off 12× too fast for a Barrower). Saved characters get the right values when a game loads | `game-fixes`, `metabol_rows` | next |
 | Any Curse, or Encumbrance of 60 % or more, lost every turn in combat: the save was against a resistance nobody has. Now the turn is lost with a chance equal to the condition's percent | `game-fixes`, `curse_encumbrance_turns` | next |
-| Silence stopped talking and monsters' spells, but not a party member's SPELL order | `game-fixes`, `silence_blocks_spells` | next |
+| Silence stopped talking and monsters' spells, but not a party member's spells (SPELL in and out of combat, Autoheal) | `game-fixes`, `silence_blocks_spells` | next |
 | Evasion did nothing: a retreating combatant could never be struck, so its Evasion test never ran. Now a foe strikes it when its d(Agility + Evasion) falls short of the foe's Agility | `game-fixes` (always on) | next |
 | Berserk extra sets of attacks went only to Berserk characters without the Berserking skill (an inverted test) | `game-fixes` (always on) | next |
 | Blows on party members nearly always hit the Lower armour (shown as "Chest"), sometimes the Upper, never Head, Arms or Feet; the name didn't match the armour piece. Now a fixed spread (Upper 30 %, Lower 30 %, Arms 15 %, Feet 15 %, Head 10 %), named by the piece hit | `game-fixes`, `hit_locations` | next |

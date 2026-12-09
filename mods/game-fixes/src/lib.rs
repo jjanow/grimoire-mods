@@ -150,9 +150,9 @@ pub static MOD: ModDef = ModDef {
                # Any Curse, or Encumbrance of 60 % or more, lost every turn in combat (a save against a resistance\n\
                # nobody has). true = the turn is lost with a chance of the condition's percent.\n\
                curse_encumbrance_turns = true\n\
-               # Silence stopped talking but not a party member's spells. true = in combat a silenced party\n\
-               # member can't take the SPELL order (greyed), and one silenced after ordering doesn't cast.\n\
-               # Monsters as before.\n\
+               # Silence stopped talking but not a party member's spells. true = a silenced party member can't\n\
+               # cast, in combat or outside it: SPELL and Autoheal are greyed and refused, and one silenced\n\
+               # after ordering doesn't cast. Monsters, items and the racial power as before.\n\
                silence_blocks_spells = true\n\
                # An equipped weapon's to-hit bonus counted twice: once inside the capped to-hit bonus (0..40)\n\
                # and once more on top. true = it counts once, inside the cap (a big bonus stops at the cap, a\n\

@@ -4,16 +4,20 @@
 //! asks no gate at all, and the order check 0x5D2D30 tests only the magic for a SPELL order (type 3). Monsters'
 //! spell choice does test Silence (0x5C8680).
 //!
-//! `silence_blocks_spells`, for party members in combat (game object +0x4C10 = 2) with Silence above 0:
-//! - the gate refuses capability 4, so SPELL is greyed on the action icon and in party-orders' lists;
-//! - the SPELL handler (right-click list, icon click) calls the game's "can't" routine (0x58ECB0, action 7; nothing visible on the rig)
-//!   instead of opening CHOOSE SPELL (the right-click list has already stored the pick and cleared the old order);
+//! `silence_blocks_spells`, for party members with Silence above 0, in combat and outside it (user s39):
+//! - the gate refuses capability 4 (SPELL) and 10 (Autoheal), so both are greyed on the action icon and SPELL
+//!   in party-orders' lists;
+//! - the SPELL handler (right-click list, icon click; exploring and combat) calls the game's "can't" routine
+//!   (0x58ECB0, action 7; nothing visible on the rig in combat) instead of opening CHOOSE SPELL (in combat the
+//!   right-click list has already stored the pick and cleared the old order);
+//! - Autoheal's spell pick 0x58F260 (exploring 0x58F500, meetings 0x5D86C0; their casts at 0x58F651 and
+//!   0x5D8957) finds nothing, so the game says "NO HEALING MAGIC" and casts nothing;
 //! - the order check fails a SPELL order (bit 6 of +0x18 cleared, the panel marked for redraw), which covers
 //!   orders carried over from the last round and party-orders' presets, saved plans and SAME AS LAST ROUND;
 //! - a character silenced after giving the order doesn't cast when its turn comes (the round's SPELL call at
 //!   0x5CEBC8 is skipped; nothing is shown, the turn passes).
 //!
-//! Monsters are unchanged; casting outside combat is unchanged.
+//! Monsters are unchanged; items and the racial power (USE, USE POWER) are unchanged.
 
 use super::ID;
 use grim_runtime::ModCtx;
@@ -27,6 +31,9 @@ const VALIDATE: u32 = 0x005D_2D30;
 /// SPELL handler 0x590DD0 (thiscall: screen; stack: party index; `ret 4`): same first five bytes.
 const SPELL_HANDLER: u32 = 0x0059_0DD0;
 const SEH_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
+/// Autoheal's spell pick 0x58F260 (thiscall: screen; stack: party index; `ret 4`; -1 = no healing magic):
+/// same first five bytes.
+const HEAL_PICK: u32 = 0x0058_F260;
 /// "<name> can't …" 0x58ECB0 through its thunk (thiscall: screen; stack: action id, party index; `ret 8`).
 const CANT: u32 = 0x0040_5033;
 /// 0x5CEAA0, order type 3: `call 0x4047B4` (thunk of the cast 0x5B97D0; thiscall: combat object; stack: the
@@ -36,6 +43,7 @@ const ROUND_CAST_OLD: [u8; 5] = [0xE8, 0xE7, 0x5B, 0xE3, 0xFF];
 const CAST: u32 = 0x0040_47B4;
 
 const CAP_SPELL: u32 = 4;
+const CAP_AUTOHEAL: u32 = 10;
 const ACTION_SPELL: u32 = 7;
 const ORDER_SPELL: u32 = 3;
 const SILENCE: usize = 9;
@@ -51,14 +59,12 @@ const ORDER_DIRTY: u32 = 0x264;
 const ORDER_TYPE: usize = 0x399;
 const COND_VALUE: usize = 0x40;
 const COND_SIZE: usize = 0xB;
-/// Game object: the screen mode word; 2 = combat.
-const MODE: usize = 0x4C10;
-const MODE_COMBAT: u16 = 2;
 
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static GATE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static VALIDATE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static HANDLER_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static HEAL_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static CANT_VA: AtomicUsize = AtomicUsize::new(0);
 static CAST_VA: AtomicUsize = AtomicUsize::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
@@ -80,18 +86,15 @@ fn game() -> *mut u8 {
     unsafe { *(at as *const usize) as *mut u8 }
 }
 
-/// Party index of `ch` when it is a silenced party member in combat.
+/// Party index of `ch` when it is a silenced party member.
 fn silenced(ch: *const u8) -> Option<usize> {
     let g = game();
     if g.is_null() || ch.is_null() {
         return None;
     }
     let i = party_offset((ch as usize).wrapping_sub(g as usize))?;
-    // SAFETY: the game object's mode word and a party record inside it.
+    // SAFETY: a party record inside the game object.
     unsafe {
-        if (g.add(MODE) as *const u16).read_unaligned() != MODE_COMBAT {
-            return None;
-        }
         let v = (ch.add(COND_VALUE + COND_SIZE * SILENCE) as *const i16).read_unaligned();
         (v > 0).then_some(i)
     }
@@ -119,9 +122,20 @@ mod detours {
         unsafe { std::mem::transmute_copy(&a) }
     }
 
-    /// Gate: capability 4 refused for a silenced party member in combat.
+    /// Party record `index`, or null.
+    fn record(index: u32) -> *const u8 {
+        let g = game();
+        if g.is_null() || index as usize >= PARTY_SLOTS {
+            std::ptr::null()
+        } else {
+            g.wrapping_add(index as usize * CHAR_SIZE) as *const u8
+        }
+    }
+
+    /// Gate: capabilities 4 (SPELL) and 10 (Autoheal) refused for a silenced party member.
     pub extern "thiscall" fn gate(ch: *mut u8, cap: u32) -> u32 {
-        let stop = cap == CAP_SPELL && guard::call_or(ID, || silenced(ch).is_some(), || false);
+        let stop = (cap == CAP_SPELL || cap == CAP_AUTOHEAL)
+            && guard::call_or(ID, || silenced(ch).is_some(), || false);
         if stop {
             return 0;
         }
@@ -156,14 +170,9 @@ mod detours {
         r
     }
 
-    /// SPELL handler: a silenced party member in combat gets the game's "can't" line instead.
+    /// SPELL handler: a silenced party member gets the game's "can't" line instead.
     pub extern "thiscall" fn spell_handler(screen: *mut u8, index: u32) -> u32 {
-        let g = game();
-        let ch = if g.is_null() || index as usize >= PARTY_SLOTS {
-            std::ptr::null()
-        } else {
-            g.wrapping_add(index as usize * CHAR_SIZE) as *const u8
-        };
+        let ch = record(index);
         if let Some(i) = guard::call_or(ID, || silenced(ch), || None) {
             note("SPELL refused", i);
             // SAFETY: the game's "can't" message, called as the other handlers call it.
@@ -171,6 +180,16 @@ mod detours {
         }
         // SAFETY: the game's handler through the trampoline, with its own arguments.
         unsafe { f::<IndexFn>(&HANDLER_TRAMP)(screen, index) }
+    }
+
+    /// Autoheal's spell pick: none for a silenced caster ("NO HEALING MAGIC").
+    pub extern "thiscall" fn heal_pick(screen: *mut u8, index: u32) -> u32 {
+        if let Some(i) = guard::call_or(ID, || silenced(record(index)), || None) {
+            note("no Autoheal", i);
+            return u32::MAX;
+        }
+        // SAFETY: the game's pick through the trampoline, with its own arguments.
+        unsafe { f::<IndexFn>(&HEAL_TRAMP)(screen, index) }
     }
 
     /// The round's SPELL call: skipped for a party member silenced since the order was given.
@@ -206,13 +225,19 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
             detours::spell_handler as *const () as usize,
         )?;
         HANDLER_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(
+            HEAL_PICK,
+            &SEH_PROLOGUE,
+            detours::heal_pick as *const () as usize,
+        )?;
+        HEAL_TRAMP.store(t, Ordering::Relaxed);
     }
     let site = ctx.va(ROUND_CAST) as u32;
     let to = detours::round_cast as *const () as usize as u32;
     let mut new = [0xE8, 0, 0, 0, 0];
     new[1..].copy_from_slice(&to.wrapping_sub(site.wrapping_add(5)).to_le_bytes());
     ctx.patch(ROUND_CAST, &ROUND_CAST_OLD, &new)?;
-    ctx.log("Silence stops a party member's spells in combat (SPELL greyed and refused, the order not valid)");
+    ctx.log("Silence stops a party member's spells, in combat and outside (SPELL and Autoheal greyed and refused, the order not valid)");
     SILENCE_ON.store(true, Ordering::Relaxed);
     Ok(())
 }

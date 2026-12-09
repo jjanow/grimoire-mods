@@ -108,7 +108,7 @@ fn cond_text(n: usize) -> &'static str {
         }
         9 => {
             if crate::texts::fixes_on(&grim_mod_game_fixes::silence::SILENCE_ON) {
-                "Can't talk or cast: in combat SPELL is greyed for a silenced party member (game-fixes silence_blocks_spells). Stops monsters' spells. Wears off."
+                "Can't talk or cast: SPELL and Autoheal are greyed for a silenced party member, in combat and outside (game-fixes silence_blocks_spells). Stops monsters' spells. Wears off."
             } else {
                 "Can't talk. Stops monsters' spells; party casting is not checked for it in this version. Wears off."
             }

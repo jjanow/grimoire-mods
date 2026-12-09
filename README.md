@@ -128,8 +128,9 @@ running.
       values; saved characters get theirs when the game loads (`metabol_rows`).
     - Any Curse, or Encumbrance of 60 % or more, lost every combat turn (a save against a resistance nobody
       has). Now the turn is lost with a chance equal to the condition's percent (`curse_encumbrance_turns`).
-    - Silence didn't stop a party member's spells. Now in combat SPELL is greyed or refused for a silenced party
-      member, and one silenced after ordering doesn't cast (`silence_blocks_spells`). Outside combat as before.
+    - Silence didn't stop a party member's spells. Now a silenced party member can't cast, in combat or while
+      exploring: SPELL and Autoheal are greyed or refused, and one silenced after ordering doesn't cast
+      (`silence_blocks_spells`). Items and the racial power as before.
     - Evasion did nothing: a retreating combatant could never be struck. Now a foe strikes it when its
       d(Agility + Evasion) falls short of the foe's Agility, the game's own test (always on).
     - Berserk extra sets of attacks went only to characters without the Berserking skill; now with it (always on).
