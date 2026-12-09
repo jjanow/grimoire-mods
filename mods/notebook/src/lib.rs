@@ -597,6 +597,11 @@ mod win {
         unsafe { GetKeyState(0x11) < 0 }
     }
 
+    pub fn alt() -> bool {
+        // SAFETY: a plain Win32 call.
+        unsafe { GetKeyState(0x12) < 0 }
+    }
+
     /// The clipboard's text (at most 20 000 characters).
     pub fn clipboard() -> Option<String> {
         // SAFETY: the clipboard is opened and closed here; the locked text is read up to its NUL.
@@ -717,7 +722,8 @@ fn run() {
                     }
                     open_held = false;
                     chars.first_key = false;
-                    let c = ctrl();
+                    // AltGr is Ctrl+Alt on Windows: AltGr+L (Polish ł) types, it doesn't stamp.
+                    let c = ctrl() && !alt();
                     changed = true;
                     match vk {
                         0x1B => break 'outer,

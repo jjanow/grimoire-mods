@@ -173,3 +173,12 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   The first forced round still runs the old order.
 - `setrow.py PID BASE SPELL TAG ID...` — once `mist.py force` has changed the table (it then no longer finds it),
   write rows directly at BASE (`runs/sgbase`). The environment byte is `P+0xA39F` (`m.py w8`).
+
+## s52 additions (NPC stats)
+
+- `npcstat.py PID [N...]` (sudo, read-only) — DIFFICULTY LEVEL and NPC N's flags (bit 30 in the party, bit 31
+  away), live stats and join marker +0xA3; without N every NPC with a type. `npcexp.py GAME N:TYPE...` — the stats
+  game-fixes `npc_difficulty` gives NPC N at levels 0..4 (MONSTERS.DBS ranges, the mod's roll). A real recruit
+  from Quick Start: Kroondergraf (NPC 51), recipe in docs/re/difficulty.md "Rig (s52)"; party records are at
+  `[0x6C34B0]` + i × 0x43C (`m.py rd`; byte +0x3F7 the joined NPC's number). With other lanes' games running, `pgrep -x Grimoire.exe` lists
+  theirs too: pass your own PID (the one `qstart.sh` prints).

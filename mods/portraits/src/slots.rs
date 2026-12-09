@@ -114,14 +114,14 @@ Custom portraits (grimoire-mods, portraits mod)
 
 Put your own pictures in this folder (PNG or BMP, any size; square ones look best) and pick them in the game:
 right-click a character's portrait, CHANGE PORTRAIT, then the \"More\" button (it replaces \"Suggest\" while this
-folder holds pictures) switches between the game's portraits and yours. Pick one and click OK.
+folder holds pictures) switches between the game's portraits and yours. Pick one and click OK. The same window
+opens when you create a character in the Library and when you click the portrait on the review screen.
 
 - Pictures are scaled to the game's 70 x 70 portrait and their colours matched to the game's palette.
 - Each picture gets a fixed number, listed in slots.txt. Saved games keep that number, so don't reorder or
   delete lines in slots.txt once a character uses them. If a picture is missing, the character shows one of the
   game's portraits instead; put the file back and the picture returns.
-- Up to 40 pictures. New files are picked up the next time the portrait window opens (after the first picture,
-  restart the game once so the More button appears).
+- Up to 40 pictures. New files are picked up the next time the portrait window opens (no restart needed).
 - Settings: [portraits] in grimoire-mods.toml (crop or fit, dithering).
 ";
 

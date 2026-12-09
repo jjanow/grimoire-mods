@@ -64,6 +64,7 @@ pub mod conditions;
 mod crashes;
 pub mod difficulty;
 mod itembar;
+mod leave;
 mod locksmith;
 pub mod metabol;
 mod mouse;
@@ -255,6 +256,11 @@ pub static MOD: ModDef = ModDef {
                # ITEM LOCK on it can't be dropped, and the game refuses it wherever it refuses quest items).\n\
                # Take quest items out of the containers before turning this off: without it quests don't see them.\n\
                quest_bags = true\n\
+               # LEAVE in the TAKE/LEAVE window (treasure, loot, items handed over) refused quest (critical) items\n\
+               # whatever SETTINGS > CRITICAL ITEM LOCK said. true = it follows the setting as the floor does: with\n\
+               # NONE a quest item left goes to the floor (pick it up again there; other left items are gone, as\n\
+               # before); ALWAYS and ADAPTIVE still refuse. Selling still refuses quest items whatever the setting.\n\
+               leave_follows_lock = true\n\
                # Time Stop (not a bug, a matter of taste): it lasts POWER x 3 ticks, and in combat every attack\n\
                # step of anyone, every turn it makes a foe skip and every round's end takes one, so it ends after a\n\
                # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
@@ -834,6 +840,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("quest_bags") {
         quest_bags::install(ctx)?;
     }
+    if ctx.bool("leave_follows_lock") {
+        leave::install(ctx)?;
+    }
     let (boondoggle, nefarge) = (ctx.bool("boondoggle_joins"), ctx.bool("nefarge_joins"));
     if boondoggle || nefarge {
         npcs::install_joins(ctx, boondoggle, nefarge)?;
@@ -899,6 +908,7 @@ mod tests {
             "missing_area_cells",
             "npc_return",
             "quest_bags",
+            "leave_follows_lock",
             "boondoggle_joins",
             "nefarge_joins",
             "enchant_devotion",

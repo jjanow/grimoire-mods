@@ -19,7 +19,9 @@ pub mod slots;
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::path::PathBuf;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{
+    AtomicBool, AtomicI32, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering,
+};
 
 const ID: &str = "portraits";
 
@@ -62,6 +64,11 @@ const SUGGEST_PROLOGUE: [u8; 10] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x21, 0x
 /// The Suggest button's label: `mov dword [ebp-0x40], 0x68BB68` ("Suggest").
 const SUGGEST_LABEL: u32 = 0x0056_2004;
 const SUGGEST_LABEL_OLD: [u8; 7] = [0xC7, 0x45, 0xC0, 0x68, 0xBB, 0x68, 0x00];
+/// Portrait window: build (thiscall, no arguments, plain `ret`), called after the constructor and before the run
+/// by all three callers (CHANGE PORTRAIT 0x596FF0, 0x4EDE00, 0x4F3120): `push ebp; mov ebp, esp; push -1;
+/// push 0x66B8A5`. It makes the buttons, so the label must be right before it runs.
+const BUILD: u32 = 0x0056_1B50;
+const BUILD_PROLOGUE: [u8; 10] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0xA5, 0xB8, 0x66, 0x00];
 /// Portrait widget: set (type, number) (thiscall, `ret 8`).
 const SET_IMAGE: u32 = 0x004A_8AC0;
 
@@ -79,11 +86,21 @@ const VT_REDRAW: usize = 0x10;
 /// The number shown in an empty cell of the custom page (outside the slots; never picked).
 const BLANK: u32 = 255;
 
-static MORE_LABEL: [u8; 5] = *b"More\0";
+/// The Suggest button's label, pointed at by the patched instruction at 0x562004: "Suggest" (the game's own
+/// text) while there are no custom portraits, "More" once there are; set at each window build.
+static LABEL: [AtomicU8; 8] = [const { AtomicU8::new(0) }; 8];
+
+fn set_label(more: bool) {
+    let text: &[u8; 8] = if more { b"More\0\0\0\0" } else { b"Suggest\0" };
+    for (c, &b) in LABEL.iter().zip(text) {
+        c.store(b, Ordering::Relaxed);
+    }
+}
 
 static TRAMP_LOAD: AtomicUsize = AtomicUsize::new(0);
 static TRAMP_RUN: AtomicUsize = AtomicUsize::new(0);
 static TRAMP_SUGGEST: AtomicUsize = AtomicUsize::new(0);
+static TRAMP_BUILD: AtomicUsize = AtomicUsize::new(0);
 static VA_ENTRY_LOAD: AtomicUsize = AtomicUsize::new(0);
 static VA_SET_IMAGE: AtomicUsize = AtomicUsize::new(0);
 static VA_HEADER: AtomicUsize = AtomicUsize::new(0);
@@ -94,7 +111,7 @@ static VA_OPEN: AtomicUsize = AtomicUsize::new(0);
 /// Pack type numbers of MPS and FPS: -1 not looked up yet, -2 not found.
 static FT_MPS: AtomicI32 = AtomicI32::new(-1);
 static FT_FPS: AtomicI32 = AtomicI32::new(-1);
-/// The portrait window pages (there are custom portraits).
+/// The portrait window pages (there are custom portraits; decided at each window build).
 static PAGING: AtomicBool = AtomicBool::new(false);
 /// The open window's page: 0 the game's portraits, 1 the custom ones.
 static PAGE: AtomicU32 = AtomicU32::new(0);
@@ -140,6 +157,12 @@ fn state() -> std::sync::MutexGuard<'static, Option<State>> {
 /// Lists the folder's pictures and brings slots.txt and the slot list up to date. Returns the log lines.
 fn rescan(st: &mut State) -> Vec<String> {
     let mut lines = Vec::new();
+    if !st.dir.is_dir() {
+        // Folder removed while the game runs: nothing to list or write; the known slots stay, all inert.
+        N_SLOTS.store(st.slots.len(), Ordering::Relaxed);
+        PRESENT.store(0, Ordering::Relaxed);
+        return lines;
+    }
     let mut files: Vec<String> = std::fs::read_dir(&st.dir)
         .map(|rd| {
             rd.filter_map(|e| e.ok())
@@ -459,6 +482,30 @@ mod game {
         }
     }
 
+    /// At 0x561B50: the portrait window is being built. The folder is read again (new pictures get their slots),
+    /// so the first picture added while the game runs shows without a restart; the button's label follows.
+    pub extern "thiscall" fn build(window: usize) {
+        // SAFETY: stored by `install`; the original with its own `this`.
+        let t =
+            unsafe { std::mem::transmute::<usize, SuggestFn>(TRAMP_BUILD.load(Ordering::Relaxed)) };
+        guard::call(ID, || {
+            if let Some(st) = state().as_mut() {
+                for l in rescan(st) {
+                    grim_runtime::log(&format!("{ID}: {l}"));
+                }
+            }
+            let on = N_SLOTS.load(Ordering::Relaxed) > 0;
+            if on != PAGING.swap(on, Ordering::Relaxed) && on {
+                grim_runtime::log(&format!(
+                    "{ID}: custom portraits found; the portrait window's Suggest button is now More"
+                ));
+            }
+            set_label(on);
+        });
+        // SAFETY: as above.
+        unsafe { t(window) };
+    }
+
     /// At 0x5623F0: the portrait window. Starts on the game's page; a pick on the custom page becomes its number.
     pub extern "thiscall" fn run(window: usize) -> i32 {
         // SAFETY: stored by `install`; the original run with its own `this`.
@@ -467,13 +514,6 @@ mod game {
             // SAFETY: as above.
             return unsafe { t(window) };
         }
-        guard::call(ID, || {
-            if let Some(st) = state().as_mut() {
-                for l in rescan(st) {
-                    grim_runtime::log(&format!("{ID}: {l}"));
-                }
-            }
-        });
         PAGE.store(0, Ordering::Relaxed);
         // SAFETY: as above.
         let r = unsafe { t(window) };
@@ -568,12 +608,14 @@ mod game {
             TRAMP_RUN.store(t, Ordering::Relaxed);
             let t = ctx.hook(SUGGEST, &SUGGEST_PROLOGUE, suggest as *const () as usize)?;
             TRAMP_SUGGEST.store(t, Ordering::Relaxed);
+            let t = ctx.hook(BUILD, &BUILD_PROLOGUE, build as *const () as usize)?;
+            TRAMP_BUILD.store(t, Ordering::Relaxed);
         }
-        if PAGING.load(Ordering::Relaxed) {
-            let mut new = SUGGEST_LABEL_OLD;
-            new[3..7].copy_from_slice(&(MORE_LABEL.as_ptr() as u32).to_le_bytes());
-            ctx.patch(SUGGEST_LABEL, &SUGGEST_LABEL_OLD, &new)?;
-        }
+        // The label is read from our buffer from now on ("Suggest" or "More", set at each build).
+        set_label(PAGING.load(Ordering::Relaxed));
+        let mut new = SUGGEST_LABEL_OLD;
+        new[3..7].copy_from_slice(&(LABEL.as_ptr() as u32).to_le_bytes());
+        ctx.patch(SUGGEST_LABEL, &SUGGEST_LABEL_OLD, &new)?;
         Ok(())
     }
 }
@@ -626,7 +668,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     ctx.log(&if n > 0 {
         format!("{n} custom portrait(s); the portrait window's Suggest button is now More")
     } else {
-        "no pictures in mods\\portraits yet (the portrait window is unchanged)".to_string()
+        "no pictures in mods\\portraits yet (the portrait window is unchanged until one is added)"
+            .to_string()
     });
     Ok(())
 }
@@ -681,5 +724,12 @@ mod tests {
             std::fs::remove_file(dir.join(f)).unwrap();
         }
         std::fs::remove_dir(&dir).unwrap();
+        // The folder removed while the game runs: the slots stay (none present), nothing is written.
+        PRESENT.store(u64::MAX, Ordering::Relaxed);
+        assert!(rescan(&mut st).is_empty());
+        assert_eq!(st.slots.len(), 4);
+        assert_eq!(N_SLOTS.load(Ordering::Relaxed), 4);
+        assert!(!present(0));
+        assert!(!dir.exists());
     }
 }

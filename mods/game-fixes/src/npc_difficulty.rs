@@ -17,14 +17,15 @@
 //! nothing; a level that went down and up again restores them. The cost: the game's own rolls are replaced once by
 //! the fixed ones (same range).
 //!
-//! Current values keep their share of the maximum (an NPC hurt in a fight with the party stays as hurt; one at
-//! full stays full). Left alone: NPCs in the party (flag bit 30: their stats are the party member's) and NPCs that
-//! have ever joined (live record +0xA3, the character's id, written by recruiting 0x5E52F0 and never cleared; a
-//! dismissal 0x5DBC30 copies the character's stats back, 0x5DC5E0, so they are no longer the type's). Dead NPCs
-//! (flag bit 0 clear) are set like the others: the four who start dead and are raised from their bones (Xerxes,
-//! Paladar, Mistral, Medea) hold full stats while dead, and a current of 0 or less stays as it is. 0x5DBDC0 also adds each NPC's maximum hit points
-//! into its group's record (world +0x242 + g × 0x4E, dwords +6 and +0xA, g = table byte +0x2C); no shipped NPC
-//! has a group and nothing else reads those dwords, but they get the same change.
+//! Current values keep their share of the maximum (an NPC hurt in a fight with the party stays as hurt; one at full
+//! stays full). Left alone: NPCs in the party (flag bit 30: their stats are the party member's) and NPCs that have
+//! ever joined (live record +0xA3, the character's id `[?]`, written by recruiting 0x5E52F0 and never cleared; a
+//! dismissal 0x5DBC30 copies the character's stats back, 0x5DC5E0, so they are no longer the type's). Both markers
+//! shown with a real recruit and dismissal (rig s52). Dead NPCs (flag bit 0 clear) are set like the others: the four
+//! who start dead and are raised from their bones (Xerxes, Paladar, Mistral, Medea) hold full stats while dead, and a
+//! current of 0 or less stays as it is. 0x5DBDC0 also adds each NPC's maximum hit points into its group's record
+//! (world +0x242 + g × 0x4E, dwords +6 and +0xA, g = table byte +0x2C); no shipped NPC has a group and nothing else
+//! reads those dwords, but they get the same change.
 
 #[cfg(target_arch = "x86")]
 use super::ID;

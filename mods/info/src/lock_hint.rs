@@ -12,6 +12,10 @@
 //!   option says (selling never reads it). Its "CRITICAL!" goes through 0x6118B0 at 0x5E14D6, now [`sell_show`]:
 //!   the game's line, then [`SELL_LINES`] (with NONE the floor takes the item; selling still refuses).
 //!
+//! - **LEAVE** in the TAKE/LEAVE window (0x5720C0): its "CRITICAL!" is the window's caption (0x4FF720), not the
+//!   message line, and is left alone. The game refuses there whatever the option says; game-fixes
+//!   `leave_follows_lock` makes NONE let it go: to the floor, as TAKE does with a full pack.
+//!
 //! The message line is one line of about 38 characters, centred and cut at both ends, not wrapped (rig s51: one
 //! long line lost its ends); each call of 0x6118B0 adds a line, so the hint is short lines of its own. Text
 //! only: what the game allows is unchanged.

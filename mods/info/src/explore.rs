@@ -307,7 +307,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         ),
         Ctl::Menu => (
             "GAME CONTROL",
-            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats (hit points, vitality, magic, level) follow it too (game-fixes npc_difficulty; the game itself kept the level the game began with), except NPCs who are or were in the party. CRITICAL ITEM LOCK (SETTINGS): NONE lets quest items be dropped on the floor (they still can't be sold); ALWAYS and ADAPTIVE keep them.".into(),
+            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats (hit points, vitality, magic, level) follow it too (game-fixes npc_difficulty; the game itself kept the level the game began with), except NPCs who are or were in the party. CRITICAL ITEM LOCK (SETTINGS): NONE lets quest items be dropped on the floor (they still can't be sold), and left in the TAKE/LEAVE window (game-fixes leave_follows_lock; a quest item left goes to the floor); ALWAYS and ADAPTIVE keep them.".into(),
         ),
         Ctl::Inventory => (
             "INVENTORY",

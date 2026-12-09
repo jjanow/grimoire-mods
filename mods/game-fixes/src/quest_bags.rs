@@ -20,7 +20,7 @@
 //! - **`UnlockItem` / action 52** (0x5F5CA0: an item stops being critical) reach contained copies too.
 //! - **A container holding a critical item counts as critical itself**: its own copy (bar slots, pointer) gets
 //!   bit 24 while it does, so every test the game has for quest items applies to it (dropping on the floor with
-//!   CRITICAL ITEM LOCK on, leaving it in a hoard, putting it in another container). Kept in step after the
+//!   CRITICAL ITEM LOCK on, putting it in another container). Kept in step after the
 //!   container window closes, after a load, a take and an unlock.
 //! - **Then the Locker and the Pouch take critical items:** the window's two tests (0x599493, 0x599600) pass
 //!   bit 24 for kinds 1 and 10. Every other limit (the Pouch's item classes, capacities) stays.
