@@ -24,13 +24,14 @@ pub const CAP: usize = 300;
 /// Longest line copied from the game (bytes).
 const MAX_TEXT: usize = 4096;
 
-const BG: u32 = 0x10_1318;
-/// The newest message.
-const NEW: u32 = 0xDC_E2EA;
+/// The black inset, like the game's message pane.
+const BG: u32 = 0;
+/// The newest message: the message pane's light blue.
+const NEW: u32 = 0x82_B4FF;
 /// Older lines (faded further with age).
-const BODY: u32 = 0xB0_B8C4;
+const BODY: u32 = 0xA8_B0C8;
 /// Lines logged during a fight (play mode 2).
-const COMBAT: u32 = 0xD8_B49C;
+const COMBAT: u32 = 0xF0_C090;
 const HINT: u32 = 0xE8_D8A8;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -355,6 +356,10 @@ fn fade(c: u32, f: u32) -> u32 {
 impl View for LogView {
     fn title(&self) -> String {
         "MESSAGES".to_string()
+    }
+
+    fn surface(&self) -> crate::skin::Surface {
+        crate::skin::Surface::Black
     }
 
     fn poll(&mut self) -> bool {

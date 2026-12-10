@@ -1,11 +1,15 @@
-//! Drawing a panel into its own pixels (0x00RRGGBB, top row first): flat fills and frames in plain code, text with
-//! GDI (Windows builds; host builds draw no text and measure it roughly).
+//! Drawing a panel into its own pixels (0x00RRGGBB, top row first): flat fills and frames in plain code, pictures
+//! scaled as fit-screen's default "sharp" filter scales the game's picture (each source pixel a block, its edges
+//! blended by coverage), text in the game's own bitmap fonts (art.rs) scaled the same way. Without the game's art,
+//! text goes through GDI (Windows builds; host builds then draw no text and measure it roughly).
 //!
 //! Speed (s61: a flush of four placeholder panels took 13–16 ms, the text path making a DIB section and a font per
 //! paint): the memory DC, its DIB section and the fonts are made once per thread and kept; text is drawn only into
 //! the rectangle the lines cover (copied into the DIB and back), not the whole panel.
 
 #![allow(dead_code)] // a small toolkit: not every helper is used by every panel
+
+pub use crate::art::{Face, Img};
 
 /// Pixels of a panel `w`×`h`.
 pub struct Canvas {
@@ -26,6 +30,8 @@ pub enum Align {
 /// (1.5 × size). One line with an ellipsis when it does not fit, or word-wrapped (`wrap`) within the box.
 #[derive(Clone, Copy, Debug)]
 pub struct Text<'a> {
+    pub face: Option<Face>,
+    pub shadow: bool,
     pub x: i32,
     pub y: i32,
     pub w: i32,
@@ -41,6 +47,8 @@ pub struct Text<'a> {
 impl<'a> Text<'a> {
     pub fn new(x: i32, y: i32, size: i32, color: u32, s: &'a str) -> Text<'a> {
         Text {
+            face: None,
+            shadow: false,
             x,
             y,
             w: 0,
@@ -55,6 +63,16 @@ impl<'a> Text<'a> {
     }
     pub fn bold(mut self) -> Self {
         self.bold = true;
+        self
+    }
+    /// The Quest Notes' handwriting (game fonts only).
+    pub fn parch(mut self) -> Self {
+        self.face = Some(Face::Parch);
+        self
+    }
+    /// A shadow a pixel down and right, dark (light under dark text; game fonts only).
+    pub fn shadow(mut self) -> Self {
+        self.shadow = true;
         self
     }
     pub fn width(mut self, w: i32) -> Self {
@@ -147,22 +165,232 @@ impl Canvas {
 
     /// Draws the texts (on the canvas's current pixels; the background shows through).
     pub fn text(&mut self, items: &[Text]) {
-        gdi::text(self, items);
+        if game_text() {
+            for t in items {
+                gfont::text(self, t);
+            }
+        } else {
+            gdi::text(self, items);
+        }
+    }
+
+    /// Copies `img` to (x, y), clipped.
+    pub fn put(&mut self, img: &Img, x: i32, y: i32) {
+        self.blit(x, y, img.w, &img.px);
+    }
+
+    /// Repeats `t` over the rectangle, the tile's origin at (ox, oy).
+    #[allow(clippy::too_many_arguments)]
+    pub fn tile(&mut self, t: &Img, x: i32, y: i32, w: i32, h: i32, ox: i32, oy: i32) {
+        let (x0, y0) = (x.max(0), y.max(0));
+        let (x1, y1) = ((x + w).min(self.w), (y + h).min(self.h));
+        for yy in y0..y1 {
+            let ty = (yy - oy).rem_euclid(t.h);
+            let row = &t.px[(ty * t.w) as usize..((ty + 1) * t.w) as usize];
+            let o = (yy * self.w) as usize;
+            for xx in x0..x1 {
+                self.px[o + xx as usize] = row[(xx - ox).rem_euclid(t.w) as usize];
+            }
+        }
+    }
+
+    /// Blends `c` over the rectangle at `a`/256.
+    pub fn tint(&mut self, x: i32, y: i32, w: i32, h: i32, c: u32, a: u32) {
+        let (x0, y0) = (x.max(0), y.max(0));
+        let (x1, y1) = ((x + w).min(self.w), (y + h).min(self.h));
+        for yy in y0..y1 {
+            let o = (yy * self.w) as usize;
+            for p in &mut self.px[o + x0 as usize..o + x1.max(x0) as usize] {
+                *p = mix(*p, c, a);
+            }
+        }
+    }
+
+    pub fn into_img(self) -> Img {
+        Img {
+            w: self.w,
+            h: self.h,
+            px: self.px,
+        }
     }
 }
 
+/// `a` mixed towards `b` by `t`/256.
+pub fn mix(a: u32, b: u32, t: u32) -> u32 {
+    let t = t.min(256);
+    let mut out = 0;
+    for sh in [0, 8, 16] {
+        let (x, y) = ((a >> sh) & 0xFF, (b >> sh) & 0xFF);
+        out |= ((x * (256 - t) + y * t) >> 8) << sh;
+    }
+    out
+}
+
+/// For each of `dn` destination pixels at scale `s` (destination pixel d covers source [(d + o) / s, (d + 1 + o) / s)),
+/// the source pixels it covers and their weights (summing to 256). `wrap`: source indexes repeat (a tile); else
+/// clamped to the edge.
+fn weights(sn: i32, dn: i32, s: f64, o: f64, wrap: bool) -> Vec<Vec<(i32, u32)>> {
+    (0..dn)
+        .map(|d| {
+            let (a, b) = ((f64::from(d) + o) / s, (f64::from(d) + 1.0 + o) / s);
+            let mut v: Vec<(i32, f64)> = Vec::with_capacity(3);
+            let mut i = a.floor();
+            while i < b {
+                let cov = (b.min(i + 1.0) - a.max(i)).max(0.0);
+                if cov > 0.0 {
+                    let k = i as i32;
+                    let k = if wrap {
+                        k.rem_euclid(sn)
+                    } else {
+                        k.clamp(0, sn - 1)
+                    };
+                    v.push((k, cov));
+                }
+                i += 1.0;
+            }
+            let tot: f64 = v.iter().map(|e| e.1).sum::<f64>().max(1e-9);
+            let mut out: Vec<(i32, u32)> = v
+                .iter()
+                .map(|&(k, c)| (k, (c / tot * 256.0).round() as u32))
+                .collect();
+            // Exact sum, the rounding error on the largest share.
+            let sum: u32 = out.iter().map(|e| e.1).sum();
+            if let Some(m) = out.iter_mut().max_by_key(|e| e.1) {
+                m.1 = (m.1 + 256).saturating_sub(sum);
+            }
+            out
+        })
+        .collect()
+}
+
+/// `src` scaled by `s` to a `dw`×`dh` picture, the destination's (0, 0) at source (ox, oy)·s. `wrap`: a tile (edges
+/// continue from the other side).
+pub fn scale(src: &Img, s: f64, ox: f64, oy: f64, dw: i32, dh: i32, wrap: bool) -> Img {
+    let wx = weights(src.w, dw, s, ox * s, wrap);
+    let wy = weights(src.h, dh, s, oy * s, wrap);
+    // Rows first (only the source rows used), then columns.
+    let mut rows: Vec<Option<Vec<[u32; 3]>>> = vec![None; src.h as usize];
+    let mut out = vec![0u32; (dw.max(0) * dh.max(0)) as usize];
+    for (y, wv) in wy.iter().enumerate() {
+        for &(sy, _) in wv {
+            if rows[sy as usize].is_none() {
+                let line = &src.px[(sy * src.w) as usize..((sy + 1) * src.w) as usize];
+                rows[sy as usize] = Some(
+                    wx.iter()
+                        .map(|wh| {
+                            let mut acc = [0u32; 3];
+                            for &(sx, k) in wh {
+                                let p = line[sx as usize];
+                                acc[0] += (p >> 16 & 0xFF) * k;
+                                acc[1] += (p >> 8 & 0xFF) * k;
+                                acc[2] += (p & 0xFF) * k;
+                            }
+                            acc
+                        })
+                        .collect(),
+                );
+            }
+        }
+        for x in 0..dw as usize {
+            let mut acc = [0u32; 3];
+            for &(sy, k) in wv {
+                let r = rows[sy as usize].as_ref().expect("filled above")[x];
+                for c in 0..3 {
+                    acc[c] += r[c] * k;
+                }
+            }
+            out[y * dw as usize + x] = (acc[0] >> 16).min(255) << 16
+                | (acc[1] >> 16).min(255) << 8
+                | (acc[2] >> 16).min(255);
+        }
+    }
+    Img {
+        w: dw,
+        h: dh,
+        px: out,
+    }
+}
+
+/// A coverage mask (`w`×`h` bytes) scaled by `s` the same way: (mask, width, height).
+fn scale_mask(m: &[u8], w: i32, h: i32, s: f64) -> (Vec<u8>, i32, i32) {
+    let (dw, dh) = (
+        (f64::from(w) * s).ceil() as i32,
+        (f64::from(h) * s).ceil() as i32,
+    );
+    let wx = weights(w, dw, s, 0.0, false);
+    let wy = weights(h, dh, s, 0.0, false);
+    let mut out = vec![0u8; (dw * dh) as usize];
+    for (y, wv) in wy.iter().enumerate() {
+        for (x, wh) in wx.iter().enumerate() {
+            let mut acc = 0u32;
+            for &(sy, ky) in wv {
+                for &(sx, kx) in wh {
+                    acc += u32::from(m[(sy * w + sx) as usize]) * ky * kx;
+                }
+            }
+            out[y * dw as usize + x] = (acc >> 16).min(255) as u8;
+        }
+    }
+    (out, dw, dh)
+}
+
+/// Text goes through the game's fonts (the art is there and not switched off).
+pub fn game_text() -> bool {
+    GAME_TEXT.load(std::sync::atomic::Ordering::Relaxed) && crate::art::get().is_some()
+}
+
+/// Off: GDI text even with the art (tests of the old path).
+pub static GAME_TEXT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
 /// Width in pixels of `s` at `size` (one line).
 pub fn text_width(size: i32, bold: bool, s: &str) -> i32 {
-    gdi::width(size, bold, s)
+    text_width_in(None, size, bold, s)
+}
+
+pub fn text_width_in(face: Option<Face>, size: i32, bold: bool, s: &str) -> i32 {
+    if game_text() {
+        gfont::width(gfont::face(face, bold), size, s)
+    } else {
+        gdi::width(size, bold, s)
+    }
+}
+
+/// The height glyphs at `size` are drawn (one line, without the shadow): the game's fonts never go below their own
+/// cell height.
+pub fn glyph_h(size: i32, bold: bool) -> i32 {
+    if game_text() {
+        gfont::drawn(gfont::face(None, bold), size)
+    } else {
+        size
+    }
+}
+
+/// A shadow's colour under text of colour `col`: dark under light text, light under dark text (black text, s65).
+pub fn shadow_of(col: u32) -> u32 {
+    let (r, g, b) = (col >> 16 & 0xFF, col >> 8 & 0xFF, col & 0xFF);
+    if (r * 3 + g * 6 + b) / 10 < 96 {
+        0xC8_BCA0
+    } else {
+        0
+    }
 }
 
 /// Height in pixels `s` takes word-wrapped to `w` at `size`.
 pub fn wrapped_height(size: i32, bold: bool, w: i32, s: &str) -> i32 {
-    gdi::wrapped_height(size, bold, w, s)
+    if game_text() {
+        wrap_lines(size, bold, w, s).len() as i32 * gfont::line_h(size)
+    } else {
+        gdi::wrapped_height(size, bold, w, s)
+    }
 }
 
 /// Splits `s` into the lines it wraps to at width `w` (word breaks; a word wider than `w` stays whole).
 pub fn wrap_lines(size: i32, bold: bool, w: i32, s: &str) -> Vec<String> {
+    wrap_lines_in(None, size, bold, w, s)
+}
+
+pub fn wrap_lines_in(face: Option<Face>, size: i32, bold: bool, w: i32, s: &str) -> Vec<String> {
+    let text_width = |size, bold, s: &str| text_width_in(face, size, bold, s);
     let mut out = Vec::new();
     for para in s.split('\n') {
         let mut line = String::new();
@@ -182,6 +410,204 @@ pub fn wrap_lines(size: i32, bold: bool, w: i32, s: &str) -> Vec<String> {
         out.push(line);
     }
     out
+}
+
+/// The game's bitmap fonts at any size: a font's cell is `size` pixels high (scale = size / cell height), glyphs
+/// scaled once per font and size and kept (per thread).
+mod gfont {
+    use super::{Align, Canvas, Text, mix, scale_mask};
+    use crate::art::{self, Face, Font};
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+
+    /// A font's glyphs at one size: (mask, width, height) each, the advance positions in 1/64 px.
+    struct Sized {
+        glyphs: Vec<(Vec<u8>, i32, i32)>,
+        s: f64,
+    }
+
+    thread_local! {
+        static CACHE: RefCell<HashMap<(Face, i32), std::rc::Rc<Sized>>> = RefCell::new(HashMap::new());
+    }
+
+    pub fn face(f: Option<Face>, bold: bool) -> Face {
+        f.unwrap_or(if bold { Face::Text } else { Face::Data })
+    }
+
+    fn font(f: Face) -> &'static Font {
+        art::get().expect("game_text() checked").font(f)
+    }
+
+    /// Never below the font's own size (smaller, the bitmap glyphs blur away).
+    fn scale_of(f: Face, size: i32) -> f64 {
+        let h = font(f).h;
+        f64::from(size.max(h)) / f64::from(h)
+    }
+
+    fn sized(f: Face, size: i32) -> std::rc::Rc<Sized> {
+        CACHE.with(|c| {
+            let mut c = c.borrow_mut();
+            if c.len() > 24 {
+                c.clear();
+            }
+            c.entry((f, size.max(font(f).h)))
+                .or_insert_with(|| {
+                    let fo = font(f);
+                    let s = scale_of(f, size);
+                    let glyphs = (0..96)
+                        .map(|k| {
+                            let (g, gw) = fo.glyph(k);
+                            scale_mask(g, gw, fo.h, s)
+                        })
+                        .collect();
+                    std::rc::Rc::new(Sized { glyphs, s })
+                })
+                .clone()
+        })
+    }
+
+    /// Glyph positions of `s` (x of each glyph's left edge, rounded from the scaled advances) and the total width.
+    fn layout(f: Face, size: i32, s: &str) -> (Vec<(usize, i32)>, i32) {
+        let fo = font(f);
+        let sc = scale_of(f, size);
+        let mut x = 0f64;
+        let mut out = Vec::with_capacity(s.len());
+        for ch in Font::ascii(s).chars() {
+            let k = Font::index(ch);
+            out.push((k, x.round() as i32));
+            x += f64::from(fo.adv[k]) * sc;
+        }
+        (out, x.round() as i32)
+    }
+
+    pub fn width(f: Face, size: i32, s: &str) -> i32 {
+        layout(f, size, s).1
+    }
+
+    /// The cell height glyphs at `size` are drawn at.
+    pub fn drawn(f: Face, size: i32) -> i32 {
+        size.max(font(f).h)
+    }
+
+    pub fn line_h(size: i32) -> i32 {
+        size * 6 / 5
+    }
+
+    /// `s` cut to fit `w`, with "..." when cut.
+    fn fit(f: Face, size: i32, s: &str, w: i32) -> String {
+        if width(f, size, s) <= w {
+            return s.to_string();
+        }
+        let mut t: String = s.to_string();
+        while !t.is_empty() {
+            t.pop();
+            let c = format!("{}...", t.trim_end());
+            if width(f, size, &c) <= w {
+                return c;
+            }
+        }
+        String::new()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn line(
+        c: &mut Canvas,
+        f: Face,
+        size: i32,
+        x: i32,
+        y: i32,
+        clip: (i32, i32, i32, i32),
+        col: u32,
+        shadow: bool,
+        s: &str,
+    ) {
+        let z = sized(f, size);
+        let fo = font(f);
+        let (pos, _) = layout(f, size, s);
+        let off = if shadow {
+            (z.s.round() as i32).max(1)
+        } else {
+            0
+        };
+        let (cx0, cy0, cx1, cy1) = clip;
+        for pass in [true, false] {
+            if pass && !shadow {
+                continue;
+            }
+            let (dx, colr) = if pass {
+                (off, super::shadow_of(col))
+            } else {
+                (0, col)
+            };
+            for &(k, gx) in &pos {
+                let (m, gw, gh) = &z.glyphs[k];
+                let top = (f64::from(fo.top[k]) * z.s).round() as i32;
+                let (ox, oy) = (x + gx + dx, y + top + dx);
+                for r in 0..*gh {
+                    let yy = oy + r;
+                    if yy < cy0 || yy >= cy1 {
+                        continue;
+                    }
+                    let row = &m[(r * gw) as usize..((r + 1) * gw) as usize];
+                    let o = (yy * c.w) as usize;
+                    for (i, &a) in row.iter().enumerate() {
+                        let xx = ox + i as i32;
+                        if a == 0 || xx < cx0 || xx >= cx1 {
+                            continue;
+                        }
+                        let p = &mut c.px[o + xx as usize];
+                        *p = mix(*p, colr, u32::from(a) + u32::from(a >> 7));
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn text(c: &mut Canvas, t: &Text) {
+        if t.s.is_empty() {
+            return;
+        }
+        let f = face(t.face, t.bold);
+        let (x, y, w, h) = t.rect(c.w, c.h);
+        if w <= 0 || h <= 0 {
+            return;
+        }
+        let bw = if t.w > 0 { t.w } else { c.w - t.x };
+        // Clip: the box, but a single line may use its glyphs' full height.
+        let gh = t.size;
+        let clip = (x, y, x + w, (y + h.max(gh + gh / 4)).min(c.h));
+        let place = |s: &str| match t.align {
+            Align::Left => t.x,
+            Align::Center => t.x + (bw - width(f, t.size, s)) / 2,
+            Align::Right => t.x + bw - width(f, t.size, s),
+        };
+        if t.wrap {
+            let lh = line_h(t.size);
+            let mut yy = t.y;
+            for l in super::wrap_lines_in(t.face, t.size, t.bold, bw, t.s) {
+                if yy + t.size > t.y + h {
+                    break;
+                }
+                line(
+                    c,
+                    f,
+                    t.size,
+                    place(&l),
+                    yy,
+                    (x, y, x + w, y + h),
+                    t.color,
+                    t.shadow,
+                    &l,
+                );
+                yy += lh;
+            }
+        } else {
+            let l = fit(f, t.size, t.s, bw);
+            // The cell a little below the line box's top (the box is 1.5 sizes high).
+            let yy = t.y + t.size / 8;
+            line(c, f, t.size, place(&l), yy, clip, t.color, t.shadow, &l);
+        }
+    }
 }
 
 #[cfg(windows)]
@@ -543,6 +969,30 @@ mod tests {
         assert_eq!(t.rect(50, 100), (10, 5, 40, 30));
         let t = Text::new(0, 90, 20, 0, "x").wrap(40);
         assert_eq!(t.rect(50, 100), (0, 90, 50, 10));
+    }
+
+    #[test]
+    fn scales_like_sharp() {
+        let src = Img {
+            w: 2,
+            h: 1,
+            px: vec![0x00_0000, 0xFF_FFFF],
+        };
+        // Whole numbers: blocks.
+        assert_eq!(
+            scale(&src, 2.0, 0.0, 0.0, 4, 1, false).px,
+            vec![0, 0, 0xFF_FFFF, 0xFF_FFFF]
+        );
+        // 1.5: the middle pixel straddles the edge and gets the blend.
+        let p = scale(&src, 1.5, 0.0, 0.0, 3, 1, false).px;
+        assert_eq!((p[0], p[2]), (0, 0xFF_FFFF));
+        assert!((0x7F..=0x80).contains(&(p[1] & 0xFF)));
+        // A tile wraps: one pixel to the left of the origin is the tile's last column.
+        assert_eq!(scale(&src, 1.0, -1.0, 0.0, 1, 1, true).px, vec![0xFF_FFFF]);
+        // Weights always sum to 256.
+        for w in weights(64, 120, 1.875, 3.3, true) {
+            assert_eq!(w.iter().map(|e| e.1).sum::<u32>(), 256);
+        }
     }
 
     #[test]

@@ -15,9 +15,11 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))] // host builds leave out the game side
 
+mod art;
 mod draw;
 pub mod game;
 mod panels;
+mod skin;
 mod slots;
 
 use std::sync::Mutex;
@@ -39,18 +41,15 @@ pub static MOD: ModDef = ModDef {
     defaults: "# The panels in the bar left and right of the picture, top to bottom: party, map, log, info (in the file,\n\
                # names separated by commas; \"\" leaves that bar black). Bars narrower than 200 pixels show none.\n\
                left = \"party, map\"\n\
-               right = \"log, info\"",
+               right = \"log, info\"\n\
+               # The party window's text colour (names, bar names, numbers; conditions, LEVEL UP and the dead keep\n\
+               # their own): \"game\" (names pale, numbers white), \"white\", \"black\" (with a light shadow), \"gold\",\n\
+               # \"blue\" (the name plates' blue-grey), \"parchment\", \"green\", \"red\".\n\
+               party_text = \"game\"",
     init,
 };
 
 pub(crate) const ID: &str = "side-panels";
-
-// ---- colours ----
-
-const BG: u32 = 0x10_1318;
-const EDGE: u32 = 0x3A_4250;
-const EDGE_HOVER: u32 = 0xC8_A050;
-const TITLE: u32 = 0xE8_D8A8;
 
 // ---- state ----
 
@@ -72,6 +71,10 @@ struct State {
     hover: Option<usize>,
     /// Panels are on screen (else the bars are black).
     shown: bool,
+    /// The stone wall is in the bars (sent once per layout while shown).
+    walled: bool,
+    /// Each slot's frame, plain and lit (hover), made on first use per layout.
+    chrome: Vec<[Option<draw::Img>; 2]>,
     /// One view per configured panel: (bar, place in its list, view); kept across layouts.
     views: Vec<(Side, usize, Box<dyn View>)>,
 }
@@ -96,6 +99,8 @@ impl State {
             dirty: Vec::new(),
             hover: None,
             shown: false,
+            walled: false,
+            chrome: Vec::new(),
             views,
         }
     }
@@ -184,37 +189,58 @@ fn in_play() -> bool {
 
 fn metrics(lay: &Layout) -> Metrics {
     let (m, title, body) = slots::metrics(lay);
+    if !draw::game_text() {
+        return Metrics { m, title, body };
+    }
+    // The game's fonts: sizes from the picture's scale and the body's width (skin.rs).
+    let sc = skin::scale(lay.dh);
+    let bar = slots::bars(lay).iter().map(|b| b.2).max().unwrap_or(0);
+    let (_, _, bw, _) = skin::body(bar - 2 * m, lay.ch, sc);
+    let (title, body) = skin::text_sizes(sc, bw);
     Metrics { m, title, body }
 }
 
-/// The body's rectangle in a panel `w`×`h`: below the title, inside the margin.
-fn body_area(w: i32, h: i32, mt: Metrics) -> Area {
-    let top = mt.m + mt.title * 7 / 4;
-    Area {
-        x: mt.m,
-        y: top,
-        w: (w - 2 * mt.m).max(0),
-        h: (h - top - mt.m).max(0),
-    }
+/// The body's rectangle in a panel `w`×`h`: inside the frame, below the title plaque.
+fn body_area(w: i32, h: i32, lay: &Layout) -> Area {
+    let (x, y, w, h) = skin::body(w, h, skin::scale(lay.dh));
+    Area { x, y, w, h }
 }
 
 fn paint(st: &mut State, i: usize) -> Canvas {
     let s = st.slots[i];
     let lay = st.lay.expect("slots come with a layout");
     let mt = metrics(&lay);
-    let mut c = Canvas::new(s.w, s.h, BG);
-    let edge = if st.hover == Some(i) {
-        EDGE_HOVER
-    } else {
-        EDGE
+    let sc = skin::scale(lay.dh);
+    let hover = st.hover == Some(i);
+    let surface = st.view(s.side, s.idx).surface();
+    let frame = st.chrome[i][usize::from(hover)]
+        .get_or_insert_with(|| skin::chrome(s.w, s.h, sc, hover, surface));
+    let mut c = Canvas {
+        w: frame.w,
+        h: frame.h,
+        px: frame.px.clone(),
     };
-    c.frame((mt.m / 5).max(1), edge);
     let v = st.view(s.side, s.idx);
     let title = v.title();
-    c.text(&[Text::new(mt.m, mt.m, mt.title, TITLE, &title)
-        .bold()
-        .width(s.w - 2 * mt.m)]);
-    v.paint(&mut c, body_area(s.w, s.h, mt), mt);
+    let (tx, ty, tw, th) = skin::plaque(s.w, sc);
+    // The title's cell (its size high) in the middle of the plaque; a long title (area names in narrow bars)
+    // shrinks to two thirds before it is cut.
+    let mut size = mt.title.min(th * 9 / 10);
+    while size > mt.title * 2 / 3 && draw::text_width(size, true, &title) > tw {
+        size -= 1;
+    }
+    c.text(&[Text::new(
+        tx,
+        ty + (th - size) / 2 - size / 8,
+        size,
+        skin::TITLE,
+        &title,
+    )
+    .bold()
+    .shadow()
+    .center()
+    .width(tw)]);
+    v.paint(&mut c, body_area(s.w, s.h, &lay), mt);
     c
 }
 
@@ -240,6 +266,18 @@ fn flush(st: &mut State) {
     if on {
         stats(n, tp, tu);
     }
+}
+
+/// Puts the stone wall in the side bars that show panels (one with none stays black); true when done.
+fn wall(lay: &Layout, slots: &[Slot]) -> bool {
+    let sc = skin::scale(lay.dh);
+    slots::bars(lay).iter().all(|&(side, x, w)| {
+        if !slots.iter().any(|s| s.side == side) {
+            return true;
+        }
+        let px = skin::wall(w, lay.ch, sc, side == Side::Left);
+        fit::put(lay, x, 0, w, lay.ch, &px)
+    })
 }
 
 /// Blacks out the side bars; true when done.
@@ -269,6 +307,8 @@ fn tick() {
             let right = RIGHT.lock().unwrap_or_else(|e| e.into_inner()).clone();
             st.slots = slots::slots(&lay, &left, &right);
             st.dirty = vec![true; st.slots.len()];
+            st.chrome = vec![[None, None]; st.slots.len()];
+            st.walled = false;
             st.hover = None;
             if st.lay.is_some_and(|l| l != lay) && LAYOUT_LOGS.fetch_add(1, Ordering::Relaxed) < 10
             {
@@ -295,6 +335,7 @@ fn tick() {
             OWN_RIGHT.store(i32::MAX, Ordering::Relaxed);
             if st.shown && clear(&lay) {
                 st.shown = false;
+                st.walled = false;
                 st.hover = None;
                 for (_, _, v) in &mut st.views {
                     v.reset();
@@ -315,6 +356,11 @@ fn tick() {
                 lay.cw,
                 lay.ch
             ));
+        }
+        if !st.walled {
+            // Behind the panels (the gaps between them show it); the panels go on top of it.
+            st.walled = wall(&lay, &st.slots);
+            st.dirty.fill(true);
         }
         let has = |side| st.slots.iter().any(|s| s.side == side);
         OWN_LEFT.store(if has(Side::Left) { lay.dx } else { 0 }, Ordering::Relaxed);
@@ -381,7 +427,7 @@ fn mouse(msg: u32, wp: usize, x: i32, y: i32) {
         }
         if let (Some(i), Some(lay)) = (at, st.lay) {
             let s = st.slots[i];
-            let area = body_area(s.w, s.h, metrics(&lay));
+            let area = body_area(s.w, s.h, &lay);
             if st
                 .view(s.side, s.idx)
                 .mouse(msg, wp, x - s.x, y - s.y, area)
@@ -410,6 +456,7 @@ static HOOKS: fit::BarHooks = fit::BarHooks { tick, owns, mouse };
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let left = slots::parse("left", ctx.settings().get("left"))?;
     let right = slots::parse("right", ctx.settings().get("right"))?;
+    panels::party::set_text(ctx.settings().get("party_text"))?;
     STATS_ON.store(
         ctx.settings()
             .get("stats")
@@ -451,5 +498,6 @@ mod tests {
             slots::parse("right", t.get("right")),
             Ok(vec![Panel::Log, Panel::Info])
         );
+        assert_eq!(t.get("party_text").and_then(|v| v.as_str()), Some("game"));
     }
 }

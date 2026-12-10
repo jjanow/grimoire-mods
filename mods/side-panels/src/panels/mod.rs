@@ -47,6 +47,10 @@ pub trait View: Send {
     fn poll(&mut self) -> bool {
         false
     }
+    /// The body's surface (drawn with the frame).
+    fn surface(&self) -> crate::skin::Surface {
+        crate::skin::Surface::Earth
+    }
     /// Draws the body into `area` of `c` (background, frame and title are drawn already).
     fn paint(&mut self, c: &mut Canvas, area: Area, m: Metrics);
     /// A mouse message over the panel: message, wParam, x, y relative to the panel, the body's area. True: repaint.

@@ -321,6 +321,8 @@ mod tests {
         let ts = get("game-fixes", "time_stop");
         assert_eq!(values(&ts), ["rounds", "game"]);
         assert_eq!(ts.choices[1].hint, "as the game has it");
+        let pt = get("side-panels", "party_text");
+        assert_eq!(values(&pt)[..3], ["game", "white", "black"]);
 
         // Key lists and panel lists stay free text.
         for (m, k) in [

@@ -50,19 +50,20 @@ const G_NOTES: usize = 0xA3B1;
 const NOTES: usize = 1024;
 const NOTE_SIZE: usize = 0x13;
 
-const BODY: u32 = 0xB0_B8C4;
+const BODY: u32 = 0x3C_2414;
 /// Colours. F3 draws on parchment: visited cells a light tint of it (rig: about 0xDBC3AB on 0xD8B49A), walls as
-/// black icons, the party as a dark red arrow. Here the cells are parchment-coloured on the dark panel, with dark
-/// walls. Water, the other flat fill and the only-revealed tint are not yet seen on the rig `[?]` (F3: palette
-/// fills 0xD and 0xC, remap table 4; the game palette is not read).
-pub const C_EMPTY: u32 = 0x2A_2622;
-pub const C_WATER: u32 = 0x38_68B0;
+/// black icons, the party as a dark red arrow. The panel draws on the game's parchment too (about 0xDAC8A1, s64):
+/// visited cells lighter, only-revealed ones a darker wash, walls in dark ink. Water, the other flat fill and the
+/// only-revealed tint are not yet seen on the rig `[?]` (F3: palette fills 0xD and 0xC, remap table 4; the game
+/// palette is not read).
+pub const C_EMPTY: u32 = 0x5A_4632;
+pub const C_WATER: u32 = 0x4A_78A8;
 pub const C_OTHER: u32 = 0xA8_5838;
-pub const C_VISITED: u32 = 0xD8_C4A8;
-pub const C_REVEALED: u32 = 0x86_7A68;
-const C_WALL: u32 = 0x4A_3420;
-const C_PARTY: u32 = 0xB0_2818;
-const C_NOTE: u32 = 0x20_50D0;
+pub const C_VISITED: u32 = 0xF2_E6CA;
+pub const C_REVEALED: u32 = 0xBE_A47C;
+const C_WALL: u32 = 0x2A_1808;
+const C_PARTY: u32 = 0xA0_1808;
+const C_NOTE: u32 = 0x20_48B0;
 
 /// Cell sizes: the smallest readable one when fitting the area, the largest a fit may pick, the zoom limits.
 pub const MIN_READ: i32 = 8;
@@ -344,6 +345,10 @@ impl View for MapView {
             Some(p) => format!("{name}  {p}%"),
             None => name.to_string(),
         }
+    }
+
+    fn surface(&self) -> crate::skin::Surface {
+        crate::skin::Surface::Parchment
     }
 
     fn poll(&mut self) -> bool {

@@ -400,9 +400,13 @@ running.
   game's map), **messages** (a scrollable history of the message area, fights included) and **info** (the info
   mod's description of what's under the pointer, otherwise your Quest Notes for the area). Choose which panels go
   in which bar, and their order, on the manager's side-panels page (`left`, `right`; e.g. `left = "party, map"`).
-  The bars are 760 px wide at 3440×1440, 480 px at 3840×2160 and 240 px at 1920×1080, and the panels scale with
-  them (at 1920×1080 the party panel's bars show "21/21" without the HP/SP/VI/MA labels, or only the current value
-  where even that doesn't fit). Bars narrower than 200 px (16:10 screens such as 1680×1050, any 4:3 screen) stay
+  The panels are drawn in the game's own style, with its stone wall, framed boxes, name plates, parchment, stat
+  bars and fonts, read from your copy of the game when it starts. The bars are 760 px wide at 3440×1440, 480 px at 3840×2160 and 240 px at 1920×1080, and the panels scale with
+  them. The party panel shows each bar's full name (HIT POINTS, SPIRIT, VITALITY, MAGIC) above it; at 1920×1080
+  the bars are too narrow for those, so they show the game's short HPS/SPI/VIT/MAG, or two bars a line under
+  the full names when the party panel has its bar to itself (`left = "party"`), and "21/21" or only the current
+  value. `party_text` sets the colour of the party panel's names, bar names and numbers: `game` (the default),
+  `white`, `black`, `gold`, `blue`, `parchment`, `green` or `red`. Bars narrower than 200 px (16:10 screens such as 1680×1050, any 4:3 screen) stay
   black.
 - **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,

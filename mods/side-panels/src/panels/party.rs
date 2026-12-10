@@ -1,23 +1,63 @@
 //! The party panel: the eight characters in the game's screen order, a row each: name, hit points, spirit,
-//! vitality and magic as bars with current/maximum, the active conditions with their strength, a "LEVEL UP"
+//! vitality and magic as bars with current/maximum under their full names (s65), the active conditions with their strength, a "LEVEL UP"
 //! marker when points wait to be spent, dead characters greyed. A left click opens that character's review
 //! screen (as a click on the portrait does, exploring only). docs/re/side-panels-data.md §2, side-panels.md.
 //!
 //! `poll` reads the records into a fixed snapshot (no allocation) and repaints only when it changed.
 
 use super::{Area, LEAVE, Metrics, View, WM_LBUTTONDOWN, WM_MOUSEMOVE};
-use crate::draw::{Canvas, Text};
+use crate::draw::{Canvas, Text, glyph_h, text_width};
 use crate::game;
+use grim_runtime::toml;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-const NAME: u32 = 0xE8_E4DC;
-const DIM: u32 = 0x60_6670;
-const GOLD: u32 = 0xE8_C060;
-const COND: u32 = 0xD8_A070;
-const HOVER: u32 = 0x1E_242C;
-const TRACK: u32 = 0x22_272E;
-/// Hit points, spirit, vitality, magic.
-const BAR: [u32; 4] = [0xB0_3A3A, 0x3A_7AB0, 0x4A_A050, 0x8A_5AC0];
-const BAR_LABEL: [&str; 4] = ["HP", "SP", "VI", "MA"];
+/// Dead characters, and conditions and LEVEL UP keep their own colours whatever the text colour.
+const DIM: u32 = 0x80_7868;
+const GOLD: u32 = 0xF0_C850;
+const COND: u32 = 0xE8_A868;
+/// Hover: the row lit a little.
+const HOVER: u32 = 0xC8_B490;
+/// Hit points, spirit, vitality, magic: spelt out above the bars (user, s64), or the character boxes' own short
+/// labels where a bar is too narrow for the full names at a readable size (1920×1080 with two panels a bar).
+const BAR_LABEL: [&str; 4] = ["HIT POINTS", "SPIRIT", "VITALITY", "MAGIC"];
+const BAR_SHORT: [&str; 4] = ["HPS", "SPI", "VIT", "MAG"];
+
+/// The party window's text colours (`party_text`, s65): (setting value, names, bar names, numbers).
+pub const TEXT_COLOURS: [(&str, u32, u32, u32); 8] = [
+    ("game", 0xE6_DCC0, 0xC8_BCA0, 0xFF_FFFF),
+    ("white", 0xFF_FFFF, 0xFF_FFFF, 0xFF_FFFF),
+    ("black", 0x00_0000, 0x00_0000, 0x00_0000),
+    ("gold", 0xF0_C850, 0xF0_C850, 0xF0_C850),
+    ("blue", 0xB6_CADB, 0xB6_CADB, 0xB6_CADB),
+    ("parchment", 0xDA_C8A1, 0xDA_C8A1, 0xDA_C8A1),
+    ("green", 0x98_E080, 0x98_E080, 0x98_E080),
+    ("red", 0xF0_8068, 0xF0_8068, 0xF0_8068),
+];
+
+static TEXT: AtomicUsize = AtomicUsize::new(0);
+
+/// Reads `party_text` (absent: "game").
+pub fn set_text(v: Option<&toml::Value>) -> Result<(), String> {
+    let name = match v {
+        None => "game",
+        Some(toml::Value::String(s)) => s.trim(),
+        Some(other) => return Err(format!("party_text: expected a colour name, got {other}")),
+    };
+    let i = TEXT_COLOURS
+        .iter()
+        .position(|c| c.0.eq_ignore_ascii_case(name))
+        .ok_or_else(|| {
+            let all: Vec<&str> = TEXT_COLOURS.iter().map(|c| c.0).collect();
+            format!("party_text: unknown colour \"{name}\" (one of {})", all.join(", "))
+        })?;
+    TEXT.store(i, Ordering::Relaxed);
+    Ok(())
+}
+
+fn colours() -> (u32, u32, u32) {
+    let c = TEXT_COLOURS[TEXT.load(Ordering::Relaxed).min(TEXT_COLOURS.len() - 1)];
+    (c.1, c.2, c.3)
+}
 
 // Record fields (side-panels-data.md §2; rig-checked s62).
 const REC_SIZE: usize = 0x43C;
@@ -115,9 +155,69 @@ pub fn fill_width(cur: i16, max: i16, w: i32) -> i32 {
     ((i32::from(cur) * w) / i32::from(max)).clamp(0, w)
 }
 
-/// The tallest row: three lines of body text.
-fn max_row(m: Metrics) -> i32 {
-    m.body * 4
+/// The glyph heights a row is built from: name, bar name, the bar's numbers at their wanted and smallest size.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Heights {
+    pub name: i32,
+    pub label: i32,
+    pub value: i32,
+    pub value_min: i32,
+}
+
+/// Where a row's parts go: the name's glyph top, each bar line's label top and bar top (`lines` of them: 1 with
+/// four bars side by side, 2 with two), the bar height. Gaps share what the row leaves, up to `pad` each.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RowPlan {
+    pub name: i32,
+    pub label: [i32; 2],
+    pub bar: [i32; 2],
+    pub bh: i32,
+}
+
+/// A bar's height for numbers `g` pixels high: a pixel of track above and below, the shadow, a pixel spare.
+fn bar_h(g: i32) -> i32 {
+    g + 4
+}
+
+/// The height a row wants (`pad` gaps).
+pub fn row_want(hs: Heights, lines: i32, pad: i32) -> i32 {
+    hs.name + lines * (hs.label + bar_h(hs.value)) + (2 * lines + 2) * pad
+}
+
+/// The least height a row can take (one-pixel gaps, numbers at their smallest).
+pub fn row_least(hs: Heights, lines: i32) -> i32 {
+    hs.name + lines * (hs.label + bar_h(hs.value_min)) + 2 * lines + 1
+}
+
+pub fn plan(y: i32, h: i32, hs: Heights, lines: i32, pad: i32) -> RowPlan {
+    let fixed = hs.name + lines * hs.label;
+    // The bars as tall as the numbers want, shrinking to the smallest numbers before the gaps go below a pixel.
+    let bh = ((h - fixed - (2 * lines + 1)) / lines).clamp(bar_h(hs.value_min), bar_h(hs.value));
+    let gaps = 2 * lines + 2;
+    let g = ((h - fixed - lines * bh) / gaps).clamp(1, pad.max(1));
+    let mut p = RowPlan {
+        name: y + g,
+        label: [0; 2],
+        bar: [0; 2],
+        bh,
+    };
+    let mut yy = p.name + hs.name + g;
+    for l in 0..lines.clamp(1, 2) as usize {
+        p.label[l] = yy;
+        p.bar[l] = yy + hs.label + g.min(2);
+        yy = p.bar[l] + bh + g;
+    }
+    p
+}
+
+/// The size to draw the bar names at in bars `bw` wide: the largest up to `want` at which every name fits, given
+/// the widest name's width `w_ref` at size `ref_size`; `None` below `least` (where the game's fonts blur).
+pub fn label_size(bw: i32, want: i32, least: i32, ref_size: i32, w_ref: i32) -> Option<i32> {
+    if w_ref <= 0 {
+        return Some(want);
+    }
+    let fit = ref_size * bw / w_ref;
+    (fit >= least).then(|| fit.min(want).max(least))
 }
 
 pub struct Party {
@@ -220,13 +320,51 @@ impl View for Party {
 
     fn paint(&mut self, c: &mut Canvas, a: Area, m: Metrics) {
         let n = self.snap.n as usize;
-        self.max_h = max_row(m);
+        let (name_col, label_col, value_col) = colours();
         if n == 0 {
+            self.max_h = i32::MAX;
             c.text(&[Text::new(a.x, a.y, m.body, DIM, "No party.").width(a.w)]);
             return;
         }
         let small = m.body * 4 / 5;
         let pad = (m.body / 6).max(1);
+        let gap = (m.body / 3).max(2);
+        // Bar names: the light font (DATA), at most three fifths of the body size, never below the font's own.
+        let least = glyph_h(1, false).max(8);
+        let ref_size = glyph_h(10, false);
+        let widest = |l: &[&str; 4]| {
+            l.iter()
+                .map(|t| text_width(ref_size, false, t))
+                .max()
+                .unwrap_or(0)
+        };
+        let want = (m.body * 3 / 5).max(least);
+        let hs = |ls: i32| Heights {
+            name: glyph_h(m.body, true),
+            label: glyph_h(ls, false),
+            value: glyph_h(small, true),
+            value_min: glyph_h(1, true),
+        };
+        let room = a.h / n as i32;
+        let bw4 = (a.w - 3 * gap) / 4;
+        let bw2 = (a.w - gap) / 2;
+        // Four bars side by side under their full names; else two by two where the rows have the height; else
+        // four under the short names.
+        let (cols, labels, ls) = match label_size(bw4, want, least, ref_size, widest(&BAR_LABEL)) {
+            Some(ls) => (4, &BAR_LABEL, ls),
+            None => match label_size(bw2, want, least, ref_size, widest(&BAR_LABEL)) {
+                Some(ls) if row_least(hs(ls), 2) <= room => (2, &BAR_LABEL, ls),
+                _ => (
+                    4,
+                    &BAR_SHORT,
+                    label_size(bw4, want, least, ref_size, widest(&BAR_SHORT)).unwrap_or(least),
+                ),
+            },
+        };
+        let lines = 4 / cols as i32;
+        let hs = hs(ls);
+        let bw = if cols == 4 { bw4 } else { bw2 };
+        self.max_h = row_want(hs, lines, pad);
         // Strings first (the texts borrow them).
         let mut names = Vec::with_capacity(n);
         let mut conds = Vec::with_capacity(n);
@@ -251,75 +389,94 @@ impl View for Party {
             }
             conds.push(s);
         }
-        let gap = (m.body / 3).max(2);
-        let bw = (a.w - 3 * gap) / 4;
+        // The numbers' size: as the bars allow (all rows share the height).
+        let (_, rh0) = row_box(0, n, a, self.max_h);
+        let vsize = (plan(0, rh0, hs, lines, pad).bh - 4).min(small);
         // One form per column, the longest every row's value fits in, so the rows read alike.
-        let fits = |t: &str| crate::draw::text_width(small, false, t) <= bw;
+        let fits = |t: &str| text_width(vsize, true, t) <= bw - 2;
         let forms: [u8; 4] = std::array::from_fn(|j| {
             self.snap.rows[..n]
                 .iter()
-                .map(|r| bar_form(BAR_LABEL[j], r.bars[j].0, r.bars[j].1, fits))
+                .map(|r| bar_form(r.bars[j].0, r.bars[j].1, fits))
                 .max()
-                .unwrap_or(0)
+                .unwrap_or(1)
         });
         for r in &self.snap.rows[..n] {
             for (j, &(cur, max)) in r.bars.iter().enumerate() {
-                nums.push(bar_text(BAR_LABEL[j], cur, max, forms[j]));
+                nums.push(bar_text(cur, max, forms[j]));
             }
         }
-        let mut texts = Vec::with_capacity(n * 7);
+        // Text boxes put the glyphs' cell size/8 below their top.
+        let at = |top: i32, size: i32| top - size / 8;
+        let mut texts = Vec::with_capacity(n * 11);
         for (i, r) in self.snap.rows[..n].iter().enumerate() {
-            let (y, h) = row_box(i, n, a, max_row(m));
+            let (y, h) = row_box(i, n, a, self.max_h);
+            let p = plan(y, h, hs, lines, pad);
             if self.hover == Some(i) {
-                c.fill(a.x - pad, y, a.w + 2 * pad, h - pad, HOVER);
+                c.tint(a.x - pad, y, a.w + 2 * pad, h, HOVER, 40);
             }
-            let ty = y + pad;
-            let by = ty + m.body * 3 / 2;
             // The name takes the whole row unless a LEVEL UP or conditions share it (narrow bars, 1920×1080).
             let name_w = if r.nc > 0 || (r.ready && r.alive) {
                 a.w * 2 / 5
             } else {
                 a.w
             };
-            let bh = (h - (by - y) - 2 * pad).clamp(2, m.body * 5 / 4);
             texts.push(
-                Text::new(a.x, ty, m.body, if r.alive { NAME } else { DIM }, &names[i])
-                    .bold()
-                    .width(name_w),
+                Text::new(
+                    a.x,
+                    at(p.name, m.body),
+                    m.body,
+                    if r.alive { name_col } else { DIM },
+                    &names[i],
+                )
+                .bold()
+                .shadow()
+                .width(name_w),
             );
+            // LEVEL UP and conditions: on the name's line, their glyphs' feet on the name's.
+            let sy = at(p.name + hs.name - glyph_h(small, true), small);
             let mut cx = a.x + name_w + gap;
             if r.ready && r.alive {
-                texts
-                    .push(Text::new(cx, ty + (m.body - small) / 2, small, GOLD, "LEVEL UP").bold());
-                cx += crate::draw::text_width(small, true, "LEVEL UP") + gap;
+                texts.push(Text::new(cx, sy, small, GOLD, "LEVEL UP").bold().shadow());
+                cx += text_width(small, true, "LEVEL UP") + gap;
             }
             if r.nc > 0 {
                 texts.push(
-                    Text::new(
-                        cx,
-                        ty + (m.body - small) / 2,
-                        small,
-                        if r.alive { COND } else { DIM },
-                        &conds[i],
-                    )
-                    .width((a.x + a.w - cx).max(0))
-                    .right(),
+                    Text::new(cx, sy, small, if r.alive { COND } else { DIM }, &conds[i])
+                        .width((a.x + a.w - cx).max(0))
+                        .shadow()
+                        .right(),
                 );
             }
             for (j, &(cur, max)) in r.bars.iter().enumerate() {
-                let bx = a.x + j as i32 * (bw + gap);
-                c.fill(bx, by, bw, bh, TRACK);
-                let col = if r.alive { BAR[j] } else { 0x3A_3E44 };
-                c.fill(bx, by, fill_width(cur, max, bw), bh, col);
+                let (col, line) = (j % cols, j / cols);
+                let bx = a.x + col as i32 * (bw + gap);
+                let by = p.bar[line];
                 texts.push(
                     Text::new(
                         bx,
-                        by + (bh - small * 3 / 2) / 2,
-                        small,
-                        if r.alive { NAME } else { DIM },
+                        at(p.label[line], ls),
+                        ls,
+                        if r.alive { label_col } else { DIM },
+                        labels[j],
+                    )
+                    .width(bw)
+                    .shadow()
+                    .center(),
+                );
+                crate::skin::bar(c, bx, by, bw, p.bh, j, fill_width(cur, max, bw - 2), r.alive);
+                let vg = glyph_h(vsize, true);
+                texts.push(
+                    Text::new(
+                        bx,
+                        at(by + (p.bh - vg - 1) / 2, vsize),
+                        vsize,
+                        if r.alive { value_col } else { DIM },
                         &nums[i * 4 + j],
                     )
                     .width(bw)
+                    .bold()
+                    .shadow()
                     .center(),
                 );
             }
@@ -356,23 +513,20 @@ impl View for Party {
     }
 }
 
-/// A condition's short name (the info mod's table, combat.md).
-/// A bar's text in form 0 "HP 12/20", 1 "12/20" or 2 "12".
-pub fn bar_text(label: &str, cur: i16, max: i16, form: u8) -> String {
+/// A bar's text in form 1 "12/20" or 2 "12" (the bar's name is above it since s65).
+pub fn bar_text(cur: i16, max: i16, form: u8) -> String {
     match form {
-        0 => format!("{label} {cur}/{max}"),
         1 => format!("{cur}/{max}"),
         _ => cur.to_string(),
     }
 }
 
-/// The first form of a bar's text that fits (narrow bars, 1920×1080, drop the label, then the maximum).
-pub fn bar_form(label: &str, cur: i16, max: i16, fits: impl Fn(&str) -> bool) -> u8 {
-    (0..2)
-        .find(|&f| fits(&bar_text(label, cur, max, f)))
-        .unwrap_or(2)
+/// The first form of a bar's text that fits (narrow bars drop the maximum).
+pub fn bar_form(cur: i16, max: i16, fits: impl Fn(&str) -> bool) -> u8 {
+    if fits(&bar_text(cur, max, 1)) { 1 } else { 2 }
 }
 
+/// A condition's short name (the info mod's table, combat.md).
 fn cond_name(k: u8) -> &'static str {
     grim_mod_info::explore::CONDITION_NAMES
         .get(k as usize)
@@ -409,12 +563,60 @@ mod tests {
     #[test]
     fn bar_text_shortens() {
         let fits = |n: usize| move |t: &str| t.len() <= n;
-        assert_eq!(bar_form("HP", 12, 20, fits(9)), 0);
-        assert_eq!(bar_form("HP", 12, 20, fits(6)), 1);
-        assert_eq!(bar_form("HP", 12, 20, fits(3)), 2);
-        assert_eq!(bar_text("HP", 12, 20, 0), "HP 12/20");
-        assert_eq!(bar_text("HP", 12, 20, 1), "12/20");
-        assert_eq!(bar_text("HP", 12, 20, 2), "12");
+        assert_eq!(bar_form(12, 20, fits(6)), 1);
+        assert_eq!(bar_form(12, 20, fits(3)), 2);
+        assert_eq!(bar_text(12, 20, 1), "12/20");
+        assert_eq!(bar_text(12, 20, 2), "12");
+    }
+
+    /// The game fonts' heights (INFOFONT 17, DATA 15) at the three sizes looked at (s64 metrics).
+    fn hs(body: i32, ls: i32) -> Heights {
+        Heights {
+            name: body.max(17),
+            label: ls.max(15),
+            value: (body * 4 / 5).max(17),
+            value_min: 17,
+        }
+    }
+
+    #[test]
+    fn rows_hold_name_label_and_bar() {
+        // 3440×1440: body 28, rows ~79 px: everything at its wanted size, the numbers inside the bar.
+        let h = hs(28, 16);
+        let p = plan(0, 79, h, 1, 4);
+        assert!(p.label[0] >= p.name + h.name && p.bar[0] >= p.label[0] + h.label);
+        assert!(p.bar[0] + p.bh <= 79, "{p:?}");
+        assert!(p.bh >= h.value_min + 4);
+        // 1920×1080: body 15, rows ~59 px, one line of four bars.
+        let h = hs(15, 15);
+        assert!(row_least(h, 1) <= 59);
+        let p = plan(0, 59, h, 1, 2);
+        assert!(p.bar[0] + p.bh <= 59 && p.bh >= 21, "{p:?}");
+        // Two lines of two bars want more than a 59 px row.
+        assert!(row_least(h, 2) > 59);
+        let p = plan(0, row_least(h, 2), h, 2, 2);
+        assert!(p.label[1] >= p.bar[0] + p.bh && p.bar[1] + p.bh <= row_least(h, 2), "{p:?}");
+        // A short party: rows capped at what they want.
+        assert_eq!(row_want(h, 1, 2), 17 + 15 + 21 + 4 * 2);
+    }
+
+    #[test]
+    fn label_sizes() {
+        // "HIT POINTS" is 74 px in DATA at its own 15 (s65).
+        assert_eq!(label_size(165, 17, 15, 15, 74), Some(17));
+        assert_eq!(label_size(95, 18, 15, 15, 74), Some(18));
+        assert_eq!(label_size(47, 15, 15, 15, 74), None);
+        assert_eq!(label_size(100, 15, 15, 15, 74), Some(15));
+    }
+
+    #[test]
+    fn text_colours() {
+        assert_eq!(colours().2, 0xFF_FFFF);
+        set_text(Some(&toml::Value::String("Black".into()))).unwrap();
+        assert_eq!(colours(), (0, 0, 0));
+        assert!(set_text(Some(&toml::Value::String("plaid".into()))).is_err());
+        set_text(None).unwrap();
+        assert_eq!(colours().0, 0xE6_DCC0);
     }
 
     #[test]

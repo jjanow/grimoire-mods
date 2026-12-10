@@ -16,14 +16,15 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use super::{Area, Metrics, View, WM_MOUSEWHEEL};
-use crate::draw::{Canvas, Text, wrap_lines};
+use crate::draw::{Canvas, Face, Text, wrap_lines_in};
 use crate::game;
 
-const BODY: u32 = 0xB0_B8C4;
-const HEAD: u32 = 0xE8_E4DC;
-const ACCENT: u32 = 0xE8_C060;
-const NOTE: u32 = 0x80_8894;
-const DIM: u32 = 0x60_6670;
+// Ink on the parchment (the Quest Notes page's look).
+const BODY: u32 = 0x3C_2414;
+const HEAD: u32 = 0x1E_0E04;
+const ACCENT: u32 = 0x8A_2410;
+const NOTE: u32 = 0x5A_4430;
+const DIM: u32 = 0x7A_6048;
 
 // Party block fields (side-panels-data.md §5).
 const JOURNAL: usize = 0x21E0;
@@ -382,6 +383,10 @@ impl View for Info {
         self.content.title.clone()
     }
 
+    fn surface(&self) -> crate::skin::Surface {
+        crate::skin::Surface::Parchment
+    }
+
     fn poll(&mut self) -> bool {
         let id = grim_mod_info::overlay::shown_id();
         if id != 0 {
@@ -420,7 +425,7 @@ impl View for Info {
                     self.lines.push((*col, String::new()));
                     continue;
                 }
-                for l in wrap_lines(size, false, a.w, p) {
+                for l in wrap_lines_in(Some(Face::Parch), size, false, a.w, p) {
                     self.lines.push((*col, l));
                 }
             }
@@ -442,7 +447,11 @@ impl View for Info {
                 // A blank line between notes (an empty string also crashed Wine's DrawTextW, see draw.rs).
                 continue;
             }
-            texts.push(Text::new(a.x, a.y + j as i32 * lh, size, *col, l).width(a.w));
+            texts.push(
+                Text::new(a.x, a.y + j as i32 * lh, size, *col, l)
+                    .parch()
+                    .width(a.w),
+            );
         }
         let more = if end < self.lines.len() || self.scroll > 0 && self.lines.len() > self.visible {
             if end < self.lines.len() {
