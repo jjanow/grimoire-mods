@@ -37,8 +37,9 @@ pub static MOD: ModDef = ModDef {
                # shape not kept), \"off\" (actual size, centred).\n\
                scale = \"fit\"\n\
                # Pixels when the scale is not a whole number: \"sharp\" (crisp, only pixel edges blended), \"nearest\"\n\
-               # (crisp, uneven pixel sizes), \"smooth\" (blurred), \"xbr\" (as sharp, with diagonal and curved\n\
-               # edges smoothed: Hyllian's xBR edge rules; costs more CPU).\n\
+               # (crisp, uneven pixel sizes), \"smooth\" (blurred), \"xbr\" (slow: as sharp, with diagonal and curved\n\
+               # edges smoothed by Hyllian's xBR edge rules; about 4x the CPU, fewer frames and a laggy mouse on\n\
+               # wide or 4K screens).\n\
                filter = \"sharp\"\n\
                # Windowed (the game's FULLSCREEN off): the window can be resized and maximised.\n\
                resizable_window = true\n\
@@ -535,6 +536,9 @@ fn scaled(
     if bits == 0 || bmi == 0 || usage != 0 || start != 0 || hwnd == 0 || !on_window(dc, hwnd) {
         return None;
     }
+    if STATS_ON.load(Ordering::Relaxed) {
+        stats_call();
+    }
     let (cw, ch) = client(hwnd)?;
     let lay = layout(cw, ch, scale());
     let mut guard = OUT.lock().unwrap_or_else(|e| e.into_inner());
@@ -664,6 +668,22 @@ struct Stats {
     time: [std::time::Duration; 4],
     max: std::time::Duration,
     pixels: u64,
+    /// The game's picture calls: count, the previous one, the longest gap between two.
+    calls: u32,
+    last: Option<std::time::Instant>,
+    gap: std::time::Duration,
+}
+
+/// Counts one picture call of the game (with `stats`), for the longest gap between pictures.
+fn stats_call() {
+    let mut g = STATS.lock().unwrap_or_else(|e| e.into_inner());
+    let s = g.get_or_insert_with(Stats::default);
+    let now = std::time::Instant::now();
+    if let Some(l) = s.last {
+        s.gap = s.gap.max(now - l);
+    }
+    s.last = Some(now);
+    s.calls += 1;
 }
 
 static STATS: Mutex<Option<Stats>> = Mutex::new(None);
@@ -681,7 +701,7 @@ fn stats(why: usize, took: std::time::Duration, pixels: u64) {
         let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.0;
         grim_runtime::log(&format!(
             "{ID} stats {:.1} s: whole new/repaint/colours {}/{}/{} ({:.0}/{:.0}/{:.0} ms), partial {} ({:.0} ms), \
-             max {:.1} ms, {:.1} Mpx",
+             max {:.1} ms, {:.1} Mpx; {} picture calls, longest gap {:.0} ms",
             el.as_secs_f64(),
             s.count[0],
             s.count[1],
@@ -692,9 +712,13 @@ fn stats(why: usize, took: std::time::Duration, pixels: u64) {
             s.count[3],
             ms(s.time[3]),
             ms(s.max),
-            s.pixels as f64 / 1e6
+            s.pixels as f64 / 1e6,
+            s.calls,
+            ms(s.gap)
         ));
+        let last = s.last;
         *s = Stats::default();
+        s.last = last;
     }
 }
 

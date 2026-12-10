@@ -77,6 +77,49 @@ struct State {
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
+/// `stats = true` (not in the defaults; for measuring): every 10 s the loader log gets the drawing work done
+/// since the last line (paint = drawing a panel, put = copying it into the window copy and sending it).
+static STATS_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[derive(Default)]
+struct Stats {
+    since: Option<Instant>,
+    flushes: u32,
+    panels: u32,
+    paint: std::time::Duration,
+    put: std::time::Duration,
+    max: std::time::Duration,
+}
+
+static STATS: Mutex<Option<Stats>> = Mutex::new(None);
+
+fn stats(panels: u32, paint: std::time::Duration, put: std::time::Duration) {
+    let mut g = STATS.lock().unwrap_or_else(|e| e.into_inner());
+    let s = g.get_or_insert_with(Stats::default);
+    let since = *s.since.get_or_insert_with(Instant::now);
+    if panels > 0 {
+        s.flushes += 1;
+        s.panels += panels;
+        s.paint += paint;
+        s.put += put;
+        s.max = s.max.max(paint + put);
+    }
+    let el = since.elapsed();
+    if el.as_secs() >= 10 {
+        let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.0;
+        grim_runtime::log(&format!(
+            "{ID} stats {:.1} s: {} flushes, {} panels, paint {:.0} ms, put {:.0} ms, slowest flush {:.1} ms",
+            el.as_secs_f64(),
+            s.flushes,
+            s.panels,
+            ms(s.paint),
+            ms(s.put),
+            ms(s.max)
+        ));
+        *s = Stats::default();
+    }
+}
+
 fn state() -> std::sync::MutexGuard<'static, Option<State>> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -174,12 +217,22 @@ fn flush(st: &mut State) {
     let Some(lay) = st.lay else {
         return;
     };
+    let on = STATS_ON.load(Ordering::Relaxed);
+    let (mut n, mut tp, mut tu) = (0, std::time::Duration::ZERO, std::time::Duration::ZERO);
     for i in 0..st.slots.len() {
         if st.dirty[i] {
+            let t0 = Instant::now();
             let c = paint(st, i);
+            let t1 = Instant::now();
             let s = st.slots[i];
             st.dirty[i] = !fit::put(&lay, s.x, s.y, s.w, s.h, &c.px);
+            n += 1;
+            tp += t1 - t0;
+            tu += t1.elapsed();
         }
+    }
+    if on {
+        stats(n, tp, tu);
     }
 }
 
@@ -345,6 +398,13 @@ static HOOKS: fit::BarHooks = fit::BarHooks { tick, owns, mouse };
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let left = slots::parse("left", ctx.settings().get("left"))?;
     let right = slots::parse("right", ctx.settings().get("right"))?;
+    STATS_ON.store(
+        ctx.settings()
+            .get("stats")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        Ordering::Relaxed,
+    );
     if !fit::active() {
         ctx.log("fit-screen is off: no bars, nothing to do");
         return Ok(());

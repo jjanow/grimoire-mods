@@ -49,7 +49,8 @@ running.
   a borderless window at the monitor's own resolution, and the 1024×768 picture is scaled up to fit it, its shape
   kept, with black bars at the sides (`scale`: `fit`, `integer` for whole multiples only, `stretch`, or `off` for
   actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`; in development, not yet released:
-  `xbr`, a pixel-art filter that smooths edges and diagonals, at a real CPU cost on very large screens). The window is no longer
+  `xbr`, a slow pixel-art filter that smooths edges and diagonals; on wide or 4K screens it costs about four times
+  the CPU and drops frames, so the mouse and walking lag). The window is no longer
   kept on top, so Alt-Tab and minimising work. In windowed mode the window can be resized and maximised, and the
   picture scales with it (`resizable_window`, `window_zoom` for its starting size). The game's own SCREEN MODE and
   SCALE TO FIT settings no longer apply in fullscreen. Under Proton it also replaces Wine's slow fullscreen
