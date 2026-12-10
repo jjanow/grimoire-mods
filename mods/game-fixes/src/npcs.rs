@@ -137,17 +137,20 @@ const CHAR_MARK: usize = 0x41E;
 const MARK: &[u8; 18] = b"grimoire-mods NPC\0";
 /// What an NPC learned, put back at a rejoin: (offset, length) copied as stored. Attribute bases (+0x195 + 4n,
 /// n 0..11), skill bases and flags (+0x209 + 4n byte 0 and 3, n 0..49), spells left to scribe (+0x3F8), experience,
-/// next level, kills (+0x404..+0x40F), BONUS and the three skill pools (+0x414..+0x41D). Item bonuses, conditions
+/// next level, kills (+0x404..+0x40F), BONUS and the three skill pools (+0x414..+0x41D), the class (+0x2C). Item bonuses, conditions
 /// and equipment are rebuilt or given by the game; level, HP, magic, vitality and INT it carries itself.
 const SPELLS: (usize, usize) = (0x35D, 0x20);
 const PREV_CLASSES: usize = 0x3FC;
+/// The class (+0x2C): a class change (0x5F5020) sets it, level 1 and the next threshold; the dismissal keeps the
+/// level, so the class comes back with it.
+const CLASS: usize = 0x2C;
 fn learned() -> Vec<(usize, usize)> {
     let mut v: Vec<(usize, usize)> = (0..12).map(|n| (0x195 + 4 * n, 1)).collect();
     for n in 0..50 {
         v.push((0x209 + 4 * n, 1));
         v.push((0x20C + 4 * n, 1));
     }
-    v.extend([(0x3F8, 2), (0x404, 0xC), (0x414, 0xA)]);
+    v.extend([(CLASS, 1), (0x3F8, 2), (0x404, 0xC), (0x414, 0xA)]);
     v
 }
 
@@ -800,6 +803,7 @@ mod tests {
         old[0x3FC] = 0b100;
         old[0x2DD] = 0x42; // equipment: never restored
         old[0x2E] = 12; // level: the game carries it
+        old[CLASS] = 9; // a class changed in the party
         let mut new = npc_char(51, IN_USE | KIND_NPC | (1 << 30));
         new[0x35D] = 0b0000_0011; // the type's own spells
         new[0x2E] = 13;
@@ -814,6 +818,7 @@ mod tests {
         assert_eq!(new[0x3FC], 0b100);
         assert_eq!(new[0x2DD], 0);
         assert_eq!(new[0x2E], 13);
+        assert_eq!(new[CLASS], 9);
         assert_eq!(&new[0..4], &9u32.to_le_bytes());
         assert_eq!(
             flags_of(&new),

@@ -163,8 +163,9 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   delays with 45- and 44-byte rows; prints per member whether the live delays match either. The `metabol_rows`
   check (s42): Quick Start on the old and new DLL, then a save made on the old one loaded on the new one.
 - Saving and loading on the rig (fit-screen): Escape, SAVE & RESUME (game 512,340), a slot (230,170), type a
-  comment, OK (305,407): `game/001.SVG`. QUIT W/O SAVE (512,424), YES (512,362), LOAD GAME (97,476), click the
-  slot twice (the first click lands while the screen opens).
+  comment, OK (305,407): `game/001.SVG`. QUIT W/O SAVE (512,424), then "YES, ABANDON GAME & RETURN TO MENU"
+  (512,341; s66: the dialog has four rows, YES at 512,362 hits nothing), LOAD GAME (97,476), click the slot twice
+  (the first click lands while the screen opens).
 
 ## s42 additions (monster spells)
 
@@ -250,3 +251,15 @@ console, so there are no saves to keep.
   done" line, and the count of "WaitActiveAnimation Timed out!" lines in grimoire.log. Encounters the first
   attacks can't win (bugs out of reach) run to MAXROUNDS; start again for another encounter.
 - `GRIM_RIG_SIZE=1920x1080` (kwin.sh, fsclick.sh, fsshot.sh) runs the rig at that size (side panels at 240 px).
+
+## s66 additions (NPCs keep what they learned, 2.53)
+
+- `npcroster.py PID` (sudo, read-only) — party records (name, flags, NPC number, class, spell set, experience,
+  skill 20), the roster of dismissed characters (world +0x21E; the +0x41E string tells a created character's
+  "GRIMOIRE 1.0" from game-fixes' "grimoire-mods NPC" stash) and the tomb cells (0xA1 free, 0xA2 holding a slot).
+- `npckeep.sh PID first|dismiss|again` (after `rigstart.sh N explore`) — Kroondergraf recruited (Lucia removed),
+  a spell, a skill, an attribute and experience poked into his record, DISMISS FOREVER, then met and recruited
+  again (a full party: answer REMOVE WHO yourself, Lucia at 958,640, DISMISS 512,362, TAKE ALL ITEMS 652,723).
+- The tombs: 8 bull tombs in the Shrine of the Raptor at cells (19..21, 0..2). `WARP 19 1`, face north, step onto
+  (19, 0) and click the remains in the alcove (game 512,240): the character sheet with "ADD TO PARTY", ACCEPT
+  (388,595).
