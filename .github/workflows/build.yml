@@ -1,0 +1,182 @@
+name: build
+
+# Runs only for release tags and manual runs (Actions tab → build → Run
+# workflow). Pushes to main and pull requests don't trigger it, so builds
+# happen only when someone means them to.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: i686-pc-windows-gnu, x86_64-pc-windows-gnu
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 gcc-mingw-w64-x86-64
+      - run: cargo fmt --all --check
+      - run: cargo clippy -p grim-manager --all-targets -- -D warnings
+      - run: cargo clippy --target x86_64-pc-windows-gnu -p grim-manager --all-targets -- -D warnings
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy --target i686-pc-windows-gnu --workspace --exclude grim-manager --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  # check, runtime and the managers run side by side; release needs all of
+  # them, so nothing is published unless the checks pass.
+  runtime:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-gnu
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686
+      - name: Build version.dll
+        run: |
+          cargo build --release --target i686-pc-windows-gnu -p grim-proxy
+          mkdir dist
+          cp target/i686-pc-windows-gnu/release/version.dll dist/
+      - name: Check the DLL is 32-bit and imports nothing from MinGW
+        run: |
+          i686-w64-mingw32-objdump -f dist/version.dll | grep -q 'file format pei-i386'
+          if i686-w64-mingw32-objdump -p dist/version.dll | grep -iE 'DLL Name: (libgcc|libwinpthread|libstdc)'; then
+            echo "::error::version.dll depends on a MinGW runtime DLL"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grimoire-mods-loader
+          path: dist/*
+
+  manager:
+    strategy:
+      fail-fast: false
+      # ubuntu-22.04: an older glibc, so the Linux build runs on more distros.
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, bin: grimoire-mods.exe }
+          - { os: ubuntu-22.04, name: linux-x64, bin: grimoire-mods }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        shell: bash
+        run: |
+          cargo build --release -p grim-manager
+          mkdir dist
+          cp target/release/${{ matrix.bin }} dist/
+      - name: Default settings file
+        if: matrix.name == 'linux-x64'
+        run: target/release/grimoire-mods default-config > dist/grimoire-mods.toml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grimoire-mods-manager-${{ matrix.name }}
+          path: dist/*
+
+  # Apple silicon, for players running the game in CrossOver, Whisky or
+  # Wineskin. Nobody here can test it on a Mac, so it may fail. The release
+  # doesn't wait for it (macOS runners often queue for 15-20 minutes):
+  # release-macos adds it to the release once both are done.
+  manager-macos:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: |
+          cargo build --release -p grim-manager
+          mkdir dist
+          cp target/release/grimoire-mods dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grimoire-mods-manager-macos-arm64
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, runtime, manager]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag must match the Cargo version
+        run: |
+          VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          if [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $VERSION"
+            exit 1
+          fi
+      - name: Release notes must be written
+        run: |
+          NOTES="docs/release-notes/${GITHUB_REF_NAME}.md"
+          if [ ! -f "$NOTES" ]; then
+            echo "::error::$NOTES is missing"
+            exit 1
+          fi
+          if grep -qE 'DRAFT|to be filled in' "$NOTES"; then
+            echo "::error::$NOTES is still a draft"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Package
+        run: |
+          mkdir out loader
+          cp artifacts/grimoire-mods-loader/version.dll loader/
+          cp artifacts/grimoire-mods-manager-linux-x64/grimoire-mods.toml loader/
+          cp docs/loader-readme.txt loader/README.txt
+          (cd loader && zip -9 ../out/grimoire-mods-loader-windows-x86.zip version.dll grimoire-mods.toml README.txt)
+          cp artifacts/grimoire-mods-manager-windows-x64/grimoire-mods.exe out/grimoire-mods-windows-x64.exe
+          # upload-artifact drops file modes: make the managers executable again.
+          chmod 755 artifacts/grimoire-mods-manager-linux-x64/grimoire-mods
+          tar -C artifacts/grimoire-mods-manager-linux-x64 -czf out/grimoire-mods-linux-x64.tar.gz grimoire-mods
+          (cd out && sha256sum * > SHA256SUMS)
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: out/*
+          body_path: docs/release-notes/${{ github.ref_name }}.md
+          # Appends GitHub's changelog, which ends with the "Full Changelog" link.
+          generate_release_notes: true
+
+  # Adds the macOS manager to the published release. SHA256SUMS goes up first,
+  # then the tarball: a Mac manager offers the update only once the tarball
+  # is there, and by then its checksum is listed. Safe to re-run.
+  release-macos:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release, manager-macos]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: grimoire-mods-manager-macos-arm64
+          path: mac
+      - name: Upload to the release
+        run: |
+          mkdir out
+          # upload-artifact drops file modes: make the manager executable again.
+          chmod 755 mac/grimoire-mods
+          tar -C mac -czf out/grimoire-mods-macos-arm64.tar.gz grimoire-mods
+          cd out
+          gh release download "$GITHUB_REF_NAME" -p SHA256SUMS
+          grep -v ' grimoire-mods-macos-arm64.tar.gz$' SHA256SUMS > sums.new || true
+          sha256sum grimoire-mods-macos-arm64.tar.gz >> sums.new
+          mv sums.new SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
+          gh release upload "$GITHUB_REF_NAME" grimoire-mods-macos-arm64.tar.gz --clobber

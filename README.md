@@ -1,0 +1,496 @@
+# grimoire-mods
+
+A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden Era Games, Steam app 650670), for
+Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
+Wineskin; untested on a real Mac).
+
+Status: **v2.0.2 released** (the manager redone in v2.0.1; v2.0.2 fixes its update offer) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the twenty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+list).
+
+## Screenshots
+
+The four game pictures were taken with the screenshot key (Pause), at the game's own 1024×768.
+
+| | |
+| --- | --- |
+| ![The notebook open over the exploring screen, with two lines of notes and a position stamp](docs/images/notebook.png) | ![An item tooltip on the item bar: the Owl Figurine's weight, value, use skill and what CRITICAL ITEM LOCK does with it](docs/images/item-tooltip.png) |
+| **Notebook** (new in 2.0.0): press N for your own notes; Ctrl+L stamps where the party stands. | **Tooltips** (info): rest the pointer on an item, a button or a stat to see what it does. |
+| ![The PARTY ORDERS window in a fight: every character's order in one list, with EVERYONE FIGHTS, SAME AS LAST ROUND, the casters' last spells and saved plans](docs/images/party-orders.png) | ![A wizard's level-up on the review screen, with the tooltip for the skill points icon](docs/images/level-up.png) |
+| **Party orders** (P in a fight): the whole party's orders in one window, presets and saved plans. | **Level-ups** (2.0.0): unspent skill points are kept and add up; the tooltips explain the pools. |
+
+![The grimoire-mods manager app: the mods listed with their on/off switches, and the fit-screen page with its filter list open, each value explained and the default marked](docs/images/manager.png)
+
+**The manager app** installs, updates and configures everything (Windows, Linux and Mac; it offers new releases when it
+starts). Each mod has its own page, with every setting explained and a list of the values where a setting has fixed
+ones; a search box finds settings by any word.
+
+## The loader
+
+A small proxy DLL (`version.dll`) dropped next to `Grimoire.exe`. It checks that the game build matches before it
+patches anything, changes no game file on disk, and keeps its settings in `mods/grimoire-mods.toml` (one section
+per mod) and a log in `mods/loader.log` (the two runs before are kept as `loader.1.log` and `loader.2.log`, older
+ones deleted, at most 1 MB a run; since v1.10.0). A mod that fails to start is switched off and undone; the game keeps
+running.
+
+## The mods
+
+- **music-fix** (on): fixes the game stalling under Proton/Wine, where the mouse crawled and the game was hard to
+  even quit (details below). It also caps the main loop at 60 passes a second (`frame_pace_fps`), so the game no
+  longer keeps a CPU core at 100 %. Under Proton it also makes the music play at all: Wine skipped loading the
+  music's instruments (and its drum kit), so music-fix loads them itself, each once per session. The instruments themselves (Microsoft's `gm.dls`) are put into the game's
+  Proton prefix by the manager (see "Music under Proton" below). And under Proton it ends the old song's notes
+  when the music changes: Wine left a few of them sounding for good, so after some area changes and fights the
+  music sounded like several songs at once.
+- **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
+  to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
+  exploring).
+- **fit-screen** (on, since v1.1.0): the game fills the monitor. FULLSCREEN no longer switches the screen mode: the game opens
+  a borderless window at the monitor's own resolution, and the 1024×768 picture is scaled up to fit it, its shape
+  kept, with black bars at the sides (`scale`: `fit`, `integer` for whole multiples only, `stretch`, or `off` for
+  actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`; in development, not yet released:
+  `xbr`, a pixel-art filter that smooths edges and diagonals, at a real CPU cost on very large screens). The window is no longer
+  kept on top, so Alt-Tab and minimising work. In windowed mode the window can be resized and maximised, and the
+  picture scales with it (`resizable_window`, `window_zoom` for its starting size). The game's own SCREEN MODE and
+  SCALE TO FIT settings no longer apply in fullscreen. Under Proton it also replaces Wine's slow fullscreen
+  scaling.
+- **skip-intro** (on): cuts the fixed 10-second wait on the splash screen and the loading screen's 3-second
+  minimum (`skip_splash`, `skip_loading_screen`). The main menu comes up in about 11 s instead of 36 s under Proton.
+- **fast-load** (on, since v1.5.0): a shorter LOADING screen (about 0.7 s instead of 4.6 s; launch to the main
+  menu about 5.5 s instead of 9.4 s under Proton). The game is a debug build that runs a self-check in thousands of
+  places; a check that passes now costs nothing (a failing one is handled as before), everywhere in the game. The
+  LOADING bar is redrawn at most `loading_bar_fps` times a second (default 60; 0 = after each of its ~10 000
+  entries, as the game does). What the game loads is unchanged.
+- **cpu-trim** (on, since v1.17.0): the game uses less CPU for the same picture and timing. Its timed pauses (each
+  frame of a step or turn, bumping into a wall, the loading screen) kept a whole core busy checking the clock;
+  now they check it once a millisecond and sleep in between (`sleep_waits`; under Proton/Wine only, Windows is
+  left as it is). The 3D view's scrolling sky is drawn without a division per pixel (`sky_copy`; the same
+  picture, byte for byte). On the test rig, walking went from about 75 % to 32 % of a core, holding a move key
+  from 60 % to 23 %, and standing still from 12 % to 9 %.
+- **escape-back** (on): Escape backs out. The game's own windows (map, quest notes, inventory workshop, character
+  review, game menu, settings) already close on Escape; this adds the places that ignored it. Escape closes a
+  pop-up list, such as the action list you get by right-clicking a character's action icon, without picking
+  anything (`close_popups`), and the equipment screen you get by clicking a character's hand slot, as its EXIT
+  button does (`close_equipment`). On the exploring screen, Escape opens the game menu, as the dice icon does
+  (`open_game_menu`).
+- **key-map** (on, since v1.3.0): pick your own keys for the exploring screen. Each action (moving, turning, sliding,
+  activate, help, rest, map, journal, game menu, quick save, quick mark, quick walk, configuration, the console,
+  and the inventory workshop, which had no key) has a setting listing its keys, separated by spaces, for example
+  `turn_left = "Left Q Numpad4"`. Only the keys listed do the action while exploring; a key of the game's own
+  layout that you leave out does nothing there, so W/A/S/D can be freed. Typing (console, save comments, names)
+  and every other screen keep the game's keys. Out of the box it keeps the game's whole layout and adds: Q and E
+  to slide left and right, M map, J journal, R rest, I inventory, and the keypad with NumLock on. Escape, Enter,
+  Tab and F10 can't be bound. A key belongs to one action, so when you move one, take it out of its old list too.
+  For Q/E to turn and A/D to slide, for example:
+
+  ```toml
+  turn_left = "Left Q Numpad4"
+  turn_right = "Right E Numpad6"
+  slide_left = "End Z Numpad1 A"
+  slide_right = "PageDown X Numpad3 D"
+  ```
+  Pressing a map, journal or inventory key again closes that window, as Escape does (`toggle`, on, since
+  v1.4.0). While you type in the map's ENTER TEXT box, M stays a letter.
+  **B** casts a character's last spell again (since v2.0.0), at the same power and straight to the target list
+  (or at once when the spell needs no target): the character under the pointer, else the first one with a last
+  spell; in combat, the first one without an order yet. Exploring and combat are remembered separately. Without
+  enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
+  yet it opens as SPELL does (`cast_last_spell`, `""` = off).
+  **Pause** (or Scroll Lock) saves a screenshot (since v2.0.0): the game's picture at its own 1024x768, as on
+  screen (info panels and the notebook page included, without the scaling), as a PNG in the `screenshots` folder
+  next to `Grimoire.exe`, named by date and time. It works on every screen. In a text box (the console, the
+  notebook, the save comment) a letter or arrow key you bind stays text; Pause and Scroll Lock always take the
+  picture. Pick other keys with `screenshot = "K"`, for example, or `""` to turn it off (`screenshot`). The game
+  has no screenshot key of its own, and Steam's F12 most likely doesn't work for it (it draws without Direct3D).
+- **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
+  which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
+  card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
+  first message: about 1.8 s instead of 5.5 s.
+- **game-fixes** (on, since v1.1.0): fixes plain bugs in the game, each with its own setting:
+  - HIGHLIGHT KEYWORDS did the opposite of what it said (UNDERLINE marked nothing, NONE marked the keywords); now
+    it works as labelled (`keyword_setting`).
+  - A spellbook identified in a shop and then bought could never be scribed ("FAILED TO ID ?SPELLBOOK?"): the
+    shop marked only that copy as identified, not the kind of item. Now it records both, and a book bought
+    before the fix is put right the next time it is used (`shop_identify`, since v1.2.0).
+  - MERGE in the Inventory Workshop ignored recipes made from two identical items, such as two 25 ft fishing
+    lines making a 50 ft one; only the item bar knew them. Now the workshop does too, which also lets it
+    brew MegaBrew potions into the next one, with the skill the recipe asks for (`workshop_recipes`,
+    since v1.2.0).
+  - The game menu and the quest notes kept the pointer's shape from the 3D view (a direction arrow, whose tip
+    isn't where it clicks) when opened by key (Escape, F5, F4, J). Now they show the normal pointer, as the
+    map already did (`cursor_reset`, since v1.4.0).
+  - When one arrow, dart or stone was left, the item bar showed a leftover charges number (often 12 to 36) as its
+    count, so it looked as if a whole quiver went with one shot. A single piece of ammunition now shows no
+    number; firing was already right and is unchanged (`ammo_stacks`, since v1.5.0). Power cells for the
+    Muon Beamgun and Phased Plasma Rifle are covered too (since v1.7.0).
+  - A thrown dart, lead ball or Krakkler whose spell went off on a hit could cost two from the stack instead of
+    one (every hit of a Quick Start lead ball did). Now a throw costs one (`thrown_ammo`, since v1.7.0).
+  - Several spells stopped half-way, at a misspelt or broken line in their effect script: Suffocate never
+    killed (it always said NO EFFECT!), Detect Invisible and Drain Cloud did nothing, Glory Trumpet didn't cure
+    fear, Power Nimbus didn't restore magic, Cosmic Gate and Holy Word didn't show "BANISHED!". Now those lines run
+    corrected; every other spell runs as before (`spell_scripts`, since v1.8.0).
+    Since v1.9.0: the spells meant to raise or lower morale (Glory Trumpet, Power Nimbus, Crypt Clarion,
+    Comet of Doom, Magic Drink) do so, Magic Drain and Life Drain refill the caster only up to the maximum instead of
+    raising it for good, Revealer Mist takes invisibility away, and Shrill Sound shatters crystal creatures.
+  - Racial powers (Aeorb Mind Flay, Vamphyr Charm, Saurian Stinking Bile, Leonar Dread, Drake Firebreath) of
+    characters made in the game were cast at power 1 for good, so the ones with a save almost never worked, while
+    NPCs who join had full power. Now each cast uses the power that does the most for the character's racial
+    skill (a high power fizzles at a low skill), up to the race's maximum and what the vitality pays
+    (`racial_power`), and the racial skill trains with use like the casting skills (`racial_skill_training`; the
+    game had no training for it). Since v1.9.0.
+  - Conditions changed the wrong stats: each condition's modifiers were stored by the condition's number
+    instead of the stat's, so Encumbrance halved CON instead of slowing SPE and AGI, Fear cut MET, Berserk added
+    +75 System resistance instead of raising STR and SPE, and Poison, Charm, Disease, Insanity and Paralysis
+    could make a skill known or unknown. Now each condition changes the stats the game's own table lists, for
+    monsters too (`condition_modifiers`, since v1.13.0). Skills a save game already lost or gained this way stay
+    as they are (the damage can't be told apart from real training).
+  - Every race but Giants got old age 90, although the game has a table of old ages by race (Rhattu 40,
+    Human 70, Drow 180, … Vamphyr 16000). Now each race ages from its own; saved characters get theirs at the
+    next new year (`old_age`, since v1.13.0).
+  - More spell scripts that ran the wrong thing (`spell_scripts`, since v1.13.0): Hold Monsters, Hold Beasts and
+    Hold Undead cursed instead of holding; Mental Law and Universal Law never raised mental skills; Aquagenesis
+    never summoned; Ventriloquism never confused or frightened; Crypt Clarion and Comet of Doom ignored the
+    target's save; Death Cloud killed golems and Suffocate elementals, which both meant to spare.
+  - Invisibility, Blink and HIDE worked backwards in combat: a foe that saw through them couldn't strike, one that
+    didn't could, and True Seeing made hidden foes harder to hit. Now only a foe that sees through them can strike
+    (`concealment`, since v1.13.0).
+  - The item bar's double-right arrow on the last page stored a position one past the last cell (no visible
+    effect found); now it wraps to the first (`item_bar_wrap`, since v1.13.0).
+  - Combat and condition fixes (since v1.14.0):
+    - Vitality falling below 10 % of its maximum now makes the Constitution check against collapsing; before,
+      only 0 did (always on).
+    - METABOL.DBS (how fast each condition wears off or regenerates) was read with rows one byte short, so most
+      conditions got a neighbour's pace (Disease wore off 12× too fast for a Barrower). Now the data's own
+      values; saved characters and the Quick Start party get theirs when the game starts, since v1.15.0 their
+      Magic regeneration and Charm too (`metabol_rows`).
+    - Any Curse, or Encumbrance of 60 % or more, lost every combat turn (a save against a resistance nobody
+      has). Now the turn is lost with a chance equal to the condition's percent (`curse_encumbrance_turns`).
+    - Silence didn't stop a party member's spells. Now a silenced party member can't cast, in combat or while
+      exploring: SPELL and Autoheal are greyed on the action icon and in its right-click list, and one silenced
+      after ordering doesn't cast (`silence_blocks_spells`). Items and the racial power as before.
+    - Evasion did nothing: a retreating combatant could never be struck. Now a foe strikes it when its
+      d(Agility + Evasion) falls short of the foe's Agility, the game's own test (always on).
+    - Berserk extra sets of attacks went only to characters without the Berserking skill; now with it (always on).
+    - Blows on party members nearly always hit the Lower armour (shown as "Chest"), never Head, Arms or Feet. Now
+      Upper 30 %, Lower 30 %, Arms 15 %, Feet 15 %, Head 10 %; that piece's armour protects and the message
+      names it (`hit_locations`).
+    - An equipped weapon's to-hit bonus counted twice; now once, inside the capped to-hit bonus (0..40), so a big
+      bonus stops at the cap (`weapon_to_hit_once`).
+    - More spell scripts (`spell_scripts`): Crypt Clarion, Devil Wind, Dread, Comet of Doom and Ventriloquism
+      cut fear by Cold resistance, now Mental; Comet of Doom now spares monsters of low intelligence, as its
+      description says (a failed save and IQ 20 or more); Summon Undead, Summoning II and Summon Elemental
+      backfired more the better the caster, now when the roll is above the skill. Summon Elemental (the spell the
+      Sack Of Elementals casts) did nothing at all; now it summons elementals.
+  - Spell and combat fixes (since v1.15.0):
+    - Revealer Mist did nothing (its spell record sends it to a handler with no case for it); now monsters
+      casting it strip the party's invisibility (`spell_scripts`).
+    - Monsters answering the party's spells (Detect Invisible or Revealer Mist against Invisibility, a cure
+      against Silence) read the wrong entry of the party's recent spells and answered one nobody had cast; now
+      they answer the one they drew (`spell_scripts`).
+    - A fight never held more than three monster groups: the game made room for a fourth (the VERSUS list has
+      four rows) but never filled it, so a summon that turned hostile said NOTHING APPEARS! and encounters
+      stopped at three groups. Now a fourth group can appear; the number of monsters is limited as before
+      (`monster_groups`).
+    - The action icon's right-click list offered every action, also those the icon shows grey (a Blind
+      character's LOOK and EQUIP, a sleeping one's everything). Now the list greys what the icon greys and a grey
+      entry can't be picked (`action_list_grey`).
+  - Crash, NPC and spell fixes (since v1.16.0):
+    - Revealer Mist reached only one party member per cast and per round of its mist (its script, alone among
+      the cloud spells, sets no number of targets); now the whole party, like Detect Invisible (`spell_scripts`).
+    - A click on a grey action icon still performed EQUIP (Blind or Berserk), SPELL (Lycanthrope) and Autoheal
+      (Berserk). Now a grey action is refused everywhere ("FLINT IN NO SHAPE TO "EQUIP""): the icon, its
+      right-click list and the key-map action keys (`action_list_grey`). A blind or berserk character can't
+      change equipment until it wears off.
+    - Stepping or falling into a cell that belongs to no area crashed the game: the water off the Skulheim pier,
+      the pit behind the Alien Barracks' glass once it breaks, pits in the Tower of Knossos, one spot in the
+      Mystic Forge. Such a cell now counts as part of the area you came from, so a pit is a fall and water is
+      water (`missing_area_cells`).
+    - Leaving the Tabernacle of Music forwards crashed the game (walking out backwards avoided it): looking out
+      through its doorway at the edge of the map, the 3D view wrote past one of its tables and broke the falling
+      rain, and the next rain drawing crashed. The view now stays inside its table; the picture is unchanged
+      (always on, since v2.0.0).
+    - Mistral and Medea (raised from their bones) and Kroondergraf could never be met again after a talk ended
+      without them joining, or after Dismiss: the game sent them home and they never arrived. Now they come back
+      as the other NPCs do, also in saved games where they were already lost (`npc_return`).
+    - Monsters casting Curse, Insanity, Nausea, Web, Beholden, Acid Splash or Firebreath showed "@SPELLTAG"
+      instead of a cast line; now "[monster] CASTS [spell]" (`spell_scripts`).
+    - A SHIELDing character who couldn't act (asleep, paralysed, unconscious, dead) still took the blows meant for
+      the one they shielded; now the guard has to be able to act (always on).
+    - The eighth character's order was never re-checked before the orders screen, so after a fight a SHIELD order
+      that had lost its target still looked given and the guard did nothing that round; now it shows as missing
+      (always on, since v2.0.0).
+    - The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway; now below 32 it stops there
+      (`enchant_devotion`).
+  - NPC, lock, item and spell fixes (since v1.17.0):
+    - Admiral Boondoggle, shipwrecked on the H.M.S. Intrepid, has his rescue lines but could never join; now
+      he does ("Providence be praised! ... I'm saved!!") (`boondoggle_joins`). Jaqque Nefarge can join too
+      (`nefarge_joins`; he has no lines of his own for it, and gets a portrait from the game's own set). Both
+      join with FEL and DEV 10 (their data has none) and work in existing saves.
+    - The Locksmith's Key opened only the nine locks made for it, though its text says it "opens many chests and
+      doors everywhere ... with no risk at all of setting off a trap". Now, held on the pointer with PICK LOCK,
+      it opens any lock except vaults and unpickable (level 0) locks, without setting off the trap, and is used
+      up as before (`locksmith_key`).
+    - A power cell found in treasure (one cell with 99 charges) fired once; now every found cell holds 99 shots,
+      cells already in your saves included, and a stack of 99 stays 99 shots (`power_cells`).
+    - The Quest Locker and Quest Pouch refused quest items, and quests could not see items in containers anyway.
+      Now quests and map events find items inside the containers you carry, and the two quest containers take
+      quest items. A container holding a quest item counts as one itself, so it can't be dropped or lost
+      (`quest_bags`; take quest items out before turning it off).
+    - Aquagenesis and Hurricane (water only) and twelve ground-only spells (Teleport, Earthquake, Dimension Door,
+      Feather Fall ...) said "NOTHING HAPPENS" on the wrong terrain and then worked anyway. Now they stop there,
+      the spell points spent as for a fizzle; monsters too (`terrain_spells`).
+    - Ship decks are ordinary ground in the game's map, so Hurricane failed in every fight on a deck. It now counts
+      the decks and berths of the H.M.S. Intrepid and the Snark Mistress as water, for the pirates and the party
+      alike; nothing else changes there (`hurricane_at_sea`).
+    - Monsters' own cast verbs from the game's data are shown ("DREAMDUSTER SINGS") instead of a plain cast line
+      (`spell_scripts`).
+  - Fixes since v2.0.0:
+    - Skill points left unspent at a level-up were lost at the next one (the game stored the new points over the
+      old), and points spent early in a level-up, in its BONUS step, were taken twice: the "double spent"
+      points. Now unspent points add up and can be spent at any later visit to the character review screen
+      (`skill_points_kept`).
+    - Merging two stacks of charged items lost uses: two Caducei of Life with 7 and 5 charges made one showing
+      "2", berries 3 + 1 made 2, rations merged by charges lost the second stack. Now every charge and item is
+      kept (7 + 5 is one staff of 12), on the item bar and with the workshop's MERGE; arrows, wands and potions
+      merge as before (`charged_stacks`).
+    - Rainbow Rays healed its target by the damage its line reported; now it damages (`spell_scripts`).
+  - Combat fixes (since v2.0.0):
+    - Fights didn't take DIFFICULTY LEVEL as set: the first came out one level lower, each later one lower again,
+      down to NOVICE and back to the setting (at MASTER: 2, 1, 0, 3, 2 ...), so the grades, and a change of the
+      setting in SETTINGS mid-game, hardly showed. Now every fight takes the setting: the higher it is, the
+      bigger the monster groups and the better their rolls (`fight_difficulty`).
+    - (since v2.0.0) A monster's natural armour is the sum of its body parts' armour, kept in a byte that wrapped around above
+      127: the Minotaur's 170 became −86, the Leviathan's 154 −102, the Dragon Tyrant's 132 −124 (14 monsters
+      in all, 13 of them below zero), and armour below zero never stopped a blow: the best-armoured monsters
+      were among the easiest to hit. Bless at power 7 with a casting skill of 131 or more (Litany 100 with a Holy
+      Heater and a Psi Garland) wrapped the same way: magic armour and to-hit bonus below zero. Now they stop at 127
+      (`armour_overflow`). The items' armour (IAC), which the forums reported wrapping in 2017, was capped by the
+      developer in 2018.
+  - New, not in the original game (on by default, since v2.0.0): NPCs' stats follow DIFFICULTY LEVEL too. The
+    game rolled their hit points, vitality, magic, level and INT once when the game began and kept them; now they
+    are set from the same ranges at the level you play at, each time a game starts or loads and when you change
+    the setting (hurt NPCs keep the same share of their maximum; NPCs who are or were in your party are left
+    alone). Their first roll is replaced once by a fixed one in the same range (`npc_difficulty`; `false` = as
+    the game has it).
+  - New, not in the original game (on by default, since v2.0.0): Leave all. In the TAKE/LEAVE window, select
+    any item, then Shift + click LEAVE ITEM to leave every item still offered; quest items are treated as a
+    single LEAVE treats them (`leave_all`).
+  - New, not in the original game (on by default, since v2.0.0): LEAVE follows CRITICAL ITEM LOCK. The TAKE/LEAVE
+    window (treasure, loot, items handed to you) refused to leave quest items whatever the setting said; now,
+    with CRITICAL ITEM LOCK at NONE, a quest item you leave goes to the floor ("CRITICAL ITEM DROPPED"), where
+    you can pick it up again (other left items are gone, as before), while ALWAYS and ADAPTIVE still refuse. Selling still refuses quest items (`leave_follows_lock`;
+    `false` = as the game has it).
+  - New, not in the original game (on by default): trap disarming. When someone tries PICK LOCK on a trapped
+    lock, they first try to disarm it: random(1..Inspection + INT/4) above the lock level × 5 disarms it ("TRAP
+    DISARMED!", Inspection learns a point; PICK LOCK again for the lock); otherwise it goes off as before
+    (`trap_disarm`, since v1.14.0; `false` = as the game has it). Since v1.15.0 bumping into a trapped vault door
+    three times gets the same roll, made by the party member best at it. A disarm skips the trap's punishment: at
+    the Vanguard vaults Lieutenant Shrike doesn't catch you (you can still meet him the usual way), at guarded
+    chests the guardians don't appear, nor their loot. No trap carries story the game needs later. The three
+    temple chests are a scene, not a trap: their guardians always appear (since v1.15.0).
+  - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
+    foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
+    `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
+    Stop follows the same rule. Since v1.10.0 (which also had `"party_actions"`, dropped in v1.11.0: it
+    lasted no longer than the game's own).
+  - An option, not a fix (off by default, since v2.0.0): unlimited BONUS re-rolls at character creation. The game
+    gives three rolls (the third is kept) and asks for the dice (6D8 or 8D6) again before each re-roll. With
+    `unlimited_bonus_rolls = true`, ROLL AGAIN works as often as you like and rolls the dice you chose for the
+    first roll straight away, one click a roll (each new character picks its dice on its first roll).
+  - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
+    mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
+    the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
+    since v1.6.0; the cause is in the code, the fix not yet tried on Windows).
+  - The music slider also handed Windows' MIDI device a garbled volume (about 20 % at 100, jumping around in
+    between; on Windows it may act on the game's own volume). That call is gone; the music's own volume is
+    set as before (`music_volume`, since v1.6.0).
+  - Moving the SOUND EFFECTS slider changed only sounds started afterwards; now sounds already playing change
+    too (`effects_volume`, since v1.6.0).
+- **audio** (on, since v1.6.0): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
+  them (and four times as often in fights with fast-combat's default speed), so a group piled them on top of each
+  other. Now one plays at a time, with 6 to 15 seconds
+  between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`
+  silences them). `loop_music = false` (on by default: looping) plays each music track once, then it is quiet
+  until the game starts the next one (a new area, a fight).
+- **action-icon** (on, since v1.10.0): more ways to set a character's action icon (the round icon on each
+  character panel). The mouse wheel over the icon steps through the actions (`wheel`); a click on the small
+  arrows under it opens the game's own list of actions (`arrows_open_list`; the wheel does the stepping);
+  Shift + right-click opens the same list, but picking only sets the action instead of performing it
+  (`shift_sets_only`; a plain right-click still performs it, as in the game). If an icon falls back to Autoheal
+  without you choosing it, the action you last chose comes back (`keep_last_action`). With key-map, while
+  exploring: H Autoheal, L Look, U Use, P Pick Lock (`action_autoheal`, `action_look`, `action_use`,
+  `action_pick_lock`; `action_assay`, `action_spell`, `action_equip` have no key until you give them one) for the
+  character whose panel is under the pointer, or the first character.
+- **info** (on, since v1.12.0): rest the pointer on something and a panel explains it, with numbers and
+  formulas from the game's code and the character's own values (`delay_ms`, default 300; `width` of the panel,
+  default 330). Where the game's own descriptions are wrong, the panel says what the game really does (for
+  example: carrying capacity is 1.5 × Strength, not Constitution; Metabolism has no effect; Barter doesn't change
+  shop prices; Evasion has no effect as the code reads).
+  - On the character review screen (click a portrait): every attribute (attacks per round from Speed, Max Load and
+    effective strength from Strength, the odds Destiny cheats a killing blow ...), every review field
+    (hitpoints, spirit, vitality and magic with how much they regain and how often, experience to the next level,
+    Max Load), every skill (its value, how close it is to its next point, what it does with numbers), the 16
+    resistances (how saves work, what each protects against), the conditions, the armour values (TAC and its parts;
+    armour stops whole hits, it never lowers damage) and the equipment slots (the item worn there).
+  - While exploring: a character's four bars (exact values and regeneration), the resistance scales (all 16
+    values and the encumbrance picture), the conditions button (what is active, how fast it wears off, which icon
+    shows), the two hands (the item held), the portrait (level, experience, unspent points), the action icon and
+    its arrows (what the shown action does, e.g. which spell Autoheal casts), the small workshop icon and the name
+    plate.
+  - The exploring screen's own controls: REST PARTY (how long a rest lasts, what comes back and what doesn't, how
+    often wandering monsters interrupt it at each WANDERING MONSTERS setting, whether you can sleep here), the map,
+    journal, game menu and inventory icons, PARTY GOLD, the floor button and the item bar's arrows. The game's own
+    captions stay visible beside the panel.
+  - In the spell window (casting, and SCRIBE when learning new spells at level-up): rest the pointer on a spell for
+    its school, target, spellbook circles, cost per power, where it can be cast, this caster's fizzle chance at
+    each power, the save it allows and the save attack at each power, and what its script does, line by line in
+    plain words (damage dice, how much a resistance cuts, conditions it adds, who it does not affect; for a spell
+    game-fixes corrects, the corrected lines), and how many targets it reaches at each power (Magic Missile: 1 at
+    power 1..2, 2 at 3..5, 3 at 6..7, though its own text says a single monster). On a die:
+    that power's cost, fizzle and backfire chance, and the share of targets that fail their save. The school
+    buttons, the eight icons above the description and the POWER LEVEL ball are explained too.
+  - Item stats on the item bar, in the Inventory Workshop grid and for worn items: damage dice and their average,
+    attacks, armour and its defence per kind of blow, weight, value, skill, crafted levels (sharpened, forged,
+    poisoned, enchanted). Only for identified items, as ASSAY; the bonus lines (attribute, resistance and skill
+    bonuses, to-hit, banes, curse) only when ASSAY would show its Super ID page.
+  The panel is drawn over the picture as it goes to the screen, so it changes nothing in the game itself.
+- **party-orders** (on, since v1.11.0): the whole party's combat orders on one screen. On the
+  combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn
+  like the game's own menus: one line per character with the order they have now ("FLINT: FIGHT - STAB"), greyed
+  for a character who can't act. Click a character to get their eight orders at once, the ones they can't take now
+  greyed; a pick gives the order as the action icon does (the game's own attack, spell and target lists follow).
+  Below the characters:
+  - EVERYONE FIGHTS: each character without a fight order gets FIGHT with their first attack (a bard's first is
+    usually their song) at the first group, without any lists;
+  - SAME AS LAST ROUND: the orders as they were when you last clicked BATTLE (a spell or power that cleared itself
+    after the cast comes back too);
+  - CASTERS: LAST SPELL, OTHERS: FIGHT: whoever cast a spell in an earlier round casts it again at the same power,
+    the rest fight;
+  - SAVED PLANS: save the current orders as plan 1, 2 or 3 and use a plan in any later fight with one click (for
+    example your usual first round). Plans are kept by character name in `mods/party-orders-plans.toml`, where a
+    plan's name can be edited.
+  An order that no longer fits (not enough magic for the spell, the shielded character gone) is left unset, as the
+  game would show it. EQUIP orders are not repeated or saved. DONE or Escape closes the screen.
+  - SHIELD from fight to fight (`remember_shield`, on, since v2.0.0): the game keeps every order into the next fight but drops
+    SHIELD's target when a fight ends, so the guard had to shield again. Now the guard shields the same character
+    in the next fight, if they are still in the party, alive and beside the guard. SHIELD holds only on yourself or
+    the character beside you (your row of portraits), in the game as in the mod.
+- **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
+  to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
+  them back. Stacks counted by quantity (arrows, darts, lead balls, berries, rations) split; for stacks whose
+  items each hold charges (the Caduceus of Life, berries, rations) the picked part starts with a fresh item, so
+  merging it back loses nothing (since v2.0.0). Items counted only by charges (wands,
+  potions) split their charges only with `split_charges = true` (off by default: a shop pays full price
+  for each part, so a split wand would sell for twice as much). `modifier`: `shift` (default), `ctrl` or `alt`.
+- **inventory-switch** (on, since v1.18.0): the equipment screen and the Inventory Workshop work as one place.
+  On the equipment screen (click a character's hand slot), press **Tab** or click the **backpack icon** to switch
+  to the workshop with that character selected; in the workshop, press **Tab** for the selected character's
+  equipment screen, or click any character's **hand slot** in the side panels for theirs. An item on the pointer
+  stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
+  slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
+  equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
+- **side-panels** (in development, not yet released): on a wide screen, panels in the black bars beside the
+  picture: party summary, mini-map, message log and an info/notes pane, placed by the `left` and `right` settings
+  (for example `left = "party, map"`). Being built; the current code shows placeholder panels.
+- **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
+  opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
+  Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
+  stands, e.g. `Briarpatch Woods (x 4, y 12, facing E)`, and **Ctrl+V** pastes (AltGr+L isn't taken for Ctrl+L). **Escape** closes it. Not in a fight. The notes are one plain text file,
+  `mods\notebook.txt` next to the game, shared by all your games; it is saved when you close the page and a few
+  seconds after you stop typing, and you can edit it outside the game too. `key` picks another key (a letter, a
+  digit or F1..F12); don't also list that key in key-map. Under Proton started by Steam the game gets
+  your system's locale and every layout types. If the game runs in the C locale instead (Proton started some
+  other way), only Western European letters can be typed (é, ö, ñ, ó and the like, dead keys included), and
+  `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`; with Russian or another layout without
+  Latin letters as your only layout, N then doesn't open the notebook: set `key` to an F-key or a digit.
+- **portraits** (on, since v2.0.0): your own character portraits. Put PNG or BMP pictures (any size; they are
+  scaled to the game's 70×70 and its colours) in `mods\portraits\` next to the game, then right-click a portrait,
+  choose CHANGE PORTRAIT and press **More** (it takes Suggest's place while the folder holds pictures) to pick
+  one of yours. The same window opens when you create a character in the Library (and its CHANGE PORTRAIT) and
+  when you click the portrait on the character review screen. Up to 40; the choice is saved with the game, and
+  `mods\portraits\slots.txt` keeps each file on its number. A picture added while the game runs shows the next
+  time the window opens, the first one included. If a file goes missing, the character shows a stock portrait.
+- **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
+  frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
+  over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
+  (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
+- **fast-combat** (on, since v1.2.0): combat plays out faster. The pause after each combat message, attack and
+  spell animations, missiles and screen shakes all run at `speed_percent` of the game's pace (default 400 =
+  four times as fast, the most; 100 to 400, 100 = the game's own pace; a round of eight characters against three
+  worms took 12 to 18 s instead of 38 s).
+  Outside combat nothing changes, and Enter still skips a message pause. `skip_spell_animations` (off by
+  default) leaves out the animation of a spell being cast; its sound and effect stay.
+
+Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
+
+Changing difficulty mid-game: the game already has it. Open the game menu (the dice icon or F5), SETTINGS, and
+change DIFFICULTY LEVEL. But a bug kept fights from taking the setting (each came out a level lower than the
+last, so the grades felt alike); game-fixes' `fight_difficulty` (on) fixes that, so
+each fight now takes the level you set; `npc_difficulty` (on) makes NPCs' stats follow it too. The info mod's
+text on the game menu icon says so.
+
+Dropping quest items: SETTINGS, CRITICAL ITEM LOCK, set to NONE, lets you drop quest items on the floor (ALWAYS
+and ADAPTIVE both keep them; quest items can't be sold either way). With game-fixes' `leave_follows_lock` (on,
+since v2.0.0) NONE also lets you LEAVE a quest item in the TAKE/LEAVE window (it goes to the floor). The info mod (`critical_hint`, on, next
+release) adds this to the game's "CRITICAL!" message when it refuses; in the TAKE/LEAVE window, with
+`leave_follows_lock` on, the refusal reads "CRITICAL! SEE SETTINGS".
+
+## Installing, and the manager app
+
+[docs/install.md](docs/install.md) covers installing on Windows, on Linux / Steam Deck (Proton) and on a Mac in a
+Wine wrapper (CrossOver, Whisky, Wineskin), updating and uninstalling. In short: copy `version.dll` into the game
+folder; on Linux also set one launch option in Steam; on a Mac set one DLL override in the bottle's Wine
+configuration (`version`, Native then Builtin).
+
+The **manager** (`grimoire-mods`, for Windows x64, Linux x64 and macOS on Apple silicon, on the Releases page) does
+this for you. It finds the game in your Steam libraries and in CrossOver, Whisky and Wineskin bottles, installs and
+uninstalls the loader (keeping your settings), switches mods and changes their settings, sets the Proton launch
+option (or the bottle's DLL override), and checks for a new release each time it starts. Mac support is untested:
+nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
+are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
+command line (`grimoire-mods --help`), for example `grimoire-mods update --check`; started without a command it
+opens its window (in development builds; the released manager does so only outside a terminal on Linux).
+
+## Why the game crawls under Proton/Wine
+
+Without the fix, the mouse under Linux (Proton) lags seconds to minutes behind, and the game can't be quit
+normally.
+The cause isn't the mouse or the GPU. Every frame, the game asks DirectMusic whether its music is still playing.
+Under Wine's built-in DirectMusic the game takes the "not playing" branch every time, so it restarts the track and
+then sleeps 200 ms. That leaves about four frames a second, each handling one queued mouse move.
+
+**music-fix** gives the game the right answer while a song is due to play, so it restarts only when the song
+really ends. On Windows, or once Proton ships Wine's own fix, it stays out of the way. Without the loader, the
+old workaround still works (no music, sound effects stay): in Steam, open the game's Properties → General →
+Launch Options and enter
+
+```
+WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d" %command%
+```
+
+## Music under Proton
+
+Under Proton the game's music was silent: it is a MIDI score that needs a General MIDI instrument set, which
+Windows has (`gm.dls`) and a Proton prefix doesn't, and Wine also skipped the game's request to load the
+instruments. music-fix now loads them, and on Linux the manager's **Install** (or `grimoire-mods music`) downloads
+Microsoft's DirectX redistributable of April 2006 once (54 MB, checksum-checked, the same file winetricks'
+`gmdls` uses) and puts its `gm.dls` into the game's Proton prefix. The prefix exists after the game's first start
+under Proton. By hand: `protontricks 650670 gmdls`. The old no-music launch option above is no longer needed.
+
+## Supported build
+
+Only the current Steam build is targeted: `Grimoire.exe` version 3.0.0.0-R, sha256
+`85889efb06fe23671e9abccc746686bea69023e012fbb68746d1019366e516e8` (Steam build 4388404). The loader refuses to
+patch any other build.
+
+## What this repo doesn't contain
+
+No game files, extracted assets or game text. Tools read them from your own install.
+
+`tools/scrape/` holds the script used to collect public player posts (Steam discussions and reviews, the GOG
+forum) to find what players most want fixed; it fetches slowly and only posts from the game's release on. The
+collected posts themselves are not in this repo.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

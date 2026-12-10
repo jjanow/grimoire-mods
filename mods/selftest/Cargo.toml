@@ -1,0 +1,10 @@
+[package]
+name = "grim-mod-selftest"
+description = "Loader self-test: proves the build guard, byte patch, function hook and import hook in the game"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true

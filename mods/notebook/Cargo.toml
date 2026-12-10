@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-notebook"
+description = "An in-game notebook for your own notes, opened with a key while exploring"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

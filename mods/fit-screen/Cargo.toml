@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-fit-screen"
+description = "Borderless fullscreen at the monitor's resolution, the picture scaled to fit; resizable window"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

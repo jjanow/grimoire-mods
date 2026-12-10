@@ -1,0 +1,11 @@
+[package]
+name = "grim-mod-party-orders"
+description = "Party orders: every character's combat order on one screen, with presets (all fight, last round, by role) and saved plans"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+toml = "0.8"

@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-fast-combat"
+description = "Combat plays out faster: pauses, animations and missiles run at a set speed; spell animations can be skipped"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

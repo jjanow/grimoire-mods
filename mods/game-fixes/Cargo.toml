@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-game-fixes"
+description = "Fixes for plain bugs in the game: HIGHLIGHT KEYWORDS, shop-identified spellbooks, stack merges, workshop recipes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

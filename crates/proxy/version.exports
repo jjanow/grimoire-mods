@@ -1,0 +1,19 @@
+# Every export of the system version.dll (Wine's list; Windows also has the undocumented
+# GetFileVersionInfoByHandle, left out `[?]`), with the bytes of arguments each one pops (stdcall).
+# The byte count is only used by the stand-in for an export the system DLL lacks: it returns 0 and pops them.
+GetFileVersionInfoA 16
+GetFileVersionInfoExA 20
+GetFileVersionInfoExW 20
+GetFileVersionInfoSizeA 8
+GetFileVersionInfoSizeExA 12
+GetFileVersionInfoSizeExW 12
+GetFileVersionInfoSizeW 8
+GetFileVersionInfoW 16
+VerFindFileA 32
+VerFindFileW 32
+VerInstallFileA 32
+VerInstallFileW 32
+VerLanguageNameA 12
+VerLanguageNameW 12
+VerQueryValueA 16
+VerQueryValueW 16

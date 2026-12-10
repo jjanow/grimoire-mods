@@ -1,0 +1,11 @@
+[package]
+name = "grim-mod-info"
+description = "On-screen info: what every stat, skill, resistance, condition and armour value on the review screen does, with this character's numbers, and item stats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+grim-mod-game-fixes.workspace = true
