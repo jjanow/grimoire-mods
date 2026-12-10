@@ -250,14 +250,24 @@ impl View for Party {
                 s.push_str(", ...");
             }
             conds.push(s);
+        }
+        let gap = (m.body / 3).max(2);
+        let bw = (a.w - 3 * gap) / 4;
+        // One form per column, the longest every row's value fits in, so the rows read alike.
+        let fits = |t: &str| crate::draw::text_width(small, false, t) <= bw;
+        let forms: [u8; 4] = std::array::from_fn(|j| {
+            self.snap.rows[..n]
+                .iter()
+                .map(|r| bar_form(BAR_LABEL[j], r.bars[j].0, r.bars[j].1, fits))
+                .max()
+                .unwrap_or(0)
+        });
+        for r in &self.snap.rows[..n] {
             for (j, &(cur, max)) in r.bars.iter().enumerate() {
-                nums.push(format!("{} {}/{}", BAR_LABEL[j], cur, max));
+                nums.push(bar_text(BAR_LABEL[j], cur, max, forms[j]));
             }
         }
         let mut texts = Vec::with_capacity(n * 7);
-        let name_w = a.w * 2 / 5;
-        let gap = (m.body / 3).max(2);
-        let bw = (a.w - 3 * gap) / 4;
         for (i, r) in self.snap.rows[..n].iter().enumerate() {
             let (y, h) = row_box(i, n, a, max_row(m));
             if self.hover == Some(i) {
@@ -265,6 +275,12 @@ impl View for Party {
             }
             let ty = y + pad;
             let by = ty + m.body * 3 / 2;
+            // The name takes the whole row unless a LEVEL UP or conditions share it (narrow bars, 1920×1080).
+            let name_w = if r.nc > 0 || (r.ready && r.alive) {
+                a.w * 2 / 5
+            } else {
+                a.w
+            };
             let bh = (h - (by - y) - 2 * pad).clamp(2, m.body * 5 / 4);
             texts.push(
                 Text::new(a.x, ty, m.body, if r.alive { NAME } else { DIM }, &names[i])
@@ -341,6 +357,22 @@ impl View for Party {
 }
 
 /// A condition's short name (the info mod's table, combat.md).
+/// A bar's text in form 0 "HP 12/20", 1 "12/20" or 2 "12".
+pub fn bar_text(label: &str, cur: i16, max: i16, form: u8) -> String {
+    match form {
+        0 => format!("{label} {cur}/{max}"),
+        1 => format!("{cur}/{max}"),
+        _ => cur.to_string(),
+    }
+}
+
+/// The first form of a bar's text that fits (narrow bars, 1920×1080, drop the label, then the maximum).
+pub fn bar_form(label: &str, cur: i16, max: i16, fits: impl Fn(&str) -> bool) -> u8 {
+    (0..2)
+        .find(|&f| fits(&bar_text(label, cur, max, f)))
+        .unwrap_or(2)
+}
+
 fn cond_name(k: u8) -> &'static str {
     grim_mod_info::explore::CONDITION_NAMES
         .get(k as usize)
@@ -372,6 +404,17 @@ mod tests {
         assert_eq!(row_at(689, 8, A, 1000), Some(7));
         assert_eq!(row_at(690, 8, A, 1000), None);
         assert_eq!(row_at(300, 2, A, 96), None);
+    }
+
+    #[test]
+    fn bar_text_shortens() {
+        let fits = |n: usize| move |t: &str| t.len() <= n;
+        assert_eq!(bar_form("HP", 12, 20, fits(9)), 0);
+        assert_eq!(bar_form("HP", 12, 20, fits(6)), 1);
+        assert_eq!(bar_form("HP", 12, 20, fits(3)), 2);
+        assert_eq!(bar_text("HP", 12, 20, 0), "HP 12/20");
+        assert_eq!(bar_text("HP", 12, 20, 1), "12/20");
+        assert_eq!(bar_text("HP", 12, 20, 2), "12");
     }
 
     #[test]

@@ -4,8 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.0.2 released** (the manager redone in v2.0.1; v2.0.2 fixes its update offer) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the twenty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v2.1.0 released** (side panels, instant combat, exit to the desktop) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the twenty-one mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## Screenshots
@@ -48,7 +48,7 @@ running.
 - **fit-screen** (on, since v1.1.0): the game fills the monitor. FULLSCREEN no longer switches the screen mode: the game opens
   a borderless window at the monitor's own resolution, and the 1024×768 picture is scaled up to fit it, its shape
   kept, with black bars at the sides (`scale`: `fit`, `integer` for whole multiples only, `stretch`, or `off` for
-  actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`; in development, not yet released:
+  actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`; since v2.1.0 also
   `xbr`, a slow pixel-art filter that smooths edges and diagonals; on wide or 4K screens it costs about four times
   the CPU and drops frames, so the mouse and walking lag). The window is no longer
   kept on top, so Alt-Tab and minimising work. In windowed mode the window can be resized and maximised, and the
@@ -393,13 +393,17 @@ running.
   stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
   slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
-- **side-panels** (in development, not yet released): on a wide screen, panels in the black bars beside the
+- **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
   LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows
   it, with the party's place and facing, the area's name and explored %; the mouse wheel zooms, a click opens the
   game's map), **messages** (a scrollable history of the message area, fights included) and **info** (the info
   mod's description of what's under the pointer, otherwise your Quest Notes for the area). Choose which panels go
   in which bar, and their order, on the manager's side-panels page (`left`, `right`; e.g. `left = "party, map"`).
+  The bars are 760 px wide at 3440×1440, 480 px at 3840×2160 and 240 px at 1920×1080, and the panels scale with
+  them (at 1920×1080 the party panel's bars show "21/21" without the HP/SP/VI/MA labels, or only the current value
+  where even that doesn't fit). Bars narrower than 200 px (16:10 screens such as 1680×1050, any 4:3 screen) stay
+  black.
 - **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
   Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
@@ -422,12 +426,18 @@ running.
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
   (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
-- **fast-combat** (on, since v1.2.0): combat plays out faster. The pause after each combat message, attack and
-  spell animations, missiles and screen shakes all run at `speed_percent` of the game's pace (default 400 =
-  four times as fast, the most; 100 to 400, 100 = the game's own pace; a round of eight characters against three
-  worms took 12 to 18 s instead of 38 s).
-  Outside combat nothing changes, and Enter still skips a message pause. `skip_spell_animations` (off by
-  default) leaves out the animation of a spell being cast; its sound and effect stay.
+- **fast-combat** (on, since v1.2.0; instant since v2.1.0): combat plays out as fast as your computer draws it.
+  With `instant` (on by default) a round resolves at once: no pause after each combat message (every line is still
+  drawn, and the side-panels message log keeps them all to read back), animations and missiles run one step per
+  frame without waiting, and the screen shakes are left out; a round of eight characters against three worms takes
+  about half a second (38 s at the game's own pace). Monsters' idle sounds stay gated by the audio mod, and the
+  game itself never plays a sound twice at once, so sounds don't pile up. With `instant = false`, fights run at
+  `speed_percent` of the game's pace instead (default 400 = four times as fast, the most; 100 = the game's own
+  pace; that round took 10 to 18 s). `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and
+  the "new spell" and "level up" notices come without their pauses (about 0.4 s instead of 3 to 5 s), or at
+  `speed_percent` without `instant`; the item window still waits for you. Outside combat nothing changes, and
+  Enter still skips a message pause. `skip_spell_animations` (off by default) leaves out the animation of a spell
+  being cast; its sound and effect stay.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 

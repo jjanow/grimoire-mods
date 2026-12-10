@@ -23,6 +23,7 @@ pub mod build;
 pub mod config;
 pub mod guard;
 pub mod mem;
+pub mod pace;
 pub mod pe;
 pub mod shot;
 pub mod x86;

@@ -12,6 +12,7 @@
 //! - paces the game's message-pump pass to `frame_pace_fps` (default 60, 0 = off). Without the restart the game
 //!   has no wait at all and spins its main loop. The wait ends early as soon as input arrives, and is skipped
 //!   while input is queued, since the pump takes only one message per pass.
+//!   fast-combat's instant rounds turn the pace off while a round plays out (`grim_runtime::pace`).
 //!
 //! - under Wine only: downloads the instruments the music needs. The game asks each segment to download its band
 //!   with `SetParam(GUID_Download)`, which Wine's band track ignores ("not handled yet"), so no instrument reached
@@ -1035,6 +1036,11 @@ fn pace_body(ret: usize) {
         return;
     }
     let now = now_us();
+    // fast-combat's instant rounds: passes run as fast as the game draws them.
+    if grim_runtime::pace::unpaced() {
+        FRAME_START_US.store(now, Ordering::Relaxed);
+        return;
+    }
     let due = FRAME_START_US.load(Ordering::Relaxed) + frame;
     if now >= due || win::input_queued() {
         FRAME_START_US.store(now, Ordering::Relaxed);

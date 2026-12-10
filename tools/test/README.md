@@ -241,3 +241,12 @@ console, so there are no saves to keep.
   the fight ends (sudo, for `mem.py`).
 - `rigstop.sh N` — stops this copy's game and its Wine helpers, the display (`teardown.sh`), and the sink.
   The scratch folder stays; remove it by its literal path once the lane is merged.
+
+## s63 additions (instant combat)
+
+- `fcrounds.sh LABEL [MAXROUNDS]` (`GRIM_TEST_DIR`, `GRIM_DISPLAY`; after `rigstart.sh N fight`) — plays the fight
+  out: every character its first attack and first target (`orders2.sh`), BATTLE, then waits for fast-combat's
+  "round played out in N ms" loader line (it needs fast-combat on); a screenshot per round, the "victory notices
+  done" line, and the count of "WaitActiveAnimation Timed out!" lines in grimoire.log. Encounters the first
+  attacks can't win (bugs out of reach) run to MAXROUNDS; start again for another encounter.
+- `GRIM_RIG_SIZE=1920x1080` (kwin.sh, fsclick.sh, fsshot.sh) runs the rig at that size (side panels at 240 px).

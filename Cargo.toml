@@ -7,7 +7,7 @@ members = ["crates/proxy", "crates/runtime", "crates/manager", "mods/selftest", 
 default-members = ["crates/proxy", "crates/runtime", "mods/selftest", "mods/music-fix", "mods/fast-blit", "mods/skip-intro", "mods/fast-load", "mods/escape-back", "mods/key-map", "mods/quick-text", "mods/smooth-turn", "mods/fast-combat", "mods/fit-screen", "mods/game-fixes", "mods/split-stack", "mods/action-icon", "mods/party-orders", "mods/audio", "mods/info", "mods/cpu-trim", "mods/inventory-switch", "mods/notebook", "mods/portraits", "mods/side-panels"]
 
 [workspace.package]
-version = "2.0.2"
+version = "2.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/jjanow/grimoire-mods"
