@@ -92,6 +92,7 @@ static EN: &[(&str, &str)] = &[
 Usage: grimoire-mods [command] [options]
 
 Commands:
+  gui [--game PATH]           open the manager window (what a double-click does)
   detect                      find Grimoire installs and show their game build
   install [--game PATH] [--dll PATH] [--force] [--set-launch-option] [--no-music]
                               install the mod loader (version.dll) into the game;
@@ -135,8 +136,8 @@ Options:
   -h, --help           this help
   -V, --version        the version
 
-Started without a command, grimoire-mods opens the app, except from a terminal,
-where it shows this help (on macOS it always opens the app). Files are never changed while the game runs.
+Started without a command, grimoire-mods opens the app (on Linux, only when there is a
+screen to show it on; otherwise it shows this help). Files are never changed while the game runs.
 
 On Linux / Steam Deck (Proton) the game needs this launch option in Steam
 (Properties > Launch Options):

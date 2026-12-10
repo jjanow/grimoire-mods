@@ -47,7 +47,8 @@ running.
 - **fit-screen** (on, since v1.1.0): the game fills the monitor. FULLSCREEN no longer switches the screen mode: the game opens
   a borderless window at the monitor's own resolution, and the 1024×768 picture is scaled up to fit it, its shape
   kept, with black bars at the sides (`scale`: `fit`, `integer` for whole multiples only, `stretch`, or `off` for
-  actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`). The window is no longer
+  actual size). Pixels stay crisp at any size (`filter`: `sharp`, `nearest` or `smooth`; in development, not yet released:
+  `xbr`, a pixel-art filter that smooths edges and diagonals, at a real CPU cost on very large screens). The window is no longer
   kept on top, so Alt-Tab and minimising work. In windowed mode the window can be resized and maximised, and the
   picture scales with it (`resizable_window`, `window_zoom` for its starting size). The game's own SCREEN MODE and
   SCALE TO FIT settings no longer apply in fullscreen. Under Proton it also replaces Wine's slow fullscreen
@@ -387,6 +388,9 @@ running.
   stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
   slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
+- **side-panels** (in development, not yet released): on a wide screen, panels in the black bars beside the
+  picture: party summary, mini-map, message log and an info/notes pane, placed by the `left` and `right` settings
+  (for example `left = "party, map"`). Being built; the current code shows placeholder panels.
 - **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
   Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
@@ -443,7 +447,8 @@ uninstalls the loader (keeping your settings), switches mods and changes their s
 option (or the bottle's DLL override), and checks for a new release each time it starts. Mac support is untested:
 nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
-command line (`grimoire-mods --help`), for example `grimoire-mods update --check`.
+command line (`grimoire-mods --help`), for example `grimoire-mods update --check`; started without a command it
+opens its window (in development builds; the released manager does so only outside a terminal on Linux).
 
 ## Why the game crawls under Proton/Wine
 

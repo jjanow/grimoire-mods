@@ -24,6 +24,10 @@ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 
 use grim_runtime::{ModCtx, ModDef, guard};
 
+mod bars;
+mod xbr;
+pub use bars::{BarHooks, TICK_MS, WM_MOUSELEAVE, active, current, generation, put, set_hooks};
+
 pub static MOD: ModDef = ModDef {
     id: "fit-screen",
     about: "Fullscreen without a mode change, the picture scaled to fill the monitor; Alt-Tab works; resizable window.",
@@ -33,7 +37,8 @@ pub static MOD: ModDef = ModDef {
                # shape not kept), \"off\" (actual size, centred).\n\
                scale = \"fit\"\n\
                # Pixels when the scale is not a whole number: \"sharp\" (crisp, only pixel edges blended), \"nearest\"\n\
-               # (crisp, uneven pixel sizes), \"smooth\" (blurred).\n\
+               # (crisp, uneven pixel sizes), \"smooth\" (blurred), \"xbr\" (as sharp, with diagonal and curved\n\
+               # edges smoothed: Hyllian's xBR edge rules; costs more CPU).\n\
                filter = \"sharp\"\n\
                # Windowed (the game's FULLSCREEN off): the window can be resized and maximised.\n\
                resizable_window = true\n\
@@ -82,6 +87,8 @@ enum Filter {
     Sharp,
     Nearest,
     Smooth,
+    /// `sharp`, with xBR edge smoothing (`xbr.rs`).
+    Xbr,
 }
 
 static SCALE: AtomicU8 = AtomicU8::new(0);
@@ -102,6 +109,7 @@ fn filter() -> Filter {
     match FILTER.load(Ordering::Relaxed) {
         1 => Filter::Nearest,
         2 => Filter::Smooth,
+        3 => Filter::Xbr,
         _ => Filter::Sharp,
     }
 }
@@ -110,18 +118,18 @@ fn filter() -> Filter {
 
 /// Where the picture goes in a client area of `cw`×`ch`: at (`dx`, `dy`), `dw`×`dh` pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Layout {
-    cw: i32,
-    ch: i32,
-    dx: i32,
-    dy: i32,
-    dw: i32,
-    dh: i32,
+pub struct Layout {
+    pub cw: i32,
+    pub ch: i32,
+    pub dx: i32,
+    pub dy: i32,
+    pub dw: i32,
+    pub dh: i32,
 }
 
 impl Layout {
     /// The picture at its own size at the top-left: nothing to do.
-    fn identity(&self) -> bool {
+    pub fn identity(&self) -> bool {
         (self.dx, self.dy, self.dw, self.dh) == (0, 0, GW, GH)
     }
 }
@@ -185,7 +193,7 @@ fn axis(src: i32, n: i32, f: Filter) -> Vec<(u16, u16, u16)> {
             let p = c - 0.5;
             let a = p.floor();
             let mut t = p - a;
-            if f == Filter::Sharp && s > 1.0 {
+            if matches!(f, Filter::Sharp | Filter::Xbr) && s > 1.0 {
                 t = ((t - 0.5) * s + 0.5).clamp(0.0, 1.0);
             }
             let a = a as i32;
@@ -250,19 +258,47 @@ struct Out {
     /// second; fast-blit, when on, already cuts those calls down).
     seen: Vec<u8>,
     pal: [u32; 256],
+    /// The `xbr` filter's edge rules (`None` for the others).
+    xbr: Option<xbr::Xbr>,
 }
 
 impl Out {
     fn new(lay: Layout, filter: Filter) -> Out {
+        let (cols, rows) = (axis(GW, lay.dw, filter), axis(GH, lay.dh, filter));
         Out {
             lay,
             filter,
-            cols: axis(GW, lay.dw, filter),
-            rows: axis(GH, lay.dh, filter),
+            xbr: (filter == Filter::Xbr).then(|| xbr::Xbr::new(&cols, &rows)),
+            cols,
+            rows,
             buf: vec![0; lay.cw as usize * lay.ch as usize],
             seen: vec![0; (GW * GH) as usize],
             pal: [0; 256],
         }
+    }
+
+    /// After `sync` (`changed` None) or `changes` (the box it returned): brings the filter's own state up to date
+    /// and returns the game-pixel box whose output must be recomputed (`xbr`: the box plus the 2 pixels its edge
+    /// rules reach).
+    fn refresh(&mut self, changed: Option<(i32, i32, i32, i32)>) -> (i32, i32, i32, i32) {
+        let all = (0, GW - 1, 0, GH - 1);
+        let Some(x) = self.xbr.as_mut() else {
+            return changed.unwrap_or(all);
+        };
+        let (c0, c1, r0, r1) = match changed {
+            None => {
+                x.palette(&self.pal);
+                all
+            }
+            Some((c0, c1, r0, r1)) => (
+                (c0 - 2).max(0),
+                (c1 + 2).min(GW - 1),
+                (r0 - 2).max(0),
+                (r1 + 2).min(GH - 1),
+            ),
+        };
+        x.rules(&self.seen, (c0, c1), (r0, r1));
+        (c0, c1, r0, r1)
     }
 
     /// Takes the whole picture and colour table from `src` as seen.
@@ -318,6 +354,19 @@ impl Out {
     fn render(&mut self, src: &Src, (i0, i1): (usize, usize), (j0, j1): (usize, usize)) {
         let (cw, ch) = (self.lay.cw as usize, self.lay.ch as usize);
         let (dx, dy) = (self.lay.dx as usize, self.lay.dy as usize);
+        if let Some(x) = &self.xbr {
+            // From the seen copy: the rules were made from it (`refresh`).
+            x.render(
+                &self.seen,
+                &self.pal,
+                (&self.cols, &self.rows),
+                &mut self.buf,
+                (cw, ch, dx, dy),
+                (i0, i1),
+                (j0, j1),
+            );
+            return;
+        }
         let cols = &self.cols[i0..i1];
         for j in j0..j1 {
             let (ra, rb, wy) = self.rows[j];
@@ -524,6 +573,7 @@ fn scaled(
     let fresh = !matches!(guard.as_ref(), Some(o) if o.lay == lay && o.filter == f);
     if fresh {
         *guard = Some(Out::new(lay, f));
+        bars::GENERATION.fetch_add(1, Ordering::Relaxed);
     }
     let out = guard.as_mut()?;
     // After a repaint the window's image may be gone (Alt-Tab, minimise): send everything, bars included.
@@ -531,18 +581,32 @@ fn scaled(
     // The game pixels this call covers.
     let (g0x, g1x) = (x.max(0), (x + w as i32).min(GW) - 1);
     let (g0y, g1y) = (y.max(0), (y + h as i32).min(GH) - 1);
-    let (rx, ry, rw, rh) = if fresh || force || out.pal != src.pal {
+    let t0 = STATS_ON
+        .load(Ordering::Relaxed)
+        .then(std::time::Instant::now);
+    let why = if fresh {
+        0
+    } else if force {
+        1
+    } else if out.pal != src.pal {
+        2
+    } else {
+        3
+    };
+    let (rx, ry, rw, rh) = if why < 3 {
         // The whole client area, black bars included.
         out.sync(&src);
+        out.refresh(None);
         out.render(&src, (0, lay.dw as usize), (0, lay.dh as usize));
         (0, 0, lay.cw, lay.ch)
     } else {
         if g0x > g1x || g0y > g1y {
             return Some(lines as i32);
         }
-        let Some((c0, c1, r0, r1)) = out.changes(&src, (g0x, g1x), (g0y, g1y)) else {
+        let Some(bb) = out.changes(&src, (g0x, g1x), (g0y, g1y)) else {
             return Some(lines as i32);
         };
+        let (c0, c1, r0, r1) = out.refresh(Some(bb));
         let (Some(cx), Some(cy)) = (touched(&out.cols, c0, c1), touched(&out.rows, r0, r1)) else {
             return Some(lines as i32);
         };
@@ -554,6 +618,9 @@ fn scaled(
             (cy.1 - cy.0) as i32,
         )
     };
+    if let Some(t0) = t0 {
+        stats(why, t0.elapsed(), rw as u64 * rh as u64);
+    }
     let info = BitmapInfoHeader {
         size: 40,
         width: lay.cw,
@@ -583,6 +650,52 @@ fn scaled(
         0,
     );
     Some(lines as i32)
+}
+
+/// `stats = true` (not in the defaults; for measuring): every 10 s the loader log gets the scaling work done since
+/// the last line.
+static STATS_ON: AtomicBool = AtomicBool::new(false);
+
+#[derive(Default)]
+struct Stats {
+    since: Option<std::time::Instant>,
+    /// Pictures scaled whole after a new layout, a repaint, a colour-table change; and partial ones.
+    count: [u32; 4],
+    time: [std::time::Duration; 4],
+    max: std::time::Duration,
+    pixels: u64,
+}
+
+static STATS: Mutex<Option<Stats>> = Mutex::new(None);
+
+fn stats(why: usize, took: std::time::Duration, pixels: u64) {
+    let mut g = STATS.lock().unwrap_or_else(|e| e.into_inner());
+    let s = g.get_or_insert_with(Stats::default);
+    let since = *s.since.get_or_insert_with(std::time::Instant::now);
+    s.count[why] += 1;
+    s.time[why] += took;
+    s.max = s.max.max(took);
+    s.pixels += pixels;
+    let el = since.elapsed();
+    if el.as_secs() >= 10 {
+        let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.0;
+        grim_runtime::log(&format!(
+            "{ID} stats {:.1} s: whole new/repaint/colours {}/{}/{} ({:.0}/{:.0}/{:.0} ms), partial {} ({:.0} ms), \
+             max {:.1} ms, {:.1} Mpx",
+            el.as_secs_f64(),
+            s.count[0],
+            s.count[1],
+            s.count[2],
+            ms(s.time[0]),
+            ms(s.time[1]),
+            ms(s.time[2]),
+            s.count[3],
+            ms(s.time[3]),
+            ms(s.max),
+            s.pixels as f64 / 1e6
+        ));
+        *s = Stats::default();
+    }
 }
 
 fn log_pass(what: &str) -> Option<i32> {
@@ -644,6 +757,7 @@ extern "system" fn set_dib_detour(
 // ---- the window ----
 
 const WM_PAINT: u32 = 0x0F;
+const WM_TIMER: u32 = 0x113;
 const WM_MOUSEFIRST: u32 = 0x200;
 const WM_MOUSEWHEEL: u32 = 0x20A;
 const WM_MOUSELAST: u32 = 0x20E;
@@ -673,10 +787,35 @@ extern "system" fn wnd_proc(hwnd: isize, msg: u32, wp: usize, lp: isize) -> isiz
     if msg == WM_PAINT {
         FORCE.store(true, Ordering::Relaxed);
     }
+    if let Some(h) = bars::hooks() {
+        // The bar painter's own timer and its share of the mouse (it guards its own callbacks).
+        if msg == WM_TIMER && wp == bars::TIMER_ID {
+            (h.tick)();
+            return 0;
+        }
+        if (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&msg) {
+            match guard::call_or(ID, || bars::mouse(hwnd, msg, wp, lp), || bars::Route::Game) {
+                bars::Route::Game => {}
+                bars::Route::Painter => return 0,
+                bars::Route::Park => {
+                    // SAFETY: the game's window procedure, stored when the class was registered.
+                    let orig: WndProcFn =
+                        unsafe { std::mem::transmute(WNDPROC_ORIG.load(Ordering::Relaxed)) };
+                    orig(hwnd, WM_MOUSEFIRST, 0, bars::PARKED);
+                    return 0;
+                }
+            }
+        }
+    }
     let lp = guard::call_or(ID, || map_mouse(hwnd, msg, lp), || lp);
     // SAFETY: the game's window procedure, stored when the class was registered.
     let orig: WndProcFn = unsafe { std::mem::transmute(WNDPROC_ORIG.load(Ordering::Relaxed)) };
-    orig(hwnd, msg, wp, lp)
+    let r = orig(hwnd, msg, wp, lp);
+    if msg == WM_PAINT && bars::hooks().is_some() {
+        // The bars come back at once, not with the game's next picture.
+        guard::call(ID, bars::resend_sides);
+    }
+    r
 }
 
 extern "system" fn register_detour(wc: *const WndClassA) -> u16 {
@@ -720,6 +859,21 @@ fn windowed_size(style: u32) -> Option<(i32, i32)> {
 fn windowed_size(_style: u32) -> Option<(i32, i32)> {
     None
 }
+
+/// The bar painter's timer on the game window (window thread: `CreateWindowExA` runs there).
+#[cfg(windows)]
+fn start_timer(hwnd: isize) {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SetTimer(hwnd: isize, id: usize, ms: u32, f: usize) -> usize;
+    }
+    // SAFETY: plain Win32 call; no callback (WM_TIMER goes to the window procedure).
+    if unsafe { SetTimer(hwnd, bars::TIMER_ID, bars::TICK_MS, 0) } == 0 {
+        grim_runtime::log(&format!("{ID}: could not start the bar timer"));
+    }
+}
+#[cfg(not(windows))]
+fn start_timer(_hwnd: isize) {}
 
 #[allow(clippy::too_many_arguments)]
 extern "system" fn create_detour(
@@ -768,6 +922,9 @@ extern "system" fn create_detour(
     );
     if parent == 0 && (style & !WS_THICKFRAME == STYLE_WINDOWED || style == STYLE_FULL) {
         HWND.store(hwnd as usize, Ordering::Relaxed);
+        if hwnd != 0 && bars::hooks().is_some() {
+            start_timer(hwnd);
+        }
     }
     hwnd
 }
@@ -794,16 +951,32 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let f = match get("filter").as_str() {
         "nearest" => Filter::Nearest,
         "smooth" => Filter::Smooth,
+        "xbr" => Filter::Xbr,
         "sharp" | "" => Filter::Sharp,
         other => {
             return Err(format!(
-                "filter = \"{other}\": use sharp, nearest or smooth"
+                "filter = \"{other}\": use sharp, nearest, smooth or xbr"
             ));
         }
     };
     SCALE.store(s as u8, Ordering::Relaxed);
     FILTER.store(f as u8, Ordering::Relaxed);
     RESIZABLE.store(ctx.bool("resizable_window"), Ordering::Relaxed);
+    xbr::MAX_THREADS.store(
+        ctx.settings()
+            .get("threads")
+            .and_then(|v| v.as_integer())
+            .unwrap_or(0)
+            .clamp(0, 64) as usize,
+        Ordering::Relaxed,
+    );
+    STATS_ON.store(
+        ctx.settings()
+            .get("stats")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        Ordering::Relaxed,
+    );
     ZOOM.store(
         ctx.int("window_zoom").unwrap_or(1).clamp(1, 4) as u8,
         Ordering::Relaxed,
@@ -834,6 +1007,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     ctx.log(&format!(
         "no screen mode change; picture scale {s:?}, filter {f:?}"
     ));
+    bars::ACTIVE.store(true, Ordering::Relaxed);
     Ok(())
 }
 
@@ -952,6 +1126,154 @@ mod tests {
         assert_eq!(lerp(0x000000, 0xFFFFFF, 128), 0x7F7F7F);
         assert_eq!(lerp(0x123456, 0xABCDEF, 0), 0x123456);
         assert_eq!(lerp(0xFF0000, 0x0000FF, 64), 0xBF003F);
+    }
+
+    /// A picture of flat areas with lines, rectangles and diagonals (so edge rules fire in some places only), in a
+    /// 1024×768 bottom-up DIB at the window's top-left; returns (bits, stride, oy, palette).
+    fn shapes() -> (Vec<u8>, usize, i64, [u32; 256]) {
+        let stride = GW as usize;
+        let oy = (GH - 1) as i64;
+        let mut bits = vec![0u8; stride * GH as usize];
+        let mut put = |x: i32, y: i32, c: u8| {
+            if (0..GW).contains(&x) && (0..GH).contains(&y) {
+                bits[(oy - y as i64) as usize * stride + x as usize] = c;
+            }
+        };
+        for t in 0..700 {
+            put(t, t, 1);
+            put(1023 - t, t / 2, 2);
+            put(t + 100, 400 + (t as f64 * 0.3) as i32, 3);
+        }
+        for y in 500..600 {
+            for x in 600..760 {
+                put(x, y, if (x + y) % 37 < 3 { 5 } else { 4 });
+            }
+        }
+        let mut pal = [0u32; 256];
+        for (k, p) in pal.iter_mut().enumerate() {
+            *p = (k as u32 * 0x31_57_7B) & 0xFF_FFFF;
+        }
+        pal[0] = 0x10_2030;
+        (bits, stride, oy, pal)
+    }
+
+    #[test]
+    fn xbr_partial_update_matches_whole_frame() {
+        let (mut bits, stride, oy, pal) = shapes();
+        for (cw, ch) in [(3440, 1440), (1500, 1000), (3840, 2160)] {
+            let lay = layout(cw, ch, Scale::Fit);
+            fn mk(bits: &[u8], stride: usize, oy: i64, pal: [u32; 256]) -> Src<'_> {
+                Src {
+                    bits,
+                    stride,
+                    ox: 0,
+                    oy,
+                    pal,
+                }
+            }
+
+            let mut a = Out::new(lay, Filter::Xbr);
+            a.sync(&mk(&bits, stride, oy, pal));
+            a.refresh(None);
+            a.render(
+                &mk(&bits, stride, oy, pal),
+                (0, lay.dw as usize),
+                (0, lay.dh as usize),
+            );
+            // Changes at the corners, the edges and in the middle, some making and some removing edges.
+            for (gx, gy, c) in [
+                (0i32, 0i32, 7u8),
+                (1023, 767, 1),
+                (0, 767, 2),
+                (1023, 0, 3),
+                (512, 0, 0),
+                (300, 300, 0),
+                (301, 302, 1),
+                (650, 550, 4),
+                (700, 555, 9),
+            ] {
+                bits[(oy - gy as i64) as usize * stride + gx as usize] = c;
+                let s = mk(&bits, stride, oy, pal);
+                let Some(bb) = a.changes(&s, (0, GW - 1), (0, GH - 1)) else {
+                    continue;
+                };
+                let (c0, c1, r0, r1) = a.refresh(Some(bb));
+                let cx = touched(&a.cols, c0, c1).unwrap();
+                let cy = touched(&a.rows, r0, r1).unwrap();
+                a.render(&s, cx, cy);
+            }
+            let mut b = Out::new(lay, Filter::Xbr);
+            b.sync(&mk(&bits, stride, oy, pal));
+            b.refresh(None);
+            b.render(
+                &mk(&bits, stride, oy, pal),
+                (0, lay.dw as usize),
+                (0, lay.dh as usize),
+            );
+            assert!(a.buf == b.buf, "{cw}x{ch}");
+            // Where no rule fires the picture is sharp's: compare with sharp and check they differ only near shapes.
+            let mut s = Out::new(lay, Filter::Sharp);
+            s.render(
+                &mk(&bits, stride, oy, pal),
+                (0, lay.dw as usize),
+                (0, lay.dh as usize),
+            );
+            let diff = a.buf.iter().zip(&s.buf).filter(|(p, q)| p != q).count();
+            assert!(diff > 0 && diff < a.buf.len() / 20, "{diff}");
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn xbr_full_frame_time() {
+        let (bits, stride, oy, pal) = shapes();
+        // A busy picture too: rules nearly everywhere.
+        let noise: Vec<u8> = (0..bits.len()).map(|i| (i * 7 % 251) as u8).collect();
+        let mut pics = vec![("shapes", bits, pal), ("noise", noise, pal)];
+        // XBR_FRAME: a game screenshot as raw 1024×768 RGB, top row first, at most 256 colours.
+        if let Ok(p) = std::env::var("XBR_FRAME") {
+            let rgb = std::fs::read(p).unwrap();
+            let (mut b, mut pl, mut n) = (vec![0u8; (GW * GH) as usize], [0u32; 256], 0);
+            let mut idx = std::collections::HashMap::new();
+            for (k, c) in rgb.chunks(3).enumerate() {
+                let v = (c[0] as u32) << 16 | (c[1] as u32) << 8 | c[2] as u32;
+                let i = *idx.entry(v).or_insert_with(|| {
+                    pl[n] = v;
+                    n += 1;
+                    n - 1
+                });
+                let (x, y) = (k % GW as usize, k / GW as usize);
+                b[(oy as usize - y) * stride + x] = i as u8;
+            }
+            pics.push(("game", b, pl));
+        }
+        for (cw, ch) in [(3440, 1440), (3840, 2160)] {
+            let lay = layout(cw, ch, Scale::Fit);
+            for (name, b, pal) in &pics {
+                let pal = *pal;
+                let s = Src {
+                    bits: b,
+                    stride,
+                    ox: 0,
+                    oy,
+                    pal,
+                };
+                for f in [Filter::Sharp, Filter::Xbr] {
+                    let mut o = Out::new(lay, f);
+                    let (mut prep, mut draw) = (0.0, 0.0);
+                    for _ in 0..5 {
+                        let t = std::time::Instant::now();
+                        o.sync(&s);
+                        o.refresh(None);
+                        prep += t.elapsed().as_secs_f64() * 200.0;
+                        let t = std::time::Instant::now();
+                        o.render(&s, (0, lay.dw as usize), (0, lay.dh as usize));
+                        draw += t.elapsed().as_secs_f64() * 200.0;
+                    }
+                    eprintln!("{cw}x{ch} {name} {f:?}: rules {prep:.1} ms, render {draw:.1} ms");
+                }
+            }
+        }
     }
 
     #[test]

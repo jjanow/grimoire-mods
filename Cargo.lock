@@ -1615,6 +1615,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-side-panels"
+version = "2.0.0"
+dependencies = [
+ "grim-mod-fit-screen",
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-skip-intro"
 version = "2.0.0"
 dependencies = [
@@ -1660,6 +1669,7 @@ dependencies = [
  "grim-mod-portraits",
  "grim-mod-quick-text",
  "grim-mod-selftest",
+ "grim-mod-side-panels",
  "grim-mod-skip-intro",
  "grim-mod-smooth-turn",
  "grim-mod-split-stack",
