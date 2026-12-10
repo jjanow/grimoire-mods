@@ -48,7 +48,10 @@ pub fn set_text(v: Option<&toml::Value>) -> Result<(), String> {
         .position(|c| c.0.eq_ignore_ascii_case(name))
         .ok_or_else(|| {
             let all: Vec<&str> = TEXT_COLOURS.iter().map(|c| c.0).collect();
-            format!("party_text: unknown colour \"{name}\" (one of {})", all.join(", "))
+            format!(
+                "party_text: unknown colour \"{name}\" (one of {})",
+                all.join(", ")
+            )
         })?;
     TEXT.store(i, Ordering::Relaxed);
     Ok(())
@@ -464,7 +467,16 @@ impl View for Party {
                     .shadow()
                     .center(),
                 );
-                crate::skin::bar(c, bx, by, bw, p.bh, j, fill_width(cur, max, bw - 2), r.alive);
+                crate::skin::bar(
+                    c,
+                    bx,
+                    by,
+                    bw,
+                    p.bh,
+                    j,
+                    fill_width(cur, max, bw - 2),
+                    r.alive,
+                );
                 let vg = glyph_h(vsize, true);
                 texts.push(
                     Text::new(
@@ -595,7 +607,10 @@ mod tests {
         // Two lines of two bars want more than a 59 px row.
         assert!(row_least(h, 2) > 59);
         let p = plan(0, row_least(h, 2), h, 2, 2);
-        assert!(p.label[1] >= p.bar[0] + p.bh && p.bar[1] + p.bh <= row_least(h, 2), "{p:?}");
+        assert!(
+            p.label[1] >= p.bar[0] + p.bh && p.bar[1] + p.bh <= row_least(h, 2),
+            "{p:?}"
+        );
         // A short party: rows capped at what they want.
         assert_eq!(row_want(h, 1, 2), 17 + 15 + 21 + 4 * 2);
     }

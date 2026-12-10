@@ -392,4 +392,3 @@ mod tests {
         assert_eq!(a.text.h, 17);
     }
 }
-
