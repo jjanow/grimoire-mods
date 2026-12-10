@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.0.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v2.0.2 released** (the manager redone in v2.0.1; v2.0.2 fixes its update offer) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 

@@ -70,6 +70,19 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     }
 }
 
+/// Whether to offer `rel_version` as an update of the installed loader. Only
+/// when the game's `version.dll` is still the one the record names (the
+/// update would refuse to replace a changed one; Setup's reinstall with
+/// "replace" is the way there) and the release is newer than it.
+pub fn offer_runtime(
+    rel_version: &str,
+    manifest: Option<&crate::install::InstallManifest>,
+    state: &crate::install::DllState,
+) -> bool {
+    matches!(state, crate::install::DllState::Ours)
+        && manifest.is_some_and(|m| is_newer(rel_version, &m.runtime_version))
+}
+
 /// The manager's release asset for the platform this binary was built for.
 pub fn manager_asset() -> Option<&'static str> {
     if cfg!(all(windows, target_arch = "x86_64")) {
@@ -397,6 +410,23 @@ mod tests {
         assert!(!is_newer("v0.2.0", "0.2.0"));
         assert!(!is_newer("v0.1.9", "0.2.0"));
         assert!(!is_newer("garbage", "0.2.0"));
+    }
+
+    #[test]
+    fn runtime_offer_needs_our_own_dll() {
+        use crate::install::{DllState, InstallManifest};
+        let m = InstallManifest {
+            runtime_version: "2.0.0".into(),
+            ..Default::default()
+        };
+        assert!(offer_runtime("2.0.1", Some(&m), &DllState::Ours));
+        assert!(!offer_runtime("2.0.0", Some(&m), &DllState::Ours));
+        // A build copied over ours by hand, or someone else's DLL: the
+        // update would refuse, so it isn't offered.
+        assert!(!offer_runtime("2.0.1", Some(&m), &DllState::Modified));
+        assert!(!offer_runtime("2.0.1", Some(&m), &DllState::Foreign));
+        assert!(!offer_runtime("2.0.1", Some(&m), &DllState::Missing));
+        assert!(!offer_runtime("2.0.1", None, &DllState::Ours));
     }
 
     #[test]

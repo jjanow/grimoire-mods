@@ -224,12 +224,14 @@ fn detect() -> Result<(), String> {
 fn dll_source(a: &Args) -> Result<(Vec<u8>, String), String> {
     if let Some(p) = &a.dll {
         let bytes = std::fs::read(p).map_err(|e| tr!("err_read", p.display(), e))?;
-        return Ok((bytes, "unknown".into()));
+        let version = install::dll_version(&bytes).unwrap_or_else(|| "unknown".into());
+        return Ok((bytes, version));
     }
     if let Some(p) = install::bundled_dll() {
         println!("{}", tr!("note_using_dll", p.display()));
         let bytes = std::fs::read(&p).map_err(|e| tr!("err_read", p.display(), e))?;
-        return Ok((bytes, update::current_version()));
+        let version = install::dll_version(&bytes).unwrap_or_else(update::current_version);
+        return Ok((bytes, version));
     }
     println!("{}", tr!("note_downloading_dll"));
     let rel = update::latest()?.ok_or_else(|| tr!("err_no_dll_no_release"))?;
@@ -663,9 +665,10 @@ fn cmd_update(a: &Args) -> Result<(), String> {
     let manifest = game
         .as_ref()
         .and_then(|g| InstallManifest::read(&g.dir).ok().flatten());
-    let runtime_newer = manifest
-        .as_ref()
-        .is_some_and(|m| update::is_newer(&rel.version, &m.runtime_version));
+    let runtime_newer = game.as_ref().is_some_and(|g| {
+        let state = install::dll_state(&g.dir, manifest.as_ref());
+        update::offer_runtime(&rel.version, manifest.as_ref(), &state)
+    });
 
     println!("{}", tr!("update_latest", rel.version, rel.page_url));
     if self_newer {

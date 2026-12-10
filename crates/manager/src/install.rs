@@ -339,6 +339,18 @@ fn purge_data_dir(game_dir: &Path, out: &mut UninstallOutcome) -> Result<(), Str
 
 /// The `version.dll` to install when none is given: next to the manager
 /// executable (unzipped from the loader zip into the same folder).
+/// The version a loader DLL was built as, from the runtime's
+/// `VERSION_MARKER`. `None` for builds before the marker (up to 2.0.1) and for
+/// other DLLs.
+pub fn dll_version(bytes: &[u8]) -> Option<String> {
+    const PREFIX: &[u8] = b"grimoire-mods-runtime-version=";
+    let at = bytes.windows(PREFIX.len()).position(|w| w == PREFIX)? + PREFIX.len();
+    let rest = &bytes[at..];
+    let end = rest.iter().take(32).position(|&b| b == 0)?;
+    let v = std::str::from_utf8(&rest[..end]).ok()?;
+    crate::update::parse_version(v).map(|_| v.to_string())
+}
+
 pub fn bundled_dll() -> Option<std::path::PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let p = exe.parent()?.join(DLL);
@@ -500,6 +512,17 @@ pub mod tests {
         assert!(out.restored_backup);
         assert_eq!(std::fs::read(g.join(DLL)).unwrap(), b"someone else's dll");
         assert!(!g.join(DATA_DIR).exists());
+    }
+
+    #[test]
+    fn reads_the_dll_version_marker() {
+        let mut b = fake_dll(1);
+        assert_eq!(dll_version(&b), None);
+        b.extend_from_slice(b"..grimoire-mods-runtime-version=2.3.4\0..");
+        assert_eq!(dll_version(&b).as_deref(), Some("2.3.4"));
+        let mut bad = fake_dll(1);
+        bad.extend_from_slice(b"grimoire-mods-runtime-version=junk\0");
+        assert_eq!(dll_version(&bad), None);
     }
 
     #[test]
