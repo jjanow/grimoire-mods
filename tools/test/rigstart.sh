@@ -8,8 +8,8 @@
 # No saves: the spots come from Quick Start plus the selftest mod (`encounter_every_step`, `shop_npc`,
 # `levelup_test`) and the console, so the kit holds no game data.
 #
-# GRIM_TEST_DIR: the lane's scratch folder (a short /tmp symlink to ~/scratch/grimoire/<session>-<lane>/,
-# for the Wayland socket length). Made on first use: game/ (a copy of the install, without its mods folder),
+# GRIM_TEST_DIR: the lane's scratch folder (a short /tmp symlink to /tmp/grimoire-<session>-<lane>/,
+# for the Wayland socket length; not on the SSD, s60). Made on first use: game/ (a copy of the install, without its mods folder),
 # compat/ (its own prefix), tools -> this folder. The real install and prefix are only read.
 # GRIM_DLL: the version.dll to run (default: the repo's i686 release build). Settings: the manager's
 # default-config with the selftest mod on, plus the spot's settings and the mod.key=value arguments

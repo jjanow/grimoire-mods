@@ -215,8 +215,8 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 Name a spot in a lane brief instead of describing the route. Built from Quick Start, the selftest mod and the
 console, so there are no saves to keep.
 
-- `rigstart.sh N SPOT [mod.key=value ...]` (`GRIM_TEST_DIR`, a short `/tmp` symlink to the lane's folder in
-  `~/scratch/grimoire/<session>-<lane>/`): on first use it copies the install's game files
+- `rigstart.sh N SPOT [mod.key=value ...]` (`GRIM_TEST_DIR`, a short `/tmp` symlink to the lane's folder
+  `/tmp/grimoire-<session>-<lane>/`): on first use it copies the install's game files
   (never its `mods` folder) into `game/` with its own `compat/` prefix. It then copies in the DLL (`GRIM_DLL`,
   default: the repo's i686 release build), writes the settings (the manager's `default-config`, selftest on,
   the spot's settings, then the arguments, e.g. `game-fixes.unlimited_bonus_rolls=true`; `rigset.py` edits the
