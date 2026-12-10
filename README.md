@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.2.0 released** (side panels in the game's own look, party panel text colours) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v2.3.0 released** (dismissed NPCs keep what they learned) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-one mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -232,7 +232,7 @@ running.
       join with FEL and DEV 10 (their data has none) and work in existing saves.
     - An NPC dismissed and recruited again forgot its scribed spells, trained skills, raised attributes,
       experience and unspent points; now it comes back with them, also across saving and loading
-      (`npc_keeps_learning`, next release). The game keeps them in a free slot of its own roster of dismissed
+      (`npc_keeps_learning`, since v2.3.0). The game keeps them in a free slot of its own roster of dismissed
       characters; if a created character dismissed later needs that slot, the NPC comes back as the game has it.
     - The Locksmith's Key opened only the nine locks made for it, though its text says it "opens many chests and
       doors everywhere ... with no risk at all of setting off a trap". Now, held on the pointer with PICK LOCK,
