@@ -43,6 +43,17 @@
 //! new character record itself, right after the game filled it in (0x5E5FFD), so the NPC table, which some 20
 //! routines read through 0x5DA890, stays as shipped; only values still 0 are changed.
 
+//!
+//! **NPCs forgot what they learned when dismissed** (s66, player report "her spellbook was reset"). Dismissing an
+//! NPC (0x5DBC30) copies only level, HP, magic, vitality and INT back into its live record (0x5DC5E0); a rejoin
+//! (0x5E52F0) builds a fresh character from the NPC's type. Spells scribed, skills trained, attributes raised,
+//! experience and unspent points were lost. `npc_keeps_learning`: at the dismissal the whole character is copied
+//! into a free slot of the game's own roster of dismissed characters (world +0x21E, 8 × 0x43C, saved and loaded
+//! as one block; read only by the free-slot finder 0x57A5C0, the tomb pick-up 0x57A7C0 through a map record that
+//! names the slot, and the dismissal 0x595B70), taken from the last slot down and left marked free (flag bit 1
+//! clear), with a marker. A created character dismissed later may take that slot: the NPC then rejoins as the
+//! game has it. At the rejoin (0x5E5FFD) what it learned is put back (`LEARNED`), the slot is cleared.
+
 use super::ID;
 use grim_runtime::ModCtx;
 #[cfg(target_arch = "x86")]
@@ -107,6 +118,39 @@ const FLOOR: u8 = 10;
 const NEFARGE_PORTRAIT: u8 = 27;
 const NEFARGE: usize = 23;
 
+/// The dismissal of an NPC 0x5DBC30 (thiscall: ECX = the world object; the character record, the NPC):
+/// `push ebp; mov ebp, esp; push ecx; push esi`.
+const DISMISS: u32 = 0x005D_BC30;
+const DISMISS_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x51, 0x56];
+/// World object: the roster of dismissed characters (8 records of 0x43C bytes).
+const WORLD_ROSTER: usize = 0x21E;
+const ROSTER_SLOTS: usize = 8;
+const CHAR_SIZE: usize = 0x43C;
+/// Character record: flags (bit 1 in use, bits 4..5 = 3 an NPC, bits 24..29 crafts known), the NPC number, the
+/// version string the join writes ("GRIMOIRE 1.0"), here the stash marker.
+const CHAR_FLAGS: usize = 0x18;
+const IN_USE: u32 = 1 << 1;
+const KIND_NPC: u32 = 3 << 4;
+const CRAFTS: u32 = 0x3F << 24;
+const CHAR_NPC: usize = 0x3F7;
+const CHAR_MARK: usize = 0x41E;
+const MARK: &[u8; 18] = b"grimoire-mods NPC\0";
+/// What an NPC learned, put back at a rejoin: (offset, length) copied as stored. Attribute bases (+0x195 + 4n,
+/// n 0..11), skill bases and flags (+0x209 + 4n byte 0 and 3, n 0..49), spells left to scribe (+0x3F8), experience,
+/// next level, kills (+0x404..+0x40F), BONUS and the three skill pools (+0x414..+0x41D). Item bonuses, conditions
+/// and equipment are rebuilt or given by the game; level, HP, magic, vitality and INT it carries itself.
+const SPELLS: (usize, usize) = (0x35D, 0x20);
+const PREV_CLASSES: usize = 0x3FC;
+fn learned() -> Vec<(usize, usize)> {
+    let mut v: Vec<(usize, usize)> = (0..12).map(|n| (0x195 + 4 * n, 1)).collect();
+    for n in 0..50 {
+        v.push((0x209 + 4 * n, 1));
+        v.push((0x20C + 4 * n, 1));
+    }
+    v.extend([(0x3F8, 2), (0x404, 0xC), (0x414, 0xA)]);
+    v
+}
+
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -115,6 +159,11 @@ static JOIN_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// Bit i: `JOINS[i]` is switched on.
 static JOIN_ON: AtomicU32 = AtomicU32::new(0);
 static FILLED_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static DISMISS_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// `npc_keeps_learning` is on.
+static KEEP_ON: AtomicU32 = AtomicU32::new(0);
+/// The 0x5E5FFD hook is in (shared by the joins and `npc_keeps_learning`).
+static FILLED_IN: AtomicU32 = AtomicU32::new(0);
 
 /// Mistral and Medea: the flags with bit 8, and whether the countdown is to be restarted (woken here).
 fn wake(live: u32, met: bool) -> (u32, bool) {
@@ -164,6 +213,58 @@ fn filled(
     };
     let new = (up(fel), up(dev), p);
     (new != (fel, dev, portrait)).then_some(new)
+}
+
+fn flags_of(r: &[u8]) -> u32 {
+    u32::from_le_bytes(r[CHAR_FLAGS..CHAR_FLAGS + 4].try_into().unwrap())
+}
+
+/// Whether roster record `r` is a stash of NPC `npc` (any NPC when None).
+fn is_stash(r: &[u8], npc: Option<u8>) -> bool {
+    flags_of(r) & IN_USE == 0
+        && &r[CHAR_MARK..CHAR_MARK + MARK.len()] == MARK
+        && npc.is_none_or(|n| r[CHAR_NPC] == n)
+}
+
+/// The roster slot for NPC `npc`'s stash: its old stash, else the last free slot that isn't another NPC's
+/// stash, else the last free one (an older stash gives way). None when every slot holds a dismissed character.
+fn stash_slot(roster: &[u8], npc: u8) -> Option<usize> {
+    let rec = |i: usize| &roster[i * CHAR_SIZE..(i + 1) * CHAR_SIZE];
+    let free = |i: usize| flags_of(rec(i)) & IN_USE == 0;
+    (0..ROSTER_SLOTS)
+        .rev()
+        .find(|&i| is_stash(rec(i), Some(npc)))
+        .or_else(|| {
+            (0..ROSTER_SLOTS)
+                .rev()
+                .find(|&i| free(i) && !is_stash(rec(i), None))
+        })
+        .or_else(|| (0..ROSTER_SLOTS).rev().find(|&i| free(i)))
+}
+
+/// The stash of a dismissed NPC's character: the whole record, marked, and free for the game.
+fn make_stash(ch: &[u8]) -> Vec<u8> {
+    let mut s = ch.to_vec();
+    let f = flags_of(&s) & !IN_USE;
+    s[CHAR_FLAGS..CHAR_FLAGS + 4].copy_from_slice(&f.to_le_bytes());
+    s[CHAR_MARK..CHAR_MARK + MARK.len()].copy_from_slice(MARK);
+    s
+}
+
+/// Put back into the fresh character `ch` what the NPC had learned (`stash`): the `learned` fields, the spells
+/// and crafts and former classes added to what the type gives.
+fn restore(ch: &mut [u8], stash: &[u8]) {
+    for (o, n) in learned() {
+        ch[o..o + n].copy_from_slice(&stash[o..o + n]);
+    }
+    for i in SPELLS.0..SPELLS.0 + SPELLS.1 {
+        ch[i] |= stash[i];
+    }
+    let f = flags_of(ch) | (flags_of(stash) & CRAFTS);
+    ch[CHAR_FLAGS..CHAR_FLAGS + 4].copy_from_slice(&f.to_le_bytes());
+    for i in PREV_CLASSES..PREV_CLASSES + 2 {
+        ch[i] |= stash[i];
+    }
 }
 
 fn note(msg: String) {
@@ -290,6 +391,9 @@ extern "C" fn after_fill(world: usize, ch: usize) {
             }
             // SAFETY: the world object from the routine's frame: the NPC being recruited.
             let npc = unsafe { ((world + WORLD_NPC) as *const u32).read_unaligned() } as usize;
+            if KEEP_ON.load(Ordering::Relaxed) != 0 {
+                put_back(world, ch, npc);
+            }
             if !JOINS.iter().any(|j| j.0 == npc) {
                 return;
             }
@@ -308,6 +412,66 @@ extern "C" fn after_fill(world: usize, ch: usize) {
                 note(format!(
                     "NPC {npc} joins with FEL {f}, DEV {d}, portrait {p}"
                 ));
+            }
+        },
+        || (),
+    );
+}
+
+/// The world's roster of dismissed characters (8 × 0x43C bytes), if made.
+#[cfg(target_arch = "x86")]
+fn roster(world: usize) -> Option<&'static mut [u8]> {
+    // SAFETY: the world object's roster pointer, allocated with the world (0x56A390) and kept for its life.
+    unsafe {
+        let p = *((world + WORLD_ROSTER) as *const usize) as *mut u8;
+        (!p.is_null()).then(|| std::slice::from_raw_parts_mut(p, ROSTER_SLOTS * CHAR_SIZE))
+    }
+}
+
+/// At a rejoin: what NPC `npc` learned before its dismissal, from its stash, into its new character `ch`.
+#[cfg(target_arch = "x86")]
+fn put_back(world: usize, ch: usize, npc: usize) {
+    let Some(r) = roster(world) else { return };
+    let Some(i) = (0..ROSTER_SLOTS)
+        .find(|&i| is_stash(&r[i * CHAR_SIZE..(i + 1) * CHAR_SIZE], Some(npc as u8)))
+    else {
+        return;
+    };
+    // SAFETY: the new character record (0x43C bytes) 0x5E52F0 allocated and filled in.
+    let c = unsafe { std::slice::from_raw_parts_mut(ch as *mut u8, CHAR_SIZE) };
+    let slot = &mut r[i * CHAR_SIZE..(i + 1) * CHAR_SIZE];
+    restore(c, slot);
+    slot.fill(0);
+    note(format!(
+        "NPC {npc} rejoins with what it had learned (roster slot {i})"
+    ));
+}
+
+/// At a dismissal of an NPC: its whole character into the roster.
+#[cfg(target_arch = "x86")]
+extern "C" fn before_dismiss(world: usize, ch: usize, npc: u32) {
+    guard::call_or(
+        ID,
+        || {
+            if world == 0 || ch == 0 || npc == 0 || npc >= 64 {
+                return;
+            }
+            // SAFETY: the party member's character record (0x43C bytes) the dismissal is given.
+            let c = unsafe { std::slice::from_raw_parts(ch as *const u8, CHAR_SIZE) };
+            if flags_of(c) & KIND_NPC != KIND_NPC || u32::from(c[CHAR_NPC]) != npc {
+                return;
+            }
+            let Some(r) = roster(world) else { return };
+            match stash_slot(r, npc as u8) {
+                Some(i) => {
+                    r[i * CHAR_SIZE..(i + 1) * CHAR_SIZE].copy_from_slice(&make_stash(c));
+                    note(format!(
+                        "NPC {npc} dismissed: what it learned is kept (roster slot {i})"
+                    ));
+                }
+                None => note(format!(
+                    "NPC {npc} dismissed: every roster slot holds a dismissed character, nothing kept"
+                )),
             }
         },
         || (),
@@ -365,6 +529,25 @@ mod detours {
         )
     }
 
+    /// At 0x5DBC30: `before_dismiss(ECX, [esp+4], [esp+8])`, every register and flag kept, then the dismissal.
+    #[unsafe(naked)]
+    pub extern "C" fn dismiss_stub() {
+        core::arch::naked_asm!(
+            "pushfd",
+            "pushad",
+            "push dword ptr [esp+44]",
+            "push dword ptr [esp+44]",
+            "push ecx",
+            "call {f}",
+            "add esp, 12",
+            "popad",
+            "popfd",
+            "jmp dword ptr [{t}]",
+            f = sym before_dismiss,
+            t = sym DISMISS_TRAMP,
+        )
+    }
+
     /// At 0x5E52F0: `before_join(ECX)`, every register and flag kept, then recruiting.
     #[unsafe(naked)]
     pub extern "C" fn join_stub() {
@@ -419,15 +602,7 @@ pub fn install_joins(ctx: &mut ModCtx, boondoggle: bool, nefarge: bool) -> Resul
         )?
     };
     JOIN_TRAMP.store(t, Ordering::Relaxed);
-    // SAFETY: as above; `push imm32` moves to the trampoline unchanged (relocated by the loader if need be).
-    let t = unsafe {
-        ctx.hook(
-            FILLED,
-            &FILLED_OLD,
-            detours::filled_stub as *const () as usize,
-        )?
-    };
-    FILLED_TRAMP.store(t, Ordering::Relaxed);
+    install_filled(ctx)?;
     let who: Vec<&str> = JOINS
         .iter()
         .zip([boondoggle, nefarge])
@@ -443,6 +618,49 @@ pub fn install_joins(ctx: &mut ModCtx, boondoggle: bool, nefarge: bool) -> Resul
         }
     ));
     Ok(())
+}
+
+/// The hook at 0x5E5FFD, once for both users.
+#[cfg(target_arch = "x86")]
+fn install_filled(ctx: &mut ModCtx) -> Result<(), String> {
+    if FILLED_IN.swap(1, Ordering::Relaxed) != 0 {
+        return Ok(());
+    }
+    // SAFETY: the stub keeps every register, flag and the stack; `push imm32` moves to the trampoline unchanged
+    // (relocated by the loader if need be); the trampoline is stored before the game runs.
+    let t = unsafe {
+        ctx.hook(
+            FILLED,
+            &FILLED_OLD,
+            detours::filled_stub as *const () as usize,
+        )?
+    };
+    FILLED_TRAMP.store(t, Ordering::Relaxed);
+    Ok(())
+}
+
+/// `npc_keeps_learning`: a dismissed NPC's character kept in the roster, put back at its rejoin.
+#[cfg(target_arch = "x86")]
+pub fn install_keeps(ctx: &mut ModCtx) -> Result<(), String> {
+    KEEP_ON.store(1, Ordering::Relaxed);
+    RECORD_VA.store(ctx.va(super::RECORD), Ordering::Relaxed);
+    // SAFETY: the stub keeps every register, flag and the stack; the trampoline is stored before the game runs.
+    let t = unsafe {
+        ctx.hook(
+            DISMISS,
+            &DISMISS_PROLOGUE,
+            detours::dismiss_stub as *const () as usize,
+        )?
+    };
+    DISMISS_TRAMP.store(t, Ordering::Relaxed);
+    install_filled(ctx)?;
+    ctx.log("dismissed NPCs keep their spells, skills, attributes and experience when they rejoin");
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn install_keeps(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
 }
 
 #[cfg(not(target_arch = "x86"))]
@@ -523,6 +741,105 @@ mod tests {
         assert_eq!(filled(23, 1, n, 0, 0, 0), None);
         assert_eq!(filled(23, 2, Some(0x0A04_04C7), 0, 0, 0), None);
         assert_eq!(filled(2, 3, Some(0x0600_8247), 0, 0, 0), None);
+    }
+
+    fn npc_char(npc: u8, flags: u32) -> Vec<u8> {
+        let mut c = vec![0u8; CHAR_SIZE];
+        c[CHAR_FLAGS..CHAR_FLAGS + 4].copy_from_slice(&flags.to_le_bytes());
+        c[CHAR_NPC] = npc;
+        c
+    }
+
+    #[test]
+    fn stash_is_free_marked_and_whole() {
+        let mut c = npc_char(51, IN_USE | KIND_NPC | (1 << 25));
+        c[0x35D] = 0x81;
+        let s = make_stash(&c);
+        assert_eq!(flags_of(&s), KIND_NPC | (1 << 25));
+        assert!(is_stash(&s, Some(51)) && is_stash(&s, None) && !is_stash(&s, Some(52)));
+        assert_eq!(s[0x35D], 0x81);
+        assert!(!is_stash(&c, Some(51)));
+    }
+
+    #[test]
+    fn slots_from_the_end_and_never_a_used_one() {
+        let mut r = vec![0u8; ROSTER_SLOTS * CHAR_SIZE];
+        let put = |r: &mut Vec<u8>, i: usize, rec: &[u8]| {
+            r[i * CHAR_SIZE..(i + 1) * CHAR_SIZE].copy_from_slice(rec)
+        };
+        assert_eq!(stash_slot(&r, 51), Some(7));
+        put(&mut r, 7, &make_stash(&npc_char(51, KIND_NPC)));
+        assert_eq!(stash_slot(&r, 51), Some(7), "its own stash is reused");
+        assert_eq!(stash_slot(&r, 2), Some(6), "another NPC's stash is kept");
+        for i in 0..7 {
+            put(&mut r, i, &npc_char(0, IN_USE));
+        }
+        assert_eq!(
+            stash_slot(&r, 2),
+            Some(7),
+            "the last free slot, an old stash giving way"
+        );
+        put(&mut r, 7, &npc_char(0, IN_USE));
+        assert_eq!(
+            stash_slot(&r, 2),
+            None,
+            "every slot holds a dismissed character"
+        );
+    }
+
+    #[test]
+    fn restore_puts_back_what_was_learned_only() {
+        let mut old = npc_char(51, IN_USE | KIND_NPC | (1 << 24) | (1 << 27));
+        old[0x195 + 4 * 3] = 77; // an attribute base
+        old[0x195 + 4 * 3 + 3] = 9; // its item bonus: rebuilt by the game, not restored
+        old[0x209 + 4 * 20] = 55; // a skill base
+        old[0x20C + 4 * 20] = 0x0D; // its flags
+        old[0x35D] = 0b1010_0000;
+        old[0x404..0x408].copy_from_slice(&123_456u32.to_le_bytes());
+        old[0x41C] = 7; // Mental pool
+        old[0x3FC] = 0b100;
+        old[0x2DD] = 0x42; // equipment: never restored
+        old[0x2E] = 12; // level: the game carries it
+        let mut new = npc_char(51, IN_USE | KIND_NPC | (1 << 30));
+        new[0x35D] = 0b0000_0011; // the type's own spells
+        new[0x2E] = 13;
+        new[0x0..4].copy_from_slice(&9u32.to_le_bytes());
+        restore(&mut new, &old);
+        assert_eq!(new[0x195 + 12], 77);
+        assert_eq!(new[0x195 + 15], 0);
+        assert_eq!((new[0x209 + 80], new[0x20C + 80]), (55, 0x0D));
+        assert_eq!(new[0x35D], 0b1010_0011);
+        assert_eq!(&new[0x404..0x408], &123_456u32.to_le_bytes());
+        assert_eq!(new[0x41C], 7);
+        assert_eq!(new[0x3FC], 0b100);
+        assert_eq!(new[0x2DD], 0);
+        assert_eq!(new[0x2E], 13);
+        assert_eq!(&new[0..4], &9u32.to_le_bytes());
+        assert_eq!(
+            flags_of(&new),
+            IN_USE | KIND_NPC | (1 << 30) | (1 << 24) | (1 << 27)
+        );
+    }
+
+    #[test]
+    fn learned_fields_stay_clear_of_what_the_game_sets() {
+        // id, flags, level, HP/vitality/magic conditions, equipment, portrait, NPC number, retainer, mark.
+        let kept = [
+            0usize..4,
+            0x18..0x1C,
+            0x2E..0x2F,
+            0x40..0x90,
+            0x2D9..0x35D,
+            0x3EC..0x3F8,
+            0x3FA..0x3FC,
+            0x410..0x414,
+            0x41E..0x43C,
+        ];
+        for (o, n) in learned() {
+            for k in &kept {
+                assert!(o + n <= k.start || o >= k.end, "{o:#x}+{n} overlaps {k:?}");
+            }
+        }
     }
 
     #[test]

@@ -30,3 +30,7 @@ __pycache__/
 
 # Fetched community posts (bulk text, kept local; user s15)
 /research/posts.jsonl
+
+# Wiki sources: archived and fetched pages, images, built copies of them (scraped data stays local; user s15)
+/wiki/sources/
+/wiki/build/

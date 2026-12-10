@@ -268,6 +268,12 @@ pub static MOD: ModDef = ModDef {
                # PARTY\"). true = he joins when recruited (no join line: he has none), with FEL and DEV 10 and a\n\
                # portrait of the game's (his data has neither).\n\
                nefarge_joins = true\n\
+               # An NPC dismissed and recruited again forgot what it had learned in the party: spells scribed,\n\
+               # skills, attributes, experience and unspent points (only level, HP, magic, vitality and INT were\n\
+               # kept). true = it comes back with them. Kept in a free slot of the game's roster of dismissed\n\
+               # characters (saved with the game); a created character dismissed later may take that slot, and\n\
+               # the NPC then comes back as the game has it.\n\
+               npc_keeps_learning = true\n\
                # ENCHANT said it needs Devotion 32 and then enchanted anyway. true = below 32 it stops there.\n\
                enchant_devotion = true\n\
                # Skill points left unspent at a level-up were wiped at the next one: the game stored the new\n\
@@ -890,6 +896,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if boondoggle || nefarge {
         npcs::install_joins(ctx, boondoggle, nefarge)?;
     }
+    if ctx.bool("npc_keeps_learning") {
+        npcs::install_keeps(ctx)?;
+    }
     if ctx.bool("skill_points_kept") {
         skill_points::install(ctx)?;
     }
@@ -964,6 +973,7 @@ mod tests {
             "leave_all",
             "boondoggle_joins",
             "nefarge_joins",
+            "npc_keeps_learning",
             "enchant_devotion",
             "skill_points_kept",
         ] {

@@ -230,6 +230,10 @@ running.
       he does ("Providence be praised! ... I'm saved!!") (`boondoggle_joins`). Jaqque Nefarge can join too
       (`nefarge_joins`; he has no lines of his own for it, and gets a portrait from the game's own set). Both
       join with FEL and DEV 10 (their data has none) and work in existing saves.
+    - An NPC dismissed and recruited again forgot its scribed spells, trained skills, raised attributes,
+      experience and unspent points; now it comes back with them, also across saving and loading
+      (`npc_keeps_learning`, next release). The game keeps them in a free slot of its own roster of dismissed
+      characters; if a created character dismissed later needs that slot, the NPC comes back as the game has it.
     - The Locksmith's Key opened only the nine locks made for it, though its text says it "opens many chests and
       doors everywhere ... with no risk at all of setting off a trap". Now, held on the pointer with PICK LOCK,
       it opens any lock except vaults and unpickable (level 0) locks, without setting off the trap, and is used
