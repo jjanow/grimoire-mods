@@ -761,6 +761,12 @@ fn run() {
                 }
                 WM_KEYDOWN => {
                     let vk = msg.wparam;
+                    // key-map's screenshot key (not one the page types with): the page is redrawn, and that
+                    // frame is saved.
+                    if grim_runtime::shot::request(vk as u32, msg.lparam as u32, true) {
+                        changed = true;
+                        continue;
+                    }
                     if vk == open_vk && open_held && msg.lparam & (1 << 30) != 0 {
                         continue;
                     }

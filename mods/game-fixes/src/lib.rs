@@ -52,13 +52,18 @@
 //!
 //! **Racial powers at power 1** (Mind Flay, Charm, Stinking Bile "never work"): see `racial.rs`.
 //!
+//! **Armour wraps around in a byte** (B17: monsters' natural armour, Bless's MAC): see `armour.rs`.
+//!
 //! **A found power cell fires once** (B16): see `cells.rs`.
 //!
 //! **The Locksmith's Key opens only nine locks** (N1; its text promises many): see `locksmith.rs`.
+//!
+//! **Unlimited BONUS re-rolls at character creation** (R12; an option, off): see `rerolls.rs`.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
 mod action_list;
+pub mod armour;
 pub mod attack;
 mod cells;
 pub mod combat;
@@ -75,6 +80,7 @@ mod npc_difficulty;
 mod npcs;
 pub mod quest_bags;
 mod racial;
+mod rerolls;
 mod shield_guard;
 pub mod silence;
 pub mod skill_points;
@@ -181,6 +187,11 @@ pub static MOD: ModDef = ModDef {
                # The item bar's double-right arrow went from cell 91 to \"cell 100\", one past the last (shown as\n\
                # the first cells, so nothing looked wrong). true = it wraps to 0 as it should.\n\
                item_bar_wrap = true\n\
+               # Armour kept in a byte wrapped around: a monster whose body parts add up to more than 127\n\
+               # (Minotaur, Leviathan, Dragon Tyrant and 11 more) got a natural armour far too low, mostly below\n\
+               # zero, which no blow ever bounced off; Bless at power 7 and a casting skill of 131 or more gave\n\
+               # negative magic armour and no to-hit bonus. true = they stop at 127.\n\
+               armour_overflow = true\n\
                # Invisibility, Blink and hiding worked backwards in combat: a foe who saw through them could not\n\
                # strike you, one who didn't could, and True Seeing made hidden foes harder to hit. true = only a\n\
                # foe who sees through them can strike.\n\
@@ -284,7 +295,12 @@ pub static MOD: ModDef = ModDef {
                # few actions. \"rounds\" = in combat it counts down once per round, POWER x 3 rounds (3..21);\n\
                # \"game\" = as the game has it.\n\
                # Monsters' Time Stop works the same way. Every other spell effect counts down as before.\n\
-               time_stop = \"game\"",
+               time_stop = \"game\"\n\
+               # BONUS re-rolls at character creation (not a bug, a matter of taste): the game gives three rolls\n\
+               # (the third is kept), each re-roll asking for the dice (6D8 or 8D6) again. true = ROLL AGAIN as\n\
+               # often as you like, and it rolls the dice chosen for the first roll at once (one click a roll;\n\
+               # each new character picks its dice on its first roll). false = as the game has it.\n\
+               unlimited_bonus_rolls = false",
     init,
 };
 
@@ -849,6 +865,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("item_bar_wrap") {
         itembar::patch(ctx)?;
     }
+    if ctx.bool("armour_overflow") {
+        armour::install(ctx)?;
+    }
     if ctx.bool("trap_disarm") {
         traps::install(ctx)?;
     }
@@ -877,6 +896,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("missing_area_cells") {
         crashes::install(ctx)?;
     }
+    crashes::install_view_walk(ctx)?;
     timestop::install(ctx)?;
     combat::install(ctx)?;
     shield_guard::install(ctx)?;
@@ -886,6 +906,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     }
     if ctx.bool("npc_difficulty") {
         npc_difficulty::install(ctx)?;
+    }
+    if ctx.bool("unlimited_bonus_rolls") {
+        rerolls::install(ctx)?;
     }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
@@ -920,6 +943,7 @@ mod tests {
             "condition_modifiers",
             "old_age",
             "item_bar_wrap",
+            "armour_overflow",
             "concealment",
             "monster_groups",
             "fight_difficulty",
@@ -946,5 +970,6 @@ mod tests {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
         assert_eq!(t["time_stop"].as_str(), Some("game"));
+        assert_eq!(t["unlimited_bonus_rolls"].as_bool(), Some(false));
     }
 }

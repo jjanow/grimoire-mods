@@ -201,3 +201,11 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   from Quick Start: Kroondergraf (NPC 51), recipe in docs/re/difficulty.md "Rig (s52)"; party records are at
   `[0x6C34B0]` + i × 0x43C (`m.py rd`; byte +0x3F7 the joined NPC's number). With other lanes' games running, `pgrep -x Grimoire.exe` lists
   theirs too: pass your own PID (the one `qstart.sh` prints).
+
+## s55 additions (armour overflow, B17)
+
+- `monarmour.py PID find|patch GAME_DIR` / `monarmour.py PID nac` (sudo) — the decoded `MONSTERS.DBS` in the
+  running game; `patch` gives every monster body-part armour summing to 170, so the next encounter's monsters
+  show the NAC byte overflow (fix off −86, `armour_overflow` on 127); `nac` prints every combatant's five armour
+  bytes, TAC and MTHAC. Recipe: `qstart.sh`, `patch`, `tofight.sh PID`, `nac`. Bless on a party member: order
+  type 3 with +0x39D = party index + 1 (target kind 1), then `cast.sh PID CHAR 11 7 LABEL`.

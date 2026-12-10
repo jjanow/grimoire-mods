@@ -78,6 +78,12 @@ running.
   spell; in combat, the first one without an order yet. Exploring and combat are remembered separately. Without
   enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
   yet it opens as SPELL does (`cast_last_spell`, `""` = off).
+  **Pause** (or Scroll Lock) saves a screenshot (next release): the game's picture at its own 1024x768, as on
+  screen (info panels and the notebook page included, without the scaling), as a PNG in the `screenshots` folder
+  next to `Grimoire.exe`, named by date and time. It works on every screen. In a text box (the console, the
+  notebook, the save comment) a letter or arrow key you bind stays text; Pause and Scroll Lock always take the
+  picture. Pick other keys with `screenshot = "K"`, for example, or `""` to turn it off (`screenshot`). The game
+  has no screenshot key of its own, and Steam's F12 most likely doesn't work for it (it draws without Direct3D).
 - **quick-text** (on): message boxes show each page at once instead of fading it in for about 0.7 s, during
   which the game ignored Enter and clicks (`instant_messages`; every message box in the game). The 3-second title
   card shown when a game starts or a save is loaded no longer waits (`skip_title_card`). From Quick Start to the
@@ -181,6 +187,10 @@ running.
       the pit behind the Alien Barracks' glass once it breaks, pits in the Tower of Knossos, one spot in the
       Mystic Forge. Such a cell now counts as part of the area you came from, so a pit is a fall and water is
       water (`missing_area_cells`).
+    - Leaving the Tabernacle of Music forwards crashed the game (walking out backwards avoided it): looking out
+      through its doorway at the edge of the map, the 3D view wrote past one of its tables and broke the falling
+      rain, and the next rain drawing crashed. The view now stays inside its table; the picture is unchanged
+      (always on, next release).
     - Mistral and Medea (raised from their bones) and Kroondergraf could never be met again after a talk ended
       without them joining, or after Dismiss: the game sent them home and they never arrived. Now they come back
       as the other NPCs do, also in saved games where they were already lost (`npc_return`).
@@ -188,6 +198,9 @@ running.
       instead of a cast line; now "[monster] CASTS [spell]" (`spell_scripts`).
     - A SHIELDing character who couldn't act (asleep, paralysed, unconscious, dead) still took the blows meant for
       the one they shielded; now the guard has to be able to act (always on).
+    - The eighth character's order was never re-checked before the orders screen, so after a fight a SHIELD order
+      that had lost its target still looked given and the guard did nothing that round; now it shows as missing
+      (always on, next release).
     - The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway; now below 32 it stops there
       (`enchant_devotion`).
   - NPC, lock, item and spell fixes (since v1.17.0):
@@ -228,6 +241,13 @@ running.
       down to NOVICE and back to the setting (at MASTER: 2, 1, 0, 3, 2 ...), so the grades, and a change of the
       setting in SETTINGS mid-game, hardly showed. Now every fight takes the setting: the higher it is, the
       bigger the monster groups and the better their rolls (`fight_difficulty`).
+    - (next release) A monster's natural armour is the sum of its body parts' armour, kept in a byte that wrapped around above
+      127: the Minotaur's 170 became −86, the Leviathan's 154 −102, the Dragon Tyrant's 132 −124 (14 monsters
+      in all, 13 of them below zero), and armour below zero never stopped a blow: the best-armoured monsters
+      were among the easiest to hit. Bless at power 7 with a casting skill of 131 or more (Litany 100 with a Holy
+      Heater and a Psi Garland) wrapped the same way: magic armour and to-hit bonus below zero. Now they stop at 127
+      (`armour_overflow`). The items' armour (IAC), which the forums reported wrapping in 2017, was capped by the
+      developer in 2018.
   - New, not in the original game (on by default, next release): NPCs' stats follow DIFFICULTY LEVEL too. The
     game rolled their hit points, vitality, magic, level and INT once when the game began and kept them; now they
     are set from the same ranges at the level you play at, each time a game starts or loads and when you change
@@ -255,6 +275,10 @@ running.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
     Stop follows the same rule. Since v1.10.0 (which also had `"party_actions"`, dropped in v1.11.0: it
     lasted no longer than the game's own).
+  - An option, not a fix (off by default, next release): unlimited BONUS re-rolls at character creation. The game
+    gives three rolls (the third is kept) and asks for the dice (6D8 or 8D6) again before each re-roll. With
+    `unlimited_bonus_rolls = true`, ROLL AGAIN works as often as you like and rolls the dice you chose for the
+    first roll straight away, one click a roll (each new character picks its dice on its first roll).
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
@@ -329,6 +353,10 @@ running.
     plan's name can be edited.
   An order that no longer fits (not enough magic for the spell, the shielded character gone) is left unset, as the
   game would show it. EQUIP orders are not repeated or saved. DONE or Escape closes the screen.
+  - SHIELD from fight to fight (`remember_shield`, on, next release): the game keeps every order into the next fight but drops
+    SHIELD's target when a fight ends, so the guard had to shield again. Now the guard shields the same character
+    in the next fight, if they are still in the party, alive and beside the guard. SHIELD holds only on yourself or
+    the character beside you (your row of portraits), in the game as in the mod.
 - **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
   to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
   them back. Stacks counted by quantity (arrows, darts, lead balls, berries, rations) split; for stacks whose

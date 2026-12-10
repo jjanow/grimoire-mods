@@ -19,6 +19,9 @@
 //!
 //! `cast_last_spell` (B): casts a character's last spell again, exploring and in combat (`cast_last.rs`).
 //!
+//! `screenshot` (Pause, Scroll Lock): saves the game's picture as a PNG in `screenshots`, on every screen
+//! (`screenshot.rs`).
+//!
 //! `toggle` (on by default): a fresh press of a `map`, `journal` or `inventory` key inside that window closes it, as
 //! Escape does. Only in the key read of the window's own loop: each of the three loops' pump call is pointed at a
 //! stub that marks the window while the pump runs. Not while a text field has the focus (the map's ENTER TEXT box,
@@ -37,12 +40,13 @@ use grim_runtime::{ModCtx, ModDef, guard, toml};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicUsize, Ordering};
 
 mod cast_last;
+mod screenshot;
 
 const ID: &str = "key-map";
 
 pub static MOD: ModDef = ModDef {
     id: "key-map",
-    about: "Exploring keys: pick the keys for each action; adds Q/E to slide, M map, J journal, R rest, I inventory, B casts the last spell again (exploring and combat).",
+    about: "Exploring keys: pick the keys for each action; adds Q/E to slide, M map, J journal, R rest, I inventory, B casts the last spell again (exploring and combat); Pause saves a screenshot.",
     enabled: true,
     defaults: "# The keys for each action on the exploring screen, separated by spaces. Only the keys listed do the\n\
                # action there; a key of the game's own layout that no action lists does nothing while exploring.\n\
@@ -50,7 +54,8 @@ pub static MOD: ModDef = ModDef {
                # don't change a listed key. Names: A..Z, 0..9, F1..F12 (not F10), Up, Down, Left, Right, Home, End,\n\
                # PageUp, PageDown, Insert, Delete, Space, Clear (keypad 5 with NumLock off), Numpad0..Numpad9,\n\
                # NumpadPlus, NumpadMinus, NumpadMultiply, NumpadDivide, NumpadDecimal, Backquote, Minus, Equals,\n\
-               # LeftBracket, RightBracket, Semicolon, Quote, Comma, Period, Slash, Backslash. An empty \"\" turns\n\
+               # LeftBracket, RightBracket, Semicolon, Quote, Comma, Period, Slash, Backslash, Pause, ScrollLock,\n\
+               # PrintScreen. An empty \"\" turns\n\
                # an action's keys off. A key belongs to one action: listed twice, the first action keeps it (the log\n\
                # says so), so take it out of the other list when you move it. The game's own layout is in each\n\
                # list; the mod adds the Numpad keys for NumLock on, Q, E, R, M, J and I.\n\
@@ -91,6 +96,11 @@ pub static MOD: ModDef = ModDef {
                # enough spell points for that power: the spell window opens on the spell to pick a lower power. No\n\
                # last spell yet: the spell window opens. Exploring and on the combat orders screen.\n\
                cast_last_spell = \"B\"\n\
+               # Saves the game's picture (1024x768, as on screen without the scaling) as a PNG in the folder\n\
+               # screenshots next to the game's exe, named by date and time. On every screen, the notebook too. A\n\
+               # key a text box uses (letters, digits, arrows, ...) types while a text box has the focus; Pause and\n\
+               # Scroll Lock are no keys of the game. Print Screen may not reach the game (systems keep it for themselves).\n\
+               screenshot = \"Pause ScrollLock\"\n\
                # A map, journal or inventory key pressed again closes that window, as Escape does (the game's own\n\
                # F3 / F4 only open them). Not while typing in a text box (the map's ENTER TEXT).\n\
                toggle = true",
@@ -325,6 +335,9 @@ fn vk_of(name: &str) -> Option<u8> {
         "backslash" => 0xDC,
         "rightbracket" => 0xDD,
         "quote" => 0xDE,
+        "pause" => 0x13,
+        "scrolllock" => 0x91,
+        "printscreen" => 0x2C,
         _ => return None,
     })
 }
@@ -422,6 +435,8 @@ const TEXT_FIELD_UPDATE_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x08]
 const TEXT_FIELD_FOCUS: usize = 0x5C;
 /// A text field had the focus in a pass since the last toggle window key read (the map's ENTER TEXT box).
 static TYPING: AtomicBool = AtomicBool::new(false);
+/// A text field had the focus in a pass since the last key read (any screen): the screenshot key stays text.
+static FIELD_FOCUS: AtomicBool = AtomicBool::new(false);
 static TEXT_FIELD_TRAMP: AtomicUsize = AtomicUsize::new(0);
 
 /// While a toggle window's own pump runs: its index in `TOGGLE_WINDOWS` + 1 (0 = none).
@@ -465,6 +480,9 @@ fn at<T>(va: &AtomicUsize) -> *mut T {
 /// Before the translation: if the exploring pass armed it and the key is bound or switched off, take the key
 /// away from the game's table and return the byte to put in its place (`Some(0)` for nothing).
 fn before_translate() -> Option<(u8, u8)> {
+    if let Some(put) = screenshot_key() {
+        return Some(put);
+    }
     if !ARMED.swap(false, Ordering::Relaxed) {
         note_other_key();
         return toggle_close();
@@ -509,6 +527,23 @@ fn before_translate() -> Option<(u8, u8)> {
         return Some((0, 0));
     }
     Some((a.byte, kind))
+}
+
+/// Any key read: a screenshot key is taken (the picture on the window is saved) and gives nothing, unless
+/// a text field has the focus and the key is one it types with.
+fn screenshot_key() -> Option<(u8, u8)> {
+    let typing = FIELD_FOCUS.swap(false, Ordering::Relaxed);
+    // SAFETY: the game's key globals, as in `before_translate`.
+    let (vk, lparam) = unsafe { (*at::<u32>(&KEY_VK_VA), *at::<u32>(&KEY_LPARAM_VA)) };
+    if !grim_runtime::shot::request(vk, lparam, typing) {
+        return None;
+    }
+    guard::call(ID, screenshot::take);
+    ARMED.store(false, Ordering::Relaxed);
+    cast_last::OTHER_KEY.store(false, Ordering::Relaxed);
+    // SAFETY: as above; the translation then gives nothing.
+    unsafe { *at::<u32>(&KEY_VK_VA) = 0 };
+    Some((0, 0))
 }
 
 /// Outside the exploring pass: whether this key read is a fresh press of a `cast_last_spell` key (the combat
@@ -603,6 +638,7 @@ mod detours {
             orig(field);
             if *(field.add(TEXT_FIELD_FOCUS) as *const u32) != 0 {
                 TYPING.store(true, Ordering::Relaxed);
+                FIELD_FOCUS.store(true, Ordering::Relaxed);
             }
         }
     }
@@ -727,15 +763,6 @@ window_stub!(stub_3, 3);
 #[cfg(target_arch = "x86")]
 fn hook_toggle(ctx: &mut ModCtx) -> Result<(), String> {
     let stubs: [extern "C" fn(); 3] = [stub_1, stub_2, stub_3];
-    // SAFETY: thiscall detour with the update's signature; it calls the trampoline.
-    let t = unsafe {
-        ctx.hook(
-            TEXT_FIELD_UPDATE,
-            &TEXT_FIELD_UPDATE_PROLOGUE,
-            detours::text_field_detour as *const () as usize,
-        )?
-    };
-    TEXT_FIELD_TRAMP.store(t, Ordering::Relaxed);
     PUMP_VA.store(ctx.va(PUMP_THUNK), Ordering::Relaxed);
     for (w, stub) in TOGGLE_WINDOWS.iter().zip(stubs) {
         // Both at the preferred base: the call is relative, so the bytes are the same at any load address.
@@ -752,6 +779,26 @@ fn hook_toggle(ctx: &mut ModCtx) -> Result<(), String> {
 
 #[cfg(not(target_arch = "x86"))]
 fn hook_toggle(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
+/// Watches the text fields' focus (for `toggle` and `screenshot`).
+#[cfg(target_arch = "x86")]
+fn hook_text_field(ctx: &mut ModCtx) -> Result<(), String> {
+    // SAFETY: thiscall detour with the update's signature; it calls the trampoline.
+    let t = unsafe {
+        ctx.hook(
+            TEXT_FIELD_UPDATE,
+            &TEXT_FIELD_UPDATE_PROLOGUE,
+            detours::text_field_detour as *const () as usize,
+        )?
+    };
+    TEXT_FIELD_TRAMP.store(t, Ordering::Relaxed);
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn hook_text_field(_: &mut ModCtx) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 
@@ -818,7 +865,33 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if map.contains(&action_code("cast_last_spell")) {
         hook_cast_last(ctx)?;
     }
-    if ctx.bool("toggle") {
+    let (shot_keys, shot_notes) = screenshot::keys(ctx.settings());
+    for n in &shot_notes {
+        ctx.log(n);
+    }
+    let toggle = ctx.bool("toggle");
+    if toggle || !shot_keys.is_empty() {
+        hook_text_field(ctx)?;
+    }
+    if !shot_keys.is_empty() {
+        for &vk in &shot_keys {
+            if let Some(a) = (map[vk as usize] as usize)
+                .checked_sub(1)
+                .and_then(|i| ACTIONS.get(i))
+            {
+                ctx.log(&format!(
+                    "screenshot: virtual key {vk:#04x} is also {}'s key; it takes screenshots",
+                    a.name
+                ));
+            }
+        }
+        screenshot::install(ctx, &shot_keys)?;
+        ctx.log(&format!(
+            "screenshot: {} key(s), pictures go to screenshots next to the exe",
+            shot_keys.len()
+        ));
+    }
+    if toggle {
         hook_toggle(ctx)?;
         TOGGLE_ON.store(true, Ordering::Relaxed);
         ctx.log("toggle: the map, journal and inventory keys close their windows");
@@ -846,7 +919,10 @@ mod tests {
     #[test]
     fn defaults_cover_every_action_and_the_game_layout() {
         let t = defaults();
-        assert_eq!(t.len(), ACTIONS.len() + 1);
+        assert_eq!(t.len(), ACTIONS.len() + 2);
+        let (keys, notes) = screenshot::keys(&t);
+        assert!(notes.is_empty(), "{notes:?}");
+        assert_eq!(keys, [0x13, 0x91]);
         assert_eq!(t["toggle"].as_bool(), Some(true));
         for a in ACTIONS {
             let s = t[a.name].as_str().unwrap();

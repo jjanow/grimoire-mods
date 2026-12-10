@@ -82,7 +82,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_fast_load::MOD,
     &grim_mod_escape_back::MOD,
     // After escape-back: both hook the key translation and the exploring pass; the later hook runs first, so
-    // key-map has changed the key before escape-back looks at it.
+    // key-map has changed the key before escape-back looks at it. Its screenshot hooks on SetDIBitsToDevice /
+    // StretchDIBits sit between fast-blit (before it) and notebook / info (after it): the kept picture holds
+    // their page and panel, and is not yet cut or scaled.
     &grim_mod_key_map::MOD,
     &grim_mod_quick_text::MOD,
     &grim_mod_smooth_turn::MOD,

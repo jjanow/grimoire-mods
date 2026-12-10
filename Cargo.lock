@@ -1563,6 +1563,7 @@ name = "grim-mod-key-map"
 version = "2.0.0"
 dependencies = [
  "grim-runtime",
+ "png",
  "toml",
 ]
 

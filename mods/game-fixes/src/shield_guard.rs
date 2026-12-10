@@ -6,6 +6,14 @@
 //! guard's Shield skill (0x5F1260(7, Shield) at 0x5CFAAC) and on a failed roll the blow goes to the guard,
 //! "DEFENDS", whether the guard is dead, asleep or paralysed. The fix asks the other guard the same capability
 //! first; one who can't leaves the blow on the target, as the self path does (no line, on to 0x5CFB26).
+//!
+//! **The eighth character's order is never re-checked before the orders screen** (community B18: "shield orders
+//! persist oddly"). Before each orders screen the combat loop 0x5C5FB0 runs 0x5C5F40, which asks the order check
+//! 0x5D2D30 about each party member, but it stops at seven (`cmp [ebp-0xC], 7` at 0x5C5F70; the party has eight
+//! records, which the fight's end 0x5D3810 and every other party loop walk). So the eighth character's order kept
+//! its "valid" bit from the last check: a SHIELD order whose target the fight's end had cleared (0x5D3810 zeroes
+//! +0x39D) showed as given in the next fight, BATTLE lit, and the guard did nothing that round; the same for a
+//! spell the magic no longer covers or an item that is gone. The fix makes the loop count to eight.
 
 use grim_runtime::ModCtx;
 #[cfg(target_arch = "x86")]
@@ -32,6 +40,14 @@ const NO_SHIELD_BYTES: [u8; 3] = [0x8B, 0x45, 0xC4];
 const CAPABLE: u32 = 0x0040_20B3;
 #[cfg(target_arch = "x86")]
 const CAPABLE_BYTES: [u8; 5] = [0xE9, 0x08, 0x1E, 0x1F, 0x00];
+
+/// 0x5C5F40: `cmp dword [ebp-0xC], 7` (the party members whose orders are checked before the orders screen).
+#[cfg(target_arch = "x86")]
+const CHECK_ALL: u32 = 0x005C_5F70;
+#[cfg(target_arch = "x86")]
+const CHECK_ALL_OLD: [u8; 4] = [0x83, 0x7D, 0xF4, 0x07];
+#[cfg(target_arch = "x86")]
+const CHECK_ALL_NEW: [u8; 4] = [0x83, 0x7D, 0xF4, 0x08];
 
 #[cfg(target_arch = "x86")]
 static BACK_VA: AtomicUsize = AtomicUsize::new(0);
@@ -86,6 +102,8 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     ctx.log("SHIELD: a guard who can't act (dead, asleep, paralysed) no longer takes blows for the shielded one");
+    ctx.patch(CHECK_ALL, &CHECK_ALL_OLD, &CHECK_ALL_NEW)?;
+    ctx.log("orders: the eighth character's order is checked before each orders screen, as the others' are");
     Ok(())
 }
 

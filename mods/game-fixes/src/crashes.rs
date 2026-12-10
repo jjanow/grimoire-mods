@@ -17,6 +17,16 @@
 //! live map, before anything reads it. The step then goes on as in any cell of that area: a pit is a fall
 //! ("YOU PLUNGED TO YOUR DEATH"), water is water. The change is kept in the map (and so in saved games); it
 //! touches only cells the party enters.
+//!
+//! **Leaving the Tabernacle of Music forwards crashed the game** (B20; docs/re/crashes.md). The view's cell
+//! walk 0x5386A0 marks each cell it visits in a 25 × 14 grid at view +0x1017 + 25·depth + side, side −12..11,
+//! but tests only the upper bounds (side < 12, depth ≤ 12). Stepping forwards onto the exit (1, 90), the view
+//! looks west through the open doorway at the map edge, where the cells have no walls, and the walk runs
+//! sideways far past −12: its marks (byte 1) land below the grid, in the view's rain drops (+0xB58) and
+//! whatever else lies there. With drops still falling from the Raven Wildes' rain, the next rain draw 0x5373D0
+//! reads its pixel row from a damaged drop: an access violation at 0x53748C. Walking out backwards faces east,
+//! into the building, so it never happened that way. Always on: the walk skips a cell with side below −12, as
+//! it skips one above 11 (nothing out there is drawn; the grid has no room for it).
 
 #[cfg(target_arch = "x86")]
 use super::ID;
@@ -45,9 +55,23 @@ const CUR_CELL: usize = 0xA37F;
 const CUR_AREA: usize = 0xA387;
 const SET_AREA: usize = 0xA377;
 
+/// 0x5386A0 (thiscall: the view; six stack arguments: side, depth, left, right, the side it came from, clear
+/// the grid; `ret 0x18`): the view's cell walk. `push ebp; mov ebp, esp; sub esp, 0x30`.
+const VIEW_WALK: u32 = 0x0053_86A0;
+const VIEW_WALK_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x30];
+/// The grid's sides: −12..11 (the game tests only the upper end).
+const SIDE_MIN: i32 = -12;
+
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static TRAMP: AtomicUsize = AtomicUsize::new(0);
+static WALK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
+static WALK_LOGGED: AtomicU32 = AtomicU32::new(0);
+
+/// Whether the view walk may visit the cell at `side` (the upper end the game tests itself).
+fn walk_in_grid(side: i32) -> bool {
+    side >= SIDE_MIN
+}
 
 /// The area to give a cell of area 0: the one the party stood in (`before`, game +0xA387 before the move),
 /// else the one the last area change set up; none if both are 0 (or that field holds no area).
@@ -129,6 +153,55 @@ mod detours {
         unsafe { std::mem::transmute::<usize, NewCellFn>(f)(screen) };
         guard::call_or(ID, || fill_gap(screen, before), || ());
     }
+
+    type WalkFn = unsafe extern "thiscall" fn(*mut u8, i32, i32, i32, i32, u32, u32);
+
+    /// 0x5386A0: a cell left of the grid is skipped, as the game skips one right of it.
+    pub extern "thiscall" fn view_walk(
+        view: *mut u8,
+        side: i32,
+        depth: i32,
+        left: i32,
+        right: i32,
+        from: u32,
+        clear: u32,
+    ) {
+        if !walk_in_grid(side) {
+            if WALK_LOGGED.fetch_add(1, Ordering::Relaxed) < 5 {
+                grim_runtime::log(&format!(
+                    "{ID}: view walk stopped at side {side}, depth {depth} (outside its grid; the game wrote there)"
+                ));
+            }
+            return;
+        }
+        let f = WALK_TRAMP.load(Ordering::Relaxed);
+        // SAFETY: the trampoline of 0x5386A0, stored at install, with the game's own arguments.
+        unsafe {
+            std::mem::transmute::<usize, WalkFn>(f)(view, side, depth, left, right, from, clear)
+        };
+    }
+}
+
+/// The view walk's missing lower bound (always on).
+#[cfg(target_arch = "x86")]
+pub fn install_view_walk(ctx: &mut ModCtx) -> Result<(), String> {
+    // SAFETY: the detour is thiscall with the same six stack arguments as 0x5386A0 (callee pops 0x18), and calls
+    // the trampoline, which is stored before the game runs.
+    unsafe {
+        let t = ctx.hook(
+            VIEW_WALK,
+            &VIEW_WALK_PROLOGUE,
+            detours::view_walk as *const () as usize,
+        )?;
+        WALK_TRAMP.store(t, Ordering::Relaxed);
+    }
+    ctx.log("the view's cell walk keeps inside its grid (leaving the Tabernacle of Music forwards no longer crashes)");
+    Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn install_view_walk(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
 }
 
 #[cfg(target_arch = "x86")]
@@ -165,6 +238,17 @@ mod tests {
         assert_eq!(area_for_gap(0, 0), None);
         assert_eq!(area_for_gap(0, 0xFFFF), None);
         assert_eq!(area_for_gap(0, 300), None);
+    }
+
+    #[test]
+    fn view_walk_bounds() {
+        assert!(walk_in_grid(0));
+        assert!(walk_in_grid(-12));
+        assert!(walk_in_grid(11));
+        assert!(!walk_in_grid(-13));
+        assert!(!walk_in_grid(-185));
+        // push ebp (1), mov ebp, esp (2), sub esp, imm8 (3)
+        assert_eq!(VIEW_WALK_PROLOGUE.len(), 1 + 2 + 3);
     }
 
     #[test]

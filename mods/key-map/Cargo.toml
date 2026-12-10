@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 grim-runtime.workspace = true
+png = "0.18"
 
 [dev-dependencies]
 toml = "0.8"

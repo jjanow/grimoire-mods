@@ -24,6 +24,7 @@ pub mod config;
 pub mod guard;
 pub mod mem;
 pub mod pe;
+pub mod shot;
 pub mod x86;
 
 pub use toml;

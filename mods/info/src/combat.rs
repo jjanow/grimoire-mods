@@ -283,7 +283,7 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
         16 => format!("When a foe parries your blow with a FRAGILE item: d{v} above its toughness + 1 shatters it."),
         14 => "While holding a weapon or shield it adds to your parry: a blow is parried when d(parry) beats the attacker's strike.".to_string(),
         41 => format!(
-            "SHIELD an ally: attackers who fail an AGI check against {v} hit you instead.\nShield yourself: AGI + {v} = {} joins your parry (needs something in hand).",
+            "SHIELD the ally beside you (your row of portraits; the order holds for no one else): attackers who fail an AGI check against {v} hit you instead.\nShield yourself: AGI + {v} = {} joins your parry (needs something in hand).",
             agi + v
         ),
         21 => {

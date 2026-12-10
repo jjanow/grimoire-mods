@@ -17,6 +17,12 @@
 //! - SAVED PLANS: three plans, each the party's orders saved by name (`mods/party-orders-plans.toml`; the plan
 //!   names can be edited there), applied in one click.
 //!
+//! - SHIELD kept from fight to fight (setting `remember_shield`): the game keeps every order into the next fight
+//!   but clears SHIELD's target when a fight ends (0x5D3810 zeroes +0x39D), so a guard starts the next fight with
+//!   SHIELD on the icon and no order. At the next fight's orders screen, a guard whose SHIELD lost its target that
+//!   way gets the one it shielded at the last BATTLE again, if that character is still in the party, alive and
+//!   in the guard's rank; else it stays unset, as the game has it.
+//!
 //! A preset writes the order fields the game's handlers write (character record +0x37D..+0x3A5 and
 //! +0x3D9..+0x3E5, the icon's entry +0x3F2) and lets the game's own check 0x5D2D30 decide whether it holds, as it
 //! does after every action: an order that no longer fits (a spell without the magic for it, a shield for someone
@@ -40,7 +46,10 @@ pub static MOD: ModDef = ModDef {
                # casters repeat their last spell) and three saved plans. \"\" = no key.\n\
                key = \"P\"\n\
                # A right-click on BATTLE opens it too.\n\
-               right_click_battle = true",
+               right_click_battle = true\n\
+               # A SHIELD order carries into the next fight with the same character shielded (the game drops the\n\
+               # target when a fight ends, so the guard had to be given SHIELD again).\n\
+               remember_shield = true",
     init,
 };
 
@@ -134,8 +143,14 @@ const A_TYPE: usize = 0x399 - R_ORDER_A;
 const A_TARGET: usize = 0x39D - R_ORDER_A;
 const A_GROUP: usize = 0x3A1 - R_ORDER_A;
 const HAND: usize = 0xE;
-/// The character this one shields (combatant id = index + 1) is told who shields it here.
+/// The character this one shields is told who shields it here (the guard's combatant id).
 const R_SHIELDED_BY: usize = 0x3BD;
+/// The record's combatant id (+0x39D and +0x3BD hold these). It moves with the record when the game sorts the
+/// dead to the end (0x5F6160) and is handed out anew between fights (rig s55: 1..8 in the first fight, 9..16 in
+/// the next), so it is not index + 1.
+const R_ID: usize = 0;
+/// Alive (+0x18 bit 0; the SHIELD handler 0x592AB0 refuses a target without it).
+const ALIVE: u32 = 1;
 /// The action icon's entry in combat (+0x3F0 + mode 2).
 const R_CHOICE: usize = 0x3F2;
 const R_RACIAL: usize = 0x3ED;
@@ -434,18 +449,22 @@ static GROUP_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
 /// Recorded orders that didn't hold (the first few are logged).
 static FAILS: AtomicU32 = AtomicU32::new(0);
+static REMEMBER_SHIELD: AtomicBool = AtomicBool::new(false);
 
 struct Memory {
     /// The orders at the last BATTLE, by character name.
     last: Vec<(String, Order)>,
     /// Each character's last SPELL order (any round this run).
     spells: Vec<(String, Order)>,
+    /// The SHIELD orders at the last BATTLE (guard's name, order), each restored at most once.
+    shields: Vec<(String, Order)>,
     plans: Option<[Option<Plan>; PLANS]>,
 }
 
 static MEMORY: Mutex<Memory> = Mutex::new(Memory {
     last: Vec::new(),
     spells: Vec::new(),
+    shields: Vec::new(),
     plans: None,
 });
 
@@ -573,6 +592,15 @@ mod game {
         String::from_utf8_lossy(&b[..end]).trim().to_string()
     }
 
+    pub fn id(c: usize) -> u32 {
+        let r = record(c);
+        if r.is_null() {
+            return 0;
+        }
+        // SAFETY: a record of the party block.
+        unsafe { rd32(r.add(R_ID)) }
+    }
+
     pub fn party() -> Vec<usize> {
         (0..8).filter(|&c| in_party(c)).collect()
     }
@@ -627,9 +655,9 @@ mod game {
             std::ptr::copy_nonoverlapping(r.add(R_ORDER_B), o.b.as_mut_ptr(), B_LEN);
         }
         if o.kind() == T_SHIELD {
-            let t = o.target() as usize;
-            if (1..=8).contains(&t) {
-                o.shield = Some(name(t - 1));
+            let t = o.target();
+            if let Some(t) = party().into_iter().find(|&p| t != 0 && id(p) == t) {
+                o.shield = Some(name(t));
             }
         }
         normalise(&mut o);
@@ -805,9 +833,13 @@ mod game {
         }
         let shield = if o.kind() == T_SHIELD {
             let who = o.shield.as_deref().unwrap_or("");
-            match party().into_iter().find(|&t| t != c && name(t) == who) {
+            // Anyone in the party who is alive, the guard included (SHIELD on oneself), as 0x592AB0 allows.
+            match party()
+                .into_iter()
+                .find(|&t| name(t) == who && flags(t) & ALIVE != 0)
+            {
                 Some(t) => {
-                    o.set_target(t as u32 + 1);
+                    o.set_target(id(t));
                     Some(t)
                 }
                 None => return false,
@@ -821,7 +853,7 @@ mod game {
             std::ptr::copy_nonoverlapping(o.a.as_ptr(), r.add(R_ORDER_A), A_LEN);
             std::ptr::copy_nonoverlapping(o.b.as_ptr(), r.add(R_ORDER_B), B_LEN);
             if let Some(t) = shield {
-                wr32(record(t).add(R_SHIELDED_BY), c as u32 + 1);
+                wr32(record(t).add(R_SHIELDED_BY), id(c));
             }
             wr32(r.add(R_FLAGS), rd32(r.add(R_FLAGS)) & !ORDER_VALID);
             f::<RecFn>(VALIDATE)(screen, r);
@@ -879,6 +911,7 @@ mod screen {
         note_first(4, "BATTLE with orders noted");
         let mut m = memory();
         m.last.clear();
+        m.shields.clear();
         for c in party() {
             if !valid(c) {
                 continue;
@@ -891,7 +924,46 @@ mod screen {
             if o.kind() == T_SPELL {
                 upsert(&mut m.spells, &who, o.clone());
             }
+            if o.kind() == T_SHIELD && o.shield.is_some() {
+                m.shields.push((who.clone(), o.clone()));
+            }
             m.last.push((who, o));
+        }
+    }
+
+    /// `remember_shield`: a guard whose SHIELD lost its target at the last fight's end (type 7, +0x39D 0: within a
+    /// fight the handler always writes a target, and a changed action clears the type) gets the SHIELD it had at
+    /// the last BATTLE back. Each noted SHIELD is tried once.
+    pub fn restore_shields(screen: *mut u8) {
+        if memory().shields.is_empty() {
+            return;
+        }
+        for c in party() {
+            if !can_act(c) {
+                continue;
+            }
+            let now = capture(c);
+            if now.kind() != T_SHIELD || now.target() != 0 {
+                continue;
+            }
+            let who = name(c);
+            let o = {
+                let mut m = memory();
+                let Some(i) = m.shields.iter().position(|(n, _)| *n == who) else {
+                    continue;
+                };
+                m.shields.remove(i).1
+            };
+            let held = apply(screen, c, &o);
+            grim_runtime::log(&format!(
+                "{ID}: {who} shields {} again: {}",
+                o.shield.as_deref().unwrap_or("?"),
+                if held {
+                    "holds"
+                } else {
+                    "doesn't hold (gone, dead or in another rank); left unset"
+                }
+            ));
         }
     }
 
@@ -1067,6 +1139,9 @@ extern "C" fn after_row(screen: *mut u8, result: i32) -> i32 {
             if result != -1 || screen.is_null() {
                 return result;
             }
+            if REMEMBER_SHIELD.load(Ordering::Relaxed) {
+                screen::restore_shields(screen);
+            }
             let key = KEY.load(Ordering::Relaxed) as u8;
             let k = byte(grim_runtime::addr::KEY_BYTE);
             let pressed = key != 0
@@ -1216,8 +1291,12 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     };
     KEY.store(u32::from(k), Ordering::Relaxed);
     RIGHT_CLICK.store(ctx.bool("right_click_battle"), Ordering::Relaxed);
-    if k == 0 && !RIGHT_CLICK.load(Ordering::Relaxed) {
-        ctx.log("no key and no right-click: nothing opens the screen, not installed");
+    REMEMBER_SHIELD.store(ctx.bool("remember_shield"), Ordering::Relaxed);
+    if REMEMBER_SHIELD.load(Ordering::Relaxed) {
+        ctx.log("SHIELD orders carry into the next fight");
+    }
+    if k == 0 && !RIGHT_CLICK.load(Ordering::Relaxed) && !REMEMBER_SHIELD.load(Ordering::Relaxed) {
+        ctx.log("no key, no right-click, no remembered SHIELD: nothing to do, not installed");
         return Ok(());
     }
     install(ctx)
@@ -1244,6 +1323,7 @@ mod tests {
         let t: toml::Table = MOD.defaults.parse().unwrap();
         assert_eq!(t["key"].as_str(), Some("P"));
         assert_eq!(t["right_click_battle"].as_bool(), Some(true));
+        assert_eq!(t["remember_shield"].as_bool(), Some(true));
     }
 
     #[test]
