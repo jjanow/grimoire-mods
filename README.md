@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.0.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v2.0.1 released** (the manager redone) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -19,10 +19,11 @@ The four game pictures were taken with the screenshot key (Pause), at the game's
 | ![The PARTY ORDERS window in a fight: every character's order in one list, with EVERYONE FIGHTS, SAME AS LAST ROUND, the casters' last spells and saved plans](docs/images/party-orders.png) | ![A wizard's level-up on the review screen, with the tooltip for the skill points icon](docs/images/level-up.png) |
 | **Party orders** (P in a fight): the whole party's orders in one window, presets and saved plans. | **Level-ups** (2.0.0): unspent skill points are kept and add up; the tooltips explain the pools. |
 
-![The grimoire-mods manager app: the game it found, the installed loader version, the launch option to copy, and every mod with its on/off state](docs/images/manager.png)
+![The grimoire-mods manager app: the mods listed with their on/off switches, and the fit-screen page with its filter list open, each value explained and the default marked](docs/images/manager.png)
 
 **The manager app** installs, updates and configures everything (Windows, Linux and Mac; it offers new releases when it
-starts).
+starts). Each mod has its own page, with every setting explained and a list of the values where a setting has fixed
+ones; a search box finds settings by any word.
 
 ## The loader
 
