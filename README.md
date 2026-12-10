@@ -4,9 +4,20 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v1.18.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the eighteen mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v2.0.0 released** ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the twenty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
+
+## Screenshots
+
+All four were taken with the screenshot key (Pause) on the game's own 1024×768 picture.
+
+| | |
+| --- | --- |
+| ![The notebook open over the exploring screen, with two lines of notes and a position stamp](docs/images/notebook.png) | ![An item tooltip on the item bar: the Owl Figurine's weight, value, use skill and what CRITICAL ITEM LOCK does with it](docs/images/item-tooltip.png) |
+| **Notebook** (new in 2.0.0): press N for your own notes; Ctrl+L stamps where the party stands. | **Tooltips** (info): rest the pointer on an item, a button or a stat to see what it does. |
+| ![The PARTY ORDERS window in a fight: every character's order in one list, with EVERYONE FIGHTS, SAME AS LAST ROUND, the casters' last spells and saved plans](docs/images/party-orders.png) | ![A wizard's level-up on the review screen, with the tooltip for the skill points icon](docs/images/level-up.png) |
+| **Party orders** (P in a fight): the whole party's orders in one window, presets and saved plans. | **Level-ups** (2.0.0): unspent skill points are kept and add up; the tooltips explain the pools. |
 
 ## The loader
 
@@ -73,12 +84,12 @@ running.
   ```
   Pressing a map, journal or inventory key again closes that window, as Escape does (`toggle`, on, since
   v1.4.0). While you type in the map's ENTER TEXT box, M stays a letter.
-  **B** casts a character's last spell again (next release), at the same power and straight to the target list
+  **B** casts a character's last spell again (since v2.0.0), at the same power and straight to the target list
   (or at once when the spell needs no target): the character under the pointer, else the first one with a last
   spell; in combat, the first one without an order yet. Exploring and combat are remembered separately. Without
   enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
   yet it opens as SPELL does (`cast_last_spell`, `""` = off).
-  **Pause** (or Scroll Lock) saves a screenshot (next release): the game's picture at its own 1024x768, as on
+  **Pause** (or Scroll Lock) saves a screenshot (since v2.0.0): the game's picture at its own 1024x768, as on
   screen (info panels and the notebook page included, without the scaling), as a PNG in the `screenshots` folder
   next to `Grimoire.exe`, named by date and time. It works on every screen. In a text box (the console, the
   notebook, the save comment) a letter or arrow key you bind stays text; Pause and Scroll Lock always take the
@@ -190,7 +201,7 @@ running.
     - Leaving the Tabernacle of Music forwards crashed the game (walking out backwards avoided it): looking out
       through its doorway at the edge of the map, the 3D view wrote past one of its tables and broke the falling
       rain, and the next rain drawing crashed. The view now stays inside its table; the picture is unchanged
-      (always on, next release).
+      (always on, since v2.0.0).
     - Mistral and Medea (raised from their bones) and Kroondergraf could never be met again after a talk ended
       without them joining, or after Dismiss: the game sent them home and they never arrived. Now they come back
       as the other NPCs do, also in saved games where they were already lost (`npc_return`).
@@ -200,7 +211,7 @@ running.
       the one they shielded; now the guard has to be able to act (always on).
     - The eighth character's order was never re-checked before the orders screen, so after a fight a SHIELD order
       that had lost its target still looked given and the guard did nothing that round; now it shows as missing
-      (always on, next release).
+      (always on, since v2.0.0).
     - The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway; now below 32 it stops there
       (`enchant_devotion`).
   - NPC, lock, item and spell fixes (since v1.17.0):
@@ -226,7 +237,7 @@ running.
       alike; nothing else changes there (`hurricane_at_sea`).
     - Monsters' own cast verbs from the game's data are shown ("DREAMDUSTER SINGS") instead of a plain cast line
       (`spell_scripts`).
-  - Fixes in the next release:
+  - Fixes since v2.0.0:
     - Skill points left unspent at a level-up were lost at the next one (the game stored the new points over the
       old), and points spent early in a level-up, in its BONUS step, were taken twice: the "double spent"
       points. Now unspent points add up and can be spent at any later visit to the character review screen
@@ -236,28 +247,28 @@ running.
       kept (7 + 5 is one staff of 12), on the item bar and with the workshop's MERGE; arrows, wands and potions
       merge as before (`charged_stacks`).
     - Rainbow Rays healed its target by the damage its line reported; now it damages (`spell_scripts`).
-  - Combat fix (next release):
+  - Combat fixes (since v2.0.0):
     - Fights didn't take DIFFICULTY LEVEL as set: the first came out one level lower, each later one lower again,
       down to NOVICE and back to the setting (at MASTER: 2, 1, 0, 3, 2 ...), so the grades, and a change of the
       setting in SETTINGS mid-game, hardly showed. Now every fight takes the setting: the higher it is, the
       bigger the monster groups and the better their rolls (`fight_difficulty`).
-    - (next release) A monster's natural armour is the sum of its body parts' armour, kept in a byte that wrapped around above
+    - (since v2.0.0) A monster's natural armour is the sum of its body parts' armour, kept in a byte that wrapped around above
       127: the Minotaur's 170 became −86, the Leviathan's 154 −102, the Dragon Tyrant's 132 −124 (14 monsters
       in all, 13 of them below zero), and armour below zero never stopped a blow: the best-armoured monsters
       were among the easiest to hit. Bless at power 7 with a casting skill of 131 or more (Litany 100 with a Holy
       Heater and a Psi Garland) wrapped the same way: magic armour and to-hit bonus below zero. Now they stop at 127
       (`armour_overflow`). The items' armour (IAC), which the forums reported wrapping in 2017, was capped by the
       developer in 2018.
-  - New, not in the original game (on by default, next release): NPCs' stats follow DIFFICULTY LEVEL too. The
+  - New, not in the original game (on by default, since v2.0.0): NPCs' stats follow DIFFICULTY LEVEL too. The
     game rolled their hit points, vitality, magic, level and INT once when the game began and kept them; now they
     are set from the same ranges at the level you play at, each time a game starts or loads and when you change
     the setting (hurt NPCs keep the same share of their maximum; NPCs who are or were in your party are left
     alone). Their first roll is replaced once by a fixed one in the same range (`npc_difficulty`; `false` = as
     the game has it).
-  - New, not in the original game (on by default, next release): Leave all. In the TAKE/LEAVE window, select
+  - New, not in the original game (on by default, since v2.0.0): Leave all. In the TAKE/LEAVE window, select
     any item, then Shift + click LEAVE ITEM to leave every item still offered; quest items are treated as a
     single LEAVE treats them (`leave_all`).
-  - New, not in the original game (on by default, next release): LEAVE follows CRITICAL ITEM LOCK. The TAKE/LEAVE
+  - New, not in the original game (on by default, since v2.0.0): LEAVE follows CRITICAL ITEM LOCK. The TAKE/LEAVE
     window (treasure, loot, items handed to you) refused to leave quest items whatever the setting said; now,
     with CRITICAL ITEM LOCK at NONE, a quest item you leave goes to the floor ("CRITICAL ITEM DROPPED"), where
     you can pick it up again (other left items are gone, as before), while ALWAYS and ADAPTIVE still refuse. Selling still refuses quest items (`leave_follows_lock`;
@@ -275,7 +286,7 @@ running.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
     Stop follows the same rule. Since v1.10.0 (which also had `"party_actions"`, dropped in v1.11.0: it
     lasted no longer than the game's own).
-  - An option, not a fix (off by default, next release): unlimited BONUS re-rolls at character creation. The game
+  - An option, not a fix (off by default, since v2.0.0): unlimited BONUS re-rolls at character creation. The game
     gives three rolls (the third is kept) and asks for the dice (6D8 or 8D6) again before each re-roll. With
     `unlimited_bonus_rolls = true`, ROLL AGAIN works as often as you like and rolls the dice you chose for the
     first roll straight away, one click a roll (each new character picks its dice on its first roll).
@@ -353,7 +364,7 @@ running.
     plan's name can be edited.
   An order that no longer fits (not enough magic for the spell, the shielded character gone) is left unset, as the
   game would show it. EQUIP orders are not repeated or saved. DONE or Escape closes the screen.
-  - SHIELD from fight to fight (`remember_shield`, on, next release): the game keeps every order into the next fight but drops
+  - SHIELD from fight to fight (`remember_shield`, on, since v2.0.0): the game keeps every order into the next fight but drops
     SHIELD's target when a fight ends, so the guard had to shield again. Now the guard shields the same character
     in the next fight, if they are still in the party, alive and beside the guard. SHIELD holds only on yourself or
     the character beside you (your row of portraits), in the game as in the mod.
@@ -361,7 +372,7 @@ running.
   to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
   them back. Stacks counted by quantity (arrows, darts, lead balls, berries, rations) split; for stacks whose
   items each hold charges (the Caduceus of Life, berries, rations) the picked part starts with a fresh item, so
-  merging it back loses nothing (next release). Items counted only by charges (wands,
+  merging it back loses nothing (since v2.0.0). Items counted only by charges (wands,
   potions) split their charges only with `split_charges = true` (off by default: a shop pays full price
   for each part, so a split wand would sell for twice as much). `modifier`: `shift` (default), `ctrl` or `alt`.
 - **inventory-switch** (on, since v1.18.0): the equipment screen and the Inventory Workshop work as one place.
@@ -371,7 +382,7 @@ running.
   stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
   slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
-- **notebook** (on, next release): an in-game notebook for your own notes. Press **N** while exploring and a page
+- **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
   Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
   stands, e.g. `Briarpatch Woods (x 4, y 12, facing E)`, and **Ctrl+V** pastes (AltGr+L isn't taken for Ctrl+L). **Escape** closes it. Not in a fight. The notes are one plain text file,
@@ -382,7 +393,7 @@ running.
   other way), only Western European letters can be typed (é, ö, ñ, ó and the like, dead keys included), and
   `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`; with Russian or another layout without
   Latin letters as your only layout, N then doesn't open the notebook: set `key` to an F-key or a digit.
-- **portraits** (on, next release): your own character portraits. Put PNG or BMP pictures (any size; they are
+- **portraits** (on, since v2.0.0): your own character portraits. Put PNG or BMP pictures (any size; they are
   scaled to the game's 70×70 and its colours) in `mods\portraits\` next to the game, then right-click a portrait,
   choose CHANGE PORTRAIT and press **More** (it takes Suggest's place while the folder holds pictures) to pick
   one of yours. The same window opens when you create a character in the Library (and its CHANGE PORTRAIT) and
@@ -410,7 +421,7 @@ text on the game menu icon says so.
 
 Dropping quest items: SETTINGS, CRITICAL ITEM LOCK, set to NONE, lets you drop quest items on the floor (ALWAYS
 and ADAPTIVE both keep them; quest items can't be sold either way). With game-fixes' `leave_follows_lock` (on,
-next release) NONE also lets you LEAVE a quest item in the TAKE/LEAVE window (it goes to the floor). The info mod (`critical_hint`, on, next
+since v2.0.0) NONE also lets you LEAVE a quest item in the TAKE/LEAVE window (it goes to the floor). The info mod (`critical_hint`, on, next
 release) adds this to the game's "CRITICAL!" message when it refuses; in the TAKE/LEAVE window, with
 `leave_follows_lock` on, the refusal reads "CRITICAL! SEE SETTINGS".
 

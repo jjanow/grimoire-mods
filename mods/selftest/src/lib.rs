@@ -26,6 +26,11 @@
 //!   count patched from 1 to −1, so every hand-over in the game has LEAVE while this is on), so LEAVE of a quest item (game-fixes `leave_follows_lock`, docs/re/critical-items.md) can be checked on a test party.
 //!   `leave_test_items = N` (s54, 1..20): party slots 0..N−1 go into that window (empty slots skipped), for
 //!   game-fixes `leave_all`: the hand-over's call of the window (0x571796) adds slots 1..N−1 to its list first.
+//! - `encounter_every_step = true` (s56, for rig checks): the random-encounter roll 0x587F30 skips its two tests,
+//!   the step counter (game +0xA3A2 against the area's steps, `jbe` at 0x5880A7) and the chance roll (`jg` at
+//!   0x5880DD), so every step in an area that has random encounters rolls one from the area's table (0x587D30).
+//!   A fight then starts at the first step, and the next one a step after it ends. Spot cells and the water
+//!   branch are untouched.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
@@ -47,7 +52,9 @@ pub static MOD: ModDef = ModDef {
                # How many party slots (0..N-1) the Ctrl + Shift + click puts into that window.\n\
                leave_test_items = 1\n\
                # Shift + left-click on an action icon: that character levels up (experience set to Next Level).\n\
-               levelup_test = false",
+               levelup_test = false\n\
+               # Every step in an area with random encounters starts one (rig checks only).\n\
+               encounter_every_step = false",
     init,
 };
 
@@ -500,6 +507,12 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         // jne 0x60961E -> jmp: skip the restart branch of the per-frame sound update.
         ctx.patch(0x0060_9604, &[0x75, 0x18], &[0xEB, 0x18])?;
         ctx.log("music restart skipped (0x609604 jne -> jmp)");
+    }
+    if ctx.bool("encounter_every_step") {
+        // jbe (step counter not yet past the area's steps) and jg (chance roll failed) -> nops.
+        ctx.patch(0x0058_80A7, &[0x76, 0x09], &[0x90, 0x90])?;
+        ctx.patch(0x0058_80DD, &[0x7F, 0x18], &[0x90, 0x90])?;
+        ctx.log("encounter every step (0x5880A7 jbe, 0x5880DD jg -> nop)");
     }
     let secs = ctx.int("report_secs").unwrap_or(120).clamp(10, 3600) as u64;
     let id = ctx.id();

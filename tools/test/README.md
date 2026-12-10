@@ -209,3 +209,34 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   show the NAC byte overflow (fix off −86, `armour_overflow` on 127); `nac` prints every combatant's five armour
   bytes, TAC and MTHAC. Recipe: `qstart.sh`, `patch`, `tofight.sh PID`, `nac`. Bless on a party member: order
   type 3 with +0x39D = party index + 1 (target kind 1), then `cast.sh PID CHAR 11 7 LABEL`.
+
+## s56 additions: jump-to-screen starts (2.39)
+
+Name a spot in a lane brief instead of describing the route. Built from Quick Start, the selftest mod and the
+console, so there are no saves to keep.
+
+- `rigstart.sh N SPOT [mod.key=value ...]` (`GRIM_TEST_DIR`, a short `/tmp` symlink to the lane's folder in
+  `~/scratch/grimoire/<session>-<lane>/`): on first use it copies the install's game files
+  (never its `mods` folder) into `game/` with its own `compat/` prefix. It then copies in the DLL (`GRIM_DLL`,
+  default: the repo's i686 release build), writes the settings (the manager's `default-config`, selftest on,
+  the spot's settings, then the arguments, e.g. `game-fixes.unlimited_bonus_rolls=true`; `rigset.py` edits the
+  tables), starts `kwin.sh N` unless this folder's display :N is already up (it refuses a display someone else
+  holds), launches, and goes to SPOT. It finds its game by this copy's `WINEPREFIX`, never a bare `pgrep`.
+  Output: one line `RIG display=:N game=PID kwin=… xwl=… metacity=… sink=grim_rigN spot=… shot=…`, also in
+  `rig-N.env`, plus a screenshot `runs/rig-N-SPOT.png`. About 20 to 40 s for each spot. Checked s56:
+  - `menu`: the main menu (QUICK START game 96,356, LIBRARY 97,436, LOAD GAME 97,476).
+  - `explore`: Quick Start with the opening messages cleared (Briarpatch Woods).
+  - `creation`: LIBRARY, then CREATE (game 768,104): the CHOOSE RACE box, creation's first step (0x4EB450).
+  - `fight`: selftest `encounter_every_step` (the random-encounter roll 0x587F30 with its step counter and chance
+    tests nopped), Up/Left until play mode 2: the orders screen. When the fight ends, the next step starts the
+    next one (s56: two hummingbirds, won in 5 rounds with `rigwin.sh`, then a ?FLOWER? one step on).
+  - `tabernacle`: `SUPACHEETA`, `WARP 18 132`, turn east, one step: the doorway (19,132) takes the party into the
+    Tabernacle of Music at (2,90) facing east, title cleared. A warp straight onto (19,132) stays in Raven Wildes
+    (WARP fires no cell events). Its exit, the B20 spot, is (1,90).
+  - `shop`: selftest `shop_npc = 4`, Ctrl + click on Agatha's action icon: the Crusade Temple Library's BUY list.
+  - `levelup`: selftest `levelup_test`, Shift + click on Zoltan's action icon: the review screen in level-up mode
+    ("ZOLTAN GAINS A LEVEL!").
+- `rigwin.sh N [ROUNDS]` — at an orders screen: party-orders EVERYONE FIGHTS and BATTLE, round by round until
+  the fight ends (sudo, for `mem.py`).
+- `rigstop.sh N` — stops this copy's game and its Wine helpers, the display (`teardown.sh`), and the sink.
+  The scratch folder stays; remove it by its literal path once the lane is merged.
