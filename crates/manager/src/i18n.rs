@@ -417,7 +417,7 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     ("err_not_dll", "that file isn't a 64-bit Windows DLL"),
     (
         "err_foreign_dll",
-        "the game folder already has a version.dll that grimoire-mods didn't install (another mod?). Use --force to replace it; it's kept and put back on uninstall.",
+        "the game folder has a version.dll that grimoire-mods didn't install or that changed since (another mod, or a copy made by hand). To replace it, tick \"Replace the version.dll that's there\" on Setup (or pass --force); a DLL from elsewhere is kept and put back on uninstall.",
     ),
     ("err_not_installed", "grimoire-mods isn't installed there"),
     (

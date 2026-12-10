@@ -36,6 +36,17 @@ use std::time::Instant;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// The version as a marker in the DLL's bytes, so the manager can tell which
+/// build a `version.dll` is (`install --dll`, a hand-copied build) and record
+/// it instead of "unknown". Format: the prefix, the version, a NUL.
+#[used]
+pub static VERSION_MARKER: &[u8] = concat!(
+    "grimoire-mods-runtime-version=",
+    env!("CARGO_PKG_VERSION"),
+    "\0"
+)
+.as_bytes();
+
 /// A mod linked into the loader DLL.
 pub struct ModDef {
     /// Table name in the settings file, and the name in the log.

@@ -559,11 +559,17 @@ impl App {
         }
         let src = match &self.dll_override {
             Some(p) => std::fs::read(p)
-                .map(|b| (b, "unknown".to_string()))
+                .map(|b| {
+                    let v = install::dll_version(&b).unwrap_or_else(|| "unknown".into());
+                    (b, v)
+                })
                 .map_err(|e| tr!("err_read", p.display(), e)),
             None => match install::bundled_dll() {
                 Some(p) => std::fs::read(&p)
-                    .map(|b| (b, update::current_version()))
+                    .map(|b| {
+                        let v = install::dll_version(&b).unwrap_or_else(update::current_version);
+                        (b, v)
+                    })
                     .map_err(|e| tr!("err_read", p.display(), e)),
                 None => update::latest().and_then(|r| {
                     let rel = r.ok_or_else(|| tr!("err_no_dll_no_release"))?;
@@ -1930,9 +1936,10 @@ fn plan_update(game: Option<&GameInstall>) -> Result<Option<UpdatePlan>, String>
         return Ok(None);
     };
     let manifest = game.and_then(|g| install::InstallManifest::read(&g.dir).ok().flatten());
-    let runtime_newer = manifest
-        .as_ref()
-        .is_some_and(|m| update::is_newer(&rel.version, &m.runtime_version));
+    let runtime_newer = game.is_some_and(|g| {
+        let state = install::dll_state(&g.dir, manifest.as_ref());
+        update::offer_runtime(&rel.version, manifest.as_ref(), &state)
+    });
     Ok(Some(UpdatePlan {
         self_newer: update::is_newer(&rel.version, &update::current_version())
             && update::has_manager(&rel),
