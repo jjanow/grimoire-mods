@@ -1619,6 +1619,7 @@ name = "grim-mod-side-panels"
 version = "2.0.2"
 dependencies = [
  "grim-mod-fit-screen",
+ "grim-mod-info",
  "grim-runtime",
  "toml",
 ]

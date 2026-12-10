@@ -39,6 +39,11 @@ if [ ! -f "$S/game/Grimoire.exe" ]; then
   for f in Grimoire.exe BUNDLE-Z.RSF game.cfg fast.qst; do cp -- "$INSTALL/$f" "$S/game/$f"; done
 fi
 [ -e "$S/tools" ] || ln -s "$HERE" "$S/tools"
+# Before the DLL copy: overwriting the DLL a running game has loaded kills it without a log line (s62).
+# Our game only: match this copy's prefix (other lanes and sessions run games too).
+ourgame() { for p in $(pgrep -x Grimoire.exe); do
+  tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -qx "WINEPREFIX=$S/compat/pfx/\?" && echo $p; done | head -1; }
+[ -n "$(ourgame)" ] && { say "this copy's game is already running ($(ourgame)); rigstop.sh $N first"; exit 1; }
 cp -- "$DLL" "$S/game/version.dll"
 
 # Settings.
@@ -57,10 +62,6 @@ if ! { [ -f "$S/xwl-$N.pid" ] && kill -0 "$(cat "$S/xwl-$N.pid")" 2>/dev/null; }
 fi
 DISPLAY=:$N xdpyinfo >/dev/null 2>&1 || { say "display :$N not reachable"; exit 1; }
 
-# Our game only: match this copy's prefix (other lanes and sessions run games too).
-ourgame() { for p in $(pgrep -x Grimoire.exe); do
-  tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -qx "WINEPREFIX=$S/compat/pfx/\?" && echo $p; done | head -1; }
-[ -n "$(ourgame)" ] && { say "this copy's game is already running ($(ourgame)); rigstop.sh $N first"; exit 1; }
 
 X() { DISPLAY=:$N xdotool "$@"; }
 click() { bash "$HERE/fsclick.sh" "$@"; }

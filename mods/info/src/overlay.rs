@@ -7,7 +7,7 @@
 //! the frame copy each frame.
 
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::time::Instant;
 
 use grim_runtime::guard;
@@ -53,6 +53,29 @@ pub static WIDTH: AtomicUsize = AtomicUsize::new(320);
 /// the panel. The device context is the game's own window DC, kept for the whole run.
 static LAST_FULL: Mutex<Option<[usize; 12]>> = Mutex::new(None);
 static REDRAW: AtomicBool = AtomicBool::new(false);
+/// Bumped each time the shown panel changes or goes away (for [`shown`]; side-panels mirrors the text).
+static CHANGES: AtomicU32 = AtomicU32::new(1);
+
+/// For another mod showing the same text (side-panels' "info" panel): a number that changes whenever the shown
+/// panel changes, or 0 when none is shown (hidden or expired). Cheap: no allocation, one lock.
+pub fn shown_id() -> u32 {
+    match SHOWN.lock() {
+        Ok(s) => match s.as_ref() {
+            Some(sh) if sh.until > Instant::now() => CHANGES.load(Ordering::Relaxed),
+            _ => 0,
+        },
+        Err(_) => 0,
+    }
+}
+
+/// The panel shown now (title, body, as [`paragraphs`] splits it), None when hidden or expired. Doesn't change
+/// what this mod draws.
+pub fn shown() -> Option<Panel> {
+    let s = SHOWN.lock().ok()?;
+    s.as_ref()
+        .filter(|sh| sh.until > Instant::now())
+        .map(|sh| sh.panel.clone())
+}
 
 /// Show `p` for the next `ms` milliseconds (the caller renews it each frame while it applies).
 pub fn show(p: Panel, ms: u64) {
@@ -60,6 +83,7 @@ pub fn show(p: Panel, ms: u64) {
     if let Ok(mut s) = SHOWN.lock() {
         if s.as_ref().map(|x| &x.panel) != Some(&p) {
             REDRAW.store(true, Ordering::Relaxed);
+            CHANGES.fetch_add(1, Ordering::Relaxed);
         }
         *s = Some(Shown { panel: p, until });
     }
@@ -70,6 +94,7 @@ pub fn hide() {
         && s.take().is_some()
     {
         REDRAW.store(true, Ordering::Relaxed);
+        CHANGES.fetch_add(1, Ordering::Relaxed);
     }
 }
 

@@ -8,6 +8,8 @@
 //!   game menu, as the dice icon at the lower right does.
 //! - the equipment screen (a click on a hand slot of a character panel): only its EXIT button closes it.
 //!   `close_equipment` makes a fresh Escape press close it the same way.
+//! - the game's "ARE YOU SURE YOU WANT TO EXIT GAME?" box (QUIT W/O SAVE, ENDGAME) only goes back to the main
+//!   menu. `exit_to_desktop` adds a line that quits the game through the main menu's EXIT (`exit.rs`).
 //!
 //! Key input: every pump pass (0x4BA180) translates at most one key message once (0x4B8730); the translated key
 //! is the byte at 0x6C3438 (Escape = 1) and 0x6C3434 says 1 for a fresh press, 2 for auto-repeat. A window opened
@@ -21,18 +23,23 @@
 use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 
+mod exit;
+
 const ID: &str = "escape-back";
 
 pub static MOD: ModDef = ModDef {
     id: "escape-back",
-    about: "Escape closes pop-up lists and the equipment screen and, while exploring, opens the game menu.",
+    about: "Escape closes pop-up lists and the equipment screen and, while exploring, opens the game menu; the \
+            exit question can also quit to the desktop.",
     enabled: true,
     defaults: "# Escape closes a pop-up list (such as the action list on right-click) without picking anything.\n\
                close_popups = true\n\
                # Escape closes the equipment screen (opened by a click on a character's hand slot), as EXIT does.\n\
                close_equipment = true\n\
                # Escape on the exploring screen opens the game menu (as the dice icon does).\n\
-               open_game_menu = true",
+               open_game_menu = true\n\
+               # The \"exit game?\" question (QUIT W/O SAVE, ENDGAME in a fight) also offers to quit to the desktop.\n\
+               exit_to_desktop = true",
     init,
 };
 
@@ -248,8 +255,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let popups = ctx.bool("close_popups");
     let equip = ctx.bool("close_equipment");
     let menu = ctx.bool("open_game_menu");
-    if !popups && !equip && !menu {
+    let desktop = ctx.bool("exit_to_desktop");
+    if !popups && !equip && !menu && !desktop {
         ctx.log("all options off");
+        return Ok(());
+    }
+    if desktop {
+        exit::hook(ctx)?;
+    }
+    if !popups && !equip && !menu {
         return Ok(());
     }
     KEY_BYTE_VA.store(ctx.va(KEY_BYTE), Ordering::Relaxed);
@@ -280,5 +294,6 @@ mod tests {
         assert_eq!(t["close_popups"].as_bool(), Some(true));
         assert_eq!(t["close_equipment"].as_bool(), Some(true));
         assert_eq!(t["open_game_menu"].as_bool(), Some(true));
+        assert_eq!(t["exit_to_desktop"].as_bool(), Some(true));
     }
 }

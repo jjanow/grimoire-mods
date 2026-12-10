@@ -1899,6 +1899,9 @@ fn setting_widget(
             }
             pick.map(|v| SettingChange::Set(v.into()))
         }
+        SettingKind::Text if panel_list(id, &s.key).is_some() => {
+            panel_picker(ui, cfg, id, s, width)
+        }
         SettingKind::Text => {
             let cur = user
                 .map(config::show_value)
@@ -1927,6 +1930,110 @@ fn setting_widget(
             })
         }
     }
+}
+
+/// The settings that hold a list of side panels, and the other bar's key (a panel shows in one bar at most).
+fn panel_list(id: &str, key: &str) -> Option<&'static str> {
+    match (id, key) {
+        ("side-panels", "left") => Some("right"),
+        ("side-panels", "right") => Some("left"),
+        _ => None,
+    }
+}
+
+/// The side panels' names, in the order the picker offers them.
+const PANELS: [&str; 4] = ["party", "map", "log", "info"];
+
+/// The panel names in a stored list (a comma string or an array; unknown names are dropped).
+fn panel_names(v: &str) -> Vec<String> {
+    v.split(|c: char| !c.is_ascii_alphanumeric())
+        .map(str::to_ascii_lowercase)
+        .filter(|w| PANELS.contains(&w.as_str()))
+        .collect()
+}
+
+/// A bar's panels, top to bottom: each with up, down and remove buttons, then a box to add one.
+fn panel_picker(
+    ui: &mut egui::Ui,
+    cfg: &ConfigFile,
+    id: &str,
+    s: &SettingInfo,
+    width: f32,
+) -> Option<SettingChange> {
+    let stored = |key: &str, default: &str| {
+        cfg.get(id, key)
+            .map(config::show_value)
+            .unwrap_or_else(|| default.to_string())
+    };
+    let mut list = panel_names(&stored(&s.key, &config::show_toml(&s.default)));
+    let other_key = panel_list(id, &s.key).unwrap_or_default();
+    let other_default = crate::mods::find(&crate::mods::builtin(), id)
+        .and_then(|m| m.setting(other_key))
+        .map(|o| config::show_toml(&o.default))
+        .unwrap_or_default();
+    let other = panel_names(&stored(other_key, &other_default));
+    let mut new: Option<Vec<String>> = None;
+    let n = list.len();
+    for i in 0..n {
+        ui.horizontal(|ui| {
+            ui.set_width(width);
+            ui.label(RichText::new(pretty(&list[i])).strong());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui
+                    .small_button(tr!("gui_panel_remove_btn"))
+                    .on_hover_text(tr!("gui_panel_remove"))
+                    .clicked()
+                {
+                    let mut l = list.clone();
+                    l.remove(i);
+                    new = Some(l);
+                }
+                if ui
+                    .add_enabled(
+                        i + 1 < n,
+                        egui::Button::new(tr!("gui_panel_down_btn")).small(),
+                    )
+                    .on_hover_text(tr!("gui_panel_down"))
+                    .clicked()
+                {
+                    let mut l = list.clone();
+                    l.swap(i, i + 1);
+                    new = Some(l);
+                }
+                if ui
+                    .add_enabled(i > 0, egui::Button::new(tr!("gui_panel_up_btn")).small())
+                    .on_hover_text(tr!("gui_panel_up"))
+                    .clicked()
+                {
+                    let mut l = list.clone();
+                    l.swap(i, i - 1);
+                    new = Some(l);
+                }
+            });
+        });
+    }
+    if n == 0 {
+        ui.label(RichText::new(tr!("gui_panel_none")).small().weak());
+    }
+    let free: Vec<&str> = PANELS
+        .iter()
+        .copied()
+        .filter(|p| !list.iter().any(|l| l == p) && !other.iter().any(|o| o == p))
+        .collect();
+    if !free.is_empty() {
+        egui::ComboBox::from_id_salt(("panel-add", id, &s.key))
+            .width(width)
+            .selected_text(RichText::new(tr!("gui_panel_add")).weak())
+            .show_ui(ui, |ui| {
+                for p in free {
+                    if ui.selectable_label(false, pretty(p)).clicked() {
+                        list.push(p.to_string());
+                        new = Some(list.clone());
+                    }
+                }
+            });
+    }
+    new.map(|l| SettingChange::Set(l.join(", ").into()))
 }
 
 /// Checks the latest release against the manager and the installed loader.
@@ -2056,5 +2163,20 @@ impl eframe::App for App {
             .frame(egui::Frame::central_panel(ui.style()).inner_margin(Margin::symmetric(24, 18)))
             .show(ui, |ui| self.central(ui));
         self.uninstall_dialog(ui.ctx());
+    }
+}
+
+#[cfg(test)]
+mod panel_tests {
+    use super::*;
+
+    #[test]
+    fn panel_names_read_strings_and_arrays() {
+        assert_eq!(panel_names("party, map"), ["party", "map"]);
+        assert_eq!(panel_names("[\"Log\", \"info\"]"), ["log", "info"]);
+        assert_eq!(panel_names("party nonsense"), ["party"]);
+        assert!(panel_names("").is_empty());
+        assert_eq!(panel_list("side-panels", "left"), Some("right"));
+        assert_eq!(panel_list("key-map", "left"), None);
     }
 }

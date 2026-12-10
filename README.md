@@ -73,7 +73,10 @@ running.
   pop-up list, such as the action list you get by right-clicking a character's action icon, without picking
   anything (`close_popups`), and the equipment screen you get by clicking a character's hand slot, as its EXIT
   button does (`close_equipment`). On the exploring screen, Escape opens the game menu, as the dice icon does
-  (`open_game_menu`).
+  (`open_game_menu`). The game's "ARE YOU SURE YOU WANT TO EXIT GAME?" question (QUIT W/O SAVE in the game menu,
+  ENDGAME in a fight) gets a third line, "YES, ABANDON GAME & EXIT TO DESKTOP", which abandons the game like the
+  first line and then quits the game as the main menu's EXIT does, without showing the menu or, in a fight, the
+  "adventure ends in death" screen (`exit_to_desktop`).
 - **key-map** (on, since v1.3.0): pick your own keys for the exploring screen. Each action (moving, turning, sliding,
   activate, help, rest, map, journal, game menu, quick save, quick mark, quick walk, configuration, the console,
   and the inventory workshop, which had no key) has a setting listing its keys, separated by spaces, for example
@@ -391,8 +394,12 @@ running.
   slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
 - **side-panels** (in development, not yet released): on a wide screen, panels in the black bars beside the
-  picture: party summary, mini-map, message log and an info/notes pane, placed by the `left` and `right` settings
-  (for example `left = "party, map"`). Being built; the current code shows placeholder panels.
+  picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
+  LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows
+  it, with the party's place and facing, the area's name and explored %; the mouse wheel zooms, a click opens the
+  game's map), **messages** (a scrollable history of the message area, fights included) and **info** (the info
+  mod's description of what's under the pointer, otherwise your Quest Notes for the area). Choose which panels go
+  in which bar, and their order, on the manager's side-panels page (`left`, `right`; e.g. `left = "party, map"`).
 - **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
   Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party

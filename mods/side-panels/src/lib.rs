@@ -5,16 +5,19 @@
 //! at 3440×1440). This mod fills them with panels drawn at the screen's own resolution, the player choosing which
 //! panels go in which bar, stacked top to bottom.
 //!
-//! The frame (this version): fit-screen's bar API ([`grim_mod_fit_screen::set_hooks`]) gives a timer on the
-//! window thread (redraws independent of the game's own frames), the mouse messages that start in a bar (not
-//! passed to the game) and a way to put pixels in the bars. Panels show only while a party is loaded. Each slot
-//! shows a placeholder panel: its title, a live line (proves the timer redraw), a click count and a hover frame
-//! (prove the mouse routing). The real panels (party, map, messages, info) come later.
+//! The frame: fit-screen's bar API ([`grim_mod_fit_screen::set_hooks`]) gives a timer on the window thread
+//! (redraws independent of the game's own frames), the mouse messages that start in a bar (not passed to the game)
+//! and a way to put pixels in the bars. Panels show only while a party is loaded. The panels (party, map, log,
+//! info) are views in `panels/`; this file draws their frame and title and sends only those that changed.
 //!
 //! While the pointer is in a bar fit-screen shows the system arrow there and tells the game the pointer is
 //! outside its picture, so the game's own cursor (drawn into the picture) is not drawn.
 
+#![cfg_attr(not(target_arch = "x86"), allow(dead_code))] // host builds leave out the game side
+
 mod draw;
+pub mod game;
+mod panels;
 mod slots;
 
 use std::sync::Mutex;
@@ -26,20 +29,21 @@ use grim_runtime::{ModCtx, ModDef, guard};
 
 use draw::{Canvas, Text};
 use fit::Layout;
+use panels::{Area, Metrics, View};
 use slots::{Panel, Side, Slot};
 
 pub static MOD: ModDef = ModDef {
     id: "side-panels",
     about: "Panels in the black bars beside the picture on a wide screen (needs fit-screen).",
     enabled: true,
-    defaults: "# The panels in the bar left and right of the picture, top to bottom: party, map, log, info, separated\n\
-               # by commas; \"\" leaves that bar black. Bars narrower than 200 pixels show none.\n\
+    defaults: "# The panels in the bar left and right of the picture, top to bottom: party, map, log, info (in the file,\n\
+               # names separated by commas; \"\" leaves that bar black). Bars narrower than 200 pixels show none.\n\
                left = \"party, map\"\n\
                right = \"log, info\"",
     init,
 };
 
-const ID: &str = "side-panels";
+pub(crate) const ID: &str = "side-panels";
 
 // ---- colours ----
 
@@ -47,7 +51,6 @@ const BG: u32 = 0x10_1318;
 const EDGE: u32 = 0x3A_4250;
 const EDGE_HOVER: u32 = 0xC8_A050;
 const TITLE: u32 = 0xE8_D8A8;
-const BODY: u32 = 0xB0_B8C4;
 
 // ---- state ----
 
@@ -66,13 +69,45 @@ struct State {
     generation: u32,
     slots: Vec<Slot>,
     dirty: Vec<bool>,
-    clicks: Vec<u32>,
     hover: Option<usize>,
     /// Panels are on screen (else the bars are black).
     shown: bool,
-    start: Instant,
-    ticks: u64,
-    second: u64,
+    /// One view per configured panel: (bar, place in its list, view); kept across layouts.
+    views: Vec<(Side, usize, Box<dyn View>)>,
+}
+
+impl State {
+    fn new(generation: u32) -> State {
+        let mut views = Vec::new();
+        for (side, list) in [(Side::Left, &LEFT), (Side::Right, &RIGHT)] {
+            for (i, &p) in list
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .iter()
+                .enumerate()
+            {
+                views.push((side, i, panels::make(p)));
+            }
+        }
+        State {
+            lay: None,
+            generation,
+            slots: Vec::new(),
+            dirty: Vec::new(),
+            hover: None,
+            shown: false,
+            views,
+        }
+    }
+
+    fn view(&mut self, side: Side, idx: usize) -> &mut dyn View {
+        let v = self
+            .views
+            .iter_mut()
+            .find(|(s, i, _)| *s == side && *i == idx)
+            .expect("every slot has a view");
+        &mut *v.2
+    }
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -147,68 +182,39 @@ fn in_play() -> bool {
 
 // ---- drawing (window thread) ----
 
-fn paint(st: &State, i: usize) -> Canvas {
-    let s = &st.slots[i];
+fn metrics(lay: &Layout) -> Metrics {
+    let (m, title, body) = slots::metrics(lay);
+    Metrics { m, title, body }
+}
+
+/// The body's rectangle in a panel `w`×`h`: below the title, inside the margin.
+fn body_area(w: i32, h: i32, mt: Metrics) -> Area {
+    let top = mt.m + mt.title * 7 / 4;
+    Area {
+        x: mt.m,
+        y: top,
+        w: (w - 2 * mt.m).max(0),
+        h: (h - top - mt.m).max(0),
+    }
+}
+
+fn paint(st: &mut State, i: usize) -> Canvas {
+    let s = st.slots[i];
     let lay = st.lay.expect("slots come with a layout");
-    let (m, title, body) = slots::metrics(&lay);
+    let mt = metrics(&lay);
     let mut c = Canvas::new(s.w, s.h, BG);
     let edge = if st.hover == Some(i) {
         EDGE_HOVER
     } else {
         EDGE
     };
-    c.frame((m / 5).max(1), edge);
-    let up = st.start.elapsed().as_secs();
-    let live = format!(
-        "live {:02}:{:02}:{:02} · tick {}",
-        up / 3600,
-        up / 60 % 60,
-        up % 60,
-        st.ticks
-    );
-    let clicks = format!("clicks: {}", st.clicks[i]);
-    let side = if s.side == Side::Left {
-        "left"
-    } else {
-        "right"
-    };
-    let what = format!("placeholder ({side} bar, \"{}\")", s.panel.name());
-    let (x, y0) = (m, m);
-    let gap = body * 3 / 2;
-    c.text(&[
-        Text {
-            x,
-            y: y0,
-            size: title,
-            bold: true,
-            color: TITLE,
-            s: s.panel.title(),
-        },
-        Text {
-            x,
-            y: y0 + title * 2,
-            size: body,
-            bold: false,
-            color: BODY,
-            s: &what,
-        },
-        Text {
-            x,
-            y: y0 + title * 2 + gap,
-            size: body,
-            bold: false,
-            color: BODY,
-            s: &live,
-        },
-        Text {
-            x,
-            y: y0 + title * 2 + gap * 2,
-            size: body,
-            bold: false,
-            color: BODY,
-            s: &clicks,
-        },
-    ]);
+    c.frame((mt.m / 5).max(1), edge);
+    let v = st.view(s.side, s.idx);
+    let title = v.title();
+    c.text(&[Text::new(mt.m, mt.m, mt.title, TITLE, &title)
+        .bold()
+        .width(s.w - 2 * mt.m)]);
+    v.paint(&mut c, body_area(s.w, s.h, mt), mt);
     c
 }
 
@@ -256,26 +262,13 @@ fn tick() {
         let generation = fit::generation();
         let play = in_play();
         let mut g = state();
-        let st = g.get_or_insert_with(|| State {
-            lay: None,
-            generation,
-            slots: Vec::new(),
-            dirty: Vec::new(),
-            clicks: Vec::new(),
-            hover: None,
-            shown: false,
-            start: Instant::now(),
-            ticks: 0,
-            second: 0,
-        });
-        st.ticks += 1;
+        let st = g.get_or_insert_with(|| State::new(generation));
         if st.lay != Some(lay) || st.generation != generation {
             // A new layout (or a new black copy of the window): place the slots again and draw them all.
             let left = LEFT.lock().unwrap_or_else(|e| e.into_inner()).clone();
             let right = RIGHT.lock().unwrap_or_else(|e| e.into_inner()).clone();
             st.slots = slots::slots(&lay, &left, &right);
             st.dirty = vec![true; st.slots.len()];
-            st.clicks.resize(st.slots.len(), 0);
             st.hover = None;
             if st.lay.is_some_and(|l| l != lay) && LAYOUT_LOGS.fetch_add(1, Ordering::Relaxed) < 10
             {
@@ -303,6 +296,9 @@ fn tick() {
             if st.shown && clear(&lay) {
                 st.shown = false;
                 st.hover = None;
+                for (_, _, v) in &mut st.views {
+                    v.reset();
+                }
                 grim_runtime::log(&format!(
                     "{ID}: panels hidden ({})",
                     if play { "no room" } else { "no party loaded" }
@@ -330,11 +326,11 @@ fn tick() {
             },
             Ordering::Relaxed,
         );
-        // The live line changes once a second.
-        let sec = st.start.elapsed().as_secs();
-        if sec != st.second {
-            st.second = sec;
-            st.dirty.fill(true);
+        for i in 0..st.slots.len() {
+            let s = st.slots[i];
+            if st.view(s.side, s.idx).poll() {
+                st.dirty[i] = true;
+            }
         }
         flush(st);
     });
@@ -348,7 +344,7 @@ fn owns(x: i32, _y: i32) -> bool {
         && (x < OWN_LEFT.load(Ordering::Relaxed) || x >= OWN_RIGHT.load(Ordering::Relaxed))
 }
 
-fn mouse(msg: u32, _wp: usize, x: i32, y: i32) {
+fn mouse(msg: u32, wp: usize, x: i32, y: i32) {
     guard::call(ID, || {
         let mut g = state();
         let Some(st) = g.as_mut() else {
@@ -366,30 +362,46 @@ fn mouse(msg: u32, _wp: usize, x: i32, y: i32) {
             for i in [st.hover, at].into_iter().flatten() {
                 st.dirty[i] = true;
             }
+            if let Some(i) = st.hover {
+                let s = st.slots[i];
+                st.view(s.side, s.idx).mouse(
+                    panels::LEAVE,
+                    0,
+                    -1,
+                    -1,
+                    Area {
+                        x: 0,
+                        y: 0,
+                        w: 0,
+                        h: 0,
+                    },
+                );
+            }
             st.hover = at;
         }
-        match (msg, at) {
-            // Left or right button down.
-            (0x201 | 0x204, Some(i)) => {
-                st.clicks[i] += 1;
+        if let (Some(i), Some(lay)) = (at, st.lay) {
+            let s = st.slots[i];
+            let area = body_area(s.w, s.h, metrics(&lay));
+            if st
+                .view(s.side, s.idx)
+                .mouse(msg, wp, x - s.x, y - s.y, area)
+            {
                 st.dirty[i] = true;
-                if CLICK_LOGS.fetch_add(1, Ordering::Relaxed) < 20 {
-                    grim_runtime::log(&format!(
-                        "{ID}: {} click in \"{}\" at {x},{y}",
-                        if msg == 0x201 { "left" } else { "right" },
-                        st.slots[i].panel.name()
-                    ));
-                }
             }
-            (0x20A, Some(i)) if CLICK_LOGS.fetch_add(1, Ordering::Relaxed) < 20 => {
+            if matches!(msg, 0x201 | 0x204) && CLICK_LOGS.fetch_add(1, Ordering::Relaxed) < 20 {
                 grim_runtime::log(&format!(
-                    "{ID}: wheel over \"{}\"",
-                    st.slots[i].panel.name()
+                    "{ID}: {} click in \"{}\" at {x},{y}",
+                    if msg == 0x201 { "left" } else { "right" },
+                    s.panel.name()
                 ));
             }
-            _ => {}
         }
-        flush(st);
+        // Clicks and the wheel answer at once; hover changes wait for the next tick (at most 125 ms), so moving the
+        // pointer between the picture and a bar costs no repaint inside the mouse message (s62: the user felt a
+        // short lag there).
+        if matches!(msg, 0x201..=0x20A) {
+            flush(st);
+        }
     });
 }
 
@@ -415,8 +427,11 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         names(&left),
         names(&right)
     ));
+    let used: Vec<Panel> = left.iter().chain(&right).copied().collect();
     *LEFT.lock().unwrap_or_else(|e| e.into_inner()) = left;
     *RIGHT.lock().unwrap_or_else(|e| e.into_inner()) = right;
+    game::install(ctx)?;
+    panels::install(ctx, &used)?;
     fit::set_hooks(&HOOKS);
     Ok(())
 }

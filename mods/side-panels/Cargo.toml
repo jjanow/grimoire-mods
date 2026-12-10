@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 grim-runtime.workspace = true
 grim-mod-fit-screen.workspace = true
+grim-mod-info.workspace = true
 
 [dev-dependencies]
 toml = "0.8"

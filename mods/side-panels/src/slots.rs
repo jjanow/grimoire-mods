@@ -26,15 +26,6 @@ impl Panel {
             Panel::Info => "info",
         }
     }
-
-    pub fn title(self) -> &'static str {
-        match self {
-            Panel::Party => "PARTY",
-            Panel::Map => "MAP",
-            Panel::Log => "MESSAGES",
-            Panel::Info => "INFO",
-        }
-    }
 }
 
 /// A bar's panel list from the settings: a TOML array of names, or one string with the names separated by commas
@@ -83,6 +74,8 @@ pub enum Side {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Slot {
     pub side: Side,
+    /// Its place in its bar's list (the view that goes with it).
+    pub idx: usize,
     pub panel: Panel,
     pub x: i32,
     pub y: i32,
@@ -128,6 +121,7 @@ pub fn slots(l: &Layout, left: &[Panel], right: &[Panel]) -> Vec<Slot> {
         for (i, &panel) in list.iter().enumerate() {
             out.push(Slot {
                 side,
+                idx: i,
                 panel,
                 x: x0 + m,
                 y: m + i as i32 * (h + m),

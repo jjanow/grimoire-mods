@@ -1,6 +1,6 @@
 [package]
 name = "grim-mod-escape-back"
-description = "Escape closes pop-up lists and, while exploring, opens the game menu"
+description = "Escape closes pop-up lists and, while exploring, opens the game menu; the exit question can quit to the desktop"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
