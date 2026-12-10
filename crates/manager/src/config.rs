@@ -252,6 +252,7 @@ x = 1
             key: "k".into(),
             kind,
             default: toml::Value::Boolean(false),
+            ..Default::default()
         };
         assert_eq!(
             coerce(&s(SettingKind::Bool), "on").unwrap().as_bool(),

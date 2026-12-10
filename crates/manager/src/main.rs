@@ -52,18 +52,23 @@ fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     match argv.first().map(String::as_str) {
         None => {
+            // Windows: always the app (user s58); a console of its own (double-click) is closed first.
             #[cfg(windows)]
-            let gui = detach_own_console();
+            let gui = {
+                detach_own_console();
+                true
+            };
             // macOS: a double-click in Finder runs the program in a new
             // Terminal window, so a terminal says nothing there; always the
             // app (`--help` shows the commands) `[?]` not tried on a Mac.
             #[cfg(target_os = "macos")]
             let gui = true;
             #[cfg(all(unix, not(target_os = "macos")))]
-            let gui = {
-                use std::io::IsTerminal;
-                !std::io::stdin().is_terminal()
-            };
+            // Linux: the app whenever there is a screen to show it on, also from a terminal (user s58);
+            // without one (SSH, a console) the commands (`--help` shows them too).
+            let gui = ["DISPLAY", "WAYLAND_DISPLAY"]
+                .iter()
+                .any(|v| std::env::var_os(v).is_some_and(|x| !x.is_empty()));
             if gui {
                 return gui::run(None);
             }

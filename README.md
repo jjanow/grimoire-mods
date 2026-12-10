@@ -10,7 +10,7 @@ list).
 
 ## Screenshots
 
-All four were taken with the screenshot key (Pause) on the game's own 1024×768 picture.
+The four game pictures were taken with the screenshot key (Pause), at the game's own 1024×768.
 
 | | |
 | --- | --- |
@@ -18,6 +18,12 @@ All four were taken with the screenshot key (Pause) on the game's own 1024×768 
 | **Notebook** (new in 2.0.0): press N for your own notes; Ctrl+L stamps where the party stands. | **Tooltips** (info): rest the pointer on an item, a button or a stat to see what it does. |
 | ![The PARTY ORDERS window in a fight: every character's order in one list, with EVERYONE FIGHTS, SAME AS LAST ROUND, the casters' last spells and saved plans](docs/images/party-orders.png) | ![A wizard's level-up on the review screen, with the tooltip for the skill points icon](docs/images/level-up.png) |
 | **Party orders** (P in a fight): the whole party's orders in one window, presets and saved plans. | **Level-ups** (2.0.0): unspent skill points are kept and add up; the tooltips explain the pools. |
+
+![The grimoire-mods manager app: the mods listed with their on/off switches, and the fit-screen page with its filter list open, each value explained and the default marked](docs/images/manager.png)
+
+**The manager app** installs, updates and configures everything (Windows, Linux and Mac; it offers new releases when it
+starts). Each mod has its own page, with every setting explained and a list of the values where a setting has fixed
+ones; a search box finds settings by any word.
 
 ## The loader
 

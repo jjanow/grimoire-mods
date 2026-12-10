@@ -149,7 +149,10 @@ set.
 Each mod has a section in `mods/grimoire-mods.toml`. `enabled = true` or `false` switches the mod on or off; the
 other lines are its settings. Change them while the game is closed. Delete the file to get the defaults back.
 
-The manager has switches and fields for all of this, and on the command line:
+In the manager, **Setup** (top left) has the install and the launch option, and every mod below it has a page:
+its on/off switch, and each setting with what it does, a list to pick from where a setting has fixed values (such
+as fit-screen's `filter`), and **Reset to default** once changed. The search box finds a setting by any word of its
+description. Changes are saved at once and apply the next time the game starts. On the command line:
 
 ```
 grimoire-mods status                       # game build, loader, launch option (or bottle override), mods

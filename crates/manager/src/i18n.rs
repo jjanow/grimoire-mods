@@ -92,6 +92,7 @@ static EN: &[(&str, &str)] = &[
 Usage: grimoire-mods [command] [options]
 
 Commands:
+  gui [--game PATH]           open the manager window (what a double-click does)
   detect                      find Grimoire installs and show their game build
   install [--game PATH] [--dll PATH] [--force] [--set-launch-option] [--no-music]
                               install the mod loader (version.dll) into the game;
@@ -135,8 +136,8 @@ Options:
   -h, --help           this help
   -V, --version        the version
 
-Started without a command, grimoire-mods opens the app, except from a terminal,
-where it shows this help (on macOS it always opens the app). Files are never changed while the game runs.
+Started without a command, grimoire-mods opens the app (on Linux, only when there is a
+screen to show it on; otherwise it shows this help). Files are never changed while the game runs.
 
 On Linux / Steam Deck (Proton) the game needs this launch option in Steam
 (Properties > Launch Options):
@@ -504,9 +505,6 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     ("gui_pick_game", "Grimoire game folder"),
     ("gui_rescan", "Search again"),
     ("gui_open_folder", "Open folder"),
-    ("gui_unknown", "unknown"),
-    ("gui_build_ok", "supported"),
-    ("gui_build_other", "not supported: no mods load"),
     (
         "gui_dll_bundled",
         "Installs the version.dll next to this app.",
@@ -553,12 +551,65 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     ("gui_welcome", "Grimoire not found"),
     (
         "gui_welcome_help",
-        "Pick the game folder (the one with Grimoire.exe) with Browse… on the left.",
+        "Pick the game folder (the one with Grimoire.exe) with Browse… below.",
     ),
-    ("gui_compat_title", "Game and mods"),
     ("gui_locked", "Settings are locked while the game runs."),
-    ("gui_reset", "Default"),
-    ("gui_reset_help", "Go back to the mod's default"),
+    ("gui_reset", "Reset to default"),
+    ("gui_reset_to", "Back to the default: {}"),
+    ("gui_reset_all", "Reset all to defaults"),
+    ("gui_theme", "Colour theme"),
+    ("gui_page_setup", "Setup"),
+    ("gui_mods_count", "{} of {} on"),
+    ("gui_search", "Search mods and settings"),
+    ("gui_clear_search", "Clear the search"),
+    ("gui_turn_on", "Turn on"),
+    ("gui_turn_off", "Turn off"),
+    ("gui_no_match", "No mod or setting matches the search."),
+    (
+        "gui_setup_ok",
+        "Everything is in place: the mods load the next time the game starts.",
+    ),
+    ("gui_setup_attention", "Something below needs a look."),
+    ("gui_none_found", "No install found; use Browse…"),
+    ("gui_loader_title", "Mod loader"),
+    (
+        "gui_config_error",
+        "The settings file can't be read, so mods can't be switched or set here. Fix it, or delete mods/grimoire-mods.toml to start again from the defaults.\n\n{}",
+    ),
+    (
+        "gui_choose_dll_help",
+        "Install a version.dll from a file instead (a test build, say).",
+    ),
+    ("gui_on", "On"),
+    ("gui_off", "Off"),
+    (
+        "gui_last_run_help",
+        "What the mod wrote to mods/loader.log the last time the game ran.",
+    ),
+    (
+        "gui_mod_off_note",
+        "This mod is off. Its settings are kept and apply once it is on.",
+    ),
+    ("gui_no_settings", "This mod has no settings."),
+    (
+        "gui_filtered",
+        "{} of {} settings match \u{201c}{}\u{201d}.",
+    ),
+    (
+        "gui_settings_apply",
+        "Changes are saved at once and apply the next time the game starts.",
+    ),
+    ("gui_more", "More"),
+    ("gui_less", "Less"),
+    ("gui_key_tip", "{} in mods/grimoire-mods.toml"),
+    ("gui_changed", "changed"),
+    (
+        "gui_changed_tip",
+        "Set in mods/grimoire-mods.toml; the mod's default is not used",
+    ),
+    ("gui_empty", "empty"),
+    ("gui_range", "{} to {}"),
+    ("gui_default_tag", "default"),
     ("gui_uninstall_title", "Uninstall grimoire-mods?"),
     (
         "gui_uninstall_keeps",
