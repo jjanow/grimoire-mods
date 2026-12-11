@@ -274,6 +274,18 @@ running.
       Heater and a Psi Garland) wrapped the same way: magic armour and to-hit bonus below zero. Now they stop at 127
       (`armour_overflow`). The items' armour (IAC), which the forums reported wrapping in 2017, was capped by the
       developer in 2018.
+  - Character and quest fixes (next release, always on):
+    - Character creation's leftover bonus: a roll under twice the class cost gave nothing, and other rolls gave
+      less than the box showed; now you get exactly the leftover the box shows.
+    - Level-ups and class changes overwrote Destiny with the race's System resistance (Giants jumped to 50, some
+      races fell to 1-5 after a class change); Destiny is now left alone.
+    - The Codex Troll, once dismissed, went to no area and could never be met again; he now goes to the Dominion
+      Caverns, also in saved games where he was already lost.
+    - Quest slips in the NPC scripts: returning the Hermit Crab now counts for Neriad's ShellHorn (walking through
+      the Sacred Pools gate no longer does); fleeing the Kraken no longer counts as killing it; Black Pierre's
+      contests use the speaker's real skill and each level is won once; Shrike gives the Pagoda Key once his third
+      task is solved; handing Elias over marks him jailed; Knok-Knok pays his gold and experience once; Q'Orl moves
+      to the Astral Plane; the Entity names the right magazine. The first three also repair saved games.
   - New, not in the original game (on by default, since v2.0.0): NPCs' stats follow DIFFICULTY LEVEL too. The
     game rolled their hit points, vitality, magic, level and INT once when the game began and kept them; now they
     are set from the same ranges at the level you play at, each time a game starts or loads and when you change

@@ -44,6 +44,17 @@
 //! routines read through 0x5DA890, stays as shipped; only values still 0 are changed.
 
 //!
+//! **The Codex Troll lost after a dismissal** (s68, found by the wiki check, outright; notes:
+//! docs/re/wiki-checks-followup.md). The Codex Troll (59, 0x0E00039A) is raised from the Codexian Bones in the
+//! Dominion Caverns (the bones meeting 0x5BF290 puts him in the party's area and uses the bones up), wakes (bit
+//! 8), roams (bit 9) and comes back by himself (bit 26), but his area, second area and home are all 0, the only
+//! joinable NPC with home 0. Dismissing him (0x5DBC30) sets his area to his home, 0: an area with no spot cells and
+//! no links, which no event or script names, so he could never be met again. Fix: while his NPCDAT.DBS record
+//! still holds the shipped flags and home 0, his live home is the Dominion Caverns (97, where his bones lie; as
+//! Xerxes's home is the Haunted Wastes where his bones lie; 14 spot cells), so a dismissal sends him there and
+//! says so; one already left in area 0 (alive, not in the party) is moved there. He then comes back after his
+//! period (1500 turns) as before.
+//!
 //! **NPCs forgot what they learned when dismissed** (s66, player report "her spellbook was reset"). Dismissing an
 //! NPC (0x5DBC30) copies only level, HP, magic, vitality and INT back into its live record (0x5DC5E0); a rejoin
 //! (0x5E52F0) builds a fresh character from the NPC's type. Spells scribed, skills trained, attributes raised,
@@ -88,6 +99,11 @@ const AWAY: u32 = 1 << 31;
 const WAKE: [(usize, &str, u32); 2] = [(48, "Mistral", 0x0600_0286), (19, "Medea", 0x0600_0282)];
 /// Kroondergraf and his shipped NPCDAT flags.
 const RETURNS: (usize, &str, u32) = (51, "Kroondergraf", 0x0300_009F);
+/// The Codex Troll and his shipped NPCDAT flags; his new home, the Dominion Caverns (`@CHKPOINTS` 97).
+const TROLL: (usize, &str, u32) = (59, "Codex Troll", 0x0E00_039A);
+const TROLL_HOME: u8 = 97;
+/// NPC record: home area (byte).
+const HOME: usize = 0x5A;
 
 /// Recruiting 0x5E52F0 (thiscall: ECX = the world object, the NPC at world +0x27E): `push ebp; mov ebp, esp;
 /// push -1`.
@@ -157,6 +173,12 @@ fn learned() -> Vec<(usize, usize)> {
 static GAME_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// The tick hook is in (shared by `npc_return` and the Codex Troll fix).
+static TICK_IN: AtomicU32 = AtomicU32::new(0);
+/// `npc_return` is on.
+static RETURN_ON: AtomicU32 = AtomicU32::new(0);
+/// The Codex Troll fix is in (always, with game-fixes).
+static TROLL_ON: AtomicU32 = AtomicU32::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
 static JOIN_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// Bit i: `JOINS[i]` is switched on.
@@ -185,6 +207,21 @@ fn returns(live: u32, party_area: u8, npc_area: u8) -> u32 {
     } else {
         live
     }
+}
+
+/// The Codex Troll: (area, home) once fixed, from his live flags, area and home and his data's flags and home.
+/// None when nothing changes.
+fn troll(live: u32, area: u8, home: u8, data: Option<(u32, u8)>) -> Option<(u8, u8)> {
+    if data != Some((TROLL.2, 0)) {
+        return None;
+    }
+    let h = if home == 0 { TROLL_HOME } else { home };
+    let a = if area == 0 && live & ALIVE != 0 && live & JOINED == 0 {
+        h
+    } else {
+        area
+    };
+    ((a, h) != (area, home)).then_some((a, h))
 }
 
 /// The flags with bit 1 when `npc` is one of the switched-on `JOINS` and its data still holds the shipped flags.
@@ -297,6 +334,31 @@ extern "C" fn before_tick(world: usize) {
                 )
             };
             if table.is_null() || game.is_null() {
+                return;
+            }
+            if TROLL_ON.load(Ordering::Relaxed) != 0 {
+                let (npc, name, _) = TROLL;
+                let data = data_record(rec, npc).map(|p| {
+                    // SAFETY: the NPC's NPCDAT.DBS record (0x94 bytes).
+                    unsafe { ((p.add(FLAGS) as *const u32).read_unaligned(), *p.add(HOME)) }
+                });
+                // SAFETY: record npc (< 64) of the live NPC table.
+                unsafe {
+                    let r = table.add(npc * NPC_SIZE);
+                    let live = (r.add(FLAGS) as *const u32).read_unaligned();
+                    if let Some((a, h)) = troll(live, *r.add(AREA), *r.add(HOME), data) {
+                        if a != *r.add(AREA) {
+                            note(format!(
+                                "{name} (NPC {npc}) was left in area {}; now in area {a}",
+                                *r.add(AREA)
+                            ));
+                        }
+                        *r.add(AREA) = a;
+                        *r.add(HOME) = h;
+                    }
+                }
+            }
+            if RETURN_ON.load(Ordering::Relaxed) == 0 {
                 return;
             }
             for (npc, name, shipped) in WAKE {
@@ -481,16 +543,23 @@ extern "C" fn before_dismiss(world: usize, ch: usize, npc: u32) {
     );
 }
 
-/// The flag dword of NPC n in the game's NPCDAT.DBS.
+/// NPC n's record in the game's NPCDAT.DBS.
 #[cfg(target_arch = "x86")]
-fn data_flags(rec: usize, npc: usize) -> Option<u32> {
+fn data_record(rec: usize, npc: usize) -> Option<*const u8> {
     type RecordFn = unsafe extern "C" fn(u32, u32, u32, u32) -> *const u8;
     // SAFETY: the game's data-pack lookup 0x566340 (cdecl: type, entry, record size, index) on NPCDAT.DBS.
     unsafe {
         let f: RecordFn = std::mem::transmute(rec);
         let p = f(DBS, NPCDAT, NPC_SIZE as u32, npc as u32);
-        (!p.is_null()).then(|| (p.add(FLAGS) as *const u32).read_unaligned())
+        (!p.is_null()).then_some(p)
     }
+}
+
+/// The flag dword of NPC n in the game's NPCDAT.DBS.
+#[cfg(target_arch = "x86")]
+fn data_flags(rec: usize, npc: usize) -> Option<u32> {
+    // SAFETY: a 0x94-byte record; the flags at +1.
+    data_record(rec, npc).map(|p| unsafe { (p.add(FLAGS) as *const u32).read_unaligned() })
 }
 
 #[cfg(target_arch = "x86")]
@@ -569,8 +638,12 @@ mod detours {
     }
 }
 
+/// The NPC tick hook, once for `npc_return` and the Codex Troll fix.
 #[cfg(target_arch = "x86")]
-pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
+fn install_tick(ctx: &mut ModCtx) -> Result<(), String> {
+    if TICK_IN.load(Ordering::Relaxed) != 0 {
+        return Ok(());
+    }
     GAME_VA.store(ctx.va(super::GAME_PTR), Ordering::Relaxed);
     RECORD_VA.store(ctx.va(super::RECORD), Ordering::Relaxed);
     // SAFETY: the stub keeps every register, flag and the stack; the trampoline is stored before the game runs.
@@ -582,9 +655,27 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     TICK_TRAMP.store(t, Ordering::Relaxed);
+    TICK_IN.store(1, Ordering::Relaxed);
+    Ok(())
+}
+
+/// `npc_return`: Mistral, Medea, Kroondergraf.
+#[cfg(target_arch = "x86")]
+pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
+    install_tick(ctx)?;
+    RETURN_ON.store(1, Ordering::Relaxed);
     ctx.log(
         "Mistral, Medea and Kroondergraf can be met again after leaving a meeting or the party",
     );
+    Ok(())
+}
+
+/// The Codex Troll's home (always installed with game-fixes, no option).
+#[cfg(target_arch = "x86")]
+pub fn install_troll(ctx: &mut ModCtx) -> Result<(), String> {
+    install_tick(ctx)?;
+    TROLL_ON.store(1, Ordering::Relaxed);
+    ctx.log("the Codex Troll goes to the Dominion Caverns when dismissed (he had no home) and can be met again");
     Ok(())
 }
 
@@ -672,6 +763,11 @@ pub fn install(_: &mut ModCtx) -> Result<(), String> {
 }
 
 #[cfg(not(target_arch = "x86"))]
+pub fn install_troll(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
+#[cfg(not(target_arch = "x86"))]
 pub fn install_joins(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
@@ -706,6 +802,25 @@ mod tests {
             wake(MET & !DORMANT, true),
             ((MET & !DORMANT) | WAKES, false)
         );
+    }
+
+    #[test]
+    fn codex_troll_gets_a_home() {
+        let data = Some((TROLL.2, 0));
+        // Still bones: only the home.
+        assert_eq!(troll(TROLL.2, 0, 0, data), Some((0, TROLL_HOME)));
+        // Raised, met somewhere: home set, area kept.
+        let met = TROLL.2 | ALIVE | AWAY;
+        assert_eq!(troll(met, 40, 0, data), Some((40, TROLL_HOME)));
+        // Left in area 0 by a dismissal before the fix: moved home.
+        assert_eq!(troll(met, 0, 0, data), Some((TROLL_HOME, TROLL_HOME)));
+        // In the party: area untouched.
+        assert_eq!(troll(met | JOINED, 0, TROLL_HOME, data), None);
+        // Already fixed; changed data.
+        assert_eq!(troll(met, TROLL_HOME, TROLL_HOME, data), None);
+        assert_eq!(troll(met, 0, 0, Some((TROLL.2, 5))), None);
+        assert_eq!(troll(met, 0, 0, Some((TROLL.2 ^ WAKES, 0))), None);
+        assert_eq!(troll(met, 0, 0, None), None);
     }
 
     #[test]

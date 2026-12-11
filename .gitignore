@@ -34,3 +34,6 @@ __pycache__/
 # Wiki sources: archived and fetched pages, images, built copies of them (scraped data stays local; user s15)
 /wiki/sources/
 /wiki/build/
+
+# Published guide build output (maps are drawn from the user's game data: never committed)
+/guide/build/
