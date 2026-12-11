@@ -20,6 +20,22 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 - One-way drops. Diabla's shop in the bazaar drops you into the Axis Gaol, and the data has a drop from the palace gate in the park to the same cell; the arena's exit drops you into the Gaol Sewers.
 ## {a-route-through-the-region} A route through the region
 The region asks for more items from elsewhere than levels. Several of its quests can only be finished after trips to other regions (the Inland Lochs, Skulheim, the Fertile Crescent, the Blackspike Mountains), so it is visited more than once. This order meets each need before it comes up:
+1. Arrive by the Ethergate from the Armory under Crowl.
+2. Lieutenant Shrike at the Academy door.
+3. The Acme Vending Company.
+4. The Carnivale Bazaar.
+5. The cathedral.
+6. The palace.
+7. The Parlour of the Mandarin.
+8. The bell.
+9. Back to the Khan, and the Grand Refuge.
+10. Shrike again.
+The Mass Gainers Spa waits until you have 50,100 gold to spare.
+[HINT]
+Bring what Captain Krone gave you in Crowl. Listen to the thieves, the beggars and the cathedral's waif: most of the doors here open for a word or an item someone in the city mentions.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. Arrive by the Ethergate from the Armory under Crowl, with Captain Krone's letter of recommendation if you have it. Shop the city's vending machines and search the streets.
 2. [[reference/bestiary-named#warrior|Lieutenant Shrike]] at the Academy door: give him the letter (or a forged one from the bazaar, 32,000 gold) to start the Vanguard's three tasks. The first two lead to the Fertile Crescent and the Blackspike Mountains.
 3. The Acme Vending Company. Meet Ducat's thieves and learn the combination of the Vanguard's vault; solve the mops' window for the password to the token mint (200 tokens). Then climb the ladder into the secure vault and open the locker.
@@ -30,19 +46,36 @@ The region asks for more items from elsewhere than levels. Several of its quests
 8. The bell, after a trip to the Inland Lochs for Admiral Boondoggle's diving gear and the four pieces: mend it, hang it in the Bell Tower and ring it. [[reference/companions#the-companions|Balderdash]] goes free, and with the Key Of The Exemplar the vault gives up the Megaera tablet.
 9. Back to the Khan with Dahlia: the Treasury Key. Through the treasury and the Key of the Ancients into the Grand Refuge: the nine visions, the runes, the lava (bring Firewalkers) and the Paragon Minor. The Paragon Maximus is in the Tattletale Circus (Nerukzan Woodlands); the Khan pays for each.
 10. Shrike again, with all three tasks done: induction into the Vanguard.
-The gaol can come at any point, by accident (Diabla's curtains) or by choice. The Mass Gainers Spa waits until you have 50,100 gold to spare.
+The gaol can come at any point, by accident (Diabla's curtains) or by choice.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| Join the Vanguard (three tasks) | Lieutenant Shrike | 50,000 gold, 4,000 experience, the Academy Key, the recruits' shop | city (tasks elsewhere)
-| The Vanguard's vault | Ducat / the locker | the "Vanguard Vault" hoard | city
-| The token mint | the Acme founder's plaque | 200 Vending Tokens | city
-| Rare fish | Chiang | 1,000 to 3,000 experience and 3,000 to 9,000 gold per fish | city (fish elsewhere)
-| The lifts | Biff Masterson | 10,000 experience (for 50,100 gold) | city
-| The wasp plague | Knok-Knok, Crescent Valley | 1,000 gold, 2,000 experience | city (Hive Empress)
-| Out of the gaol | the jailer | freedom: a forged pardon or the arena | gaol
-| The Moongate Crystal | the Green Mandarin | the crystal | Mandarin
-| The cathedral bell | the Green Mandarin's counsel | Balderdash freed, the way into the vault | cathedral (pieces in the Inland Lochs)
-| The Megaera tablet | the Cathedral Vault | 6,000 experience; one of the nine tablets | cathedral
-| Princess Dahlia | Khan Raji | the Treasury Key (or 25,000 gold if you never accepted) | palace (rescue in Skulheim)
-| The nine visions | the scrying mirrors | 1,000 experience; the scrying chest's combination | palace
-| The Paragons | Khan Raji | 12,000 gold and 5,000 experience for each of two | palace (Maximus in the Nerukzan Woodlands)
+|! Quest | Given by | Part
+| Join the Vanguard (three tasks) | Lieutenant Shrike | city (tasks elsewhere)
+| The Vanguard's vault | Ducat / the locker | city
+| The token mint | the Acme founder's plaque | city
+| Rare fish | Chiang | city (fish elsewhere)
+| The lifts | Biff Masterson | city
+| The wasp plague | Knok-Knok, Crescent Valley | city (Hive Empress)
+| Out of the gaol | the jailer | gaol
+| The Moongate Crystal | the Green Mandarin | Mandarin
+| The cathedral bell | the Green Mandarin's counsel | cathedral (pieces in the Inland Lochs)
+| The Megaera tablet | the Cathedral Vault | cathedral
+| Princess Dahlia | Khan Raji | palace (rescue in Skulheim)
+| The nine visions | the scrying mirrors | palace
+| The Paragons | Khan Raji | palace (Maximus in the Nerukzan Woodlands)
+[SPOILER]
+The rewards:
+- Join the Vanguard (three tasks): 50,000 gold, 4,000 experience, the Academy Key, the recruits' shop.
+- The Vanguard's vault: the "Vanguard Vault" hoard.
+- The token mint: 200 Vending Tokens.
+- Rare fish: 1,000 to 3,000 experience and 3,000 to 9,000 gold per fish.
+- The lifts: 10,000 experience (for 50,100 gold).
+- The wasp plague: 1,000 gold, 2,000 experience.
+- Out of the gaol: freedom: a forged pardon or the arena.
+- The Moongate Crystal: the crystal.
+- The cathedral bell: Balderdash freed, the way into the vault.
+- The Megaera tablet: 6,000 experience; one of the nine tablets.
+- Princess Dahlia: the Treasury Key (or 25,000 gold if you never accepted).
+- The nine visions: 1,000 experience; the scrying chest's combination.
+- The Paragons: 12,000 gold and 5,000 experience for each of two.
+[/SPOILER]

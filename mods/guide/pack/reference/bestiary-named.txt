@@ -66,7 +66,10 @@ Thirty-one people have a monster record of their own but never join the party: s
 | Vermint | - | 5-7 | 37-57 | 1-1 | 3 (+2 at 50%) | Stiletto 2d4 | 32 | - | - | Stiletto is lethal; Nausea Powder: Nausea on hit; Red Pepper: Irritation on hit; Poison Dust: Poison on hit; Sleep Sand: Sleep on hit; uses items | none | Nerukruel Pyramid
 ### {undead} Undead
 |! Monster | Sub | Level | HP | Group | Attacks | Weapons | Armour | Resists 50+ | Resists 5- | Abilities | Drops | Met in
-| Black Lich | evil | 6-8 | 140-176 | 1-1 | 3 (+1 at 30%) | Fist 2d4; Necrostaff 2d8 | 98 | Cold 90, Toxin 90, Aqua 60, Earth 60, Mental 60, Mesmeric 60, Sonic 60, Caustic 54, Death 54, Luma 54, Air 50 | - | Fist: Knockout on hit; Necrostaff: Life Drain on hit; casts Magic Missile, Fireball, Chilling Touch, Paralysis, Finger of Death, Tarantella; falls back; counters spells; calls for help | Necrostaff 100%; Ring Pro Magic 100%; Blood Tamarinde 100% | Inner Sanctum
+| Black Lich | evil | 6-8 | 140-176 | 1-1 | 3 (+1 at 30%) | Fist 2d4; Necrostaff 2d8 | 98 | Cold 90, Toxin 90, Aqua 60, Earth 60, Mental 60, Mesmeric 60, Sonic 60, Caustic 54, Death 54, Luma 54, Air 50 | - | Fist: Knockout on hit; Necrostaff: Life Drain on hit; casts Magic Missile, Fireball, Chilling Touch, Paralysis, Finger of Death, Tarantella; falls back; counters spells; calls for help | in the spoiler below | Inner Sanctum
+[SPOILER]
+Black Lich drops: Necrostaff 100%; Ring Pro Magic 100%; Blood Tamarinde 100%. The Necrostaff is the proof of its death that a quest asks for.
+[/SPOILER]
 ### {warrior} Warrior
 |! Monster | Sub | Level | HP | Group | Attacks | Weapons | Armour | Resists 50+ | Resists 5- | Abilities | Drops | Met in
 | Lieutenant Shrike | - | 6-10 | 260-360 | 1-1 | 3 (+2 at 25%) | Bec-De-Corbin 2d8 | 98 | - | Galvanic 4, Sonic 4 | Thistle Whistle: Shrill Sound on hit; Bag Of Sparkles: Leaping Sparks on hit; casts Magic Missile, FireStorm, Freezing Sphere, Flesh to Stone, Fire Shield, Armorplate, Hurricane, Earthquake, Equinox, Fog of Frost, Dancing Lights, Deep Freeze, Deflection Screen, Polymorph, Disintegrate, Destroyer Vortex; falls back; calls for help; uses items | none | Kublai Axis

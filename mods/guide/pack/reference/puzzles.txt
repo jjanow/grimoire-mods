@@ -337,7 +337,7 @@ The temple's shaft ([[regions/great-dominion/outposts#temple-of-hathor-sogg|Temp
 [SPOILER]
 The Skull of Hathor-Sogg from the Eerie Wastes.
 [/SPOILER]
-The caverns' shaft ([[regions/great-dominion/outposts#caverns-of-zandrithar|Caverns of Zandrithar]]). A head belongs here too, from a pyramid of Nerukruel.
+The caverns' shaft ([[regions/great-dominion/outposts#caverns-of-zandrithar|Caverns of Zandrithar]]). A head belongs here too; look in the old pyramids.
 [SPOILER]
 The Zandrithar Totem from a statue's bowl in the Pyramid Apex.
 [/SPOILER]
@@ -363,7 +363,7 @@ The time warp ([[regions/blackspike/owlworks#singularity|Singularity]]). Time ha
 [SPOILER]
 Equip the Hourglass Of Relapse and step onto (92, 100) facing west while moving east.
 [/SPOILER]
-The Clock of Fate ([[regions/blackspike/cromlech#the-clock-of-fate|Cromlech of the Clock]]). The window's third choice, then a musician's instrument.
+The Clock of Fate ([[regions/blackspike/cromlech#the-clock-of-fate|Cromlech of the Clock]]). The Cromlech's window has a choice to make, and something you wear helps; then a musician's instrument.
 [SPOILER]
 Wear the Chromatic Visor and choose EMERGENCY LOCKDOWN at (44, 129); then the Pipes Majestyk on the clock.
 [/SPOILER]

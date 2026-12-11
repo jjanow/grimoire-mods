@@ -38,9 +38,12 @@ The game has 142 spells a character can learn. They sit in five spell lists, nam
 - Danger Sense shows the area's map in an orb over the view until you click; it marks squares you have not mapped yet that hold a set fight or a meeting. Wizard Eye shows the same orb map without marks; Locate Item and Psychometry mark the squares that hold items.
 - Raise Dead at power 1 on a party member killed in a fight: "FLINT RETURNS TO LIFE!".
 - Locate Item shows the orb map of the area with the item squares marked.
-- Locate Person reports where people are, one message per person ("Junga Din is at Cenotaph Vault.", "Raghilda is at Village of Crowl.", and so on through a long list).
+- Locate Person reports where people are, one message per person, through a long list (two of its lines are in the spoiler below).
 - Matter Clone works on the item on the pointer (or one you pick): if it is identified and comes in stacks, and is not a critical item nor one of a few excluded kinds, it adds 3 per power level to the stack, up to 254. Iron Rations are refused: "CANNOT BE CLONED".
 - Recharge works the same way on an identified item with charges: it adds the power level in charges (at least 1), up to the item's own maximum.
+[SPOILER]
+Two lines of Locate Person's list: "Junga Din is at Cenotaph Vault." and "Raghilda is at Village of Crowl."
+[/SPOILER]
 The rest (Knock Knock, MindRead, Psychometry, Wizard Eye, Purify Air, AntiMagic, Invisible Stalker) were not cast on the rig. [?]
 |! Spell | School | Lists (circle) | Mana per power | Save | Target | Effect (from its script)
 | Acid Cloud | Earth | Tha 5 | 16 | Caustic | one foe group, combat only | damage 2d8 per power; lingers as a cloud; cut by Caustic resistance

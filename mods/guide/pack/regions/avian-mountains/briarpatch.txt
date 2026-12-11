@@ -11,7 +11,10 @@ Five areas lie around the spot where the party wakes up: the woods themselves, t
 The levels are those of the monsters the area's encounter tables can roll, not a recommended party level.
 ## {briarpatch-woods} Briarpatch Woods
 One of the game's five starting points is at (3, 12) on the woods' south-west edge, and a party that starts there is handed the Owl Figurine.
-Keep it: the figurine opens the hidden part of the Shrine of the Raptor (below). No other start hands out the figurine, and no other source of it is in the data; a party from the SANCTUARY start found nothing at the alcove that opened it without the figurine. [?]
+Keep it.
+[SPOILER]
+The figurine opens the hidden part of the Shrine of the Raptor (below). No other start hands out the figurine, and no other source of it is in the data; a party from the SANCTUARY start found nothing at the alcove that opened it without the figurine. [?]
+[/SPOILER]
 Exits. The south-east corner at (18, 12) leads down to the Village of Crowl. Near the middle of the wood a ladder at (6, 5) goes down into the Shrine of the Raptor, and steps through an archway at (12, 6) lead down into Aquavia. A sign at (11, 6) warns that the dungeon below is for when you are ready.
 Monsters. Random encounters here are weeds, insects and leeches of levels 1 to 6: Earwhiggs, Night Lilies, Weeping Violets, Mudwasps, Glowmoths, Flesh Grubs, Festerboils, Blood Leeches, and Coecanthes in the water. Two meetings are fixed and happen once:
 - At (16, 2) the undergrowth comes alive: a fight with Chlorazoids (levels 2 to 3).
@@ -20,8 +23,14 @@ Things to find.
 - A locked chest under the weeds at (2, 0) (lock level 1), the "Forgotten Treasure Hoard": a roll from a list that always includes a "Healing" spellbook and often an axe, a whip and potions.
 - At (16, 2), after the Chlorazoid fight, LOOK finds the remains of an earlier party and their gear: a Bone Dagger and a HandAxe always, a Poison Dart bundle (6 to 16) always, the scrolls "Locate Item" and "Detect Magic" always, and a chance of a Wand Of Fireballs or a Ring Of Polymorph.
 - LOOK also turns up food and reagents: Galen Apples at (1, 3), Elysium Berries at (17, 6), a Swamp Leech at (3, 3) and another at (9, 13), and a Black Lotus floating in the pool at (16, 11).
-- At (6, 0) a Pointy Stick lies hidden under the flowers; the text that finds it speaks of a bad night's sleep on the spot. REST on that cell and the stick is found when the rest ends. The stick can blind a monster it hits.
+- Something lies hidden under the flowers at (6, 0) (see below).
 - A stone at (0, 1) is the "Cornerstone of Hyperborea", with a joke inscription.
+[HINT]
+LOOK at (6, 0) finds nothing; the text there talks about a bad night's sleep.
+[/HINT]
+[SPOILER]
+At (6, 0) a Pointy Stick lies hidden under the flowers; the text that finds it speaks of a bad night's sleep on the spot. REST on that cell and the stick is found when the rest ends. The stick can blind a monster it hits.
+[/SPOILER]
 People. [[reference/companions#the-companions|Little Rosy]] walks between these woods and the Crowl Supply Store; she belongs to the village and is described in the [[regions/avian-mountains/crowl|Crowl chapter]].
 ## {shrine-of-the-raptor} Shrine of the Raptor
 The ladder at (6, 5) in the woods comes down at (28, 6). A plaque at (28, 0) welcomes visitors to Hyperborea and offers the chest beside it; the "Raptor Shrine Cache" there always holds a Caduceus Of Life, food and wine, the scrolls "True North" and "Knock-Knock", the potions "True Seeing", "Cure Paralysis", "Cure Lt. Wounds" and "Cure Lt. Condition", a "Neutralize Poison" salve, and a chance of more scrolls.
@@ -34,12 +43,15 @@ The item the game gave you when you woke up looks like the statue.
 Stand at (27, 6) facing the alcove (south), pick the Owl Figurine up from the item bar so it rides on the pointer, and click the alcove: the owl stands on the shelf, leaves your pack for good, and the alcove wall crumbles away into an arched passage south that opens the rest of the shrine. On the rig it worked with the party sliding in from (28, 6) while already facing south, so the alcove was in front of it as it arrived.
 [/SPOILER]
 Beyond it lie:
-- Hidden stone switches at (26, 2), (25, 3) and (25, 6) that open secret passages.
+- Hidden stone switches that open secret passages (where: in the spoiler below the list).
 - The bones of a mapmaker at (26, 8), with 100 to 120 gold, the Raptor Map and a "Raise Dead" scroll.
 - A ladder at (26, 9) down to the Shrine Subterranea.
 - An orb at (18, 0): touching it fills you with reassurance and raises one character's Devotion by 1d6, once. The game asks which character touches it.
 - Eight sarcophagi at (19..21, 0..2). This is where the game keeps party members you dismiss; click a sarcophagus to take one back. Every DISMISS FOREVER of a character you created lays them in the first free sarcophagus here, wherever you are; with all eight taken, a dismissed character is lost. Companions who joined from the world go back to their own lives instead.
 - A wall of hieroglyphs at (22, 1) that speaks of war, chaos, a black seed, an owl and time.
+[SPOILER]
+The hidden stone switches of the shrine are at (26, 2), (25, 3) and (25, 6).
+[/SPOILER]
 The nine tablet verses. Inscriptions at (20..22, 6..10) each give a verse about one of the nine tablets (Lachesis, Atropos, Nemesis, Megaera, Scylla, Arachne, Gorgon, Aurora, Thanatos) and add it to your journal. They are the game's own hints for the long tablet quest that runs through the whole game.
 The shrine of the Patron Argent. At (23, 6) a shrine with a holy symbol in a pool works as a crafting shrine (the craft flag "shrine" for the wall you face). Presenting the "Patron Argent" figurine there pays off a character's remaining experience to the next level in gold.
 The figurine is found much later, in the Theosophy Lodge of Gideon (see [[regions/gideon/ruins|Gideon]]). The same shrine stands in several later dungeons.
@@ -53,10 +65,19 @@ An old aqueduct under the woods, entered by the steps at (12, 6); you arrive at 
 Fixed fights.
 - At (73, 1) a Skinkasaur (levels 2 to 4) is eating the wall. After it is dead, the hole it chewed lets you into a sealed room at (71, 1). A quake shakes the corridor at (74, 0).
 - At (77, 7) a band of brigands (levels 1 to 3) jumps out of the dark.
-The rusty gate. The Rusty Gate Key lies at (72, 6). Use it at (75, 6) to raise the gate at (76, 6); the key is used up. Past (74, 4) a drawbridge drops behind you to span the moat.
+The rusty gate. A rusty gate at (76, 6) bars part of the aqueduct.
+[HINT]
+Its key is not far away.
+[/HINT]
+[SPOILER]
+The Rusty Gate Key lies at (72, 6). Use it at (75, 6) to raise the gate at (76, 6); the key is used up. Past (74, 4) a drawbridge drops behind you to span the moat.
+[/SPOILER]
 A fountain at (76, 3) greets you with "CALMING!".
 Chests. Locked chests at (68, 5) (level 4, the "Aquavia Chest": scrolls, powders and potions), (70, 0) (level 3), (68, 0) and (76, 10) (level 3) hold random treasure; a vault at (76, 9) has a level 1 lock.
+A king's medallion lies somewhere in the aqueduct; it is worth keeping.
+[SPOILER]
 The King's Crest lies at (78, 8). It is the medallion of a king, and it opens a gate later on, at the Ukluk Mining Company.
+[/SPOILER]
 Stairs at (76, 2) lead to the Causeway (you arrive at (67, 0)), and a passage at (78, 12) leads to its southern end at (76, 12). Coming back from (67, 0) puts you at (78, 9), and the stairs there lead on to (76, 2).
 ## {aquavia-causeway} Aquavia Causeway
 The burial place of King Loogmar of the Duroch'Mal. Its random monsters are those of Aquavia plus leeches and mudwasps (levels 1 to 6).
@@ -67,5 +88,11 @@ The guardian's chamber is sealed by three dials and a lever, and the dials guard
 [SPOILER]
 The lever on the wall at (66, 5) checks three dials on the west walls of (69, 0), (69, 1) and (69, 2), in that order; with the right settings the wall at (66, 5) rises and the chest behind it at (65, 5) holds a Canopic Jar. Each dial starts at its first picture and moves one picture per click, four pictures round: click the first dial three times, the second twice, and leave the third alone, then pull the lever. The jar holds something vital to Shiva-Han-Goromu: smash it in the fight against him for a very powerful effect.
 [/SPOILER]
-The tomb. A lever at (68, 9) raises the gate at (66, 3). An inscription at (65, 8) says that anyone who walks the king's corridor must first wash their feet in the holy pool before entering the king's corridor. At (75, 8) a "True Seeing" potion can be taken, with a verse at (74, 9) about "a quaff of azure sight". True Seeing lets you see through illusory walls for a while. Another lever raises the gate at (73, 10). The king's bones lie at (65, 0), and his funeral trove at (66, 0) holds a Longsword, a Cat'O'Nine Tails, a Bone Dagger, Gold Leaf, a Caduceus Of Life, a Death Mask and a "True Seeing" potion, all certain. Two inscriptions at (76, 13) and (76, 14) curse whoever disturbs the king and praise his guardian.
+The tomb. An inscription at (65, 8) says that anyone who walks the king's corridor must first wash their feet in the holy pool before entering the king's corridor. A verse at (74, 9) speaks of "a quaff of azure sight". Two inscriptions at (76, 13) and (76, 14) curse whoever disturbs the king and praise his guardian.
+[HINT]
+Levers open the tomb's gates, and the walls near the verse and near the king's bones are worth a click.
+[/HINT]
+[SPOILER]
+A lever at (68, 9) raises the gate at (66, 3). At (75, 8) a "True Seeing" potion can be taken. True Seeing lets you see through illusory walls for a while. Another lever raises the gate at (73, 10). The king's bones lie at (65, 0), and his funeral trove at (66, 0) holds a Longsword, a Cat'O'Nine Tails, a Bone Dagger, Gold Leaf, a Caduceus Of Life, a Death Mask and a "True Seeing" potion, all certain.
 Nothing in the tomb checks that you bathed: the trove and the potion can be taken in any order. To reach the potion, click the west wall of (75, 8) first; that opens a niche in the north wall, and clicking the niche gives the potion. The trove opens when you click the north wall of (66, 0).
+[/SPOILER]

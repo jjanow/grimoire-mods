@@ -30,6 +30,7 @@ The game defines 1,024 items; 905 of them have a name and an item class, and tho
 - lbs is the weight, Value the base price shops start from (Barter and the shop's mark-up change what you pay).
 - Found: places the data puts the item, up to four. A bare place name is an item lying there, a LOOK find, a scripted gift or a chest whose list always holds it; a percentage is the chance in a chest's list. "shop: X" is a shop's stock; "drop: X" a monster's loot. Random mixes (the SUPERMIX chests) and what people hand over in conversation are not listed here; the region chapters cover those. "-" means the data has no fixed place for it.
 - Asked for at (keys and quest items): where a lock, a door or an event wants the item.
+- For keys and quest items, both places are hidden: the table says "see below", and a spoiler under the table gives them.
 ## {what-the-game-shows} What the game shows
 ASSAY shows weight, value, count or charges, skill, slot, class, damage or AC, attack kinds or spell and power, whether it is fragile or indestructible, and where it came from. The bonus lines (attributes, resistances, skills, to-hit, banes, durability, curse and accepted crafts) appear only on the second page, the Super ID page, which opens when the party's Improved Identify reaches the item's identify difficulty or the item's Super ID entry is already in the journal. The tables above give all of it.
 ## {facts-that-answer-old-questions} Facts that answer old questions

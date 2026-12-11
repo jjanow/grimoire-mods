@@ -85,7 +85,9 @@ The Nether Owl chest. Ducat, in the [[regions/fertile-crescent/barrows#nether-pa
 [SPOILER]
 Pay Ducat's thieves for the combination or fight them; the chest opens to Fire, Fire, Moon, Star, Man, Bird and holds the Blood tunic, robes and shawl, a Horn Of Horror, a Composite Bow with Flame Arrows, the whip "Toxibarb", a Luck Stone and Megiddo Ivy.
 [/SPOILER]
+[SPOILER]
 Elsewhere: the rare fish of the Crescent Valley's well is under [[reference/quests#kublai-axis|Kublai Axis]] (Chiang).
+[/SPOILER]
 ## {waterport} Waterport
 Into the sealed city. The gate guard of the [[regions/waterport/city#city-of-waterport|City of Waterport]].
 [SPOILER]
@@ -148,7 +150,9 @@ The prophecy. The Prophetess, at the [[regions/nerukruel/woodlands#seat-of-the-p
 [SPOILER]
 Visit her and leave: she gives you the Master of Serpents, the key whose wall in the Megalith Spire is the only way into the Naga queen's hall.
 [/SPOILER]
+[SPOILER]
 Elsewhere: the Paragon Maximus trade is under [[reference/quests#kublai-axis|Kublai Axis]] (the Paragons).
+[/SPOILER]
 ## {inland-lochs} Inland Lochs
 The Kelpy Chariot. Lysandra, on [[regions/inland-lochs/lochs#loch-lalain|Loch Lalain]].
 [SPOILER]
@@ -170,7 +174,9 @@ Past the Kraken. The Mollusk Master, [[regions/inland-lochs/lochs#the-kraken|Sar
 [SPOILER]
 Wear the helm (Black Pierre carries it): the first time you meet the Kraken it slips away, the next two times only on a coin flip, after that it attacks.
 [/SPOILER]
+[SPOILER]
 Elsewhere: the drowned bell is under [[reference/quests#kublai-axis|Kublai Axis]] (the cathedral bell); the singing fairy under [[reference/quests#avian-mountains|Avian Mountains]] (Little Daisy).
+[/SPOILER]
 ## {gideon} Gideon
 The Key to The City. Krellspar, in the [[regions/gideon/ruins|Desolation of Gideon]].
 [SPOILER]
@@ -233,9 +239,9 @@ The Moongate Crystal. The Green Mandarin, at the top of the [[regions/kublai-axi
 [SPOILER]
 With the Pagoda Key from Shrike, pass the three trials (the Dragon Cauldron, the Many Sticks, the guardian fed a Hot Chili Sardine), wake the Mandarin with the Ashes of Reverie, and while he is friendly ask him about the TABERNACLE: he gives you the crystal.
 [/SPOILER]
-The cathedral bell. The Green Mandarin knows the story; Admiral Boondoggle on the H.M.S. Intrepid (Inland Lochs) has the gear. [[regions/kublai-axis/cathedral#the-bell-quest|Chapter]].
+The cathedral bell. The Green Mandarin knows the story. [[regions/kublai-axis/cathedral#the-bell-quest|Chapter]].
 [SPOILER]
-Promise the admiral a rescue, take his Dead Ringer Chart and Diving Bell, heal him and let him mark the four pieces. Dive for them wearing the Diving Bell: the Bell Clapper in Loch Lalain (34, 42), a fragment and the Bell Hasp in Loch Titan (82, 48) and (86, 45), a fragment in the Sargasso (103, 44). MERGE the two fragments, then the hasp, then the clapper into the Cathedral Bell. In the Bell Tower use it on the rope at (80, 103), turn the wheel at (80, 102), and ring it from the cathedral at (25, 69): the vault's wall collapses and Balderdash goes free.
+Admiral Boondoggle on the H.M.S. Intrepid (Inland Lochs) has the gear. Promise the admiral a rescue, take his Dead Ringer Chart and Diving Bell, heal him and let him mark the four pieces. Dive for them wearing the Diving Bell: the Bell Clapper in Loch Lalain (34, 42), a fragment and the Bell Hasp in Loch Titan (82, 48) and (86, 45), a fragment in the Sargasso (103, 44). MERGE the two fragments, then the hasp, then the clapper into the Cathedral Bell. In the Bell Tower use it on the rope at (80, 103), turn the wheel at (80, 102), and ring it from the cathedral at (25, 69): the vault's wall collapses and Balderdash goes free.
 [/SPOILER]
 The Megaera tablet. The [[regions/kublai-axis/cathedral#cathedral-vault|Cathedral Vault]].
 [SPOILER]
@@ -253,7 +259,9 @@ The Paragons. Khan Raji. [[regions/kublai-axis/palace#khan-rajis-quests|Chapter]
 [SPOILER]
 The Paragon Minor lies at the bottom of the Grand Refuge (bring Firewalkers for the lava). The Paragon Maximus was pawned to Don Whisketti in the Ratfink Hideaway (Nerukruel): fish up King Cucaracha in the Farulosonoth Fissure (Skulheim Plateau) with a Honey Baited Wick, and the Don trades the Maximus for the roach. The Khan pays 12,000 gold and 5,000 experience for each.
 [/SPOILER]
+[SPOILER]
 Elsewhere: the wasp plague is under [[reference/quests#fertile-crescent|Fertile Crescent]]; Shrike's roc egg is part of joining the Vanguard (above).
+[/SPOILER]
 ## {skulheim-plateau} Skulheim Plateau
 The betrayer kings' skulls. Asmodeus, in [[regions/skulheim-plateau/wilderness#necropolix|Necropolix]].
 [SPOILER]
@@ -279,7 +287,9 @@ The ARACHNE tablet. The cache of the [[regions/skulheim-plateau/shelach|Shrine o
 [SPOILER]
 Kill Shelach (levels 12 to 16), open Dahlia's cell with the Key Of Psychopomp, take the tablet from the cache and kill the Psychopomp.
 [/SPOILER]
+[SPOILER]
 Elsewhere: the Mythacuda is under [[reference/quests#kublai-axis|Kublai Axis]] (rare fish), King Cucaracha under the Paragons, Princess Dahlia under Khan Raji.
+[/SPOILER]
 ## {bahomet} Bahomet
 The end of the land. The coast of the [[regions/bahomet/wildes#white-cliffs|White Cliffs]].
 [SPOILER]
@@ -376,7 +386,9 @@ Training. Kroondergraf, in [[regions/great-dominion/outposts|Kroondergraf's Holl
 [SPOILER]
 He teaches Ancient History, Arcanum, Meditation and Metallurgy, for gold.
 [/SPOILER]
+[SPOILER]
 Elsewhere: the Weircat is under [[reference/quests#kublai-axis|Kublai Axis]] (rare fish); the Havoc Seed under [[reference/quests#otherworld|Otherworld]].
+[/SPOILER]
 ## {blackspike} Blackspike
 The White Owl's seal. The [[regions/blackspike/mountains#pendulum-hall|Pendulum Hall]].
 [SPOILER]
@@ -394,18 +406,18 @@ The Clock of Fate. The White Owl's errand; [[regions/blackspike/cromlech#the-clo
 [SPOILER]
 Wear the Chromatic Visor and choose EMERGENCY LOCKDOWN at the window, then use the Pipes Majestyk on the clock: 9,000 experience. It does not end the game.
 [/SPOILER]
-The repossession. The Havoc Seed and the reset clock.
+The repossession. The Clock of Fate, after its rewinding.
 [SPOILER]
-After the rewinding, use the Havoc Seed on the clock: it vanishes, and the gate to the ship on the plateau opens (ending 1, see [[reference/endings|the endings]]).
+It takes the Havoc Seed and the reset clock. After the rewinding, use the Havoc Seed on the clock: it vanishes, and the gate to the ship on the plateau opens (ending 1, see [[reference/endings|the endings]]).
 [/SPOILER]
 The key down the well. The stone face of the [[regions/blackspike/cromlech#vault-of-terror|Vault of Terror]].
 [SPOILER]
 Say ZORB at the well: the bucket brings up the Zorb Key, which opens the gate back to the Cromlech.
 [/SPOILER]
 ## {otherworld} Otherworld
-The Havoc Seed. The White Owl marks it; the [[regions/otherworld/realms#haunted-wastes|Haunted Wastes]].
+The Havoc Seed. The White Owl knows of it. [[regions/otherworld/realms#haunted-wastes|Chapter]].
 [SPOILER]
-Dig at (143, 166) in the Haunted Wastes: the seed decides how the game ends ([[reference/endings|the endings]]).
+The White Owl marks it on your map; it lies in the Haunted Wastes. Dig at (143, 166) in the Haunted Wastes: the seed decides how the game ends ([[reference/endings|the endings]]).
 [/SPOILER]
 The demons' tablet. The horde behind the window of the [[regions/otherworld/daemongate|Daemongate]].
 [SPOILER]

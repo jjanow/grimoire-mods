@@ -40,15 +40,21 @@ Reaching in is a Willpower test against 50, made once per bull. Pass and you pul
 Chests. (100, 167), lock level 14: the "Hathor Sogg Cache", with the music box "[[reference/items-magic#instrument|Crankletin]]", the lyre "[[reference/items-magic#lyre|Banishing Chords]]", the spellbook "Summoning I", and half the time the mask "[[reference/items-armour#head|Arlecchino]]". (99, 175) (level 15) and (103, 175) (level 13) hold random treasure of a high level, and there are random finds at (94, 169), (97, 171), (98, 173) and (101, 179).
 ## {caverns-of-zandrithar} Caverns of Zandrithar
 The way from the Harradan Groves at (57, 147) brings you in at (78, 144); the same cell leads back. A forge stands at (63, 140).
-The flaming axe. At (63, 138), facing east, an axe of flame floats above a pillar. Click it to take the Entropy Axe. The axe holds the ego of a great ranger, who can be freed to join the party (see the companions reference).
+The flaming axe. At (63, 138), facing east, an axe of flame floats above a pillar. Click it to take the Entropy Axe.
+[SPOILER]
+The axe holds the ego of a great ranger, who can be freed to join the party (see the companions reference).
+[/SPOILER]
 The second pedestal. A "Pedestal of the Skull" like the one in the Temple of Hathor-Sogg stands at (71, 149).
 [HINT]
-A head belongs on this pedestal too, and it lies in a statue's bowl in a pyramid of Nerukruel.
+A head belongs on this pedestal too, and it is not in these caves: look in the old pyramids.
 [/HINT]
 [SPOILER]
 Use the Zandrithar Totem on it (the totem lies in a statue's bowl in the Pyramid Apex, in Nerukruel): a platform rises over the shaft at (70, 149) and the totem crumbles. Stand on the pedestal's cell facing the shaft, hold the totem and click the pedestal: the head sits on top, the platform fills the gap, and the party walks across to (69, 149). Its item text promises a wonderful hidden treasure inside the caves. Without the platform the eastern caves hold only the Magic Keepsafe (78, 138) and the finds at (69, 139), reached through the hidden switch at (75, 150). Everything in the western half needs the platform: the chests at (67, 138), (72, 140) and (61, 151), the flaming Entropy Axe, the forge, the Burning Oil and the other two hidden switches. Expect a fight on the far side: three crossings each met monsters on (69, 149).
 [/SPOILER]
-Chests. (78, 138), lock level 10: the "Zandrithar Magic Keepsafe", with the shield "[[reference/items-armour#alter|Diamond Luna]]", the spellbook "Destroyer Vortex" and 50 to 200 Acme Slugs. (67, 138) (level 6), (72, 140) (level 9) and (61, 151) (level 8) hold random treasure, and there are random finds at (69, 139). A "Burning Oil" potion lies at (67, 148). Hidden wall switches sit at (68, 141), (62, 147) and (75, 150); each removes the wall it is on, opening a hidden passage (west, north and east).
+Chests. (78, 138), lock level 10: the "Zandrithar Magic Keepsafe", with the shield "[[reference/items-armour#alter|Diamond Luna]]", the spellbook "Destroyer Vortex" and 50 to 200 Acme Slugs. (67, 138) (level 6), (72, 140) (level 9) and (61, 151) (level 8) hold random treasure, and there are random finds at (69, 139). A "Burning Oil" potion lies at (67, 148).
+[SPOILER]
+Hidden wall switches sit at (68, 141), (62, 147) and (75, 150); each removes the wall it is on, opening a hidden passage (west, north and east).
+[/SPOILER]
 ## {kroondergrafs-hollow} Kroondergraf's Hollow
 A climb down from the Blackspike Mountains at (101, 81) brings you in at (82, 139); the climb back up starts there. At (89, 146) the mouth of a junk-filled cave smells of smoke. The crates and barrels at (94, 144) and (93, 148) hold nothing but scrap. A chest at (93, 143) (lock level 10) holds random treasure; there is an alchemy bench at (91, 144) and a forge at (95, 145).
 [[reference/companions#the-companions|Kroondergraf]]. At (94, 147), facing south, a hooded mystic meditates before a campfire; he snuffs it out with a wave and looks up at you. Kroondergraf (levels 10 to 16), a builder of toys and inventions, joins the party if asked. Ask him about TRAINING: for gold he teaches the speaker a skill, if their class and level allow it.

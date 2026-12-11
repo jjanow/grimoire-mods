@@ -11,6 +11,18 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 - The Wildes lead to the White Cliffs, the Swamp Shack and the gate of the Megalith.
 - The tower goes up floor by floor: the ground floor, the 2nd to 6th Coils and the Megalith Spire. From the Spire a back door drops you to the ground floor (one way), and a passage leads to the Seat of the Prophetess, which the game counts as Nerukruel.
 ## {a-route-through-the-region} A route through the region
+1. Arrive from the Sargasso of the Kraken; the White Cliffs.
+2. The Swamp Shack (optional).
+3. The Megalith: the ground floor and the 2nd Coil.
+4. The 3rd Coil.
+5. The 4th and 5th Coils.
+6. The 6th Coil.
+7. The Megalith Spire.
+[HINT]
+The tower is full of trapdoors, and every floor hides the means to shut them. Bring a good musician, and an ear for what the tower's mistress sings.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. Arrive from the Sargasso of the Kraken. Visit the White Cliffs for the Roman chest, the coast and, if you have Admiral Boondoggle's Diving Bell, the Caduceus Of Life in the tidal pool.
 2. The Swamp Shack, if you want an alchemy bench (past a DracoSphinx).
 3. The Megalith: the Serpentine Key on the ground floor; on the 2nd Coil, seat the three Cobra Statues to close the trapdoors.
@@ -18,12 +30,23 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 5. The 4th and 5th Coils: find the pull chains and close the trapdoors as you go.
 6. The 6th Coil: kill the Medusa (the Crown Of Gorgon is needed in the Daemongate of the Otherworld), copy her lullaby (Music 25), take the Spire Key.
 7. The Megalith Spire: visit the [[reference/bestiary-named#sage|Prophetess]] first for the Master of Serpents. Then soothe the nest with the lullaby (Music 75) and take the egg, kill the Methuselah, and take the Gorgon tablet. Leave by the queen's back door.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| The end of the land | the coast | 2,000 experience | Wildes
-| The Roman pillar | the expedition marker | Pindar's lines on the Hyperboreans | Wildes
-| The serpent thrones | the 2nd Coil pictographs | the trapdoors closed | tower
-| The Medusa's lullaby | the Medusa | the notes in your journal; the Crown Of Gorgon | tower
-| The queen's egg | the Methuselah's nest | the Methuselah Egg (Parasmus) | tower
-| The Gorgon tablet | the queen's hall | one of the White Owl's tablets | tower
-| The prophecy | the Prophetess (Nerukruel) | the Master of Serpents | tower
+|! Quest | Given by | Part
+| The end of the land | the coast | Wildes
+| The Roman pillar | the expedition marker | Wildes
+| The serpent thrones | the 2nd Coil pictographs | tower
+| The Medusa's lullaby | the Medusa | tower
+| The queen's egg | the Methuselah's nest | tower
+| The Gorgon tablet | the queen's hall | tower
+| The prophecy | the Prophetess (Nerukruel) | tower
+[SPOILER]
+The rewards:
+- The end of the land: 2,000 experience.
+- The Roman pillar: Pindar's lines on the Hyperboreans.
+- The serpent thrones: the trapdoors closed.
+- The Medusa's lullaby: the notes in your journal; the Crown Of Gorgon.
+- The queen's egg: the Methuselah Egg (Parasmus).
+- The Gorgon tablet: one of the White Owl's tablets.
+- The prophecy: the Master of Serpents.
+[/SPOILER]

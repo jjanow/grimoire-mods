@@ -39,4 +39,10 @@ At each meeting he takes up the first item of this list that is new, in this ord
 | the Exemplar Codex with you; the White Owl's gift of an artifact; visited the Haunted Wastes; touched the Deathstone | remarks on it
 One row per meeting: the first that applies. Only one tablet goes per meeting, but he comes back for the next. Before he takes a tablet the game shows it and asks whether you give it up; a no counts as a refusal. Leaving the tablets somewhere safe before you meet him keeps them. Giving him the Havoc Seed yourself starts a fight. Most rows also shift his friendship or hostility towards you. His list also has a remark for [[reference/companions#the-companions|Elias Conachur]] jailed, once you have handed Elias over to Shrike. Without the game-fixes mod (2.3.1 or later) the hand-over records Elias as not jailed, so that remark never comes up.
 [/SPOILER]
-He knows his own story and talks about the [[reference/bestiary-named#mythical|White Owl]], [[reference/companions#the-companions|Balderdash]], Shrike, the [[reference/bestiary-named#assassin|Green Mandarin]], [[reference/bestiary-named#cleric|Khan Raji]], the princess, Shelach, the Havoc Seed and much else. Ask him to ENLIST and he sends you to [[reference/bestiary-named#warrior|Lieutenant Shrike]] in Kublai Axis.
+He knows his own story and talks about the [[reference/bestiary-named#mythical|White Owl]], [[reference/companions#the-companions|Balderdash]], Shrike, the [[reference/bestiary-named#assassin|Green Mandarin]], [[reference/bestiary-named#cleric|Khan Raji]], the princess, Shelach, the Havoc Seed and much else.
+[HINT]
+He commands an army that is always looking for recruits.
+[/HINT]
+[SPOILER]
+Ask him to ENLIST and he sends you to [[reference/bestiary-named#warrior|Lieutenant Shrike]] in Kublai Axis.
+[/SPOILER]

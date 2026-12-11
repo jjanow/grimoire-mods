@@ -35,7 +35,7 @@ Melee weapons, grouped by item class and ordered by damage within each class. Ho
 | Shortbow | Bow | Archery | 1d4 | 6 | Shoot | - | two-handed | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 26 | 92 | Raptor Grotto; shop: Smithers
 ### {dagger} Dagger
 |! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
-| Umbilica | Dagger | Bladesmanship | 6d8 | 1 | Jab/Throw | +10 | lethal, two-handed, cursed 4, indestructible, critical, bane Knorlos Knossos/Astral +25, takes sharpen/poison | Vitality -1/tick | on hit: Life Drain 1; on bane hit: Life Drain 7 | all but Cle, Tem, Sag | 3.2 | 32400 | Tower of Knossos
+| Umbilica | Dagger | Bladesmanship | 6d8 | 1 | Jab/Throw | +10 | lethal, two-handed, cursed 4, indestructible, critical, bane Knorlos Knossos/Astral +25, takes sharpen/poison | Vitality -1/tick | on hit: Life Drain 1; on bane hit: Life Drain 7 | all but Cle, Tem, Sag | 3.2 | 32400 | see below
 | DethSkul | Dagger | Bladesmanship | 5d8 | 1 | Jab/Swing | +10 | lethal, cursed 7, bane Undead +25, takes sharpen/poison | - | on bane hit: Banish Undead 3 | all but Wiz, Cle, Thau, Tem, Sag; not Aeorb, Durendil | 2.8 | 22450 | Cathedral Vault
 | Ginsu Aerator | Dagger | Bladesmanship | 6d6 | 1 | Jab/Swing/Throw | +20 | lethal, fragile, takes sharpen/poison | Backstabbing +10 | - | Jes, Ass; not Durendil | 1.8 | 16440 | -
 | Stingor | Dagger | Bladesmanship | 6d6 | 1 | Jab/Swing | +10 | lethal, takes sharpen/poison | - | use: Create Light 7 | all but Wiz, Cle, Thau, Tem, Sag; not Aeorb, Durendil | 2 | 14100 | Saltwyrm Caves
@@ -50,6 +50,10 @@ Melee weapons, grouped by item class and ordered by damage within each class. Ho
 | Dirk | Dagger | Bladesmanship | 1d6 | 1 | Jab/Throw | - | takes sharpen/poison/enchant | - | - | all but Cle, Tem; not Durendil | 1.5 | 20 | -
 | Hunting Knife | Dagger | Bladesmanship | 1d6 | 1 | Jab/Throw | - | takes sharpen/poison | - | - | all but Cle, Tem | 1.4 | 12 | -
 | Throwing Knive | Dagger | Bladesmanship | 1d4 | 1 | Jab/Throw | - | takes poison | - | - | all but Cle, Tem | 1.5 | 8 | The Armory; shop: Smithers
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Umbilica: found: Tower of Knossos.
+[/SPOILER]
 ### {device} Device
 |! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
 | Blowgun | Device | Accuracy | 1d4 | 6 | Shoot | +20 | two-handed | - | - | all but Wiz, Cle, Nec, Tem, Sag; not Durendil, Giant | 0.7 | 270 | The Armory
@@ -158,12 +162,16 @@ Melee weapons, grouped by item class and ordered by damage within each class. Ho
 | Necrostave | Staff | Staff&Rod | 6d6 | 1 | Bash/Jab | +20 | cursed 7, indestructible, bane Undead +50 | Death res +25 | use: Raise Dead 7; on hit: Finger of Death 3 | Wiz, Thau, Nec, Ran, Jes, Bard, Pir, Sag | 4.6 | 8900 | Moravia Level V
 | Bo | Staff | Staff&Rod | 2d4 | 2 | Bash/Jab/Swing | - | fragile | - | - | all | 2.1 | 170 | shop: Drak Serat
 | QuarterStaff | Staff | Staff&Rod | 1d4 | 2 | Bash/Jab/Swing | - | fragile | - | - | all | 2.5 | 15 | -
-| Walking Cane | Staff | Staff&Rod | - | - | - | - | indestructible, critical | - | - | all | 2.5 | 15 | Bowels of Samhain
+| Walking Cane | Staff | Staff&Rod | - | - | - | - | indestructible, critical | - | - | all | 2.5 | 15 | see below
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Walking Cane: found: Bowels of Samhain.
+[/SPOILER]
 ### {sword} Sword
 |! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
 | Excalibur | Sword | Swordsmanship | 9d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, bane Infernal +40, takes sharpen/enchant | Fire res +25, Swordsmanship +10 | use: Fireball 7; on hit: Decapitate 7; on bane hit: Cosmic Gate 5 | War, Ran, Tem, Met | 18.2 | 47700 | Ancients Level IV
-| Hellbinder | Sword | Swordsmanship | 8d8 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, indestructible, bane Infernal +20, takes sharpen/enchant | Death res +25, Swordsmanship +10 | use: Demon Ward 6; on hit: Disintegrate 2; on bane hit: Cosmic Gate 6 | War, Ran, Tem, Ber, Met, Pir | 16 | 64666 | Daemongate
-| Caliburnus | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, bane Infernal +40, takes sharpen/enchant | Fire res +25, Swordsmanship +10 | use: Fireball 7; on hit: Blister 7; on bane hit: Magic Drain 7 | War, Ran, Tem, Met | 18 | 58700 | Samhain Mausoleum
+| Hellbinder | Sword | Swordsmanship | 8d8 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, indestructible, bane Infernal +20, takes sharpen/enchant | Death res +25, Swordsmanship +10 | use: Demon Ward 6; on hit: Disintegrate 2; on bane hit: Cosmic Gate 6 | War, Ran, Tem, Ber, Met, Pir | 16 | 64666 | see below
+| Caliburnus | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, bane Infernal +40, takes sharpen/enchant | Fire res +25, Swordsmanship +10 | use: Fireball 7; on hit: Blister 7; on bane hit: Magic Drain 7 | War, Ran, Tem, Met | 18 | 58700 | see below
 | Thrice Forged | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, takes sharpen/enchant | Agility +10, System res +10, Swordsmanship +25 | use: Blood Clutch 3; worn: Renew Mana 7 | War, Ran, Thief, Tem, Ber, Met, Pir, Ass | 12.1 | 38500 | Megalith Spire
 | Thunderbolt | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, indestructible, takes sharpen/enchant | Galvanic res +25, Swordsmanship +10 | use: Lightning Bolt 3; on hit: Lightning Bolt 3; on bane hit: Magic Drain 3 | War, Ran, Tem, Ber, Jes, Met, Pir, Ass | 21.2 | 28900 | Orchestral Collonade
 | Daguerro | Sword | Swordsmanship | 5d8 | 1 | Jab/Swing | +30 | lethal, indestructible, takes sharpen/enchant | Agility +10, System res +10, Swordsmanship +25 | use: Blinding Flash 1 | all but Wiz, Cle, Thau, Nec, Sag | 2.6 | 29300 | drop: Ducat
@@ -188,6 +196,11 @@ Melee weapons, grouped by item class and ordered by damage within each class. Ho
 | Bastard Sword | Sword | Swordsmanship | 1d8 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Jes, Sag; not Aeorb, Durendil, Feyfolk, Giant | 4.5 | 48 | shop: Smithers
 | Shortsword | Sword | Swordsmanship | 1d6 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Jes, Sag; not Aeorb, Durendil, Feyfolk, Giant | 3.5 | 38 | shop: Smithers
 | Rusty Sword | Sword | Swordsmanship | 1d4 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Bard, Sag; not Aeorb, Durendil, Feyfolk, Giant | 3.5 | 16 | Fortress of the Dead; Loch Titan
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Hellbinder: found: Daemongate.
+- Caliburnus: found: Samhain Mausoleum.
+[/SPOILER]
 ### {wand} Wand
 |! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
 | Stun Rod | Wand | Staff&Rod | 1d6 | 2 | Bash | - | - | - | on hit: Knockout 1 | all but War, Thief, Tem, Ber, Met, Ass | 2.1 | 245 | -

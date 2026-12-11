@@ -15,23 +15,30 @@ The notice at the gate says the only people allowed back in are former inhabitan
 [/HINT]
 [SPOILER]
 Answer that you have come for your POSSESSIONS (BELONGINGS works too). The guard warns you about the Naga and Troglodytes inside and lets you pass. Any other answer makes the guards shout you off, and the next step through the gate at (172, 36) brings Vanguard marines down on you (a fight, level 5).
-[/SPOILER]
 The gate itself is a locked door with a level 10 lock. The right answer opens it by itself and calls off the marines; after a wrong answer the guard leaves, the door stays locked (pick it), and the marines wait at (172, 36).
-Things to find.
+[/SPOILER]
+Things to find. An alchemy bench stands at (169, 32).
+[HINT]
+Search the houses: LOOK at shelves, papers, beds and pools. Several finds here are needed later in the region, and a stone button hides a nest egg.
+[/HINT]
+[SPOILER]
 - In the house at (169, 28), a shelf of waterlogged children's books has one in good condition: the "Kelpy Lullabye". Its text says it must be given to [[reference/bestiary-named#mythical|Lysandra]], the living harp on the shore of Loch Lalain. See the [[regions/inland-lochs/lochs|Inland Lochs chapter]].
 - In the office at (172, 28), LOOK through the papers: the Engineer's Memo, about the generators that power the city and the Magneto Disks they need.
 - A pirate's filthy bed at (176, 31): LOOK under the pillow for an Eyepatch.
 - LOOK into the shallow pool at (163, 33): seven Vending Tokens.
 - A heap of sacks at (175, 34) holds a serviceable Canvas Sack, a carrier that holds items in one slot.
-- An alchemy bench at (169, 32).
 - Locked doors with level 6 locks at (179, 29) and (176, 40). A stone button at (176, 39) is near a secret room where someone hid a sea-chest as a nest egg: (174, 40), level 6 lock, random treasure.
+[/SPOILER]
 Ways on. The door at (178, 27) leads into the Hall of Commerce, and a floor exit at (179, 39) goes down to Quiddick Harbor.
 ## {quiddick-harbor} Quiddick Harbor
 The harbour is empty of ships; you arrive from the city at (29, 173). Random monsters are sandfleas and marshlights on the docks, and coecanthes, mermaids, seawitches and hydras in the water (levels 2 to 10).
 To find.
 - A plaque at (33, 175) carries a map of the harbour; reading it puts the whole area on your automap.
+- Barrels, a chest and a hidden passage.
+[SPOILER]
 - Barrels at (38, 170) (a 25 ft. rope) and (31, 175) (a Bag Of Whispers), and a chest at (33, 176) holding a Baling Hook.
 - A hidden passage runs between (30, 176) and (31, 176), worked by stone buttons on both sides.
+[/SPOILER]
 The well shaft at (27, 175) goes down into the Hall of Commerce, but "You can't get down this wellshaft unless you can find something to crawl down it with".
 [HINT]
 The harbour itself has everything you need for the shaft.
@@ -52,7 +59,11 @@ Ducat can be bought off, and he pays back with information.
 [SPOILER]
 Ducat asks for "consideration": with 5,000 gold or more he wants 70 to 90 % of it; with less he demands 5,000, which you can't pay. If you pay, he tells you the combination of one of the Exemplar's chests in the flooded cave below, and his gang leaves. If you refuse or can't pay, the gang attacks, and you cannot flee that fight. Once Ducat is dead, the corridor shows only old footprints. The combination itself is in the [[regions/waterport/works#saltwyrm-caves|Saltwyrm Caves section]].
 [/SPOILER]
-Things to find. Several pirate and engineer leftovers are needed elsewhere in the region:
+Things to find. Several pirate and engineer leftovers are needed elsewhere in the region.
+[HINT]
+Pirates left their gear lying about, and the engineers left their tool boxes. Look in barrels, corners and old remains; one chest sits behind a secret wall.
+[/HINT]
+[SPOILER]
 - A barrel of rotten grain at (14, 47) holds a Stuffed Parrot.
 - The remains of some pirates at (4, 50), in an old sea cave, include a skull wearing a black Tricorne Hat.
 - An engineer's tool chest at (15, 48) and a utility box at (1, 53) each hold a Magneto Disk.
@@ -60,6 +71,7 @@ Things to find. Several pirate and engineer leftovers are needed elsewhere in th
 - A stone button at (8, 49) opens a secret passage at (8, 50), close to the warehouse: smugglers' work.
 - In a barrel of shells at (9, 49), an intact, lustrous Crabshell.
 - LOOK in the corner at (7, 45): a 25 ft. Fishing Line.
+[/SPOILER]
 The homeless crab. The Crabshell is half of a small quest that runs over three areas.
 [HINT]
 A crab on the shore of Loch Lalain has lost its shell; the item texts say where it wants to go.

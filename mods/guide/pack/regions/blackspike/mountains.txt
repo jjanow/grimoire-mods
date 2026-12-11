@@ -1,5 +1,5 @@
 @title Blackspike: the mountains, the summit and the Pendulum Hall
-@summary The highest mountains of Hyperborea, their roc nests and the summit marker, and the Pendulum Hall, where the White Owl's tablets and his Codex open the way to the Metronome Mysterium.
+@summary The highest mountains of Hyperborea, their roc nests and the summit marker, and the Pendulum Hall, the way to the Metronome Mysterium.
 @part The journey
 The Blackspike Mountains rise above the Dominion Exemplar to the highest point in Hyperborea. Rocs nest on their crags, and inside the mountain lies the White Owl's seal: the Pendulum Hall, where his tablets and his Codex open the way to the clock that keeps the world in order.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -24,7 +24,7 @@ The climbs. Every way between the Blackspike areas is a climb, and each has its 
 | Crag (106, 107) down to the mountains | 9 | 24d6
 | Crag (120, 119) up to the summit | 10 | 20d6
 | Summit (81, 72) down to the Crag | 8 | 14d6
-How a climb roll works (Climbing, Agility, SpiderScale) is explained with the Dominion Exemplar's cliff in [[regions/great-dominion/exemplar|the Great Dominion chapter]]. The Talisman Of SpiderClimb from the summit pool helps with all of them.
+How a climb roll works (Climbing, Agility, SpiderScale) is explained with the Dominion Exemplar's cliff in [[regions/great-dominion/exemplar|the Great Dominion chapter]]. Something on the summit helps with all of them (see the summit below).
 The bronze nest. At (115, 81) a gigantic nest of bronze strands sits on a pile of blue glassy stones, with a heavy egg inside: a Large Bird Egg.
 ## {blackspike-crag} Blackspike Crag
 You come up at (106, 107); the way down is the same spot. A giant bird passes overhead at (105, 114), and at (120, 118) you see the solitary peak above, one more climb away.
@@ -34,12 +34,24 @@ Exits. (120, 119): the climb to the summit (81, 72). (110, 119): the passage int
 You come up at (81, 72); the same spot leads back down to the Crag (120, 119).
 - A third roc nest at (86, 72), with the same rule about Shrike's sample.
 - At (83, 76) a crosspost marker is dedicated to the conquerors of Blackspike Mountain and wishes you a careful way down.
-- LOOK into the pool at (87, 79): what looks like a dead spider is a Talisman Of SpiderClimb, which casts a lasting Spiderclimb on the whole party for climbing cliffs.
+- A pool at (87, 79).
 - (81, 83): a tunnel down to the Dominion Crevasse (61, 113), and back; the Crevasse, its caverns and the Lair of the [[reference/bestiary-named#mythical|White Owl]] are in [[regions/great-dominion/owl|the Great Dominion chapter]].
+[HINT]
+Look closely at what lies in the summit pool.
+[/HINT]
+[SPOILER]
+LOOK into the pool at (87, 79): what looks like a dead spider is a Talisman Of SpiderClimb, which casts a lasting Spiderclimb on the whole party for climbing cliffs.
+[/SPOILER]
 ## {pendulum-hall} Pendulum Hall
 You come in at (121, 95) from the Crag; (121, 95) is also the way back.
 Ducat's ambush. At (123, 97) Ducat and his gang, the "Tunnel Plumbers", step out of the dark. They have staked out the hall for a robbery of their own, and they want your money and your lives. If you met him before, in Kublai Axis, he says so. Ducat (levels 6 to 9) and his thieves fight to the end; you cannot flee. Once he is dead the game records it and the ambush never comes again; he drops the blade "[[reference/items-weapons#sword|Daguerro]]" and a Ring Of Swordsmen. Footprints in the dust here show that others came looking before you.
-The first seal. At (124, 98) a seal of the White Owl blocks the way. It opens to the Key Of The Exemplar (from the Mechano Owl of the Eyrie, Avian Mountains).
+The first seal. At (124, 98) a seal of the White Owl blocks the way.
+[HINT]
+The seal answers to a key named for the one the Owl serves, brought back long ago by a bird that was never alive.
+[/HINT]
+[SPOILER]
+It opens to the Key Of The Exemplar (from the Mechano Owl of the Eyrie, Avian Mountains).
+[/SPOILER]
 The tablet wall. Eight sockets line the hall, and a clock face of recessed stone buttons fills the end wall at (131, 98). Press the buttons with nothing in hand and they pop straight back out.
 [HINT]
 The White Owl told you: with all the tablets and his Codex you can pass his seal in the mountain. Each socket takes one tablet; the Codex fits the clock face.

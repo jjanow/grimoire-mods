@@ -13,11 +13,30 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 - From Skulheim: two stairs down to the Sepulchre of Shades, passages and two pits down to the Pits, the Belfry Tower up to the Skull Belfry (and from there the Antechamber and Orloch's Vault), and the stairs to the Loom of Shelach. From the Loom the way goes down through the Womb and the Website to the Shrine of the Psychopomp.
 - No other way leads out of the region.
 ## {what-to-bring} What to bring
+- A 100-foot fishing line with a hook, for the well in the Skull Wilderness (optional).
+[HINT]
+Two things matter more: an item from the Avian Mountains that the undead fear, for the town's gate, and a blade from the Kublai Axis that the Khan gives to those who will help him. Without the blade, Skulheim itself offers a slower way through the webs.
+[/HINT]
+[SPOILER]
 - The Bane Of Hobnob, the ankh from the Cenotaph Vault in the Avian Mountains: it opens Skulheim's front portcullis.
 - Khan Raji's Jeweled Scimitar, if you can: the Khan of the Kublai Axis hands it over when you agree to rescue his daughter, and it cuts Shelach's webs without being used up. Without it, the Quantum Ichor you brew in the Sepulchre of Shades does the same, a charge per web.
-- A 100-foot fishing line with a hook, for the well in the Skull Wilderness (optional).
+[/SPOILER]
 ## {a-route-through-the-region} A route through the region
 The data puts no level gates on the region; what orders the route is keys and items. This order meets every need before it comes up:
+1. Skull Wilderness.
+2. The Fortress of the Dead and Necropolix (optional).
+3. The Farulosonoth Fissure (optional).
+4. Skulheim.
+5. The Sepulchre of Shades.
+6. Orloch (optional, but he helps).
+7. Down to Shelach: the Loom, the Womb and the Website.
+8. The Shrine of the Psychopomp.
+9. Back to the Kublai Axis.
+[HINT]
+The town's gate wants two things, one you bring and one you find in the region. Under the town, a fountain room brews something that cuts webs; and the Queen's guard can be got past without a fight.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. Skull Wilderness. Come up from the Harradan Groves. Fish the well if you have the line.
 2. The Fortress of the Dead and Necropolix (optional). Put the Cankerweight on the Cankerstone, drop into Necropolix, and return the five skulls to their urns for Asmodeus. Leave his treasure behind unless you want to fight him on the way out.
 3. The Farulosonoth Fissure (optional). Collect the Honey Samovar and the Oil Wick, MERGE them and fish up King Cucaracha.
@@ -27,14 +46,27 @@ The data puts no level gates on the region; what orders the route is keys and it
 7. Down to Shelach. Through the Loom and the Womb (stamp on all eighteen eggs for 1,000 experience), then in Shelach's Website cook the Queen's dinner to pass the guard.
 8. The Shrine of the Psychopomp. Kill Shelach, open Dahlia's cell with the Key Of Psychopomp, take the ARACHNE tablet from the cache and kill the Psychopomp.
 9. Back to the Kublai Axis with Dahlia, to her father.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| The betrayer kings' skulls | Asmodeus, Necropolix | your way out of the tomb | Wilderness
-| A rare fish (Mythacuda) | the well, Skull Wilderness | 1,000 experience each | Wilderness
-| King Cucaracha | the Fissure | the roach, for the Ratfink Hideaway | Wilderness
-| The Quantum Ichor | the Sepulchre's fountains | the means to cut Shelach's webs | Skulheim
-| Orloch's cache | Count Orloch | three chests of random treasure | Skulheim
-| The Queen's dinner | the Website's kitchen | passage to the Shrine | Shelach
-| Shelach's brood | the Womb's eggs | 1,000 experience | Shelach
-| Princess Dahlia | Khan Raji, Kublai Axis | the Treasury Key or 25,000 gold, depending on how the quest went (Kublai Axis chapter) | Shelach
-| The ARACHNE tablet | the Shrine's cache | one of the nine tablets | Shelach
+|! Quest | Given by | Part
+| The betrayer kings' skulls | Asmodeus, Necropolix | Wilderness
+| A rare fish (Mythacuda) | the well, Skull Wilderness | Wilderness
+| King Cucaracha | the Fissure | Wilderness
+| The Quantum Ichor | the Sepulchre's fountains | Skulheim
+| Orloch's cache | Count Orloch | Skulheim
+| The Queen's dinner | the Website's kitchen | Shelach
+| Shelach's brood | the Womb's eggs | Shelach
+| Princess Dahlia | Khan Raji, Kublai Axis | Shelach
+| The ARACHNE tablet | the Shrine's cache | Shelach
+[SPOILER]
+The rewards:
+- The betrayer kings' skulls: your way out of the tomb.
+- A rare fish (Mythacuda): 1,000 experience each.
+- King Cucaracha: the roach, for the Ratfink Hideaway.
+- The Quantum Ichor: the means to cut Shelach's webs.
+- Orloch's cache: three chests of random treasure.
+- The Queen's dinner: passage to the Shrine.
+- Shelach's brood: 1,000 experience.
+- Princess Dahlia: the Treasury Key or 25,000 gold, depending on how the quest went (Kublai Axis chapter).
+- The ARACHNE tablet: one of the nine tablets.
+[/SPOILER]

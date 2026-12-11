@@ -41,16 +41,37 @@ The soldiers are waiting for news of their lost expedition.
 Answer EXPEDITION (SIGNET or RING also work) and the door opens.
 [/SPOILER]
 People in the street.
-- [[reference/companions#the-companions|Little Rosy]] walks the road between the woods and the Supply Store and advertises the Bronze Cauldron. She joins the party if asked, with no conditions. Her sister [[reference/companions#the-companions|Little Daisy]] is held by the Snark Mistress, far away; once Daisy has been rescued and is alive, Rosy pays 4,100 to 5,000 gold (4,000 plus 100 to 1,000). If your party killed Daisy, Rosy fights you.
-- [[reference/companions#the-companions|Raghilda]] keeps the tavern and sells food and drink: Baldercake, oatmeal cookies, Galen apples, ham, garlic, iron rations, Crimson Ambrosia, cherry wine, rock salts, and the Neutral Medium used in potions. She worries about her sister Clara, who went to the temple baths and did not come back. Bring her Clara's Ruby Broach for 500 experience. She also mixes a "Stone-To-Flesh" potion from Nightshade, Amaranth, Mandrake Root and a Neutral Medium, for about 1,200 gold (haggled). She can join the party once she knows her sister's fate.
-- [[reference/bestiary-named#assassin|Mordecai]], a black-garbed assassin, also turns up in Crowl. If you carry the Lachesis tablet he demands it: hand it over and he leaves you in peace, refuse and he fights. After the end of the game he simply fights.
+- [[reference/companions#the-companions|Little Rosy]] walks the road between the woods and the Supply Store and advertises the Bronze Cauldron. She joins the party if asked, with no conditions. She misses her sister [[reference/companions#the-companions|Little Daisy]] (Rosy's quest: spoiler below the list).
+- [[reference/companions#the-companions|Raghilda]] keeps the tavern and sells food and drink: Baldercake, oatmeal cookies, Galen apples, ham, garlic, iron rations, Crimson Ambrosia, cherry wine, rock salts, and the Neutral Medium used in potions. She worries about her sister Clara, who went to the temple baths and did not come back. She also mixes a "Stone-To-Flesh" potion from Nightshade, Amaranth, Mandrake Root and a Neutral Medium, for about 1,200 gold (haggled). She can join the party once she knows her sister's fate.
+- [[reference/bestiary-named#assassin|Mordecai]], a black-garbed assassin, also turns up in Crowl.
+[HINT]
+Clara's trail starts in the temple baths. Daisy is far from the Avian Mountains. Mordecai is after something you will only carry much later.
+[/HINT]
+[SPOILER]
+- Little Rosy's sister Daisy is held by the Snark Mistress, far away; once Daisy has been rescued and is alive, Rosy pays 4,100 to 5,000 gold (4,000 plus 100 to 1,000). If your party killed Daisy, Rosy fights you.
+- Bring Raghilda Clara's Ruby Broach for 500 experience.
+- If you carry the Lachesis tablet Mordecai demands it: hand it over and he leaves you in peace, refuse and he fights. After the end of the game he simply fights.
+[/SPOILER]
 ## {crowl-supply-store} Crowl Supply Store
 Smithers' shop, entered from the street at (34, 2); he has a hearth at (37, 2). He sells weapons and armour: swords, a lance and pole fork, axes, throwing knives, a poison dagger, a Wooden Buckler, Brigandine, a Leather Helm and Gloves, a Shortbow with Barbed Arrows, needle darts, Fireseed, a Forge Hammer and "[[reference/items-magic#tool|Wonder Adhesive]]".
 He also repairs damaged armour.
-His father's letter. Smithers' father told tales of the Ukluk Mining Company that nobody believed. Bring [[reference/bestiary-named#metalsmith|Smithers]] the Letter of Marque from the Ukluk Mining Company: he gives you 400 experience and the secret Royal Seal he wears on a chain. The seal is only a mount; put the King's Crest from Aquavia into it (MERGE the two) to make the Royal Seal Of Loogmar, which once sealed the gate of Samhain.
-The golden armour. Give him the Golden Lock (found in the Tabernacle of Music, far from here) and he smelts it; come back after a wait (1,600 game turns) and, for about 40,000 gold, he forges the Magnificent Golden Armor. That completes a mini-quest worth 1,000 experience.
+His father's letter. Smithers' father told tales of the Ukluk Mining Company that nobody believed.
+The golden armour. [[reference/bestiary-named#metalsmith|Smithers]] can work gold into armour, given the right piece of gold.
+[HINT]
+Prove his father's tales true with a paper from the mine. The gold he wants is found far from Crowl.
+[/HINT]
+[SPOILER]
+Bring Smithers the Letter of Marque from the Ukluk Mining Company: he gives you 400 experience and the secret Royal Seal he wears on a chain. The seal is only a mount; put the King's Crest from Aquavia into it (MERGE the two) to make the Royal Seal Of Loogmar, which once sealed the gate of Samhain.
+Give him the Golden Lock (found in the Tabernacle of Music, far from here) and he smelts it; come back after a wait (1,600 game turns) and, for about 40,000 gold, he forges the Magnificent Golden Armor. That completes a mini-quest worth 1,000 experience.
+[/SPOILER]
 ## {bronze-cauldron-and-the-museum-of-magic} Bronze Cauldron and the Museum of Magic
-Magus [[reference/bestiary-named#wizard|Trimestes]] runs the Bronze Cauldron. He sells potions, powders and scrolls; "Raise Dead" and Elysium Berries are always in stock, the rest (Identify, Fireball, Healing, Knock-Knock, True Seeing and more) half the time. Mention Little Rosy and he gives you a random magic wand for free. He sells the ticket to the museum below for 500 gold, or 350 if you mentioned Rosy first. There are no refunds once you have been inside. He also knows about ELDRITCH: asking him that once opens the Eldritch school of magic to the whole party.
+Magus [[reference/bestiary-named#wizard|Trimestes]] runs the Bronze Cauldron. He sells potions, powders and scrolls; "Raise Dead" and Elysium Berries are always in stock, the rest (Identify, Fireball, Healing, Knock-Knock, True Seeing and more) half the time. He sells the ticket to the museum below for 500 gold. There are no refunds once you have been inside.
+[HINT]
+He is fond of the girl who hands out his leaflets, and he knows about a school of magic the guilds don't teach.
+[/HINT]
+[SPOILER]
+Mention Little Rosy and he gives you a random magic wand for free, and the museum ticket costs 350 instead of 500 if you mentioned Rosy first. He also knows about ELDRITCH: asking him that once opens the Eldritch school of magic to the whole party.
+[/SPOILER]
 The cellar has an alchemy bench at (47, 12) and a hearth at (47, 8).
 The museum door at (48, 9) is a lock that only the Museum Ticket opens. The exhibits (the Roaring Rings of Rama, the Humming Hyacinths, the Moonbeams of Morgatu, the Aromas of Arkadriom) are for show. One case is "OUT Of ORDER".
 The Chronoworks of [[reference/companions#the-companions|Kroondergraf]]. At (51, 11) stands a mechanical clock with six controls: a trumpet, a crank, a lever, a coil, a wheel and a key.
@@ -84,10 +105,13 @@ The stairs at (49, 7) lead down to (80, 1). Slimes, earwhiggs, cophrophages, mud
 - At (91, 9) the Ungrateful Dead (levels 4 to 6) rise against grave robbers.
 - Skulls at (84, 1), (81, 11) and (85, 11) each hold a Vending Token in their teeth. Spend them at the "Acme Bereavement Vending" machine at (80, 5): "Hold Undead", "Locate Person", "Divination" and "True North" scrolls, Undead Warder icons, herbs (Garlic, Black Lotus, Mandrake Root, Scullcap, Grave Moss), Lethe Liqeur, a Soothing Stone, a Silver Spoon and food.
 - A fountain at (86, 9) is "REFRESHING!".
-- Burial urns at (87, 7) and (93, 11) hold random treasure; the urn at (97, 11) holds only a Dead Rat.
+- Burial urns at (87, 7), (93, 11) and (97, 11); the first two hold random treasure, the third something odder (spoiler after the list).
 - A Patron Argent shrine stands at (85, 5), the same as the one in the Shrine of the Raptor.
 - A pool at (89, 1), the "Waters of Mourning", has a line carved on its bottom.
 - A chest at (91, 10) has a level 4 lock.
+[SPOILER]
+The urn at (97, 11) holds only a Dead Rat, and you will need it later (at an altar in the Cenotaph).
+[/SPOILER]
 The Keeper of the Mystery. At (94, 7) an apparition bars the way and asks why you want to pass.
 [HINT]
 Read what is carved at the bottom of the Waters of Mourning.
@@ -100,6 +124,9 @@ A mosaic at (93, 10) shows a trumpeting larrikin, a cracked cosmic egg and an ow
 A room someone tried to wall off, with the bones of the temple's monks. Slimes, pack rats, black bats and Xombis (levels 3 to 6) wander here.
 - At (97, 4) the hand of a corpse, wrapped in gold leaf, breaks off: the Hand Of Glory, the prosthetic hand of a bishop and the key to a forbidden place.
 - At (99, 4) is the shelf where the monk Mistral's bones belong.
+[HINT]
+Mistral's bones are not here; they lie with a far worse dead man.
+[/HINT]
 [SPOILER]
 Bring Mistral's bones (Monk's Bones, from the Inner Sanctum of the Cenotaph) and use them on the shelf at (99, 4). Mistral's spirit thanks you, warns you not to trust the false shepherd, and leaves the Key Of Saints.
 [/SPOILER]
@@ -113,14 +140,25 @@ It takes 5,000 gold if you have it and gives nothing but a cough and a joke. Don
 - Signs of a struggle at (120, 137), (126, 139) and (131, 139): something was dragged past the far gate.
 - The far gate at (131, 138) and the stairs at (131, 136) lead to the Seal of the Horror (in the [[regions/avian-mountains/samhain|Samhain chapter]]).
 ## {mantor-garrison} Mantor Garrison
-Through the door at (38, 5), soldiers in full armour stop you at (39, 5) and ask for news of their expedition. Without the Seahorse Signet they throw you back into the street; with it they send you to [[reference/bestiary-named#ranger|Captain Krone]]. The signet belonged to the Vanguard expedition that died in the Pit of Hobknob.
+Through the door at (38, 5), soldiers in full armour stop you at (39, 5) and ask for news of their expedition.
+[HINT]
+The soldiers want proof of what became of their lost expedition.
+[/HINT]
+[SPOILER]
+Without the Seahorse Signet they throw you back into the street; with it they send you to [[reference/bestiary-named#ranger|Captain Krone]]. The signet belonged to the Vanguard expedition that died in the Pit of Hobknob.
+[/SPOILER]
 - At (40, 3) soldiers gambling on the floor attack (Vanguard soldiers, levels 1 to 4), and leave 83 to 87 gold behind at (40, 2).
 - A wall map at (41, 5) shows the Vanguard's secret search of an underground area nearby.
 - Locked doors: (42, 2) level 4, (40, 5) level 7, and (42, 5), level 7, which only the Armoury Key opens.
 Captain Krone waits in his office at (41, 6).
+[HINT]
+Krone trades in proof: of the expedition's fate, and of a powerful enemy's death.
+[/HINT]
+[SPOILER]
 - Show him the Seahorse Signet: he takes it, gives 500 gold and 250 experience, and tells you where an artifact lies. Come without it a second time and he fights.
 - Bring him the Necrostaff, the Black Lich's staff, as proof that the Lich is dead: he gives you the Armoury Key.
 - Once you have been inside the Armory and he is friendly, he writes a Letter of Recommendation for the Vanguard officers in Kublai Axis.
+[/SPOILER]
 ## {the-armory} The Armory
 Stairs behind the Armoury Key door at (43, 6) lead down to (175, 138). Vanguard soldiers (levels 1 to 4) guard it. Entering sets the flag Krone checks for his letter.
 Five chests hold the Vanguard's best gear, all certain:
@@ -133,11 +171,23 @@ Opening the chests raises the gates around them. A fountain at (173, 130) is "HE
 ## {crowl-prison} Crowl Prison
 Cold cells with rusted manacles, reached from the Armory at (169, 145); one of the starting points. Cophrophages, pack rats and flesh grubs (levels 1 to 6).
 - A chest at (178, 146) has a level 9 lock and random treasure.
-- The Moravia Key lies at (179, 152); its note says only "Find Castle Moravia." It is not lying in the open: click the north wall of that cell to find it.
+- A key is hidden somewhere in the cells.
+[SPOILER]
+The Moravia Key lies at (179, 152); its note says only "Find Castle Moravia." It is not lying in the open: click the north wall of that cell to find it.
+[/SPOILER]
 ## {sanctuary} Sanctuary
 A hidden hold under the village, and one of the starting points. It connects to the village cellar at (38, 10). Stepping on (163, 144) puts a hatch on the floor of (38, 10); from then on a click on that floor takes you down from the village to the Sanctuary at (162, 142).
 - A stone head on the west wall at (159, 142) asks to "taste an item": it identifies items in full, ten times.
-- The bones at (154, 146) clutch a foil strip with one word on it: "ABEND".
-- Two magic windows, at (156, 146) and (162, 147), ask for a password: the word on that foil strip. The first then shows orders from "Reality Hijinx" to find the Black Seed and kill the [[reference/bestiary-named#mythical|White Owl]]. The second is a combat simulator that teaches one character a new skill: Firearms, Accuracy or Iron Hands (2d6 points, up to 12).
+- The bones at (154, 146) clutch a foil strip with one word on it.
+- Two magic windows, at (156, 146) and (162, 147), ask for a password.
+[HINT]
+The dead hold the password.
+[/HINT]
+[SPOILER]
+The foil strip reads "ABEND", and that is the password for both windows. The first then shows orders from "Reality Hijinx" to find the Black Seed and kill the [[reference/bestiary-named#mythical|White Owl]]. The second is a combat simulator that teaches one character a new skill: Firearms, Accuracy or Iron Hands (2d6 points, up to 12).
+[/SPOILER]
 - At (160, 148) a voice downloads a map: the Briarpatch Woods, Crowl and the Gardens of MidKnight are revealed on your automap. At (161, 148) a click on the south wall starts a small show and gives 1,000 experience, once.
-- The chest at (155, 147), painted with stars, holds a Xenoform Passcard, "Dimension Door" and "Teleport" scrolls, a "[[reference/items-weapons#gauntlet|Star Gauntlet]]" and a Muon Power Cell of 99 charges. The passcard opens a vault in the Alien Barracks.
+- The chest at (155, 147), painted with stars, holds a Xenoform Passcard, "Dimension Door" and "Teleport" scrolls, a "[[reference/items-weapons#gauntlet|Star Gauntlet]]" and a Muon Power Cell of 99 charges.
+[SPOILER]
+The Xenoform Passcard opens a vault in the Alien Barracks.
+[/SPOILER]

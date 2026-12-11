@@ -15,6 +15,18 @@ Monster levels are the levels of the monsters that the areas' tables can roll an
 - Ways out of the region: the climb at the Sargasso's far end up to the Wildes of Bahomet (the way on); the moongate on the Zephyr Isles to the Royal Aviary Park in Kublai Axis (one way, Moongate Crystal); back through the Hall of Commerce.
 ## {a-route-through-the-region} A route through the region
 The data puts no level gates on the lochs; the order comes from what each step needs. This one works:
+1. Loch Lalain.
+2. The H.M.S. Intrepid.
+3. Loch Titan and the Snark Mistress.
+4. The Zephyr Isles.
+5. Neriad, again.
+6. The Sargasso, and the climb to the Wildes of Bahomet.
+7. The bell, for Kublai Axis.
+[HINT]
+Bring the songs and creatures Waterport gives you, help the wounded you meet on the water, and listen to the old admiral: he knows where the bell went down. A pirate's own things open his secrets.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. Loch Lalain. Give [[reference/bestiary-named#mythical|Lysandra]] the "Kelpy Lullabye" from Waterport. Pick up the Homeless Crab and take it back to Waterport to rehouse it.
 2. The H.M.S. Intrepid. Promise [[reference/companions#the-companions|Admiral Boondoggle]] a rescue, take his chart and Diving Bell, heal him and let him mark the bell pieces.
 3. Loch Titan. Board the Snark Mistress: smoke [[reference/bestiary-named#pirate|Black Pierre]] out of his cabin, win your way into his crew (or knock him out with questions and pick his pockets), take the Mollusk Master and his chest key, and free Little Daisy. Dive for the bell pieces here and in Loch Lalain at the marked spots. Fight the Dragon Turtle for its hoard.
@@ -22,13 +34,27 @@ The data puts no level gates on the lochs; the order comes from what each step n
 5. Neriad. With Nick healed and the crab back in its pool, she gives you the ShellHorn Salepsis. Without the game-fixes mod the crab doesn't count; see [[regions/inland-lochs/lochs#neriad|Neriad]].
 6. The Sargasso. Wear the Mollusk Master to slip past the Kraken, or fight it; dive for the last bell piece; climb up to the Wildes of Bahomet.
 7. MERGE the Cathedral Bell and carry it to the Bell Tower in Kublai Axis when you get there.
-Fishing kit. The lochs and Waterport hold four 25 ft. fishing lines (Hall of Commerce (7, 45), Crow's Nest Level Two (15, 42), Loch Titan (74, 51), Sargasso (94, 47)) and a Fishing Hook (Sargasso (105, 39)). [[reference/recipes#no-skill-needed|MERGE]] two lines into 50 ft., two of those into 100 ft., and the 100 ft. line with the hook into a "Fishing Hook (100 ft)". It is used at wells in the Crescent Valley, the Skull Wilderness and the Dominion Exemplar. The game has a mini-quest for catching a rare fish from a well.
+[/SPOILER]
+Fishing kit. The lochs and Waterport hide the parts of a long fishing line, and the game has a mini-quest for catching a rare fish from a well.
+[SPOILER]
+The lochs and Waterport hold four 25 ft. fishing lines (Hall of Commerce (7, 45), Crow's Nest Level Two (15, 42), Loch Titan (74, 51), Sargasso (94, 47)) and a Fishing Hook (Sargasso (105, 39)). [[reference/recipes#no-skill-needed|MERGE]] two lines into 50 ft., two of those into 100 ft., and the 100 ft. line with the hook into a "Fishing Hook (100 ft)". It is used at wells in the Crescent Valley, the Skull Wilderness and the Dominion Exemplar.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| The Kelpy Chariot | Lysandra, Loch Lalain | the chariot surfaces (what it does: open) | Open water
-| The drowned bell | Admiral Boondoggle, the Intrepid | the Cathedral Bell, for Kublai Axis | Ships, open water
-| Into Pierre's crew | Black Pierre | 100 + 300 × level experience; then gold for each contest won | Ships
-| The singing fairy | the barrel on the Snark | 3,000 experience; Little Daisy goes home to Crowl (Rosy's reward there) | Ships
-| Nick's wounds | Nick'O'The'Deep, Zephyr Isles | the buried pirate chest | Open water
-| The ShellHorn | Neriad | the ShellHorn Salepsis | Open water
-| Past the Kraken | the Mollusk Master | the way through the Sargasso | Open water
+|! Quest | Given by | Part
+| The Kelpy Chariot | Lysandra, Loch Lalain | Open water
+| The drowned bell | Admiral Boondoggle, the Intrepid | Ships, open water
+| Into Pierre's crew | Black Pierre | Ships
+| The singing fairy | the barrel on the Snark | Ships
+| Nick's wounds | Nick'O'The'Deep, Zephyr Isles | Open water
+| The ShellHorn | Neriad | Open water
+| Past the Kraken | the Mollusk Master | Open water
+[SPOILER]
+The rewards:
+- The Kelpy Chariot: the chariot surfaces (what it does: open).
+- The drowned bell: the Cathedral Bell, for Kublai Axis.
+- Into Pierre's crew: 100 + 300 × level experience; then gold for each contest won.
+- The singing fairy: 3,000 experience; Little Daisy goes home to Crowl (Rosy's reward there).
+- Nick's wounds: the buried pirate chest.
+- The ShellHorn: the ShellHorn Salepsis.
+- Past the Kraken: the way through the Sargasso.
+[/SPOILER]

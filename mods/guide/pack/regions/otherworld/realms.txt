@@ -1,5 +1,5 @@
 @title Otherworld: the realms beyond the jump pads
-@summary The Haunted Wastes where the Havoc Seed lies buried, the Moon Abyss with the Reality Hijinx delivery pad, the Spring of EverLife and its lost-and-found barrel, the Outworld Realms and their seven cages, and two places apart: the Astral Plane and the Eerie Wastes.
+@summary The Haunted Wastes, the Moon Abyss with the Reality Hijinx delivery pad, the Spring of EverLife and its lost-and-found barrel, the Outworld Realms and their seven cages, and two places apart: the Astral Plane and the Eerie Wastes.
 @part The journey
 Four of the Otherworld's places are reached by the jump pads of the Cromlech of the Clock (Blackspike). Two more lie apart: the Astral Plane, reached only by magic, and the Eerie Wastes, where one of the game's starts puts you.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -21,16 +21,26 @@ The White Owl will mark the place on your map if you ask him where the Havoc See
 [SPOILER]
 LOOK at the ground at (143, 166): an instinct tells you to dig, and under the graves lies a green-glowing sphere of black volcanic glass, the Havoc Seed. Touching it fills you with hatred and anger. The seed cannot be destroyed by ordinary means; by its own text it must go back to where it was made. What you do with it decides how the game ends: see [[regions/otherworld/index|the Otherworld overview]].
 [/SPOILER]
-The bones of [[reference/companions#the-companions|Xerxes]]. At (155, 166) lie unusually well preserved bones that might still be raised: the Bones Of Xerxes, a mighty ranger of the past. Raised, Xerxes (levels 8 to 12) joins the party. Hold the bones and cast Raise Dead (with nobody in the party dead, the spell asks for an item): a failed casting leaves the bones, a successful one uses them up and Xerxes meets you there.
-The [[reference/bestiary-named#infernal|Piper]]. A skeletal harlequin, the Piper (levels 6 to 8), haunts the wastes and turns up elsewhere too: he calls himself a herald of the demons, as you are heralds of the Exemplar, and speaks in rhymes. Ask him about TABLET: each written one refers to the last, and all must be cast into the chests "in the Great Hall of The Past". Play the Pipes Majestyk at him and he flies into a rage and attacks. He carries the "[[reference/items-magic#lute|Flute of Oblivion]]", a flute with the ego of a great bard inside.
+The bones of [[reference/companions#the-companions|Xerxes]]. At (155, 166) lie unusually well preserved bones that might still be raised: the Bones Of Xerxes, a mighty ranger of the past. Raised, Xerxes (levels 8 to 12) joins the party.
+[HINT]
+Bones that are fit to be raised want a priest's spell.
+[/HINT]
+[SPOILER]
+Hold the bones and cast Raise Dead (with nobody in the party dead, the spell asks for an item): a failed casting leaves the bones, a successful one uses them up and Xerxes meets you there.
+[/SPOILER]
+The [[reference/bestiary-named#infernal|Piper]]. A skeletal harlequin, the Piper (levels 6 to 8), haunts the wastes and turns up elsewhere too: he calls himself a herald of the demons, as you are heralds of the Exemplar, and speaks in rhymes. Ask him about TABLET: each written one refers to the last, and all must be cast into the chests "in the Great Hall of The Past". Play the Pipes Majestyk at him and he flies into a rage and attacks. He carries the "[[reference/items-magic#lute|Flute of Oblivion]]".
+[SPOILER]
+The Flute of Oblivion is a flute with the ego of a great bard inside.
+[/SPOILER]
 ## {moon-abyss} Moon Abyss
 You arrive at (176, 87); the same cell takes you back to the Cromlech (47, 136). A lonely ledge over a gulf so deep that a kicked pebble never lands (158, 83). On the far side of the abyss glows a blue light (169, 86). An orb at (169, 89) shows a grid of moving lights and whispers of many voices bargaining over goods.
 The delivery pad. At (176, 92) a sign reads "Reality Hijinx Delivery Pad", and at (176, 94) another says that all transfers need an encryption cube. Step onto the plate at (176, 93): it trembles, a crate marked "RH" flickers into being and vanishes again. A slot in the wall there is cube-shaped and engraved with symbols. At (173, 93) the operating instructions for the "Cargo Teleporter" are posted.
-The Eldritch Puzzle Box is at (173, 82), on the other side of the ledge, in a wall that has to be worked open: click the switch on the south wall of (173, 82), which opens a niche there, then click the niche. It is Reality Hijinx's passkey to their teleport ring.
+The encryption cube the slot wants is somewhere on this ledge.
 [HINT]
-Read the posted instructions and follow them, in their order, when the box asks.
+Search the walls across the ledge for something to work open. Then read the posted instructions and follow them, in their order, when the box asks.
 [/HINT]
 [SPOILER]
+The Eldritch Puzzle Box is at (173, 82), on the other side of the ledge, in a wall that has to be worked open: click the switch on the south wall of (173, 82), which opens a niche there, then click the niche. It is Reality Hijinx's passkey to their teleport ring.
 Use the Eldritch Puzzle Box on the slot at (176, 93). A combination box opens; enter, in this order:
 1. ROTATE UP
 2. TWIST LEFT
@@ -46,8 +56,14 @@ You arrive at (151, 129); the same cell leads back to the Cromlech (49, 136). A 
 - The pools. Two magic pools at (168, 131) and (168, 135) work on everyone who steps in: the first restores 3d6 hit points, vitality and magic and eases the mind, purifies and cures light conditions and poison; the second morphs (3d6). At (168, 133) a click on the east wall casts the spell Restore Youth (power 7).
 - Crafting. A forge at (156, 137), a shrine at (160, 137) (it takes the "Patron Argent") and an alchemy bench at (168, 140).
 - The chest at (159, 127) (lock level 13) holds the "Everlife Hoard": nine Amphorae.
-- A hidden wall switch at (149, 132) removes its north wall, opening the way to (149, 131).
+- A hidden wall switch somewhere in the garden.
+[SPOILER]
+The hidden wall switch at (149, 132) removes its north wall, opening the way to (149, 131).
+[/SPOILER]
 The lost-and-found barrel. At (167, 130) a sign reads "Reality Hijinx Lost And Found Barrel".
+[HINT]
+A lost-and-found takes back things that belong to its owner.
+[/HINT]
 [SPOILER]
 Climb into the barrel at (167, 131). Without an original Reality Hijinx product it shocks you. With the Havoc Seed in hand you pull the lid shut and the barrel bursts through a hole in spacetime to a planet in a far galaxy, with no moongate back, where Reality Hijinx has its headquarters: one of the game's endings.
 [/SPOILER]
@@ -74,7 +90,14 @@ Say the Djinn's name, AGDULHANISH, then the word ABBAKOOKOO: he sends the party 
 [/SPOILER]
 The moongate on that same cell takes you to the Dominion Exemplar (169, 119), one way.
 At (128, 169) a granite sentry guarding a trail of stones springs to life: an earth titan (levels 6 to 8), once. Behind it, at (126, 169), someone earthbound hid their treasure here, thinking it safe: the chest (lock level 12) holds the "Astral Plane Hoard", with the sword "[[reference/items-weapons#sword|DragonSlayer]]", the shield "[[reference/items-armour#alter|Diamond Luna]]" and a Mithril Cuirass, Mithril Greaves and Mithril Armet.
-The game gives three of its NPCs the Astral Plane as their home: [[reference/bestiary-named#dragon|Q'Orl]], the dragon who means to go back there once freed from the Royal Bestiary (Fertile Crescent), and the [[reference/companions#the-companions|Sword Ego]] and the [[reference/companions#the-companions|Axe Ego]], the spirits of a sword and an axe that join a party which answers their questions. The Egos come only when their weapon is used: nothing meets them here. Q'Orl can be met at the plane's meeting places once he has come home (with the game-fixes mod): after his time away he was met at (131, 176), friendly. With the mod he also comes back here when his old cell in the Bestiary calls him into a meeting there (on the rig: met in the cell, then met at (131, 176)).
+The game gives three of its NPCs the Astral Plane as their home.
+[SPOILER]
+The three are [[reference/bestiary-named#dragon|Q'Orl]], the dragon who means to go back there once freed from the Royal Bestiary (Fertile Crescent), and the [[reference/companions#the-companions|Sword Ego]] and the [[reference/companions#the-companions|Axe Ego]], the spirits of a sword and an axe that join a party which answers their questions. The Egos come only when their weapon is used: nothing meets them here. Q'Orl can be met at the plane's meeting places once he has come home (with the game-fixes mod): after his time away he was met at (131, 176), friendly. With the mod he also comes back here when his old cell in the Bestiary calls him into a meeting there (on the rig: met in the cell, then met at (131, 176)).
+[/SPOILER]
 ## {eerie-wastes} Eerie Wastes
 One of the starts of the game: you come to at (131, 18) in a strange, bleak place, unable to remember your name or where you came from. The other starts and the choice between them are in [[regions/avian-mountains/crowl|the Avian Mountains chapter]].
-At (132, 16) lie the scorched robes and blackened bones of a powerful evil wizard, struck down by a bolt of magic; with them lies the Skull of Hathor-Sogg. It belongs on the pedestal in the Temple of Hathor-Sogg (Great Dominion). The way out is (127, 18), to the Village of Crowl (35, 5), one way.
+At (132, 16) lie the scorched robes and blackened bones of a powerful evil wizard, struck down by a bolt of magic; with them lies something of his.
+[SPOILER]
+The wizard's remains hold the Skull of Hathor-Sogg. It belongs on the pedestal in the Temple of Hathor-Sogg (Great Dominion).
+[/SPOILER]
+The way out is (127, 18), to the Village of Crowl (35, 5), one way.

@@ -1,5 +1,5 @@
 @title Ravenlands: Castle Moravia
-@summary A castle locked with the Moravia Key, its ramparts with a moongate back to Samhain, and six levels down to a treasure chest on each.
+@summary A locked castle, its ramparts with a moongate back to Samhain, and six levels down to a treasure chest on each.
 @part The journey
 A castle on the edge of the Raven Wildes, with ramparts above and six levels below. Every level below has a locked chest of fixed treasure, and none of it is guarded by anything but the castle's roaming monsters: skeletons, werewolves, basilisks and reavers (levels 4 to 9), with Man'O'Wars, hydras, mermaids, water elementals, dragon carp and dragon turtles where the lowest levels have water. The levels lead one into the next and end at Level VII, a dead end.
 |! Area | Chest (lock) | What it holds | Also here
@@ -10,11 +10,20 @@ A castle on the edge of the Raven Wildes, with ramparts above and six levels bel
 | Moravia Level IV | (175, 168) (level 12) | the "Firewalkers" boots, a Cranequin, 24 to 48 "Demon Killer" arrows, an Ice Wand, a Water Glass, the "Orchestrion" music box, the "Detect Invisible" spellbook | 
 | Moravia Level V | (173, 127) (level 12) | the Necro set (NecroHelm, NecroHood, NecroShroud, NecroSkirt, the "Necromantle" shield, the "Necrostave"), a Warwind Wand, the "Etherwarp" and "Moonbeam" spellbooks | 
 | Moravia Level VI | (62, 80) (level 12) | the "Stone Fists", the "Cap O'Rushes", an Amulet vs. Sorcery, the "Summoning II" spellbook | a fountain (75, 78)
-| Moravia Level VII | (166, 13) (level 15) | the "Minigolf Mallet of Doom", the "Cap Of Perseus", an Amulet vs. Death, a Phantasmal Harmonia | a fountain (175, 17); a secret wall (165, 12)
+| Moravia Level VII | (166, 13) (level 15) | the "Minigolf Mallet of Doom", the "Cap Of Perseus", an Amulet vs. Death, a Phantasmal Harmonia | a fountain (175, 17); a secret wall
 Every item listed is certain.
+[SPOILER]
+The secret wall on Level VII is at (165, 12).
+[/SPOILER]
 ## {castle-moravia} Castle Moravia
 From the Raven Wildes at (19, 123) you arrive at (50, 165); (50, 164) leads back.
-The Moravia Key. The gate at (50, 166), between the path from the Wildes and the rest of the castle, opens with the Moravia Key, which is used up. A party that arrives by the Ramparts' moongate is already on the inner side of it. Nothing on that side works the gate: without the key it stays shut. The key lies in the Crowl Prison, in the Avian Mountains, at (179, 152). Click the north wall of that cell to find it (see [[regions/avian-mountains/crowl#crowl-prison|Crowl Prison]]). Two more gates inside, at (50, 167) and (52, 168), are raised from the cells (51, 167) and (51, 171). Click the switch on the north wall of each of those cells.
+The Moravia Key. The gate at (50, 166), between the path from the Wildes and the rest of the castle, opens with the Moravia Key, which is used up. A party that arrives by the Ramparts' moongate is already on the inner side of it. Nothing on that side works the gate: without the key it stays shut. Two more gates inside, at (50, 167) and (52, 168), are raised from the cells (51, 167) and (51, 171). Click the switch on the north wall of each of those cells.
+[HINT]
+The castle's key was hidden far away, in a cell of a prison in the first region.
+[/HINT]
+[SPOILER]
+The key lies in the Crowl Prison, in the Avian Mountains, at (179, 152). Click the north wall of that cell to find it (see [[regions/avian-mountains/crowl#crowl-prison|Crowl Prison]]).
+[/SPOILER]
 Ways on. (52, 167) to the Ramparts; (50, 178) down to Level II.
 ## {ramparts-of-moravia} Ramparts of Moravia
 A short walk along the walls, haunted by vampire bats, ghosts, dreamdusters and marshlights (levels 2 to 10). At (38, 166) a moongate stone takes a party with the Moongate Crystal to the Great Hall of Samhain in the Avian Mountains, and the stone in the Great Hall brings you here.

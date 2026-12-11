@@ -9,7 +9,7 @@ The Avian Mountains are the first of the game's thirteen regions, and the bigges
 | [[regions/avian-mountains/samhain|Samhain]] | Samhain Gorge, Ukluk Mining Company, Cistern Zero, Deepsink Project, Great Hall of Samhain, Samhain Mausoleum, Samhain Underworld, Bowels of Samhain, Chamber of the Waters, Seal of the Horror, Abode of the Horror, Vault of the Exemplar, Lalain Falls | 1 to 10 | Colossus Adder (8 to 10), the Samhain Horror (6 to 8)
 Monster levels are the levels of the monsters that the areas' tables can roll and of the fixed fights; they are not a recommended party level.
 ## {starting-points} Starting points
-Four of the game's five starting points are in this region: the meadow of Briarpatch Woods (with the Owl Figurine), the Gardens of MidKnight (with the Key of the Ancients), a cell of the Crowl Prison, and the Sanctuary under Crowl. The fifth, the Eerie Wastes, leads into Crowl too. Which choice on the start screen gives which spot is still to be checked. [?]
+Four of the game's five starting points are in this region: the meadow of Briarpatch Woods (with the Owl Figurine), the Gardens of MidKnight (with the Key of the Ancients), a cell of the Crowl Prison, and the Sanctuary under Crowl. The fifth, the Eerie Wastes, leads into Crowl too. The start is picked before the game, under SETTINGS on the main menu, GAME START: THE SHRINE is the Briarpatch meadow, WILDERNESS the Gardens of MidKnight, IMPRISONED the prison cell, SANCTUARY the Sanctuary and EERIE WASTES the fifth.
 ## {how-the-region-links-up} How the region links up
 - Briarpatch Woods lie north of Crowl, the Gardens of MidKnight south of it. The four parts meet in Crowl and the gardens.
 - From the gardens, separate ways lead into the Spirit Caves, the Cenotaph and the Tomb of Saint George.
@@ -17,6 +17,20 @@ Four of the game's five starting points are in this region: the meadow of Briarp
 - Ways out of the region: Lalain Falls, a climb down into the Fertile Crescent (the way on); a long passage from the Armory under Crowl to Kublai Axis; and two stones that only work with the Moongate Crystal, much later: the monolith in the gardens (to the Nerukzan Woodlands) and the menhir in the Great Hall of Samhain (to the Ramparts of Moravia).
 ## {a-route-through-the-region} A route through the region
 The data puts no level gates on the region; what orders the route is keys and items. This order meets every need before it comes up:
+1. Briarpatch Woods: the shrine, Aquavia and its causeway.
+2. Crowl: the shopkeepers, the Archives, the Catacombs and the Crypt of Monks.
+3. The Cenotaph: the Spirit Caves, the Inner Sanctum and the Pit of Hobknob.
+4. Back to Crowl: the garrison and the Armory, then the Crypt of Monks again.
+5. The Tomb of Saint George and the Eyrie.
+6. Into Samhain: the gorge, the Ukluk Mining Company and the Deepsink Project.
+7. Crowl again: Smithers and the Museum of Magic.
+8. The Eyrie again.
+9. Samhain: the Great Hall and the depths, down to Lalain Falls.
+[HINT]
+Each step leaves you holding what the next one asks for: keep every key, bone and odd trinket you find, and when a door won't open, ask the people of Crowl about what you carry.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. Briarpatch Woods. If you started here, take the Owl Figurine to the Shrine of the Raptor. Clear Aquavia and its Causeway for King Loogmar's treasure and the King's Crest; Shiva-Han-Goromu guards the tomb.
 2. Crowl. Meet the shopkeepers. Mention [[reference/companions#the-companions|Little Rosy]] to Magus [[reference/bestiary-named#wizard|Trimestes]] for a free wand. Win Gorlo's trust for the Key of the Catacombs. In the Catacombs, the Keeper of the Mystery wants a password, and the urns hold the Dead Rat you will need. In the Crypt of Monks, take the Hand Of Glory.
 3. The Cenotaph. Open its door with the Hand Of Glory. Take the Tome of the Spider to [[reference/companions#the-companions|Gorlo]]. Free [[reference/companions#the-companions|Junga Din]] from his cocoon for the Spirit Goblet. Find the Bane Of Hobnob, and pass the stone face and the goblet door to the Inner Sanctum and the [[reference/bestiary-named#undead|Black Lich]]. Take Mistral's bones and the Necrostaff. The altar with the Dead Rat and the Bane drops you into the Pit of Hobknob, where the lost expedition's Seahorse Signet lies.
@@ -27,17 +41,33 @@ The data puts no level gates on the region; what orders the route is keys and it
 8. The Eyrie again. Let the Mechano Owl fly: it brings back the Key Of The Exemplar.
 9. Samhain. Cross the gorge on the Stepping Stones, open the Great Hall with the Royal Seal Of Loogmar, earn Caliburnus in the Mausoleum (Sir Coffergus deciphers the catechism), hold Alonzo's funeral for the Dirge, cross the Chamber of the Waters, and find Clara's broach at the Seal of the Horror. Kill the Samhain Horror, open the Vault of the Exemplar for the Lachesis tablet, and climb down Lalain Falls.
 Once the Horror is dead (or its secret found), [[reference/bestiary-named#cleric|Argosyre]] of the Crusader Temple turns on you. [[reference/bestiary-named#assassin|Mordecai]] the assassin wants the Lachesis tablet.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| Clara's fate (the Ruby Broach) | Raghilda, Crowl | 500 experience; 200 and Raghilda joins if she is with you when you find it | Crowl, Samhain
-| The Tome of the Spider | Gorlo, Crowl Archives | 1,000 experience; Gorlo joins | Crowl, MidKnight
-| The lost expedition (Seahorse Signet) | Captain Krone | 500 gold, 250 experience | Crowl, MidKnight
-| Proof of the Lich's death (Necrostaff) | Captain Krone | the Armoury Key | Crowl, MidKnight
-| The Letter of Marque | Smithers | 400 experience, the Royal Seal | Crowl, Samhain
-| The Golden Armour (Golden Lock) | Smithers | the Magnificent Golden Armor for about 40,000 gold; 1,000 experience | Crowl (lock found elsewhere)
-| Mistral's rest (Monk's Bones) | Mistral's shrine, Crypt of Monks | the Key Of Saints | Crowl, MidKnight
-| Saint George's amulet | Sir Coffergus, the Eyrie | 300 experience; he joins | MidKnight
-| Dreamed into the Sky Barge | the Avian Helm | 1,000 experience each | MidKnight
-| Alonzo's funeral | the Dirge, Samhain Underworld | 2,000 experience; the Chamber of the Waters key | Samhain
-| The Lachesis tablet | the Vault of the Exemplar | 4,000 experience; the first of the nine tablets | Samhain
-| Little Daisy | Little Rosy, Crowl | 4,100 to 5,000 gold | Crowl (Daisy is far away)
+|! Quest | Given by | Part
+| Clara's fate (the Ruby Broach) | Raghilda, Crowl | Crowl, Samhain
+| The Tome of the Spider | Gorlo, Crowl Archives | Crowl, MidKnight
+| The lost expedition (Seahorse Signet) | Captain Krone | Crowl, MidKnight
+| Proof of the Lich's death (Necrostaff) | Captain Krone | Crowl, MidKnight
+| The Letter of Marque | Smithers | Crowl, Samhain
+| The Golden Armour (Golden Lock) | Smithers | Crowl (lock found elsewhere)
+| Mistral's rest (Monk's Bones) | Mistral's shrine, Crypt of Monks | Crowl, MidKnight
+| Saint George's amulet | Sir Coffergus, the Eyrie | MidKnight
+| Dreamed into the Sky Barge | the Avian Helm | MidKnight
+| Alonzo's funeral | the Dirge, Samhain Underworld | Samhain
+| The Lachesis tablet | the Vault of the Exemplar | Samhain
+| Little Daisy | Little Rosy, Crowl | Crowl (Daisy is far away)
+[SPOILER]
+The rewards:
+- Clara's fate (the Ruby Broach): 500 experience; 200 and Raghilda joins if she is with you when you find it.
+- The Tome of the Spider: 1,000 experience; Gorlo joins.
+- The lost expedition (Seahorse Signet): 500 gold, 250 experience.
+- Proof of the Lich's death (Necrostaff): the Armoury Key.
+- The Letter of Marque: 400 experience, the Royal Seal.
+- The Golden Armour (Golden Lock): the Magnificent Golden Armor for about 40,000 gold; 1,000 experience.
+- Mistral's rest (Monk's Bones): the Key Of Saints.
+- Saint George's amulet: 300 experience; he joins.
+- Dreamed into the Sky Barge: 1,000 experience each.
+- Alonzo's funeral: 2,000 experience; the Chamber of the Waters key.
+- The Lachesis tablet: 4,000 experience; the first of the nine tablets.
+- Little Daisy: 4,100 to 5,000 gold.
+[/SPOILER]

@@ -36,23 +36,36 @@ Use the Cankerweight on the Cankerstone at (48, 34). A counterweight gives way, 
 You land at (71, 39). Random monsters are tomb guardians, skeletons, lich lords and skeletal champions, with men-o'-war, hydras, dragon carp and dragon turtles in the water (levels 2 to 12).
 Asmodeus. A step further, at (69, 39), the demon Asmodeus (levels 14 to 16) steps out of the dark. He does not fight you yet: he tells how the kings of the city above summoned him, betrayed him and walled him in here, and how their own subjects beheaded them and laid their remains in his tomb. He wants their skulls put back into their funeral urns, and he warns you not to carry off any of his treasure. The journal records the task.
 The skulls. Five skulls are scattered through the tomb, though the story speaks of four kings:
+[HINT]
+Search the chests, the alcoves and the bone heaps of the tomb; two of the chests are locked.
+[/HINT]
+[SPOILER]
 |! Skull | Where | How you get it
 | Accursed Skull Of Amon | (57, 37) | in a chest
 | Accursed Skull Of Ra | (63, 37) | in a locked chest (lock level 8)
 | Accursed Skull Of Lir | (63, 33) | in a locked chest (lock level 8)
 | Accursed Skull Of Hoth | (56, 33) | among the bones in an alcove
 | Accursed Skull Of Uzuk | (69, 33) | on a heap of mouldy bones
+[/SPOILER]
 [HINT]
 Each urn takes one particular skull, and the gate keeps count.
 [/HINT]
 [SPOILER]
 The urns stand at (61, 29) for Amon, (63, 29) for Ra, (60, 31) for Uzuk, (61, 39) for Lir and (63, 39) for Hoth. Use each skull on its own urn; each one counts towards the gate at (57, 29), and when all five are in, the gate rises as you walk up to it. Four are not enough: the gate stays shut until the fifth is in. To use a skull, stand on the urn's square facing the urn, take the skull from the item bar and click the urn.
 [/SPOILER]
-Leaving. Past the gate, at (56, 29), Asmodeus comes back. If anyone in the party carries an item taken from Necropolix, he attacks (levels 14 to 16); if not, he lets you go, and the way out at (54, 29) brings you back up to the Cankerstone. The check is on items the game marks as taken in the Necropolix: anyone in the party carrying one, or the party's shared stock holding one, starts the fight. Everything taken from a chest or hoard there, and the loot of monsters killed there, carries that mark; things picked up from the floor (a skull lying about, say) do not. The safe course is to leave the tomb's loot behind, or to come prepared for the demon. The meeting at (56, 29) and its check happen only once: after you have passed it empty-handed, you can drop back in through the Cankerstone pit and take the treasure out on a later trip.
+Leaving. Past the gate, at (56, 29), Asmodeus comes back.
+[HINT]
+He meant his warning. Think about what the party carries when you walk out.
+[/HINT]
+[SPOILER]
+If anyone in the party carries an item taken from Necropolix, he attacks (levels 14 to 16); if not, he lets you go, and the way out at (54, 29) brings you back up to the Cankerstone. The check is on items the game marks as taken in the Necropolix: anyone in the party carrying one, or the party's shared stock holding one, starts the fight. Everything taken from a chest or hoard there, and the loot of monsters killed there, carries that mark; things picked up from the floor (a skull lying about, say) do not. The safe course is to leave the tomb's loot behind, or to come prepared for the demon. The meeting at (56, 29) and its check happen only once: after you have passed it empty-handed, you can drop back in through the Cankerstone pit and take the treasure out on a later trip.
+[/SPOILER]
 Treasure (all of it Asmodeus's):
-- A hidden chest at (56, 28) (lock level 8), the "Necropolix Hidden Hoard": three Hoodoo cloaks, a "[[reference/items-ranged#arrow|Medusa Barb]]" arrow, a Clutcher Talon, a K.O. Rock and a Crossbow.
 - The "Fantastic Crypt Cache" at (60, 33) (lock level 8): "Firewalkers" boots, the scrolls "Hold Monsters", "Wither", "Crushing Hand" and "Magic Screen", a "Repel Undead" potion, an Amulet vs. Death, the "[[reference/items-magic#lute|Sheolic Pipes]]" and Faery Water.
 - A chest at (59, 38) (lock level 9) with random treasure.
+[SPOILER]
+- A hidden chest at (56, 28) (lock level 8), the "Necropolix Hidden Hoard": three Hoodoo cloaks, a "[[reference/items-ranged#arrow|Medusa Barb]]" arrow, a Clutcher Talon, a K.O. Rock and a Crossbow.
+[/SPOILER]
 The bull statue. At (57, 39) a bull statue holds a brazier full of white-hot metal spheres that are cool to the touch, and a verse at (57, 40) says the bull needs a pill to warm his belly and another in his mouth, and must face his opponent.
 [HINT]
 Put a sphere where the verse says, then turn the bull.
@@ -60,17 +73,19 @@ Put a sphere where the verse says, then turn the bull.
 [SPOILER]
 Take a sphere from the brazier and put it in the bull's mouth; with the statue turned the right way, a fireball from its head smashes the wall opposite and opens a secret corridor at (57, 38). The first click on the statue puts the sphere in; each later click turns it a quarter, and the second turn sends the fireball.
 [/SPOILER]
-Two fountains. One at (67, 40) ("BAD WATERS!") and one hidden behind an illusory wall at (67, 29) ("CURATIVE!"). A glowing pool at (67, 37), with the demon's footprints on its bottom, works on whoever steps in; it restores 3d6 hit points and cures light conditions, but drains 3d6 magic, for everyone who steps in.
+Two fountains. One at (67, 40) ("BAD WATERS!"); the other is hidden.
+[SPOILER]
+The second fountain is behind an illusory wall at (67, 29) ("CURATIVE!").
+[/SPOILER]
+A glowing pool at (67, 37), with the demon's footprints on its bottom, works on whoever steps in; it restores 3d6 hit points and cures light conditions, but drains 3d6 magic, for everyone who steps in.
 The cult of the worm. A spiked skull in the crypt at (58, 35) carries runes about the cult "De Vermis Mysteriis", which met at midnight in an Accursed Church in the Raven Wildes and worships a giant wyrm called Zurggoth under it. That church is in the Ravenlands, far from here.
 ## {farulosonoth-fissure} Farulosonoth Fissure
 The way down from the Wilderness at (132, 65) comes out at (101, 101), and the same spot leads back up. Random monsters are fungi and cave things: toadstools, spore fungi, shriekers and oreworms (levels 2 to 6).
 Fights. A swarm of dragonflies (level 6) bursts out of the inner chamber at (88, 103), and a Shoggoth (levels 8 to 10) shambles out of the tunnel at (87, 108).
 Things to find.
-- A barrel of honey at (89, 101) with a Honey Samovar in it.
 - LOOK in the timbers of the sealed tunnel at (95, 101): a Talisman Of SpiderClimb.
 - A skeleton at (98, 102) still holds a note from a party that died here.
 - Two random treasures at (86, 105) and (99, 108).
-- LOOK in the Shoggoth's leavings at (85, 110): an Oil Wick.
 - The glowing bones at (89, 108) are bad to look at: LOOK there and a character catches a condition (blindness, by the condition number).
 - A magic pool at (92, 108): it eases the mind, purifies and cures poison (2d6 each) for everyone who steps in.
 - A blessed fountain at (92, 110) works for one member only: the game asks which character, who gains 2d6 Destiny. It works once.
@@ -79,5 +94,5 @@ The King of the Cockroaches. From the ledge at (94, 105) (facing the chasm) you 
 He likes something sweet, and you need a string to bring him up.
 [/HINT]
 [SPOILER]
-MERGE the Honey Samovar with the Oil Wick into a Honey Baited Wick, and use it at the ledge at (94, 105). The roach grabs the string and you pull him up: "King Cucaracha". He is wanted in the Ratfink Hideaway (the Nerukruel chapter).
+A barrel of honey at (89, 101) has a Honey Samovar in it. LOOK in the Shoggoth's leavings at (85, 110): an Oil Wick. MERGE the Honey Samovar with the Oil Wick into a Honey Baited Wick, and use it at the ledge at (94, 105). The roach grabs the string and you pull him up: "King Cucaracha". He is wanted in the Ratfink Hideaway (the Nerukruel chapter).
 [/SPOILER]

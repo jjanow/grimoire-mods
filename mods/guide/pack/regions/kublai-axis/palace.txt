@@ -1,13 +1,13 @@
 @title Kublai Axis: the Royal Aviary Park, the Khan's palace and the Grand Refuge
-@summary The park with its moongate, the Imperial Palace and Khan Raji's throne room, the royal treasury, and the four levels of the Grand Refuge of the Ancients where the Paragon Minor lies.
+@summary The park with its moongate, the Imperial Palace and Khan Raji's throne room, the royal treasury, and the four levels of the Grand Refuge of the Ancients.
 @part The journey
 The Khan's palace stands behind a park in the north-east of the city. Its ruler, [[reference/bestiary-named#cleric|Khan Raji]], is a king in name under the Vanguard. Below his treasury lies the oldest place in the region, the Grand Refuge of the Ancients, four levels deep.
 |! Area | What it is | Random monsters (levels) | Ways in and out
 | Royal Aviary Park | the park before the palace | glowmoths, giant bats, condors, dragonflies, 2 to 6 | from the city (162, 28); the cathedral; the gaol; a moongate
 | Imperial Palace | the Khan's halls and library | Celestian watchmen, 6 to 8 | the park's palace gate, with a password
 | Royal Throneroom | Khan Raji's throne | none | from the palace at (129, 80)
-| Imperial Treasure Keep | the royal treasury | none | from the palace, with the Treasury Key
-| Grand Refuge of the Ancients | a flooded temple of the sages | 2 to 12, some in the water | from the treasury, with the Key of the Ancients
+| Imperial Treasure Keep | the royal treasury | none | from the palace, with a key (spoiler below)
+| Grand Refuge of the Ancients | a flooded temple of the sages | 2 to 12, some in the water | from the treasury, with a key (spoiler below)
 | Ancients Level II | the Refuge's second level | 5 to 16 (minotaurs 10 to 16) | stairs from the first level
 | Ancients Level III | the third level | 5 to 16 (minotaurs 10 to 16) | stairs from the second
 | Ancients Level IV | the deepest level, with a lake of fire | 3 to 10 (silver dragons, neurophrites) | from the third level
@@ -26,9 +26,16 @@ You come in at (127, 92). The palace is luxurious but run down, and nobody stops
 The Royal Library (sign at (126, 84)).
 - Books at (126, 81), (125, 82) and (126, 82) cover the "Paragons", the sages of the ancient world, and trace Khan Raji's line back to them. Journals at (125, 81) speak of a structure under the palace, the Grand Refuge of the Ancients.
 - The bookshelf at (125, 81) can be taken whole: a Bookcase, a carrier.
-- A dusty stained glass mosaic at (126, 81). LOOK at it while facing it: under the dirt is a map of the palace, which is added to your map, and the Khan now knows you have seen it.
+- A dusty stained glass mosaic at (126, 81).
+[SPOILER]
+LOOK at the mosaic while facing it: under the dirt is a map of the palace, which is added to your map, and the Khan now knows you have seen it.
+[/SPOILER]
 Other rooms. An alchemy bench at (125, 83); 18 Vending Tokens in the pool at (127, 86); a chest at (120, 92) (lock level 11) with random treasure; meditation rooms, a reception hall and an overgrown royal garden (sign at (133, 91)).
-The treasury. The sign at (122, 83) marks the royal treasury; its door at (121, 82) opens to the Treasury Key, which is used up. The treasury's passage at (119, 87) leads into the Imperial Treasure Keep.
+The treasury. The sign at (122, 83) marks the royal treasury; its door at (121, 82) is locked.
+[SPOILER]
+The treasury door opens to the Treasury Key, which is used up.
+[/SPOILER]
+The treasury's passage at (119, 87) leads into the Imperial Treasure Keep.
 The throne room. The way at (129, 80) leads into the Royal Throneroom (sign at (129, 83)).
 ## {royal-throneroom} Royal Throneroom
 You arrive at (135, 95); the way out at (135, 96) returns to the palace. Khan Raji (levels 6 to 8) receives you at (135, 92). He never joins a party. Two pedestals flank the throne, at (134, 92) and (136, 92); each has a hollow on top where something once stood.
@@ -43,15 +50,22 @@ Say yes: he hands you the family's Jeweled Scimitar, made to cut through the web
 - if you had not, he pays 25,000 gold instead, and keeps the key. He carries it, and a thief can steal it from him in a meeting: he carries little else, so a successful STEAL brings the key.
 If you come with Dahlia dead in the party, he attacks. The rescue itself is in the Skulheim Plateau chapter.
 [/SPOILER]
-The library. Ask him about the LIBRARY: he points you to the mosaic map in the library window. Once you have seen it, he tells you the way into the Grand Refuge is in the treasure room, and that Dahlia has always worn its key round her neck.
+The library. He has something to say about his library.
 [HINT]
-The key is something the princess has always worn.
+Ask him about the library, and look closely at what he points you to. The key he speaks of after that is something the princess has always worn.
 [/HINT]
 [SPOILER]
+Ask him about the LIBRARY: he points you to the mosaic map in the library window. Once you have seen it, he tells you the way into the Grand Refuge is in the treasure room, and that Dahlia has always worn its key round her neck.
 The key is the Key of the Ancients. Princess Dahlia carries one. A party that began the game in the Gardens of MidKnight was handed one at the start.
 [/SPOILER]
-The Paragons. Ask him about the PARAGON: the two golden figurines that seal the power of his throne were lost. The Paragon Minor lies in the innermost chambers of the Grand Refuge; the Paragon Maximus was pawned to the Rhattu mafia, who run the Tattletale Circus in the Nerukzan Woodlands. He gives you the password for the Circus door (see [[regions/nerukruel/woodlands#tattletale-circus|the Tattletale Circus]]). While the princess is still a captive he talks about her first.
+The Paragons. Two golden figurines that once stood beside his throne are lost.
+[HINT]
+Ask him about them by name. One lies deep under this very palace; the other went to pay a debt, far away.
+[/HINT]
+[SPOILER]
+Ask him about the PARAGON: the two golden figurines that seal the power of his throne were lost. The Paragon Minor lies in the innermost chambers of the Grand Refuge; the Paragon Maximus was pawned to the Rhattu mafia, who run the Tattletale Circus in the Nerukzan Woodlands. He gives you the password for the Circus door (see [[regions/nerukruel/woodlands#tattletale-circus|the Tattletale Circus]]). While the princess is still a captive he talks about her first.
 Give him each figurine: 12,000 gold and 5,000 experience for each, and it then stands on its pedestal beside the throne. If the Khan is dead, the Paragon Minor stops being a critical item and can be sold.
+[/SPOILER]
 ## {imperial-treasure-keep} Imperial Treasure Keep
 The treasury's passage comes down at (84, 73).
 - Royal Treasury One (83, 65), lock level 10: the hammer "[[reference/items-weapons#hammer|Stormbringer]]", "Scribers" gloves, a Clutcher Talon, Fireseed, and the scrolls "Detect Magic", "Detect Secret", "Knock-Knock", "Locate Item" and "Magic Moth".
@@ -75,8 +89,11 @@ The scrying mirrors. Nine mirrors are spread over the first three levels, each s
 When you have seen all nine, the game says so and the party gains 1,000 experience. The visions are needed further down (Level III and Level IV).
 Chests.
 - (48, 161), lock level 15: the "Grand Refuge Chest", with the shield "[[reference/items-armour#alter|Grand Turner]]", the sling "[[reference/items-weapons#sling|Nevermiss]]", the crossbow "[[reference/items-weapons#bow|Legend Maker]]", 16 to 48 Drain Arrows, the "Cap Of Perseus", a Warwind Wand, two stacks of Krakklers, the scroll "Deep Freeze", the spellbook "Summoning I" and a Jack Of Diamonds.
-- (42, 157), lock level 10, across a long swim: random treasure. Behind it, at (41, 157), there is only cold water, though the wall there holds a switch. It removes the east wall, opening the way back to the chest.
+- (42, 157), lock level 10, across a long swim: random treasure.
 - Random finds at (40, 155) and (40, 159).
+[SPOILER]
+Behind the chest at (42, 157), at (41, 157), there is only cold water, though the wall there holds a switch. It removes the east wall, opening the way back to the chest.
+[/SPOILER]
 On. The stairs at (57, 163) go down to Level II.
 ## {ancients-level-ii} Ancients Level II
 You arrive at (107, 163); (106, 163) goes back up. Displacers, draco-sphinxes, warlocks and minotaurs (levels 10 to 16) roam here. Two of the nine mirrors are at (119, 154) and (105, 158). An alchemy bench stands at (108, 152). The way on, at (105, 152), leads to Level III.
@@ -103,12 +120,13 @@ The name is AXASHAZZAR. It is the answer to a question asked far away, in the Da
 Two more mirrors at (121, 155) and (125, 155) stay dark until you have seen the nine visions above; then each shows a special vision.
 The chests.
 - (126, 153), lock level 15: the "Ancients Refuge Chest", with "[[reference/items-weapons#sword|Excalibur]]", the mace "[[reference/items-weapons#mace|Crackatoa]]", the axe "[[reference/items-weapons#axe|Conundrum]]", The One Ring, the boots "Seven Leagues", the shield "[[reference/items-armour#alter|Valiant]]", the lyre "[[reference/items-magic#lyre|Banishing Chords]]", the music box "[[reference/items-magic#instrument|Crankletin]]", a Scarab of Ra, the scrolls "Raise Dead" and "Lightning", and an Ace Of Hearts.
-- (129, 153), lock level 15: the Paragon Minor.
+- (129, 153), lock level 15: a chest of its own (spoiler below).
 - (123, 154): the scrying chest, with no lock to pick but a combination of nine symbols, which only those who have seen the nine visions know. It holds random treasure of a high level.
 [HINT]
 The runes on Level III, once you can read them, are the combination.
 [/HINT]
 [SPOILER]
+The chest at (129, 153) holds the Paragon Minor.
 The combination is the runes' sequence on Level III, entered in this order:
 1. Eye
 2. Sheol

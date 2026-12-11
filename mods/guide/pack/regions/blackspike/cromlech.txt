@@ -1,5 +1,5 @@
 @title Blackspike: the Cromlech of the Clock, the plateau and the Vault of Terror
-@summary The Cromlech of the Metronome Mysterium, where the Clock of Fate is rewound or destroyed and four jump pads lead to the Otherworld; the plateau with the alien ship; and the Vault of Terror, the way back from the Haunted Wastes.
+@summary The Cromlech of the Metronome Mysterium, home of the Clock of Fate, where four jump pads lead to the Otherworld; the plateau with the alien ship; and the Vault of Terror, the way back from the Haunted Wastes.
 @part The journey
 At the heart of the mountain stands the Cromlech of the Metronome Mysterium, the Clock of Fate that keeps Hyperborea in order, and it is running down. This is where the game's main quest comes to a head. The Cromlech is also a hub: four jump pads lead to places of the Otherworld, and a locked gate leads to the plateau where a ship waits.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -12,14 +12,19 @@ You come in from the Singularity at (37, 132), between two signs: "Cromlech Of T
 The west hall.
 - Two stone plaques map the place when you LOOK at them: (38, 129) the whole Cromlech, (38, 135) the top of the mountain.
 - The Clock of Fate stands in a glass cabinet at (41, 132), something ghostly and metallic spinning inside it. Around it, in dark cabinets at (40, 131), (42, 131), (40, 133) and (42, 133), mechanical warriors stand silent.
-- A magic window at (44, 129) shows only a jumble of light, unless someone wears the Chromatic Visor (from the Alien Barracks). With it the window offers three choices: DIAGNOSTICS, PERIMETER STATUS and EMERGENCY LOCKDOWN.
+- A magic window at (44, 129) shows only a jumble of light to the naked eye.
 - A lever at (44, 135), under the notice "Gate can only be raised in the event of an emergency lockdown", works the gate at (45, 132) into the east hall. Until then it will not budge.
-What the window says.
+[HINT]
+The window was made for the strangers' eyes. Something you took from them lets you read it.
+[/HINT]
+[SPOILER]
+What the window says. Only someone wearing the Chromatic Visor (from the Alien Barracks) can read it. With it the window offers three choices: DIAGNOSTICS, PERIMETER STATUS and EMERGENCY LOCKDOWN.
 - DIAGNOSTICS: the owner failed to wind the clock at its scheduled maintenance, the warranty is void, and null-space demons may use the gap to break into this universe; Reality Hijinx advises building a null-space grid until their field office calls.
 - PERIMETER STATUS: all gates are secure, the sentries are in storage and wake in an emergency, and a homing shuttle stands fuelled to fly back to Reality Hijinx if a critical error is detected.
+[/SPOILER]
 ### {the-clock-of-fate} The Clock of Fate
 [HINT]
-The window's third choice is the one that opens things up, and it wakes more than the gate. Then the clock needs rhythm, and a master musician's instrument can give it one: the pipes kept by the Skald Maestro in the Ravenlands.
+The window's third choice is the one that opens things up, and it wakes more than the gate. Then the clock needs rhythm, and a master musician's instrument can give it one; you may have earned it in another region.
 [/HINT]
 [SPOILER]
 1. Lockdown. Wear the Chromatic Visor and choose EMERGENCY LOCKDOWN at the window (44, 129): a klaxon sounds, the cabinets open, and the lever at (44, 135) now raises the gate to the east hall. From now on, stepping on (39, 129) wakes the army of mechanical men: auto-sentinels (levels 9 to 12) attack, once.
@@ -34,7 +39,10 @@ The east hall: the jump pads. Beyond the gate, four pads stand in alcoves, each 
 | (47, 136) | Moon Abyss | lever (51, 137), Gate Control Two | the Moon Abyss (176, 87), and back
 | (49, 136) | Spring of EverLife | lever (53, 137), Gate Control Two | the Spring of EverLife (151, 129), and back
 Each lever first closes all four gates and then raises its own pad's gate, so only one pad is open at a time. Signs at (44, 131) and (44, 133) read "Jump Pad Central". The way back from the Haunted Wastes runs through the Vault of Terror (below), which puts you on the Haunted Wastes pad at (47, 128). You arrive facing the pad's gate, and the pad does not send you back out: the only way off it on foot is through that gate. The gate is still up when you come this way, since the pad behind it is the only way into the Haunted Wastes; only a party that got there by other means (a teleport) would find it shut and be held in the alcove.
-The corporate door. At the east end, past "Authorized Personnel Only" (53, 132) and "Reality Hijinx Corporate Property, Access Forbidden" (54, 132), a lever at (54, 132) works the gate to the plateau. It will not budge while the clock stands. Once the clock is gone a loudspeaker crackles "Please proceed to shuttle for return to headquarters" and the gate at (55, 132) rises. (55, 132) leads out to the Mountain Plateau (57, 130).
+The corporate door. At the east end, past "Authorized Personnel Only" (53, 132) and "Reality Hijinx Corporate Property, Access Forbidden" (54, 132), a lever at (54, 132) works the gate to the plateau. It will not budge while the clock stands. (55, 132) leads out to the Mountain Plateau (57, 130).
+[SPOILER]
+Once the clock is gone a loudspeaker crackles "Please proceed to shuttle for return to headquarters" and the gate at (55, 132) rises.
+[/SPOILER]
 ## {mountain-plateau} Mountain Plateau
 The highest plateau of Blackspike, weeds and sand, and at its far end a gigantic glittering ship with a metal hull, its bow floating a few inches above the ground. (57, 130) leads back into the Cromlech.
 [[reference/bestiary-named#berserker|Lord Ahriman]]. As you step onto the plateau at (58, 130), Lord Ahriman (levels 16 to 24) appears, if he is still alive.
@@ -45,17 +53,27 @@ Without the Havoc Seed the beam throws you back with an electric blast: the ship
 [/SPOILER]
 ## {vault-of-terror} Vault of Terror
 An ancient hold where, by its own story, a few cowards of a great battle escaped to the Cromlech. You come in from the Haunted Wastes at (91, 171) under the sign "Vault of Terror"; (91, 170) leads back.
-The keys. The chest at (86, 166) (lock level 10) holds four Keys Of The Vault. They open the four locked doors of the hold: (81, 169), (79, 171), (79, 174) and (84, 175). Each door takes one key: hold a key on the pointer and choose PICK LOCK facing the door; the key is used up and the door opens.
+The keys. Four locked doors close off the hold: (81, 169), (79, 171), (79, 174) and (84, 175).
+[HINT]
+The keys are kept close by, in a chest behind a wall that isn't one.
+[/HINT]
+[SPOILER]
+A hidden wall switch at (85, 166) opens the way east to the chest at (86, 166) (lock level 10), which holds four Keys Of The Vault. Each door takes one key: hold a key on the pointer and choose PICK LOCK facing the door; the key is used up and the door opens.
+[/SPOILER]
 The stone face. At (77, 175) a stone colossus opens its eyes and rants: a terrible battle, the fools threw the key down the well so that none could follow, and the key is the only way out. It ends by shouting the key's name, and the word goes into your journal.
 [SPOILER]
 At the well at (81, 166) the crank is broken. Say ZORB: the bucket lowers itself and comes back up with the Zorb Key. Use it at (84, 172): the gate there rises, and (82, 172) takes you to the Cromlech of the Clock (47, 128), one way. The key is used up.
 [/SPOILER]
 Other things.
-- LOOK in the corner at (79, 169): a roll of 9 Vending Tokens.
 - An oracle bowl at (84, 166) identifies an item placed in it, 10 times in all (assay level 200).
 - The Vault-Co Vending Machine at (87, 173): "Bug-Off", "Repel Undead", Jars O'Bugs, "Crushing Hand" and "Lightning" scrolls, Rings of Sages, Amulets vs. Death, Beholder staves, a Sparkler Rod and "Evil-Off".
 - A magic pool at (87, 171) that restores 6d6 hit points to everyone who steps in.
 - A chest at (76, 170) (lock level 14) and a spot at (77, 172) with random treasure.
 - Under the linen of a bunk at (83, 178) a nest of oreworms (levels 4 to 6), once.
-- A shrine at (81, 179) that takes the "Patron Argent".
+- A shrine at (81, 179) that takes an offering.
+- Hidden wall switches and a corner worth a LOOK.
+[SPOILER]
+- LOOK in the corner at (79, 169): a roll of 9 Vending Tokens.
+- The shrine at (81, 179) takes the "Patron Argent".
 - Hidden wall switches at (85, 166), (84, 169) and (81, 175), each removing the wall it is on. The one at (85, 166) opens the way east to the chest with the keys at (86, 166); the others open small nooks.
+[/SPOILER]

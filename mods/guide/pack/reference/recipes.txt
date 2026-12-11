@@ -94,31 +94,40 @@ The "Use" column gives the spell the product casts when used, and its power, whe
 | 14 | Stink Bomb |  | Neutral Medium + Stench Weed
 | 18 | Neutralize Poison | Neutralize Poison 3 | Mistletoe + Woundwort
 ### {scribe} Scribe
-|! Need | Makes | Use (spell, power) | From
-| 25 | Forged Pardon Letter |  | Ink Quill + Royal Leaflet
+The one Scribe recipe (need 25) makes a quest item.
+[SPOILER]
+The Scribe recipe: a Forged Pardon Letter, from an Ink Quill and a Royal Leaflet (need 25).
+[/SPOILER]
 ### {no-skill-needed} No skill needed
 |! Need | Makes | Use (spell, power) | From
-| - | Alonzo Sangursu |  | Alonzo's Remains + Charon's Toll
-| - | Bell Casing |  | Bell Hasp + Bell Jacket
-| - | Bell Jacket |  | Bell Fragment + Bell Fragment
-| - | Cathedral Bell |  | Bell Casing + Bell Clapper
 | - | Cryonic Coffer | Freezing Sphere 7 | Cryonic Coffer + Muon Power Cell
 | - | Donut Of Destruction | Death Cloud 7 | Donut Of Destruction + Muon Power Cell
-| - | Fishing Hook (100 ft) |  | Fishing Hook + Fishing Line (100 ft)
 | - | Fishing Line (100 ft) |  | Fishing Line (25 ft) + Fishing Line (75 ft)
 | - | Fishing Line (100 ft) |  | Fishing Line (50 ft) + Fishing Line (50 ft)
 | - | Fishing Line (100 ft) |  | Fishing Line (50 ft) + Fishing Line (75 ft)
 | - | Fishing Line (100 ft) |  | Fishing Line (75 ft) + Fishing Line (75 ft)
 | - | Fishing Line (50 ft) |  | Fishing Line (25 ft) + Fishing Line (25 ft)
 | - | Fishing Line (75 ft) |  | Fishing Line (25 ft) + Fishing Line (50 ft)
-| - | Hermit Crab |  | Crabshell + Homeless Crab
-| - | Honey Baited Wick |  | Honey Samovar + Oil Wick
-| - | Mechano Egg |  | Cosmic Egg Yolk + Jeweled Egg
 | - | Mr. Lobotomy | Decapitate 7 | Mr. Lobotomy + Muon Power Cell
-| - | Outrigger Harness |  | Broken Harness + Linchpin
-| - | Prematter Ectoplasm |  | Vial Of Night Mists + Vial Of Spirit Essence
-| - | Rope & Hook |  | Baling Hook + Rope (25 ft.)
-| - | Royal Seal Of Loogmar |  | King's Crest + Royal Seal
+Twelve more recipes that need no skill build quest items; they are in the spoiler below.
+[HINT]
+Quest pieces that come in parts usually go together without any skill: try MERGE on the parts you carry.
+[/HINT]
+[SPOILER]
+The quest merges (no skill needed):
+- Alonzo Sangursu: Alonzo's Remains + Charon's Toll.
+- Bell Casing: Bell Hasp + Bell Jacket.
+- Bell Jacket: Bell Fragment + Bell Fragment.
+- Cathedral Bell: Bell Casing + Bell Clapper.
+- Fishing Hook (100 ft): Fishing Hook + Fishing Line (100 ft).
+- Hermit Crab: Crabshell + Homeless Crab.
+- Honey Baited Wick: Honey Samovar + Oil Wick.
+- Mechano Egg: Cosmic Egg Yolk + Jeweled Egg.
+- Outrigger Harness: Broken Harness + Linchpin.
+- Prematter Ectoplasm: Vial Of Night Mists + Vial Of Spirit Essence.
+- Rope & Hook: Baling Hook + Rope (25 ft.).
+- Royal Seal Of Loogmar: King's Crest + Royal Seal.
+[/SPOILER]
 ## {odd-entries-in-the-data} Odd entries in the data
 - Twelve recipe slots name a product but no partner, so nothing can ever match them: Poison Dust from a Throwing Knive, a Stiletto, a Humming Arrow or a Demon Killer, and lone slots on Hemlock, Rock Salts, Crabshell and Broken Harness. They are left out of the tables.
 - Nightshade with Arsenic is stored twice, once on each item, and gives Poison Dust either way.

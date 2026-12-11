@@ -19,14 +19,24 @@ Bring something from the Cenotaph of the Black Lich, back in the Avian Mountains
 [SPOILER]
 Use the Bane Of Hobnob (the ankh from the Cenotaph Vault) on the portcullis: the creature takes you for one of the family and raises the gate. The ankh is not used up, and from here on it is no longer locked to your party.
 [/SPOILER]
-The chrome skull. A second gate at the east end of the crypt, at (14, 62), is watched by a chrome skull with two empty eye sockets. Two Skull Rubies lie in the corner cells at (2, 56) and (2, 68). Put one in each socket and the portcullis climbs up. From the entrance the passage runs east to (5, 62), where the portcullis stops you until it rises. Whether the rubies' corners can be reached before that is not checked. [?] The chrome-skull gate shuts the crypt hall (up to (14, 62)) off from the east end of town, (15, 62) onward, with the webs and the stairs down; it is closed from both sides.
+The chrome skull. A second gate at the east end of the crypt, at (14, 62), is watched by a chrome skull with two empty eye sockets.
+[HINT]
+Empty sockets want gems. Search the corners of the crypt hall.
+[/HINT]
+[SPOILER]
+Two Skull Rubies lie in the corner cells at (2, 56) and (2, 68). Put one in each socket and the portcullis climbs up.
+[/SPOILER]
+From the entrance the passage runs east to (5, 62), where the portcullis stops you until it rises. Whether the rubies' corners can be reached before that is not checked. [?] The chrome-skull gate shuts the crypt hall (up to (14, 62)) off from the east end of town, (15, 62) onward, with the webs and the stairs down; it is closed from both sides.
 The town.
 - Carvings on the walls: a family crest at (6, 59), a giant bat over a mound of skulls at (8, 65), and at (18, 62) a line about the "place of the shades" below the steps, where the life blood of the fallen star flows.
 - A skeleton with long canines at (10, 60).
 - Two fountains, at (11, 61) and (11, 63), both "BAD WATERS!".
 - Shelach's webs at (16, 59) and (16, 65): you can't cut them with ordinary means (see the [[regions/skulheim-plateau/shelach|next part]]).
 Stairs and passages. (17, 60) and (17, 64) lead down to the Sepulchre of Shades, (18, 57) into the Belfry Tower, (18, 67) to the Loom of Shelach, and the passages at (15, 61) and (15, 63) down into the Pits.
-The nosferatu. At (16, 68), on the way to the Loom, a gathering of gaunt men is waiting for you (nosferatu, level 4, a group of levels 8 to 12). If [[reference/companions#the-companions|Count Orloch]] is in your party, he sends them away with a word about the Queen Mother's ceremony; otherwise they attack.
+The nosferatu. At (16, 68), on the way to the Loom, a gathering of gaunt men is waiting for you (nosferatu, level 4, a group of levels 8 to 12). A friend among the Vamphyri can spare you the fight.
+[SPOILER]
+If [[reference/companions#the-companions|Count Orloch]] is in your party, he sends them away with a word about the Queen Mother's ceremony; otherwise they attack.
+[/SPOILER]
 [[reference/companions#the-companions|Lilith]], a Vamphyri maiden, lives in Skulheim. She knows the prophecy about your coming and will join you while Shelach lives. After you free the princess she won't talk to you, and after Shelach's death she refuses to speak with you or to join.
 The Castle Pit Control Room. In the south-west corner a sign at (8, 66) names the room, and an inscription at (6, 66) says that the dials set the combination for closing a pit on the first floor, and the lever applies it. Two dial cells, (6, 67) and (7, 67), carry two dials each, and the lever is at (7, 66). The two combinations are written in the Pits below, too faint to read until you light the lanterns there.
 [HINT]
@@ -43,13 +53,27 @@ The torture chambers under the town, reached by the passages at (15, 61) and (15
 - A fountain at (27, 59) ("UNUSUAL!").
 ## {sepulchre-of-shades} Sepulchre of Shades
 The two stairs from Skulheim come down at (78, 61) and (78, 62). Random monsters are hellhounds, fire beetles, gargoyle mages, homunculi, spectres and salamanders (levels 1 to 9).
-[[reference/companions#the-companions|Renfeeld]], the half-dead servant of Shelach, lives here. He boasts that the Queen cannot die, but he knows more than he means to: show him the Quantum Ichor and he blurts out that the Ichor is the only thing that breaks the threads of her webs. Ask him about the princess and he offers to take you to her; he will join you while Shelach lives. After the princess is free, and after Shelach dies, he won't talk to you any more.
-Keys and gates. Two gates at (66, 61) and (66, 62) close off the western part. The Shades Key North lies at (78, 68) and the Shades Key South at (80, 55), in the far corners. Each opens its own gate and is used up. Both corners have a floor of their own kind, unlike the rest of the Sepulchre; it is lava: every step on it costs each member who fails a Fire save 25d6 hit points. Fire Walking (the Firewalkers boots, used) protects the whole party.
-The fountains. Signs name the Fountain of Spirits (at (72, 59)) and the Fountain of Night (at (72, 64)). A barrel at (64, 65) holds two Arachne's Vials among broken glass. At (65, 67) a nest of flesh grubs (levels 3 to 4) waits. Pictures on the wall at (65, 58) tell how a maiden touched a stone fallen from the stars and became the first of a monstrous, thirsting race. At (65, 56) the ceiling drips a black, churning oil into a vase.
+[[reference/companions#the-companions|Renfeeld]], the half-dead servant of Shelach, lives here. He boasts that the Queen cannot die, but he knows more than he means to.
+[HINT]
+Show him what you brew in the Sepulchre, and ask him about the one you came to rescue.
+[/HINT]
+[SPOILER]
+Show him the Quantum Ichor and he blurts out that the Ichor is the only thing that breaks the threads of her webs. Ask him about the princess and he offers to take you to her; he will join you while Shelach lives. After the princess is free, and after Shelach dies, he won't talk to you any more.
+[/SPOILER]
+Keys and gates. Two gates at (66, 61) and (66, 62) close off the western part.
+[HINT]
+Each gate has its own key, somewhere in the Sepulchre's far corners.
+[/HINT]
+[SPOILER]
+The Shades Key North lies at (78, 68) and the Shades Key South at (80, 55), in the far corners. Each opens its own gate and is used up.
+[/SPOILER]
+The far corners have a floor of their own kind, unlike the rest of the Sepulchre; it is lava: every step on it costs each member who fails a Fire save 25d6 hit points. Fire Walking (the Firewalkers boots, used) protects the whole party.
+The fountains. Signs name the Fountain of Spirits (at (72, 59)) and the Fountain of Night (at (72, 64)). At (65, 67) a nest of flesh grubs (levels 3 to 4) waits. Pictures on the wall at (65, 58) tell how a maiden touched a stone fallen from the stars and became the first of a monstrous, thirsting race. At (65, 56) the ceiling drips a black, churning oil into a vase.
 [HINT]
 The four inscriptions in the Loom of Shelach name four "waters of the all-seeing eye". Two of them flow here.
 [/HINT]
 [SPOILER]
+A barrel at (64, 65) holds two Arachne's Vials among broken glass.
 1. Use an Arachne's Vial on the Fountain of Spirits (72, 59): you get a Vial Of Spirit Essence.
 2. Use the other vial on the Fountain of Night (72, 64): a Vial Of Night Mists.
 3. MERGE the two vials into Prematter Ectoplasm.

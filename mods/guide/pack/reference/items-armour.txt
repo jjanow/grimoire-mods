@@ -46,9 +46,9 @@ Armour and shields, grouped by the slot they are worn in and ordered by armour v
 | Platinum Helmet | Helm | Head | 18 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.8 | 8840 | Orchestral Collonade
 | Blood Shawl | Cloak | Head | 16 | - | - | Death res +10 | - | all but War, Tem, Ber, Met, Pir | 5.2 | 25300 | Nether Passage; drop: Wizard Worrfair
 | Elite Corps Helm | Helm | Head | 16 | Bash -4 | indestructible, takes forge | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.6 | 24700 | shop: Lieutenant Shrike
-| Mollusk Master | Helm | Head | 16 | - | cursed 4, indestructible, critical, bane Kraken | Mental res +25, Scout +25, Magic +1/tick | use: Beholden 7; on hit: Sound Mind 4 | all; not Drake, Giant, Naga, Vamphyr | 8.7 | 7850 | The Eyrie
+| Mollusk Master | Helm | Head | 16 | - | cursed 4, indestructible, critical, bane Kraken | Mental res +25, Scout +25, Magic +1/tick | use: Beholden 7; on hit: Sound Mind 4 | all; not Drake, Giant, Naga, Vamphyr | 8.7 | 7850 | see below
 | Conch Helmet | Helm | Head | 14 | Bash +2 | indestructible | Aqua res +25 | - | all but Wiz, Cle, Thau, Nec, Thief, Sag | 11.6 | 6680 | Kublai Axis; shop: Chiang
-| Avian Helm | Helm | Head | 12 | - | indestructible, critical | Air res +12 | - | all | 4.1 | 4250 | The Eyrie
+| Avian Helm | Helm | Head | 12 | - | indestructible, critical | Air res +12 | - | all | 4.1 | 4250 | see below
 | Burgonet | Helm | Head | 12 | Jab +8, Swing +8, Lash +16 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 5.6 | 3400 | -
 | Hoodoo Hoodie | Cloak | Head | 12 | - | - | Incantation +4 | - | all but War, Tem, Ber, Met, Pir | 3.2 | 5660 | Vault of the Exemplar; Necropolix
 | Red Hood | Cloak | Head | 12 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 3.2 | 1200 | -
@@ -64,6 +64,11 @@ Armour and shields, grouped by the slot they are worn in and ordered by armour v
 | Conquistador Helm | Helm | Head | 4 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.8 | 970 | -
 | Druid Burnoose | Clothing | Head | 4 | - | indestructible, critical | - | - | all | 1.8 | 25 | -
 | Leather Helm | Helm | Head | 4 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 4 | 32 | Raptor Grotto; shop: Smithers
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Mollusk Master: found: The Eyrie.
+- Avian Helm: found: The Eyrie.
+[/SPOILER]
 ### {lower} Lower
 |! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
 | Mithril Greaves | Armor | Lower | 32 | - | indestructible, takes forge | Sorcery res +10 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 10 | 18100 | Shrine of the Psychopomp; Dark Warren; Titan Mines; Astral Plane

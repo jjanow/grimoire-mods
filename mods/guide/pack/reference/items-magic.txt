@@ -4,10 +4,14 @@
 Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered by name. How to read the columns: [[reference/items|Items]].
 ### {artifact} Artifact
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
-| Canopic Jar | Artifact | - | use: Blood Clutch 7 | - | - | fragile, bane Shiva-Han-Goromu | 2.8 | 320 | Aquavia Causeway
+| Canopic Jar | Artifact | - | use: Blood Clutch 7 | - | - | fragile, bane Shiva-Han-Goromu | 2.8 | 320 | see below
 | Clutcher Talon | Artifact | - | use: Crushing Hand 3 | 1-6 | - | indestructible | 12 | 17250 | Necropolix; Imperial Treasure Keep; Zephyr Isles; Great Hall of Samhain
 | Pandora's Box | Artifact | - | use: Summoning II 7 | 4-8 | - | indestructible | 34 | 23670 | shop: Chiang
 | Phoenix Feather | Artifact | - | use: Raise Dead 7 | 7-21 | - | indestructible | 0.2 | 18820 | Titan Mines; Samhain Underworld
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Canopic Jar: found: Aquavia Causeway.
+[/SPOILER]
 ### {cloak} Cloak
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | Curtain Of Concealment | Cloak | Lower | worn: Invisibility 3 | 3-12 | - | - | 14.4 | 16480 | Carnivale Bazaar
@@ -19,27 +23,43 @@ Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered 
 | Coronet Of Chaos | Horn | Prime | use: Destroyer Vortex 7 | 6-18 | - | bane Naga | 4.4 | 13100 | Dark Warren
 | Cosmic Cryer | Horn | Prime | use: Cosmic Gate 7 | 3-3 | - | indestructible | 12.1 | 9160 | -
 | Crypt Clarion | Horn | Prime | use: Crypt Clarion 7 | 6-18 | - | indestructible | 6.3 | 810 | -
-| Horn Of Horror | Horn | Prime | use: Phantasm 7 | 6-12 | - | indestructible, critical, bane Naga | 4.6 | 14400 | Nether Passage
+| Horn Of Horror | Horn | Prime | use: Phantasm 7 | 6-12 | - | indestructible, critical, bane Naga | 4.6 | 14400 | see below
 | Horn of Winter | Horn | Prime | use: Fog of Frost 7 | 5-15 (never run out) | - | indestructible | 4.9 | 5850 | Lower Berth of the Snark; Tabernacle of Music (20%)
 | ShellHorn Salepsis | Horn | Prime | use: Aquagenesis 7 | 2-16 (never run out) | - | indestructible | 12.6 | 16300 | -
 | Sonic Shock | Horn | Prime | use: Shrill Sound 7 | 6-24 | - | bane Naga | 4.2 | 10040 | Imperial Treasure Keep
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Horn Of Horror: found: Nether Passage.
+[/SPOILER]
 ### {instrument} Instrument
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
-| Clepsydra Of The Titans | Instrument | - | - | - | - | indestructible, critical | 1.1 | 44000 | Titan Mines
+| Clepsydra Of The Titans | Instrument | - | - | - | - | indestructible, critical | 1.1 | 44000 | see below
 | Crankletin | Instrument | - | use: Earthquake 7 | 1-3 (never run out) | - | - | 23.5 | 42750 | Ancients Level IV; Temple of Hathor-Sogg
 | Orchestrion | Instrument | - | use: Rainbow Rays 7 | 1-3 (never run out) | - | - | 23 | 38960 | Tattletale Circus; Moravia Level IV
 | Phantasmal Harmonia | Instrument | - | use: Phantasm 7 | 1-3 (never run out) | - | - | 23.5 | 11500 | Moravia Level VII; Spiral Deathtrap (10%); Tabernacle of Music; Tattletale Circus
 | Screecher | Instrument | - | use: Shrill Sound 7 | 3-9 (never run out) | - | - | 23.5 | 2640 | Royal Bestiary
 | Soul Harvester | Instrument | - | use: Banish Undead 7 | 1-6 (never run out) | - | - | 23.5 | 31300 | -
 | Terrortunes | Instrument | - | use: Dread 7 | 1-6 (never run out) | - | - | 23.5 | 9400 | Dark Warren
-| Tuning Fork | Instrument | - | - | - | - | indestructible, critical | 1.8 | 35 | Lower Berth of the Snark
+| Tuning Fork | Instrument | - | - | - | - | indestructible, critical | 1.8 | 35 | see below
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Clepsydra Of The Titans: found: Titan Mines.
+- Tuning Fork: found: Lower Berth of the Snark.
+[/SPOILER]
 ### {jewelry} Jewelry
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | Brisingamen | Jewelry | Adorn | - | - | Fellowship +25, Mesmeric res +20, Diplomacy +20, Magic -1/tick | cursed 7, takes poison | 0.6 | 31200 | Cathedral Vault
-| Lavaliere Of Batons | Jewelry | Adorn | use: Identify 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
-| Lavaliere Of Cups | Jewelry | Adorn | use: Cure Light Cond 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
-| Lavaliere Of Pentacles | Jewelry | Adorn | use: Cure Light Wounds 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
-| Lavaliere Of Swords | Jewelry | Adorn | use: Bless 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
+| Lavaliere Of Batons | Jewelry | Adorn | use: Identify 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | see below
+| Lavaliere Of Cups | Jewelry | Adorn | use: Cure Light Cond 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | see below
+| Lavaliere Of Pentacles | Jewelry | Adorn | use: Cure Light Wounds 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | see below
+| Lavaliere Of Swords | Jewelry | Adorn | use: Bless 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | see below
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Lavaliere Of Batons: found: Hedgemaze of Gideon; Gideon Reservoir.
+- Lavaliere Of Cups: found: Hedgemaze of Gideon; Gideon Reservoir.
+- Lavaliere Of Pentacles: found: Hedgemaze of Gideon; Gideon Reservoir.
+- Lavaliere Of Swords: found: Hedgemaze of Gideon; Gideon Reservoir.
+[/SPOILER]
 ### {lute} Lute
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | Dulcet Courage | Lute | Prime | use: Refresh 7 | 6-24 | - | - | 3.5 | 7100 | Moravia Level II
@@ -64,10 +84,14 @@ Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered 
 | Bling Ring | Mascot | - | - | - | - | indestructible, bane Entity | 0.2 | 64000 | -
 ### {orb} Orb
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
-| Eye Of Nerukzan | Orb | - | use: Laser Beam 3 | - | - | indestructible, critical | 5.5 | 3400 | Chrytosphere Mount
+| Eye Of Nerukzan | Orb | - | use: Laser Beam 3 | - | - | indestructible, critical | 5.5 | 3400 | see below
 | Glorious Orb of Codexia | Orb | - | use: Wizard Eye 7 | 3-9 | - | indestructible | 2.8 | 4750 | Samhain Mausoleum
 | Psychopompic Orb | Orb | - | use: Death Gaze 7 | 5-10 | - | fragile | 3 | 12900 | Shrine of the Psychopomp
 | Scrying Crystal | Orb | - | use: Locate Item 7 | 9-18 | - | fragile | 2.8 | 2020 | Ukluk Mining Company (40%); Chamber of the Waters; Moravia Level III
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Eye Of Nerukzan: found: Chrytosphere Mount.
+[/SPOILER]
 ### {plant} Plant
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | Garland Of Thorns | Plant | Head | worn: Insanity 3 | - | Mental res -25, HP -1/tick | cursed 7, indestructible | 1.6 | 680 | White Cliffs
@@ -114,9 +138,13 @@ Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered 
 | Ring of Joy | Ring | Ring | use: Magic Screen 3; worn: Missile Shield 6 | 3-9 | Devotion +20, Mental res +20 | indestructible | 0.1 | 1980 | Samhain Mausoleum
 | Ring of Sages | Ring | Ring | - | - | Intelligence +20 | - | 0.1 | 120 | shop: Chiang
 | Sanctuary | Ring | Ring | use: Safe Haven 7 | 3-27 | - | indestructible | 0.1 | 10250 | Orchestral Collonade; Tomb of Doom
-| Seahorse Signet | Ring | Ring | - | - | - | indestructible, critical | 0.1 | 160 | Pit of Hobknob
+| Seahorse Signet | Ring | Ring | - | - | - | indestructible, critical | 0.1 | 160 | see below
 | The One Ring | Ring | Ring | worn: Invisibility 7 | - | Magic +1/tick | cursed 7, indestructible | 0.1 | 65240 | Ancients Level IV
 | Wolf's Head | Ring | Ring | worn: Mark of The Beast 7 | - | - | cursed 2, indestructible, critical | 0.1 | 430 | -
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Seahorse Signet: found: Pit of Hobknob.
+[/SPOILER]
 ### {scroll} Scroll
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | AntiMagic | Scroll | - | use: AntiMagic 6 | - | - | - | 0.4 | 1150 | Halls of Reflekshun (10%); Shelach's Website (20%); The Armory
@@ -162,15 +190,20 @@ Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered 
 ### {stone} Stone
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | Brimstone | Stone | Prime | on hit: Demon Ward 2 | 5-10 | Fire res +15 | - | 60 | 1600 | -
-| Coal Ember | Stone | - | - | - | - | critical | 30 | 2720 | Pits of Skulheim
+| Coal Ember | Stone | - | - | - | - | critical | 30 | 2720 | see below
 | Fireseed | Stone | Prime | use: FireStorm 2 | 5-10 | Fire res +15 | - | 40 | 3860 | Imperial Treasure Keep; shop: Smithers
-| Pyre Starter | Stone | - | - | - | - | indestructible, critical | 30 | 1000 | Bowels of Samhain
+| Pyre Starter | Stone | - | - | - | - | indestructible, critical | 30 | 1000 | see below
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Coal Ember: found: Pits of Skulheim.
+- Pyre Starter: found: Bowels of Samhain.
+[/SPOILER]
 ### {talisman} Talisman
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
-| Accursed Skull Of Hoth | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
-| Accursed Skull Of Lir | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
-| Accursed Skull Of Ra | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
-| Accursed Skull Of Uzuk | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
+| Accursed Skull Of Hoth | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | see below
+| Accursed Skull Of Lir | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | see below
+| Accursed Skull Of Ra | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | see below
+| Accursed Skull Of Uzuk | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | see below
 | Avenger Talisman | Talisman | Prime | use: Banish Undead 2 | 4-4 | - | indestructible | 3.2 | 2200 | Vault of the Exemplar
 | Doom Chanter | Talisman | - | use: Glory Trumpet 7 | - | - | - | 3.1 | 25600 | Cathedral Vault; Oblivion (20%)
 | Holy Symbol | Talisman | Prime | use: Bless 3 | 1-4 | Devotion +5 | indestructible | 1.2 | 86 | -
@@ -178,6 +211,13 @@ Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered 
 | Talisman Of SpiderClimb | Talisman | - | use: SpiderScale 7 | 3-12 | - | - | 0.4 | 780 | Halls of Reflekshun; Zephyr Isles; Blackspike Summit; Shelach's Website; +3 more
 | Undead Warder | Talisman | Prime | use: Undead Ward 4 | 6-12 | - | indestructible | 3 | 3200 | Inner Sanctum
 | Unholy Symbol | Talisman | Alter | use: Curse 1 | 1-4 | - | indestructible | 1.2 | 770 | Shelach's Website (60%)
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Accursed Skull Of Hoth: found: Necropolix.
+- Accursed Skull Of Lir: found: Necropolix.
+- Accursed Skull Of Ra: found: Necropolix.
+- Accursed Skull Of Uzuk: found: Necropolix.
+[/SPOILER]
 ### {tool} Tool
 |! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
 | Wonder Adhesive | Tool | - | use: Ultraglue 7 | 8-16 | - | - | 2.2 | 6320 | shop: Smithers; shop: Greech

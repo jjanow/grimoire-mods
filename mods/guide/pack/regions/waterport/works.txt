@@ -1,5 +1,5 @@
 @title Waterport: the Electrophoresis Works and the Saltwyrm Caves
-@summary Restart the city's dead power plant, ride the Hydrolift to the pumps, drain the well, and go down into the troglodytes' sea cave, where an Exemplar vault holds the Scylla tablet.
+@summary The city's dead power plant, the Hydrolift and the pumps, the well, and the troglodytes' sea cave, where an Exemplar vault holds the Scylla tablet.
 @part The journey
 Under the Hall of Commerce lies the machinery that once powered Waterport: the Electrophoresis Works with its generator, its tanks of electric grubs and its pumps. All of it stands idle. Getting it running again opens the way down into the Saltwyrm Caves, a troglodyte warren beside the loch, where one of the Exemplar's tablets lies hidden.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -26,7 +26,13 @@ A small cellar ankle-deep in water that leaks from the roof; you arrive at (140,
 Two tanks of glowing blue water along the west wall hold clear worms that give off electric flashes. You arrive at (139, 126). The warning plate at (139, 129) says not to discharge the water without the generator running. Monsters: electromaggots, fire beetles, electrapedes and salamanders (levels 3 to 9).
 ## {tidal-pumps-station} Tidal Pumps Station
 The Hydrolift sets you down at (39, 47); the same lift takes you back up. Monsters: electromaggots and electrapedes (levels 3 to 7).
-The Master Pump Control Switch is at (40, 48). Thrown, it starts the tidal pumps drawing the water out of the caverns into the city's tanks. Click the switch on its east wall (the sign beside it is only a sign). Then click the well's floor at (48, 42) to climb down to the Saltwyrm Caves at (55, 42).
+The Master Pump Control Switch is at (40, 48).
+[HINT]
+The switch moves water. Think about where the water goes, and where it was in the way.
+[/HINT]
+[SPOILER]
+Thrown, the Master Pump Control Switch starts the tidal pumps drawing the water out of the caverns into the city's tanks. Click the switch on its east wall (the sign beside it is only a sign). Then click the well's floor at (48, 42) to climb down to the Saltwyrm Caves at (55, 42).
+[/SPOILER]
 The light switch at (38, 44) carries a sign: "PLEASE DO NOT PLAY WITH LIGHT SWITCH".
 [HINT]
 Signs like that are an invitation.
@@ -35,16 +41,22 @@ Signs like that are an invitation.
 Keep flipping it. A counter goes up each time the light comes on, from 65 to 122, so after 57 times on you complete the mini-quest "Played with light switch" and every party member gains 1,000 experience. The counter starts at 65 and stops at 122, and the reward comes once.
 [/SPOILER]
 ## {the-well-into-the-caves} The well into the caves
-Back in the Works, the well at (48, 42) shows a reservoir of brackish salt water while the pumps are idle. Once the pumps have run, the cavern below is empty and a ladder shows that was hidden under the water; climb down to the Saltwyrm Caves at (55, 42).
+Back in the Works, the well at (48, 42) shows a reservoir of brackish salt water while the pumps are idle.
+[SPOILER]
+Once the pumps have run, the cavern below is empty and a ladder shows that was hidden under the water; climb down to the Saltwyrm Caves at (55, 42).
+[/SPOILER]
 ## {saltwyrm-caves} Saltwyrm Caves
 A warren of sea caves full of troglodytes (lizard men): troglodytes, trog warriors and sandfleas roam it (levels 3 to 6). The ladder at (55, 42) takes you back up the well.
-The ceremony. In the chamber at (64, 43) lizard men dance around a weird totem, until one of them stamps out the fire and they grab their weapons: a fight with a trog shaman's band (levels 5 to 7). After it, a terrified troglodyte cowers in the corner: [[reference/companions#the-companions|Glib-Glub]], who can join the party. He knows the mosaic stone further in.
-The Deep One Totem lies in the ashes of the fire at (65, 42). Its text says the troglodytes are afraid of it when it is held in the off hand.
+The ceremony. In the chamber at (64, 43) lizard men dance around a weird totem, until one of them stamps out the fire and they grab their weapons: a fight with a trog shaman's band (levels 5 to 7).
+[SPOILER]
+After the fight, a terrified troglodyte cowers in the corner: [[reference/companions#the-companions|Glib-Glub]], who can join the party. He knows the mosaic stone further in.
+[/SPOILER]
+The Deep One Totem lies in the ashes of the fire at (65, 42).
 [HINT]
 The cave to the south is full of lizard men. Think about what they were worshipping.
 [/HINT]
 [SPOILER]
-Equip the Deep One Totem before you step into the maze at (66, 47). Holding it, the troglodytes there shrink back and let you pass. Without it, four waves of trog warriors (levels 4 to 6) attack one after the other.
+The totem's text says the troglodytes are afraid of it when it is held in the off hand. Equip the Deep One Totem before you step into the maze at (66, 47). Holding it, the troglodytes there shrink back and let you pass. Without it, four waves of trog warriors (levels 4 to 6) attack one after the other.
 [/SPOILER]
 The Owl Chest at (73, 46) has a lock of picture runes that no thief can pick. The runes are STAR, BIRD, MOON, MAN, FIRE and FISH.
 [HINT]
@@ -73,10 +85,13 @@ Press, in this order:
 5. MERMAID
 6. DOLPHIN
 The stone rumbles and the wall to the west crumbles to coral, showing a glowing magic gate. Use the Key Of The Exemplar there to dissolve it. The chest beyond, at (61, 49), holds the Scylla tablet, a little damp.
-[/SPOILER]
 The Key Of The Exemplar comes from the Eyrie in the Avian Mountains (the Mechano Owl brings it). The record here uses up one charge of it, and the key has no charges to spend. With no charge to take, nothing is taken: the key survives, here and at the [[regions/avian-mountains/samhain#vault-of-the-exemplar|Vault of the Exemplar]] in Samhain. Some NPCs can raid the tablet caches: if one was here first, the floor at (62, 51) shows fresh footprints and the chest is empty.
+[/SPOILER]
 Other things here.
 - Fires with something roasting at (59, 41) and (69, 44).
-- Secret walls with stone buttons at (73, 47), (58, 50) and (73, 50).
+- Secret walls with stone buttons.
 - A locked chest at (66, 52) (level 9 lock), random treasure.
 - An adventurer's bones at (59, 53): LOOK closer for the legendary dagger "[[reference/items-weapons#dagger|Stingor]]", which casts [[reference/spells#all-spells-a-to-z|Create Light]] at its highest power.
+[SPOILER]
+The secret walls' stone buttons are at (73, 47), (58, 50) and (73, 50).
+[/SPOILER]

@@ -17,25 +17,54 @@ Both need the Moongate Crystal; the two stones on this side do not use it up. Th
 - Castle Moravia leads up to the Ramparts (and the moongate) and down through six levels that end in a dead end.
 - Ways out of the region: only the two moongates.
 ## {a-route-through-the-region} A route through the region
-The data puts no level gates here; what orders the route are a few items from far away. Bring:
+The data puts no level gates here; what orders the route are a few items from far away, and the hour.
+[HINT]
+The Tabernacle's lock is golden, the castle gate wants its own key, and the church keeps late hours. Look in the Fertile Crescent and the Avian Mountains for the first two.
+[/HINT]
+[SPOILER]
+Bring:
 - the Braided Golden Cord (Bestiary Underground, Fertile Crescent) for the Tabernacle's golden lock;
 - the Moravia Key (Crowl Prison, Avian Mountains) for the castle gate;
 - the Locksmith's Key for the chest in the Evil Undercroft (it opens several chests across the game);
 - a way to be at the Raven Wildes at midnight, for the church.
+[/SPOILER]
 Then:
+1. The Raven Wildes.
+2. The Tabernacle of Music, through all four of its areas.
+3. The Dark Warren.
+4. Castle Moravia, its six levels and the Ramparts.
+5. The Accursed Church.
+[HINT]
+In the Tabernacle, every puzzle is about music and its schooling: what a library wants back, what an instrument plays, what a conductor needs. Read the signs and the books. The church only opens at one hour of the night.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. The Raven Wildes. Meet [[reference/companions#the-companions|Philchit]]; he is good company in the Tabernacle.
 2. The Tabernacle of Music. Open the golden lock with the cord. Below, take the Dunce Cap, pay the library fine with the Bard's Coin and swap the Encyclic Syllabus for The Mabinogion (then deal with the Library Policeman), and play the harpsichord for the Maestro's Bell. Take the Orchestral Key from the trunk, go through the south door, and fetch the Conductor's Wand in the Collonade. Put bell, wand and book in the chest by the north door. Collect the three Bard Trove Keys and open the troves. At the end of the Throne, take the Pipes Majestyk.
 3. The Dark Warren. Kill the Yuggoth (the Fungal Anodyne helps), open its trove, take the Entropy Sword.
 4. Castle Moravia. Open the gate from the Wildes with the Moravia Key and work down the six levels' chests. The Ramparts' moongate is your way back to the Avian Mountains.
 5. The Accursed Church, at midnight. Answer the knocker, beat the cult, go down the well, answer the magic mouth, and ring the bell for Zurggoth if you dare.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| The golden lock | the Tabernacle doors | entry; the Golden Lock, for Smithers' golden armour in Crowl | Tabernacle
-| The library fine | the library rules | The Mabinogion; a fight with the Library Policeman | Tabernacle
-| The harpsichord | Kroondergraf's harmonium | the Maestro's Bell | Tabernacle
-| The secret school | the north door | the way into the Collonade | Tabernacle
-| The balladeers' troves | three chests | Platinum armour, arrows and a Siege Arbalest, a Faerie Staff and more | Tabernacle
-| The Pipes Majestyk | the Skald Maestro | the instrument that tunes the Metronome Mysterium | Tabernacle
-| The Yuggoth | the Dark Warren | Yuggoth's Trove | Wildes
-| The wyrm Zurggoth | the Evil Undercroft | the wyrm driven back; the cult's chest | Wildes
-| Philchit | the Raven Wildes | Philchit can join | Wildes
+|! Quest | Given by | Part
+| The golden lock | the Tabernacle doors | Tabernacle
+| The library fine | the library rules | Tabernacle
+| The harpsichord | Kroondergraf's harmonium | Tabernacle
+| The secret school | the north door | Tabernacle
+| The balladeers' troves | three chests | Tabernacle
+| The Pipes Majestyk | the Skald Maestro | Tabernacle
+| The Yuggoth | the Dark Warren | Wildes
+| The wyrm Zurggoth | the Evil Undercroft | Wildes
+| Philchit | the Raven Wildes | Wildes
+[SPOILER]
+The rewards:
+- The golden lock: entry; the Golden Lock, for Smithers' golden armour in Crowl.
+- The library fine: The Mabinogion; a fight with the Library Policeman.
+- The harpsichord: the Maestro's Bell.
+- The secret school: the way into the Collonade.
+- The balladeers' troves: Platinum armour, arrows and a Siege Arbalest, a Faerie Staff and more.
+- The Pipes Majestyk: the instrument that tunes the Metronome Mysterium.
+- The Yuggoth: Yuggoth's Trove.
+- The wyrm Zurggoth: the wyrm driven back; the cult's chest.
+- Philchit: Philchit can join.
+[/SPOILER]

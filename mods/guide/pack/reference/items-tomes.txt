@@ -7,20 +7,33 @@ Spell tomes and books, grouped by class and ordered by name. A tome's "scribe" e
 | Anvilcraft | Book | - | indestructible | - | 4 | 32400 | Hyperborean Archives
 | Blacky's Diary | Book | - | indestructible, critical | - | 0.1 | 10 | -
 | Bladecraft | Book | - | indestructible | - | 4 | 18200 | Cenotaph of the Black Lich
-| Book Of Reflekshun | Book | - | critical | Halls of Reflekshun | 4 | 1200 | Halls of Reflekshun
+| Book Of Reflekshun | Book | - | critical | see below | 4 | 1200 | see below
 | Bridge Operations | Book | - | indestructible | - | 5.2 | 1000 | Alien Barracks
-| Encoded Catechism | Book | - | indestructible, critical | Samhain Mausoleum | 0.1 | 1000 | Samhain Mausoleum
-| Encyclic Syllabus | Book | use: Identify 7 | indestructible, critical | Lower Tabernacle | 4 | 650 | Lower Tabernacle
+| Encoded Catechism | Book | - | indestructible, critical | see below | 0.1 | 1000 | see below
+| Encyclic Syllabus | Book | use: Identify 7 | indestructible, critical | see below | 4 | 650 | see below
 | Hearthcraft | Book | - | indestructible | - | 4 | 24700 | Hyperborean Archives; shop: Gorlo; shop: Argosyre
-| Infernal Writ | Book | - | indestructible, critical | - | 5.4 | 12500 | Daemongate
-| Kelpy Lullabye | Book | - | indestructible, critical | - | 3.6 | 2400 | City of Waterport
-| Knightly Catechism | Book | - | indestructible, critical | Samhain Mausoleum | 0.1 | 2000 | -
-| Panegyric Tribute | Book | - | indestructible, critical | Samhain Underworld | 5.2 | 1000 | Bowels of Samhain
+| Infernal Writ | Book | - | indestructible, critical | - | 5.4 | 12500 | see below
+| Kelpy Lullabye | Book | - | indestructible, critical | - | 3.6 | 2400 | see below
+| Knightly Catechism | Book | - | indestructible, critical | see below | 0.1 | 2000 | -
+| Panegyric Tribute | Book | - | indestructible, critical | see below | 5.2 | 1000 | see below
 | Poisoncraft | Book | - | indestructible | - | 4 | 42800 | Kublai Axis
 | Shrinecraft | Book | - | indestructible | - | 4 | 52300 | Periwinkle Library
-| The Mabinogion | Book | use: Magic Bells 7 | indestructible, critical | Tabernacle of Music | 4.6 | 16200 | Lower Tabernacle
-| Tome Of The Spider | Book | - | critical | - | 4.7 | 325 | Cenotaph of the Black Lich
-| World Mgr. Monthly | Book | - | indestructible, critical | - | 0.3 | 100 | Lair of the White Owl
+| The Mabinogion | Book | use: Magic Bells 7 | indestructible, critical | see below | 4.6 | 16200 | see below
+| Tome Of The Spider | Book | - | critical | - | 4.7 | 325 | see below
+| World Mgr. Monthly | Book | - | indestructible, critical | - | 0.3 | 100 | see below
+[SPOILER]
+Where the quest items in this table are found and asked for:
+- Book Of Reflekshun: found: Halls of Reflekshun; asked for at: Halls of Reflekshun.
+- Encoded Catechism: found: Samhain Mausoleum; asked for at: Samhain Mausoleum.
+- Encyclic Syllabus: found: Lower Tabernacle; asked for at: Lower Tabernacle.
+- Infernal Writ: found: Daemongate.
+- Kelpy Lullabye: found: City of Waterport.
+- Knightly Catechism: asked for at: Samhain Mausoleum.
+- Panegyric Tribute: found: Bowels of Samhain; asked for at: Samhain Underworld.
+- The Mabinogion: found: Lower Tabernacle; asked for at: Tabernacle of Music.
+- Tome Of The Spider: found: Cenotaph of the Black Lich.
+- World Mgr. Monthly: found: Lair of the White Owl.
+[/SPOILER]
 ### {spell-tome} Spell Tome
 |! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
 | Anti-Magic | Spell Tome | scribe: AntiMagic 56 | - | - | 2 | 12150 | Fortress of the Dead; Lower Tabernacle

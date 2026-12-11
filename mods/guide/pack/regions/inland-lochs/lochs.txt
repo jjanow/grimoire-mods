@@ -18,31 +18,41 @@ A children's book from the flooded city has her name in its description.
 [SPOILER]
 Give Lysandra the "Kelpy Lullabye" from the City of Waterport (169, 28). She sings the song in it, and the Kelpy Chariot surfaces in the water in front of her, at (22, 36). She sings it once; after that she only thanks you. Step from the shore onto it to board: it is a boat, and you sail the loch dry-shod. The verse for the Aurora tablet in the Shrine of the Raptor speaks of the same song and chariot.
 [/SPOILER]
-A stone button at (20, 38), near her cove, removes the wall it is on and puts a passage in its place: the way north to (20, 37) opens.
 Along the shore.
-- LOOK at the wreckage at (28, 35): a sand crab tangled in junk, the Homeless Crab. Give it a shell; see the [[regions/waterport/city#hall-of-commerce|Hall of Commerce]].
+- Wreckage at (28, 35), worth a LOOK.
 - A boat at (22, 41) has been scuttled: someone smashed out its bottom with an axe.
 - From (22, 40) you see, far out over the water, a black tower of staggering size.
 - At (27, 43) something huge passes under the water: an eye the size of a horse and trailing tentacles.
 - The wreck of the H.M.S. Intrepid lies at (30, 41); you can board her there (see [[regions/inland-lochs/ships#hms-intrepid|the ships]]).
-- At midnight a muffled clanging rings from under the water at (34, 42). A bell piece lies there (see [[regions/inland-lochs/lochs#the-drowned-bell|the drowned bell]]).
+- At midnight a muffled clanging rings from under the water at (34, 42).
+[SPOILER]
+- A stone button at (20, 38), near Lysandra's cove, removes the wall it is on and puts a passage in its place: the way north to (20, 37) opens.
+- LOOK at the wreckage at (28, 35): a sand crab tangled in junk, the Homeless Crab. Give it a shell; see the [[regions/waterport/city#hall-of-commerce|Hall of Commerce]].
+- A bell piece lies under the clanging at (34, 42) (see [[regions/inland-lochs/lochs#the-drowned-bell|the drowned bell]]).
+[/SPOILER]
 Way on. Across the water at (37, 39) to Loch Titan.
 ## {loch-titan} Loch Titan
 You arrive from Loch Lalain at (74, 40). Random monsters: trog warriors, sandfleas and water elementals, with Man'O'Wars, sirens, seawitches and dragon carp in the water (levels 2 to 8).
 - The gangway of the pirate galleon Snark Mistress is at (83, 44); garbage on it looks freshly thrown out. See [[regions/inland-lochs/ships#snark-mistress|the ships]].
-- A locked chest at (88, 41) (level 7 lock), random treasure, and a stone button at (88, 42).
+- A locked chest at (88, 41) (level 7 lock), random treasure.
 - At (88, 50) a Dragon Turtle (levels 8 to 10) attacks, once. Beside it at (89, 49) is the Turtle Hoard: the "[[reference/items-weapons#sling|Necktwister]]" bolas, a Phrygian Cone, a Rusty Sword, the "Fireball" and "Wizard's Eye" spellbooks, and a chance of Bag Of Terrors, Bag Of Sparkles, Locksmith's Glue and Halomancic Salts. Stand on (89, 49) and click the floor to open the hoard; the fight is not needed for it. The Hoard of Ur-Kraken at (91, 44) in the Sargasso opens the same way.
 - At night, the water at (86, 49) shows drowned sailors' faces if you stare too long.
+- Hidden things lie in the sand and the water here.
+[SPOILER]
+- A stone button at (88, 42).
 - LOOK at (74, 51): a coil of fishing line (25 ft.) in the sand.
 - Bell pieces lie at (86, 45) and (82, 48).
+[/SPOILER]
 Ways on. (77, 52) to the Sargasso; (91, 51) to the Zephyr Isles; (73, 40) back to Loch Lalain.
 ## {sargasso-of-the-kraken} Sargasso of the Kraken
 A calm sea littered with dead ships and wrecks; you arrive from Loch Titan at (90, 37). Random monsters: fire beetles, sandfleas, salamanders and water elementals on the wrecks; Man'O'Wars, sirens, seawitches, hydras and dragon carp in the water (levels 2 to 9).
 - The remains of a pirate at (90, 44): sift the bones for a Quest Pouch, a carrier. Next to them, at (91, 44), the Hoard of Ur-Kraken holds four spellbooks: "Locate Item", "Danger Sense", "Divination" and "Crushing Hand".
-- LOOK at (105, 39): a sharp Fishing Hook buried in the sand. LOOK at (94, 47): a fishing line (25 ft.).
 - Planks with teeth marks float at (93, 40).
-- A bell piece lies at (103, 44); a dragon carp attacks when you bring it up.
 - Way out: the climb at (107, 48) up to the Wildes of Bahomet (the way on to the next region).
+[SPOILER]
+- LOOK at (105, 39): a sharp Fishing Hook buried in the sand. LOOK at (94, 47): a fishing line (25 ft.).
+- A bell piece lies at (103, 44); a dragon carp attacks when you bring it up.
+[/SPOILER]
 ### {the-kraken} The Kraken
 The [[reference/bestiary-named#mythical|Kraken]] (levels 6 to 10) lives here, in the Sargasso. Without a special helm, it attacks whenever you meet it.
 [HINT]
@@ -51,18 +61,24 @@ A pirate captain steers the Kraken with a helm. There is a second helm like it f
 [SPOILER]
 Wear the helm "[[reference/items-armour#head|Mollusk Master]]" ([[reference/bestiary-named#pirate|Black Pierre]] carries one). The first time you meet the Kraken with it on, the beast slips away; the next two times it leaves only on a coin flip; after that it always attacks. In a fight the helm casts a "Beholden" spell on it. (The Mechano Owl at the Eyrie brings only the Key Of The Exemplar, no helm.)
 [/SPOILER]
-Once the Kraken is dead, Jaqque Nefarge and Black Pierre attack you on sight, and [[reference/bestiary-named#mythical|Neriad]] and Nick talk of its death. Fleeing the fight does not count as a kill. With the Kraken still alive, Pierre talked to us as before. Without the game-fixes mod (2.3.1 or later) the game counts the Kraken as killed as soon as its fight starts, so even a party that ran away is treated as its killer.
+[SPOILER]
+Once the Kraken is dead, Jaqque Nefarge and Black Pierre attack you on sight, and [[reference/bestiary-named#mythical|Neriad]] and Nick talk of its death. Fleeing the fight does not count as a kill. With the Kraken still alive, Pierre talked to us as before.
+[/SPOILER]
+Without the game-fixes mod (2.3.1 or later) the game counts the Kraken as killed as soon as its fight starts, so even a party that ran away is treated as its killer.
 ## {zephyr-isles} Zephyr Isles
 From Loch Titan you arrive at (146, 60). Random monsters: blood leeches, monarch nettles and water elementals on the islands; Man'O'Wars, sirens, seawitches and dragon carp in the water (levels 2 to 8).
 The Zephyr Cola Bottling Company. A small soda factory, abandoned in a hurry, with pirates' bones inside.
 - Two "Acme Soda Break!" vending machines at (147, 55) and (148, 55) sell nothing but "Zephyr Cola".
 - A hearth at (146, 56).
 - Shipping crates at (148, 56), random treasure.
-- LOOK among the empty bottles at (146, 58): a "Burning Oil" potion.
+- Empty bottles at (146, 58), worth a LOOK.
 Other spots.
-- LOOK into the pool at (159, 61): seventeen Vending Tokens.
+- A pool at (159, 61).
 - A stone marker at (160, 66) has Roman runes; a character with Ancient History 50 can read them.
 - A moongate at (153, 61) takes a party with the Moongate Crystal to the Royal Aviary Park in Kublai Axis; it works one way only. The moongate in the Nerukzan Woodlands brings you here.
+[SPOILER]
+LOOK among the empty bottles at (146, 58): a "Burning Oil" potion. LOOK into the pool at (159, 61): seventeen Vending Tokens.
+[/SPOILER]
 Nick'O'The'Deep is a huge turtle; his NPC record places him around the Zephyr Isles. He is wounded: pirates have harpooned his shell. If the character doing the talking is a Naga or a Pirate, he dives and blows bubbles instead.
 [HINT]
 Nick is in no state to be helpful until someone sees to his shell.

@@ -1,5 +1,5 @@
 @title Kublai Axis: the cathedral, its bell and its vault
-@summary The Kublai Cathedral: Morraha in hiding, the wizard Balderdash in his spirit jar, the broken bell that has to be fished out of the lochs and hung again, and the vault of the Megaera tablet.
+@summary The Kublai Cathedral: Morraha in hiding, the wizard Balderdash in his spirit jar, the cathedral's lost bell, and the vault of the Megaera tablet.
 @part The journey
 The Kublai Cathedral is one of the oldest buildings of Hyperborea, a hall of stained glass on the White Owl's story. The Vanguard has made it a prison: [[reference/bestiary-named#berserker|Lord Ahriman]] sealed a wizard in a jar here, and his soldiers sold off the cathedral's bell. Under it lies a vault that holds one of the nine tablets.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -30,7 +30,13 @@ Shrike accepts more than one kind of proof that the Mandarin's crystal is out of
 The Mandarin's "death". Lieutenant Shrike's third task wants the Green Mandarin's Moongate Crystal. Tell Morraha that the Mandarin is dead: she says she knows someone who will pay well for the news, and when you part she spreads the rumour. Shrike then counts the task as done, and you keep the crystal. Feed her first: until she has eaten, TALK only brings her hunger lines. Then pick TALK, type MANDARIN IS DEAD (THE MANDARIN IS DEAD works too) in the box that opens and press Enter; she answers that she knows someone who will pay well for that information. GREEN MANDARIN DEAD, without "is", only gets her account of the Mandarin. The rumour is out once the meeting ends (the global MANDARIN_RUMORED_DEAD reads TRUE after EXIT).
 The Pagoda Key and the rumour. If the rumour is already out when Shrike would give the third task, he counts the task done at once; with the game-fixes mod (2.3.1 or later) he still hands over the Pagoda Key at the end of the talk. Without the mod he never does, and the Parlour's front door has a lock that can't be picked, so spread the rumour only after Shrike has given you the third task.
 [/SPOILER]
-The vault gate. The gate at (27, 72) bars the stairs down to the vault. No record in the data opens that gate; the way into the vault is the corridor that the bell breaks open at (28, 69) (see the bell quest below), and the stairs at (29, 72) then lead down.
+The vault gate. The gate at (27, 72) bars the stairs down to the vault. No record in the data opens that gate.
+[HINT]
+The cathedral is missing something that used to ring loud enough to shake its walls.
+[/HINT]
+[SPOILER]
+The way into the vault is the corridor that the bell breaks open at (28, 69) (see the bell quest below), and the stairs at (29, 72) then lead down.
+[/SPOILER]
 The lever and the dials. A lever at (18, 77) in the south-west room reads two dials.
 [HINT]
 The windows tell the White Owl's story; one of them shows two moons.
@@ -57,7 +63,10 @@ The Green Mandarin knows where the bell went. The pieces lie on the bottom of th
 6. Free the wizard. At the shattered cabinet (26, 69) a rainbow grows round the jar and Balderdash steps out of the light, free.
 [/SPOILER]
 ### {balderdash} Balderdash
-The wizard Balderdash (levels 9 to 12) joins the party if asked. He talks about Ahriman, the Khan, the [[reference/bestiary-named#mythical|Kraken]], [[reference/companions#the-companions|Kroondergraf]], the metronome and the tablets. Ask him about ELDRITCH for a secret page of the Eldritch school. Ask him about [[reference/bestiary-named#cleric|Khan Raji]] or the princess after the party has killed either, and he fights you. Freeing him also matters to Lord Ahriman (see [[regions/great-dominion/exemplar|the Great Dominion chapter]]).
+The wizard Balderdash (levels 9 to 12) joins the party if asked. He talks about Ahriman, the Khan, the [[reference/bestiary-named#mythical|Kraken]], [[reference/companions#the-companions|Kroondergraf]], the metronome and the tablets.
+[SPOILER]
+Ask him about ELDRITCH for a secret page of the Eldritch school. Ask him about [[reference/bestiary-named#cleric|Khan Raji]] or the princess after the party has killed either, and he fights you. Freeing him also matters to Lord Ahriman (see [[regions/great-dominion/exemplar|the Great Dominion chapter]]).
+[/SPOILER]
 ## {cathedral-vault} Cathedral Vault
 The vault of the priests of Kublai, a place of healing for the veterans of the wars of the Black Seed. You come down at (30, 69).
 Healing. The "Waters of the Wounded" at (31, 66) are meant for soldiers to wash their wounds and illnesses away; two holy pools at (31, 70) and (33, 70) are said to cure many afflictions. The fountain gives the one who drinks 10d6 hit points and cures their light conditions; the pool at (31, 70) restores hit points, vitality and magic and cures light conditions and poison, the one at (33, 70) calms the mind, purifies and cures light conditions and poison, 30d6 each, for the whole party.

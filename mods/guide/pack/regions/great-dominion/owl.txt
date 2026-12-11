@@ -1,5 +1,5 @@
 @title Great Dominion: the Crevasse, the Caverns and the Lair of the White Owl
-@summary The giants' crevasse below Blackspike Summit, the Dominion Caverns with a troll's bones, and the Lair of the White Owl, where the master of Hyperborea gives you the Exemplar Codex.
+@summary The giants' crevasse below Blackspike Summit, the Dominion Caverns with a troll's bones, and the Lair of the White Owl, the home of the master of Hyperborea.
 @part The journey
 Under Blackspike Summit a crevasse drops into caverns, and at their far end lies the home of the White Owl, the master of Hyperborea who sent you on your errand. This part of the Great Dominion is reached only from the Blackspike Mountains.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -9,10 +9,22 @@ Under Blackspike Summit a crevasse drops into caverns, and at their far end lies
 ## {dominion-crevasse} Dominion Crevasse
 The tunnel from Blackspike Summit comes out at (61, 113), onto paths that wind up and down a vast underground canyon. Loose pebbles at (70, 114) remind you how far down it goes.
 The giants' camp. Roasts turn over cooking fires at (59, 113) and (63, 113). Two mountain giants (levels 8 to 12) are waiting for supper and take you for it: at (76, 116) and at (65, 121), one fixed fight each. [[reference/companions#the-companions|Olaf Gigunda]], a friendlier giant (levels 8 to 12), lives in the crevasse and joins the party if asked. He talks about giants and the Vanguard.
-A hidden wall switch at (77, 123) removes its wall, opening a hidden way east. The way down to the caverns is a climb at (78, 114) (difficulty 5, 5d6 on a fall).
+[SPOILER]
+A hidden wall switch at (77, 123) removes its wall, opening a hidden way east.
+[/SPOILER]
+The way down to the caverns is a climb at (78, 114) (difficulty 5, 5d6 on a fall).
 ## {dominion-caverns} Dominion Caverns
-You come down at (140, 112); the climb back up is at the same spot. More cooking fires burn at (143, 107) and (140, 119). Hidden wall switches sit at (155, 107) and (146, 110); each removes its wall, opening a hidden way west.
-The troll's bones. At (154, 115) lie unusually well preserved bones, perhaps still fit to be raised: the bones of the "Codexian", the greatest troll that ever lived, who would make a formidable party member. Raised, he joins as the [[reference/companions#the-companions|Codex Troll]]. Hold the bones and cast Raise Dead (with nobody in the party dead, the spell asks for an item): a failed casting leaves the bones, a successful one wakes him on the spot. Once raised, his bones are used up; dismissed, he goes back to the Dominion Caverns and can be met there again. Without the game-fixes mod (2.3.1 or later) he has no home, and once dismissed he is gone for good.
+You come down at (140, 112); the climb back up is at the same spot. More cooking fires burn at (143, 107) and (140, 119).
+[SPOILER]
+Hidden wall switches sit at (155, 107) and (146, 110); each removes its wall, opening a hidden way west.
+[/SPOILER]
+The troll's bones. At (154, 115) lie unusually well preserved bones, perhaps still fit to be raised: the bones of the "Codexian", the greatest troll that ever lived, who would make a formidable party member. Raised, he joins as the [[reference/companions#the-companions|Codex Troll]].
+[HINT]
+Bones that are fit to be raised want a priest's spell.
+[/HINT]
+[SPOILER]
+Hold the bones and cast Raise Dead (with nobody in the party dead, the spell asks for an item): a failed casting leaves the bones, a successful one wakes him on the spot. Once raised, his bones are used up; dismissed, he goes back to the Dominion Caverns and can be met there again. Without the game-fixes mod (2.3.1 or later) he has no home, and once dismissed he is gone for good.
+[/SPOILER]
 The way on to the Lair of the White Owl is at (159, 111).
 ## {lair-of-the-white-owl} Lair of the White Owl
 You arrive at (97, 106), between two signs naming the Lair of the White Owl. The master of Hyperborea keeps house badly: broken furniture at (92, 107), a ruin at (92, 118), and a bed at (90, 106) where a nap leaves you covered in fleas. On a heap at (105, 111) lie a magazine, "World Mgr. Monthly", and two loose pages, Page 59 and Page 72. There are random finds at (102, 118).

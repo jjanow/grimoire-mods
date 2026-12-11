@@ -1,5 +1,5 @@
 @title Inland Lochs: the two ships
-@summary The wrecked naval ship H.M.S. Intrepid and its stranded admiral, and the pirate galleon Snark Mistress: Black Pierre, his contests, his locked cabin and the fairy in the barrel.
+@summary The wrecked naval ship H.M.S. Intrepid and its stranded admiral, and the pirate galleon Snark Mistress: Black Pierre, his contests and his locked cabin.
 @part The journey
 Two ships lie on the lochs: the wreck of the Vanguard's H.M.S. Intrepid off the shore of Loch Lalain, and the pirates' galleon Snark Mistress at anchor in Loch Titan. Each has two decks. Their decks count as dry ground, not water.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -25,7 +25,10 @@ Stealing the chart or the helmet from him instead makes him less friendly, and a
 [/SPOILER]
 He never takes the chart: it stays with you, marked.
 ## {snark-mistress} Snark Mistress
-The pirates' galleon is boarded at its gangway in Loch Titan (83, 44); you arrive on deck at (109, 46). Four ways lead down to the lower berth: at (110, 43), (118, 43), (120, 46) and (110, 49). [[reference/companions#the-companions|Little Daisy]], Little Rosy's sister from Crowl, is somewhere aboard, and so is the pirates' captain.
+The pirates' galleon is boarded at its gangway in Loch Titan (83, 44); you arrive on deck at (109, 46). Four ways lead down to the lower berth: at (110, 43), (118, 43), (120, 46) and (110, 49). The pirates' captain is aboard.
+[SPOILER]
+So is [[reference/companions#the-companions|Little Daisy]], Little Rosy's sister from Crowl (see the singing fairy, below).
+[/SPOILER]
 Around the deck. Shelves of books on sailing, jewellery and tides, warm bunks, a crate covered in playing cards and rum bottles, and an alchemy bench at (119, 50). A ledger with a Vanguard wax seal at (122, 48) records payments to [[reference/bestiary-named#pirate|Black Pierre]] and his crew. Through a window at (121, 45) you see pirates at a card table, who ignore you.
 The captain's cabin at (121, 46) is barricaded from inside, and nobody answers your knocking.
 [HINT]
@@ -34,7 +37,10 @@ The captain is in there with his cronies, smoking. Something in the hold below c
 [SPOILER]
 In the Lower Berth, take the Cracker Soda from (136, 46) and drop it into the barrel of pickling vinegar at (142, 44), right under the grate of the cabin floor. The foam and fumes rise into the cabin, the doors are thrown open, and Black Pierre comes out coughing.
 [/SPOILER]
-Black Pierre (levels 8 to 12) is the pirates' leader, and the one who steers the Kraken for "his lordship". He carries the Kraken helm "[[reference/items-armour#head|Mollusk Master]]" and Pierre's Chest Key. He trusts nobody who is not in his crew, and joining means beating him in a contest.
+Black Pierre (levels 8 to 12) is the pirates' leader. He trusts nobody who is not in his crew, and joining means beating him in a contest.
+[SPOILER]
+He is the one who steers the Kraken for "his lordship". He carries the Kraken helm "[[reference/items-armour#head|Mollusk Master]]" and Pierre's Chest Key.
+[/SPOILER]
 [HINT]
 Pierre's crew settles things with a trial of champions. The character who talks to him is the one who competes.
 [/HINT]
@@ -60,10 +66,14 @@ Black Pierre is not pleased. The next time you meet him he demands a ransom for 
 ## {lower-berth-of-the-snark} Lower Berth of the Snark
 The hold of the Snark Mistress, full of rotten rations and the pirates' junk.
 - The Ancient Treasure Chest at (133, 41) (level 8 lock) holds a Caduceus of Healing, Bolas, a Horn of Winter and the "Deadly Blades" spellbook.
-- Crates and barrels: the Tuning Fork at (139, 42); a Djinn Bottle at (135, 46) (rub it and a djinn appears; the text warns it can be mischievous); the Cracker Soda at (136, 46); and at (132, 49), after one empty barrel too many, the barrel itself, an All Purpose Barrel carrier.
+- Crates and barrels: a Djinn Bottle at (135, 46) (rub it and a djinn appears; the text warns it can be mischievous); and at (132, 49), after one empty barrel too many, the barrel itself, an All Purpose Barrel carrier; two more finds the puzzles above need.
 - The barrel of vinegar under the cabin grate at (142, 44).
 - More crates with random treasure at (136, 44), (145, 45) and (140, 46).
-- A locked door at (142, 46) (level 10 lock) and stone buttons at (130, 45), (141, 45) and (133, 46).
+- A locked door at (142, 46) (level 10 lock), and hidden stone buttons.
+[SPOILER]
+- The Tuning Fork is in a crate at (139, 42), the Cracker Soda at (136, 46).
+- The stone buttons are at (130, 45), (141, 45) and (133, 46).
+[/SPOILER]
 The Djinn Bottle. Rub it and a djinn in rich robes appears, who will not serve you "until thou command me by my name". The game never tells you his name or his words: they appear in no text or book, only in his own reactions (spoiler below).
 [SPOILER]
 His name is AGDULHANISH: say it first. Then each of these words grants one wish, once each.

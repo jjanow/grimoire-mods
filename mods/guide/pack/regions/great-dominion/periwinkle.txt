@@ -16,7 +16,13 @@ The climb from the Dominion Exemplar ends at (97, 166) (difficulty 9: see [[regi
 You come in at (147, 152): a deserted village behind fallen garden arches. Five doors lead into the houses: the kitchen (141, 145), the hostel (144, 145), the blacksmith (148, 146), the chapel (140, 147) and the library (142, 148).
 Periwinkle Kitchen. A last feast's stew has dried in the cauldron. An old food machine, the Miners Automat, still works at (176, 177): ham, biscuits, berries, apples, cake, juice and Iron Rations. A hearth stands at (177, 176).
 Periwinkle Chapel. Two blessed fountains, each for one character once: (107, 164) adds 1d6 Wisdom, (107, 166) 1d6 Constitution. A shrine at (107, 165) takes the "Patron Argent" figurine, like the one in the Shrine of the Raptor.
-Periwinkle Library. Records of the mining company, and books on the Titans, who wake every few centuries to eat, some of them men, some the fish of their underground lake. A book at (111, 165) tells of the village heads' experiment to defy time with an hourglass dug out of the mines. LOOK at (111, 164) for 18 Vending Tokens. Facing the shelf at (112, 164), LOOK finds a craft book hidden among the records: "Shrinecraft".
+Periwinkle Library. Records of the mining company, and books on the Titans, who wake every few centuries to eat, some of them men, some the fish of their underground lake. A book at (111, 165) tells of the village heads' experiment to defy time with an hourglass dug out of the mines. LOOK at (111, 164) for 18 Vending Tokens.
+[HINT]
+Not every book on these shelves is a mining record. LOOK closely along them.
+[/HINT]
+[SPOILER]
+Facing the shelf at (112, 164), LOOK finds a craft book hidden among the records: "Shrinecraft".
+[/SPOILER]
 Periwinkle Hostel. Notes left by the villagers on the walls: they went away to where you may follow but never return; they took one of two hourglasses and left the other for whoever wants to follow them into infinity; "Time heals all things."; and the word "CROATOAN" on the sign at (177, 175). A pedestal at (177, 173), brought up from the mines, waits for the second hourglass (see the end of this chapter).
 Periwinkle Blacksmith ("Titan Mineworks"). The miners' staging house, with a forge at (75, 175) and a hearth at (76, 177). The way at (74, 177) goes down to the Titan Underground Lake.
 ## {titan-underground-lake} Titan Underground Lake

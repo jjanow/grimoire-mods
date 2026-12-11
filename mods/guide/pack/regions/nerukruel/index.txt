@@ -16,6 +16,19 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 - The Circus is behind a door in the woodlands, the Hideaway behind the Circus.
 - The Seat of the Prophetess is reached only from the Megalith Spire at the top of the Bahomet tower.
 ## {a-route-through-the-region} A route through the region
+1. Arrive in the Nerukzan Woodlands.
+2. The Tattletale Circus and the Hideaway behind it.
+3. The pyramid. Read [[regions/nerukruel/pyramid|its warning]] before you go in.
+4. Upper Pyramid.
+5. Ziggurat Nexus and the apex.
+6. Path of the Elders and Grendel's domain.
+7. Back up to the Chrytosphere Mount, and out.
+8. The Seat of the Prophetess, on the way up the Bahomet Megalith.
+[HINT]
+The Circus wants a password that someone in another region gives you. In the pyramid, a frightened rat knows the way, and the pyramid's makers left their tests in the order you meet them: purity before the gate, bones before the stone heads, and something to dim the eye before you leave.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. Arrive by the climb down from Waterport, the path from the Garden of the Oracle, or the moongate from the Gardens of MidKnight. Meet [[reference/companions#the-companions|Greech]]; he joins if asked and identifies musical instruments.
 2. The Tattletale Circus, once [[reference/bestiary-named#cleric|Khan Raji]] (Kublai Axis) has given you its password: win once at each of the four games to be let into the High Rollers Club, and read what the back rooms say about the Farulosonoth Fissure. The trade with Don Whisketti needs King Cucaracha from the Fissure (Skulheim Plateau), so you will come back.
 3. The pyramid. Read [[regions/nerukruel/pyramid|its warning]] first: once inside you cannot leave alive until the eye at the apex is blinded. Find [[reference/companions#the-companions|Snivels]] in the barrel and take him along; he makes the climb and the path much easier. Get a pair of Vulcanic Gloves for the poisoned levers.
@@ -24,11 +37,21 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 6. Path of the Elders (Snivels marks it) and the Key Of The Domain; Grendel's domain: stop the stone heads with the bones, open the gate, kill Grendel, take the Copper Damper Mesh and, with the Key Of The Exemplar, the Nemesis tablet.
 7. Back up to the Chrytosphere Mount: blind the eye with the mesh, take the Eye Of Nerukzan if you have the skill, and walk out.
 8. The Seat of the Prophetess, on the way up the Bahomet Megalith: the Master of Serpents.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| Out of the pyramid alive | Snivels, Vermint (hints) | your lives; the Eye Of Nerukzan and 3,000 experience | pyramid
-| Grendel the Soul-Eater | Snivels's fear of him | Grendel's hoard, the Copper Damper Mesh | pyramid
-| The Nemesis tablet | the White Owl's seal | one of the Owl's tablets | pyramid
-| The High Rollers Club | the door in the Hideaway | entry to Don Whisketti | woodlands
-| The Paragon Maximus | Khan Raji (Kublai Axis) | the Paragon Maximus, for the King Cucaracha | woodlands (roach in Skulheim)
-| The Prophecy | the Prophetess | the Master of Serpents | woodlands (used in Bahomet)
+|! Quest | Given by | Part
+| Out of the pyramid alive | Snivels, Vermint (hints) | pyramid
+| Grendel the Soul-Eater | Snivels's fear of him | pyramid
+| The Nemesis tablet | the White Owl's seal | pyramid
+| The High Rollers Club | the door in the Hideaway | woodlands
+| The Paragon Maximus | Khan Raji (Kublai Axis) | woodlands (roach in Skulheim)
+| The Prophecy | the Prophetess | woodlands (used in Bahomet)
+[SPOILER]
+The rewards:
+- Out of the pyramid alive: your lives; the Eye Of Nerukzan and 3,000 experience.
+- Grendel the Soul-Eater: Grendel's hoard, the Copper Damper Mesh.
+- The Nemesis tablet: one of the Owl's tablets.
+- The High Rollers Club: entry to Don Whisketti.
+- The Paragon Maximus: the Paragon Maximus, for the King Cucaracha.
+- The Prophecy: the Master of Serpents.
+[/SPOILER]

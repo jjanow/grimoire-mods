@@ -25,25 +25,36 @@ He asks for 6,800 crowns. Pay, and he lets slip that Pierre's tribute was only 3
 [/SPOILER]
 Once paid, Nefarge talks about Black Pierre (the pirates' leader, on the Snark Mistress in Loch Titan), the [[reference/bestiary-named#mythical|Kraken]], the mermaid [[reference/bestiary-named#mythical|Neriad]], Nick'O'The'Deep, the Vanguard and [[reference/bestiary-named#berserker|Lord Ahriman]]; some of it only to a charming speaker.
 Like Admiral Boondoggle, Nefarge is meant to be able to join but lacks the mark in his data; only the game-fixes mod lets him (see [[bugs-fixed|the fixes]]).
-Show him the totem. Nefarge is very interested in the lizard men's statue from the Saltwyrm Caves, the Deep One Totem.
+Something from the caves. Nefarge knows more about the troglodytes of the Saltwyrm Caves than he lets on.
 [HINT]
-Give him the totem to look at once you have it. He knows what the troglodytes do with it.
+He is very interested in a statue the lizard men keep. Show it to him once you have it: he knows what the troglodytes do with it.
 [/HINT]
 [SPOILER]
-Hand him the Deep One Totem: he describes the troglodytes' sand ritual, which is the order of the symbols on the mosaic stone in the Saltwyrm Caves. The answer is in the [[regions/waterport/works#saltwyrm-caves|Saltwyrm Caves section]].
+Nefarge is very interested in the lizard men's statue from the Saltwyrm Caves, the Deep One Totem. Hand him the Deep One Totem: he describes the troglodytes' sand ritual, which is the order of the symbols on the mosaic stone in the Saltwyrm Caves. The answer is in the [[regions/waterport/works#saltwyrm-caves|Saltwyrm Caves section]].
 [/SPOILER]
 Nefarge carries Blacky's Diary, the record of Black Pierre's own search of the sea caves for the Scylla tablet, with notes on the riddle of the standing stone. It is the only thing he carries, so a STEAL in a meeting can only take the diary. The steal passes when 1..(Robbery + Agility/10, plus any Charm on him) reaches his mark of 41 while he is friendly (pay the tribute first; his anger is added otherwise), so it wants a real thief. On the rig a thief with high Robbery took it at the first try, as "?BOOK?", and he did not notice.
+[HINT]
+Read the diary closely once it is yours.
+[/HINT]
 [SPOILER]
 Hold the diary on the pointer and pick LOOK from a character's action list: a page headed "Blackys Diary" lists SEAHORSE, CRAB, TURTLE, FISH, MERMAID, DOLPHIN, the order for the [[regions/waterport/works#saltwyrm-caves|mosaic stone in the Saltwyrm Caves]]. USE on it does nothing.
 [/SPOILER]
+[HINT]
+Be careful what you show him: some of what you carry later in the lochs touches the pirates' own plans.
+[/HINT]
+[SPOILER]
 Showing him any piece of the Cathedral Bell, the Dead Ringer Chart or the Kraken helm "[[reference/items-armour#head|Mollusk Master]]" starts a fight at once. Once the Kraken is dead he attacks on sight.
+[/SPOILER]
 Other things here.
 - Fires with goat roasting on a spit at (21, 23), (34, 23) and (34, 25).
-- A ransacked crate at (34, 27): dig to the bottom for a Y-Adaptor Plug, a part for the Phoresis Generator.
+- A ransacked crate at (34, 27): dig to the bottom.
 - A locked chest at (22, 28) (level 7 lock), random treasure.
 - LOOK into the shallow pool at (33, 28): twelve Vending Tokens.
 - A forge at (23, 33).
 - Two fixed fights with mutineers (levels 3 to 5) at (30, 32) and (34, 32), each once.
+[SPOILER]
+The crate at (34, 27) holds a Y-Adaptor Plug, a part for the Phoresis Generator.
+[/SPOILER]
 Way on. A sign at (20, 32) points to the Crow's Nest; the stairs at (19, 32) lead up.
 ## {the-crows-nest} The Crow's Nest
 Three small floors climb to a lantern room at the top. The stairs from the Hideout arrive at (11, 42) on Level One; (7, 42) leads up to Level Two at (17, 43); (14, 43) leads up to the Tower at (19, 47). No monsters roam here.

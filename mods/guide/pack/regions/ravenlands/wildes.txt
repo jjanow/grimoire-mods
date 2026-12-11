@@ -1,5 +1,5 @@
 @title Ravenlands: the Raven Wildes, the Dark Warren and the Accursed Church
-@summary The haunted forest at the heart of the Ravenlands, a fungus cave with the Yuggoth and a flaming sword, and a church whose cult feeds a giant wyrm, open only at midnight.
+@summary The haunted forest at the heart of the Ravenlands, a fungus cave with the Yuggoth and a flaming sword, and a church whose cult feeds a giant wyrm.
 @part The journey
 The Raven Wildes are a dark forest, the hub of the Ravenlands: from them you reach the Tabernacle of Music, Castle Moravia, a fungus cave and a church with an evil congregation. The church and its undercroft are later additions to the game that the game's own region list leaves out; they open only off the Wildes, so this guide puts them here.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -34,7 +34,10 @@ A well at (83, 164) whistles, as if a large chamber lies below; a rope hangs fro
 ## {the-evil-undercroft} The Evil Undercroft
 You arrive at (71, 153); the same spot climbs back up. Chanting comes from behind the door at (80, 154), marked "DE VERMIS MYSTERIIS".
 The cult. Past the door, at (80, 155), it slams behind you, and a second ring of cultists attacks (a druid archmage's band, levels 4 to 7). A dying cultist cries out the name of the wyrm they worship.
-The tombs of the Catriak clan. Pictographs at (80, 157) and (80, 160) tell how the clan found the underworld below the church hollowed out by a monstrous wyrm, and how they fed it innocents lured into the church. Old bones rest in a tomb at (76, 155): face east and LOOK closer for a tube of "[[reference/items-magic#reagent|Telepathic Toothpaste]]", which lets you Mindread any NPC you are speaking to. A fleshy egg with a coiled worm inside lies in a nest at (83, 158).
+The tombs of the Catriak clan. Pictographs at (80, 157) and (80, 160) tell how the clan found the underworld below the church hollowed out by a monstrous wyrm, and how they fed it innocents lured into the church. Old bones rest in a tomb at (76, 155). A fleshy egg with a coiled worm inside lies in a nest at (83, 158).
+[SPOILER]
+At the tomb (76, 155), face east and LOOK closer for a tube of "[[reference/items-magic#reagent|Telepathic Toothpaste]]", which lets you Mindread any NPC you are speaking to.
+[/SPOILER]
 The magic mouth at (81, 160) wakes and asks a question: "Tell me the name of the wyrm, ye who would enter herein."
 [SPOILER]
 Answer VERMIS MYSTERIIS (the dying cultist said it). The gate behind the mouth rises; the chest beyond, at (81, 161), holds the loot of the wyrm's victims (random treasure; level 10 lock, opened by the Locksmith's Key).
@@ -54,8 +57,16 @@ Hazards.
 - Spinners at (93, 120), (88, 121), (81, 122), (91, 122) and (83, 123); the cave's own text warns that you will lose track of which way you are facing.
 The Yuggoth. At (81, 119) a mound of shuddering protoplasm rises, the father of the cave's rot: the Yuggoth (levels 5 to 7), once. A vase at (85, 120) still holds one bottle of Fungal Anodyne, a powder that is particularly effective against the Yuggoth.
 Yuggoth's Trove at (79, 119) (level 11 lock) holds the "[[reference/items-weapons#hammer|Super Monster Maul]]", the "[[reference/items-weapons#gauntlet|Doom Fists]]", a Mithril Cuirass, Mithril Greaves and a Mithril Armet, the "[[reference/items-armour#alter|Odysseus]]" shield, the "[[reference/items-magic#staff|Apocalypse Stave]]", the "[[reference/items-weapons#sling|Snapshot]]" sling, the "[[reference/items-weapons#lashchain|Scourge]]" lash, a Coronet Of Chaos, the "[[reference/items-magic#instrument|Terrortunes]]" music box and the "Time Stop" spellbook.
-The Entropy Sword. Facing west at (79, 122), a flaming sword floats above a pillar; take it. Its text says it holds the ego of a great warrior who could join the party if freed. It is a summoning item: using it calls up the [[reference/companions#the-companions|Sword Ego]] (levels 9 to 12), who can join. USE the sword: the Ego appears on the spot and the meeting opens; the sword is not used up (its one charge never runs down), so it can call him again whenever he is free to come.
-Other finds.
+The Entropy Sword. Facing west at (79, 122), a flaming sword floats above a pillar; take it. Its text says it holds the ego of a great warrior who could join the party if freed.
+[HINT]
+The sword is more than a weapon: try using it rather than swinging it.
+[/HINT]
+[SPOILER]
+It is a summoning item: using it calls up the [[reference/companions#the-companions|Sword Ego]] (levels 9 to 12), who can join. USE the sword: the Ego appears on the spot and the meeting opens; the sword is not used up (its one charge never runs down), so it can call him again whenever he is free to come.
+[/SPOILER]
+Other finds. Two heaps of bones are worth a LOOK, and there are secret walls.
+[SPOILER]
 - Bones at (95, 117): LOOK for Spoiled Rations, a "Neutralize Poison" salve and a Swamp Leech.
 - Bones at (95, 124): LOOK for the Martel de Fer axe and Locksmith's Glue.
 - Secret walls with stone buttons at (81, 121) (something foul behind it), (92, 121) and (94, 121).
+[/SPOILER]

@@ -6,20 +6,39 @@ The game puts no level gates anywhere: no door asks for a party level. What deci
 The people you meet and who can join are in [[reference/companions|the companions]], the monsters in [[reference/bestiary|the bestiary]], and the items named here in [[reference/items|the items]]; every quest, puzzle and ending is gathered in [[reference/quests|the quests]], [[reference/puzzles|the puzzles]] and [[reference/endings|the endings]].
 ## {the-thirteen-regions} The thirteen regions
 The "#" column is the region's number in the game's list. Monster levels: the areas' range, then the toughest fixed fights.
-|! # | Region | What it is | Monster levels | How you get there | What it asks for
-| 8 | [[regions/avian-mountains/index|Avian Mountains]] | the first region: Briarpatch Woods, the village of Crowl, the Gardens of MidKnight and the underground realm of Samhain; 42 areas | 1 to 10; Hobknob 8 to 12 | four of the five starts are here, and the fifth leads here | nothing from elsewhere
-| 6 | [[regions/fertile-crescent/index|Fertile Crescent]] | the jungle at the foot of Lalain Falls and the crossroads of the middle game | 1 to 12; the Wicker Man 8 to 12 | the climb down Lalain Falls | a tablet to show the druid Morgana
-| 9 | [[regions/waterport/index|Waterport]] | the flooded, sealed port on Loch Lalain | 1 to 12; Ducat's gang 6 to 9 | a climb down from the Crescent Wilderness; a climb up from the Nerukzan Woodlands | the right answer at the gate; the Key Of The Exemplar for its tablet
-| 7 | [[regions/nerukruel/index|Nerukruel]] | the Rhattu pyramid in the Nerukzan Woodlands, the Tattletale Circus | 1 to 8; Grendel 8 to 12 | a climb down from Waterport; the path from the Garden of the Oracle | the Key Of The Exemplar; for the Circus, a password from Kublai Axis
-| 10 | [[regions/inland-lochs/index|Inland Lochs]] | the inland sea: three lochs, a sea of wrecks, the Zephyr Isles, two ships | 1 to 10; Black Pierre 8 to 12 | the shore behind Waterport's Hall of Commerce | a children's book from Waterport for Lysandra
-| 5 | [[regions/gideon/index|Gideon]] | a dead city of glass towers and the dream-parasite Knorlos Knossos | 1 to 10; the Minotaur 10 to 16, Knossos 10 to 12 | the Nether Passage from the Crescent Valley | for the lodge, a statue and a password from the Fertile Crescent
-| 3 | [[regions/kublai-axis/index|Kublai Axis]] | the old capital, under the Vanguard | 1 to 16; the Iron Warg 14 to 22 | the Harradan Groves; the Ethergate from the Armory under Crowl; the Dominion Exemplar | a letter of recommendation; the bell pieces from the lochs; the Key Of The Exemplar
-| 4 | [[regions/skulheim-plateau/index|Skulheim Plateau]] | the vampires' plateau and Shelach's lair | 1 to 12; Shelach 12 to 16, Asmodeus 14 to 16 (avoidable) | the north-east edge of the Harradan Groves | the Bane Of Hobnob; the Khan's Jeweled Scimitar helps
-| 11 | [[regions/bahomet/index|Bahomet]] | a marsh at the western edge and the Naga's tower | 1 to 12; the Methuselah 12 to 16 | the climb up from the Sargasso of the Kraken | the Prophetess's key, found on the way up
-| 12 | [[regions/ravenlands/index|Ravenlands]] | a haunted forest, the Tabernacle of Music, Castle Moravia | 2 to 12; Zurggoth 12 to 16 (optional) | the moongates from the Dominion Exemplar and the Great Hall of Samhain | the Moongate Crystal; the Braided Golden Cord; the Moravia Key
-| 2 | [[regions/great-dominion/index|Great Dominion]] | the Dominion Exemplar, Mount Periwinkle, the White Owl's lair, four outlying places | 1 to 16; Lord Ahriman 16 to 24 | the west edge of Kublai Axis, and from other regions for its outlying places | for the outlying places, a skull and a totem from far away
-| 1 | [[regions/blackspike/index|Blackspike]] | the highest mountains, the White Owl's works and the Clock of Fate | 1 to 16; Lord Ahriman 16 to 24, alien hunters 12 to 16 | the climb from the Dominion Exemplar | eight tablets, the Exemplar Codex, the Key Of The Exemplar; the Pipes Majestyk for the clock
-| 13 | [[regions/otherworld/index|Otherworld]] | the places outside Hyperborea, where the game ends | 1 to 22; the seven prisoners of the Outworld Realms, up to 22 | the Cromlech's jump pads and the N-Space Grid (Blackspike); magic | the Chromatic Visor; the Crown Of Gorgon for its demons
+|! # | Region | What it is | Monster levels | How you get there
+| 8 | [[regions/avian-mountains/index|Avian Mountains]] | the first region: Briarpatch Woods, the village of Crowl, the Gardens of MidKnight and the underground realm of Samhain; 42 areas | 1 to 10; Hobknob 8 to 12 | four of the five starts are here, and the fifth leads here
+| 6 | [[regions/fertile-crescent/index|Fertile Crescent]] | the jungle at the foot of Lalain Falls and the crossroads of the middle game | 1 to 12; the Wicker Man 8 to 12 | the climb down Lalain Falls
+| 9 | [[regions/waterport/index|Waterport]] | the flooded, sealed port on Loch Lalain | 1 to 12; Ducat's gang 6 to 9 | a climb down from the Crescent Wilderness; a climb up from the Nerukzan Woodlands
+| 7 | [[regions/nerukruel/index|Nerukruel]] | the Rhattu pyramid in the Nerukzan Woodlands, the Tattletale Circus | 1 to 8; Grendel 8 to 12 | a climb down from Waterport; the path from the Garden of the Oracle
+| 10 | [[regions/inland-lochs/index|Inland Lochs]] | the inland sea: three lochs, a sea of wrecks, the Zephyr Isles, two ships | 1 to 10; Black Pierre 8 to 12 | the shore behind Waterport's Hall of Commerce
+| 5 | [[regions/gideon/index|Gideon]] | a dead city of glass towers and the dream-parasite Knorlos Knossos | 1 to 10; the Minotaur 10 to 16, Knossos 10 to 12 | the Nether Passage from the Crescent Valley
+| 3 | [[regions/kublai-axis/index|Kublai Axis]] | the old capital, under the Vanguard | 1 to 16; the Iron Warg 14 to 22 | the Harradan Groves; the Ethergate from the Armory under Crowl; the Dominion Exemplar
+| 4 | [[regions/skulheim-plateau/index|Skulheim Plateau]] | the vampires' plateau and Shelach's lair | 1 to 12; Shelach 12 to 16, Asmodeus 14 to 16 (avoidable) | the north-east edge of the Harradan Groves
+| 11 | [[regions/bahomet/index|Bahomet]] | a marsh at the western edge and the Naga's tower | 1 to 12; the Methuselah 12 to 16 | the climb up from the Sargasso of the Kraken
+| 12 | [[regions/ravenlands/index|Ravenlands]] | a haunted forest, the Tabernacle of Music, Castle Moravia | 2 to 12; Zurggoth 12 to 16 (optional) | the moongates from the Dominion Exemplar and the Great Hall of Samhain
+| 2 | [[regions/great-dominion/index|Great Dominion]] | the Dominion Exemplar, Mount Periwinkle, the White Owl's lair, four outlying places | 1 to 16; Lord Ahriman 16 to 24 | the west edge of Kublai Axis, and from other regions for its outlying places
+| 1 | [[regions/blackspike/index|Blackspike]] | the highest mountains, the White Owl's works and the Clock of Fate | 1 to 16; Lord Ahriman 16 to 24, alien hunters 12 to 16 | the climb from the Dominion Exemplar
+| 13 | [[regions/otherworld/index|Otherworld]] | the places outside Hyperborea, where the game ends | 1 to 22; the seven prisoners of the Outworld Realms, up to 22 | the Cromlech's jump pads and the N-Space Grid (Blackspike); magic
+[HINT]
+Each region past the first asks for something brought from an earlier one: a tablet, a key, an item or a word someone tells you.
+[/HINT]
+[SPOILER]
+What each region asks for:
+- Avian Mountains: nothing from elsewhere.
+- Fertile Crescent: a tablet to show the druid Morgana.
+- Waterport: the right answer at the gate; the Key Of The Exemplar for its tablet.
+- Nerukruel: the Key Of The Exemplar; for the Circus, a password from Kublai Axis.
+- Inland Lochs: a children's book from Waterport for Lysandra.
+- Gideon: for the lodge, a statue and a password from the Fertile Crescent.
+- Kublai Axis: a letter of recommendation; the bell pieces from the lochs; the Key Of The Exemplar.
+- Skulheim Plateau: the Bane Of Hobnob; the Khan's Jeweled Scimitar helps.
+- Bahomet: the Prophetess's key, found on the way up.
+- Ravenlands: the Moongate Crystal; the Braided Golden Cord; the Moravia Key.
+- Great Dominion: for the outlying places, a skull and a totem from far away.
+- Blackspike: eight tablets, the Exemplar Codex, the Key Of The Exemplar; the Pipes Majestyk for the clock.
+- Otherworld: the Chromatic Visor; the Crown Of Gorgon for its demons.
+[/SPOILER]
 ## {how-the-regions-join} How the regions join
 - A spine runs south and west: Avian Mountains, down Lalain Falls to the Fertile Crescent, down again to Waterport, out of its Hall of Commerce onto the lochs, and at the far end of the lochs up into Bahomet.
 - The Harradan Groves in the Fertile Crescent are the middle game's crossroads: from there the Kublai Axis, the Skulheim Plateau and the Caverns of Zandrithar (Great Dominion). The Crescent Valley leads on to Gideon and, through the Hive Labyrinth, to the Empress Wasp Mound in Kublai Axis.
@@ -39,6 +58,10 @@ The White Owl's nine tablets lie one to a region, and his hall in the Blackspike
 [/SPOILER]
 ## {a-suggested-route} A suggested route
 This route meets every need before it comes up, and goes roughly from the easier regions to the harder ones. Each step names the chapter that has the details. Where a step says "come back later", the chapter of that later region says what to bring.
+Each step shows where to go in plain text; what you go there for and what to bring is in the spoiler under it.
+[HINT]
+Nothing you pick up early is junk: most steps need a key, a tablet or a word from an earlier one, and the region chapters say who to ask.
+[/HINT]
 ### {before-you-start-lord-ahriman} Before you start: Lord Ahriman
 [HINT]
 The commander of the Vanguard walks the Dominion Exemplar, and he collects things. Think about what you carry when you go west of Kublai Axis.
@@ -48,88 +71,119 @@ At each meeting Lord Ahriman asks the party to hand over one of the Owl's tablet
 [/SPOILER]
 ### {1-the-avian-mountains} 1. The Avian Mountains
 - Where: your starting spot, then Crowl, the Gardens of MidKnight, the Cenotaph, the Eyrie and Samhain.
+- Chapter: [[regions/avian-mountains/index|Avian Mountains]].
+[SPOILER]
 - What for: the Key Of The Exemplar (the Mechano Owl), the Lachesis tablet (Vault of the Exemplar), the King's Crest and the Bane Of Hobnob, the Armory and Captain Krone's letter of recommendation.
 - What it needs: nothing from outside the region. The order inside it is in the chapter.
 - Way on: climb down Lalain Falls.
-- Chapter: [[regions/avian-mountains/index|Avian Mountains]].
+[/SPOILER]
 ### {2-the-fertile-crescent} 2. The Fertile Crescent
 - Where: the Crescent Wilderness, the Royal Bestiary, the barrows, the Crescent Valley, the Harradan Groves.
+- Chapter: [[regions/fertile-crescent/index|Fertile Crescent]].
+[SPOILER]
 - What for: the Atropos tablet (show Morgana a tablet first, for the burnoose that gets you past the druids); the Braided Golden Cord (the Bestiary's cockatrice), needed in the Ravenlands; the Unicorn Statue and the password under its chest lid in the Tomb of Doom, for Gideon. Meet Elias Conachur in the groves: Shrike's first task will send you back to him. Knok-Knok's wasp quest is finished in Kublai Axis.
 - What it needs: the Lachesis tablet from step 1. Save before you touch the Deathstone.
-- Chapter: [[regions/fertile-crescent/index|Fertile Crescent]].
+[/SPOILER]
 ### {3-waterport} 3. Waterport
 - Where: a climb down from the Crescent Wilderness to the city gate.
+- Chapter: [[regions/waterport/index|Waterport]].
+[SPOILER]
 - What for: the Scylla tablet in the Saltwyrm Caves; the "Kelpy Lullabye" for the lochs; the first pieces of a long fishing line.
 - What it needs: the right answer at the gate; a pirate's disguise (all in Waterport) for the Smuggler's Hideout; the Key Of The Exemplar. If you pay Ducat in the Hall of Commerce for his tip, he takes all the gold you carry.
-- Chapter: [[regions/waterport/index|Waterport]].
+[/SPOILER]
 ### {4-nerukruel} 4. Nerukruel
 - Where: a climb down from Waterport to the Nerukzan Woodlands; the pyramid.
+- Chapter: [[regions/nerukruel/index|Nerukruel]].
+[SPOILER]
 - What for: the Nemesis tablet in Grendel's domain; the Zandrithar Totem from the Pyramid Apex, for the Caverns of Zandrithar (Great Dominion). The Garden of the Oracle, off the woodlands, identifies items.
 - What it needs: the Key Of The Exemplar. Read the warning at the top of the pyramid chapter before you go in. The Tattletale Circus waits until Khan Raji has given you its password (step 9).
-- Chapter: [[regions/nerukruel/index|Nerukruel]].
+[/SPOILER]
 ### {5-the-inland-lochs} 5. The Inland Lochs
 - Where: out of the Hall of Commerce onto Loch Lalain, then Loch Titan.
+- Chapter: [[regions/inland-lochs/index|Inland Lochs]].
+[SPOILER]
 - What for: the four pieces of the Kublai cathedral bell (Admiral Boondoggle's Diving Bell and chart); the Mollusk Master from Black Pierre, to slip past the Kraken; Little Daisy for her sister in Crowl.
 - What it needs: the "Kelpy Lullabye" from Waterport.
 - A choice: Bahomet is a climb from the far end of these waters. This route leaves it for later (step 10), because its tower holds some of the hardest fights before the end; you can go now if your party is ready.
-- Chapter: [[regions/inland-lochs/index|Inland Lochs]].
+[/SPOILER]
 ### {6-gideon} 6. Gideon
 - Where: back through the Fertile Crescent to the Crescent Valley, and down the Nether Passage.
+- Chapter: [[regions/gideon/index|Gideon]].
+[SPOILER]
 - What for: the Aurora tablet, which Knorlos Knossos carries; the Patron Argent from the Theosophy Lodge (level-ups bought with gold).
 - What it needs: the Unicorn Statue and its password (step 2) for the lodge; some strength for the Hedgemaze pool. Pay Ducat's thieves in the Nether Passage or fight them.
-- Chapter: [[regions/gideon/index|Gideon]].
+[/SPOILER]
 ### {7-kublai-axis-the-first-visit} 7. Kublai Axis, the first visit
 - Where: from the Harradan Groves (or the Ethergate from the Armory under Crowl).
+- Chapter: [[regions/kublai-axis/index|Kublai Axis]].
+[SPOILER]
 - What for: Shrike's three tasks and, through them, the Moongate Crystal; the bell rung for the Megaera tablet; the Khan's Jeweled Scimitar, given when you agree to rescue his daughter.
 - What it needs: Krone's letter (or a forgery from the bazaar); the bell pieces from step 5; the Key Of The Exemplar; a chili sardine from the bazaar for the Mandarin's guardian.
 - Detours: Shrike's first task goes back to the Harradan Groves, his second to the Blackspike Mountains, by the Dominion Exemplar to the west and the climb from there; only the mountains' roc nests are needed now. Mind Lord Ahriman on that trip (see above).
-- Chapter: [[regions/kublai-axis/index|Kublai Axis]].
+[/SPOILER]
 [SPOILER]
 Whatever you hand Shrike for a task is gone. For the third task, the rumour of the Mandarin's death (Morraha, in the cathedral) counts too and lets you keep the crystal; without the game-fixes mod, spread it only after Shrike has given you the third task and the Pagoda Key.
 [/SPOILER]
 ### {8-the-skulheim-plateau} 8. The Skulheim Plateau
 - Where: from the north-east edge of the Harradan Groves.
+- Chapter: [[regions/skulheim-plateau/index|Skulheim Plateau]].
+[SPOILER]
 - What for: Princess Dahlia, the Arachne tablet; King Cucaracha from the Farulosonoth Fissure, for the Circus.
 - What it needs: the Bane Of Hobnob (step 1) for the town's portcullis; the Khan's scimitar, or the Quantum Ichor brewed on the spot, for Shelach's webs. A 100 ft fishing line with a hook for the well, if you have one.
-- Chapter: [[regions/skulheim-plateau/index|Skulheim Plateau]].
+[/SPOILER]
 ### {9-kublai-axis-again-and-round-the-moongates} 9. Kublai Axis again, and round the moongates
 - Where: Khan Raji's palace; then the moongate in the Royal Aviary Park.
+- Chapters: [[regions/kublai-axis/index|Kublai Axis]], [[regions/nerukruel/woodlands|Nerukruel]].
+[SPOILER]
 - What for: bring Dahlia home for the Treasury Key, and go down into the Grand Refuge of the Ancients (bring Firewalkers for the lava). Ask the Khan about the Paragon for the Circus password. Then ride the moongate ring: the park to the Gardens of MidKnight, the gardens to the Nerukzan Woodlands, where the Circus and the Ratfink Hideaway trade King Cucaracha for the Paragon Maximus, and the woodlands to the Zephyr Isles.
 - What it needs: the Moongate Crystal; King Cucaracha.
-- Chapters: [[regions/kublai-axis/index|Kublai Axis]], [[regions/nerukruel/woodlands|Nerukruel]].
+[/SPOILER]
 ### {10-bahomet} 10. Bahomet
 - Where: from the Zephyr Isles across the lochs to the Sargasso of the Kraken, and up its far end.
+- Chapter: [[regions/bahomet/index|Bahomet]].
+[SPOILER]
 - What for: the Gorgon tablet at the top of the Megalith; the Crown Of Gorgon from the Medusa, for the Daemongate (step 14). The Seat of the Prophetess, which the game counts as Nerukruel, is on the way up.
 - What it needs: the Mollusk Master for the Kraken (or a fight); the Prophetess's key before the queen's hall; a good musician (Music 25 to copy the Medusa's lullaby, 75 to whistle it). The Diving Bell finds a prize in the tidal pool of the White Cliffs.
 - Way back: the Zephyr Isles' moongate to the Royal Aviary Park, for the Khan's reward for the Paragon.
-- Chapter: [[regions/bahomet/index|Bahomet]].
+[/SPOILER]
 ### {11-the-ravenlands} 11. The Ravenlands
 - Where: a moongate: the menhir in the Great Hall of Samhain (Avian Mountains) or the stone in the Dominion Exemplar.
+- Chapter: [[regions/ravenlands/index|Ravenlands]].
+[SPOILER]
 - What for: the Pipes Majestyk at the end of the Tabernacle of Music, the only instrument that can tune the Clock of Fate; the Golden Lock for Smithers's armour in Crowl.
 - What it needs: the Moongate Crystal; the Braided Golden Cord (step 2); the Moravia Key from the Crowl Prison for the castle gate on the Wildes side (a party that comes in by the Ramparts' moongate is already past it); the Locksmith's Key for one chest; a visit at midnight for the church. In the prison the Moravia Key is found by clicking the north wall of (179, 152). The menhir in the Great Hall also needs its globe puzzle solved.
 - A choice: the Pipes are needed only to rewind the clock, and the clock must be rewound before it can be destroyed for one of the endings; the other endings do not ask for them.
-- Chapter: [[regions/ravenlands/index|Ravenlands]].
+[/SPOILER]
 ### {12-the-great-dominion} 12. The Great Dominion
 - Where: west from Kublai Axis to the Dominion Exemplar; Mount Periwinkle above it; the outlying places from their neighbours.
+- Chapter: [[regions/great-dominion/index|Great Dominion]].
+[SPOILER]
 - What for: the Weircat from the Exemplar's well; Mount Periwinkle and its Titans; training from Kroondergraf on the way into the Blackspike Mountains; the Entropy Axe in the Caverns of Zandrithar (with the Zandrithar Totem, step 4). The White Owl's lair, with his Exemplar Codex, hangs off the Blackspike summit and is done in step 13.
 - What it needs: a 100 ft fishing line with a hook for the well; a party that can make the climb to Periwinkle. The Temple of Hathor-Sogg wants the Skull of Hathor-Sogg, which lies only in the Eerie Wastes, where one of the game's starts puts you.
 - Warning: the Titans' hourglass leads to one of the game's endings: see [[reference/endings|the endings]].
-- Chapter: [[regions/great-dominion/index|Great Dominion]].
+[/SPOILER]
 ### {13-blackspike} 13. Blackspike
 - Where: the climb from the Dominion Exemplar.
+- Chapter: [[regions/blackspike/index|Blackspike]].
+[SPOILER]
 - What for: the Exemplar Codex in the Lair of the White Owl (through the summit and the Crevasse); the Pendulum Hall; under the mountain, the Chromatic Visor, the Mystic Forge, the N-Space Grid and the Singularity; at the end, the Cromlech of the Clock.
 - The tablets and Lord Ahriman: the only way up is through the Dominion Exemplar, where he walks, so the tablets have to pass him: carry them as briefly as you can (see above).
 - What it needs: the eight tablets of steps 1 to 10, the Codex and the Key Of The Exemplar for the Pendulum Hall; Stepping Stones for the Forge's abyss; the Crown Of Gorgon before you touch the grid's stones, if you want the demon horde; the Pipes Majestyk for the clock. The Stepping Stones from the Avian Mountains are used up at the Samhain Gorge, and the vein gives only one Deepsink Ore, so that set can't be made twice. The Forge keeps a second set in its north room (once), and it can be reached without crossing: from the River of Time door you come out on the north side of the abyss. So you need not bring stones if you arrive that way, but the north room's floor is lava: six burning steps there and back (25 to 30 hit points per member a step), unless Fire Walking is up.
-- Chapter: [[regions/blackspike/index|Blackspike]].
+[/SPOILER]
 ### {14-the-otherworld-and-the-end} 14. The Otherworld and the end
 - Where: the N-Space Grid's stones into the Daemongate (once only); later the Cromlech's four jump pads.
+- Chapters: [[regions/otherworld/index|Otherworld]], and [[reference/endings|the endings]].
+[SPOILER]
 - What for: the Thanatos tablet, your way out of the Daemongate; the Havoc Seed in the Haunted Wastes; and an ending.
 - What it needs: the Crown Of Gorgon if you want the demon horde; the Chromatic Visor for the Cromlech's lockdown, which opens the pads.
-- Chapters: [[regions/otherworld/index|Otherworld]], and [[reference/endings|the endings]].
+[/SPOILER]
 ## {where-the-order-is-yours} Where the order is yours
-- Kublai Axis early. The Ethergate from the Armory under Crowl opens the capital straight after the Avian Mountains. Its shops and the bazaar are open to you, but Shrike's tasks still lead through the Fertile Crescent and the Blackspike Mountains, and its tablet needs the bell from the lochs.
+- Kublai Axis early. The Ethergate from the Armory under Crowl opens the capital straight after the Avian Mountains. Its shops and the bazaar are open to you, but its quests still lead you out of it again (see the spoiler below).
 - Gideon can come any time after the Fertile Crescent; Nerukruel before or after the lochs.
 - Bahomet any time after the lochs.
 - The Ravenlands only for the Pipes (and their treasure).
 - Mount Periwinkle and its far future are reached from the Dominion Exemplar and ask for nothing from the late game.
 - Everything optional is marked so in its chapter: the Mass Gainers Spa, the Fortress of the Dead, Count Orloch, the Accursed Church, the Outworld Realms' cages and more.
+[SPOILER]
+Kublai Axis early: Shrike's tasks still lead through the Fertile Crescent and the Blackspike Mountains, and its tablet needs the bell from the lochs.
+[/SPOILER]

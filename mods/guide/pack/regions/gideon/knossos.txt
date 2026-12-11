@@ -12,8 +12,17 @@
 | Observatory of Knossos | twelve crystal globes | 6 to 10 | down to the Tower
 ## {hecatombs-of-the-sphinx} Hecatombs of the Sphinx
 You come in from the Green Quandary at (161, 27), at the south end of a long hall. Random monsters are fire beetles, oreworms, barghests, homunculi, fire elementals and salamanders (levels 3 to 9). [[reference/companions#the-companions|Medea]], an enchantress whose bones lie in the Barrow Arbor of the Fertile Crescent, calls these halls home once raised.
-The blind gate. At (162, 17) a voice at the north gate says it is blind and wants three visions of Gideon's past before it opens. Three crystal orbs hold them, in the side chambers at (158, 16), (168, 20) and (154, 23): the happy city, the sorcerer feeding on sleeping children, and the dream root that grew under the city. Look into all three and the gate at (161, 16) opens on the way north to the Halls of Reflekshun (at (161, 14)).
-The sphinxes. Six alcoves along the hall, three on each side, each hold a sphinx (DracoSphinxes, and one ChimeraSphinx, all levels 6 to 8). Each asks a riddle: answer right and she flees shrieking; answer wrong and she attacks. The gates at (160, 18) and (162, 18), into the side chambers, open by the state of the three alcoves on their side: click the back wall of each of the three alcoves once (you meet that alcove's sphinx on the way in), then work the lever on the inner wall beside the gate, (160, 19) on the west side, (162, 19) on the east.
+The blind gate. At (162, 17) a voice at the north gate says it is blind and wants three visions of Gideon's past before it opens.
+[HINT]
+Visions of the past are kept in the side chambers off the hall, and the sphinxes stand guard over the way in.
+[/HINT]
+[SPOILER]
+Three crystal orbs hold the visions, in the side chambers at (158, 16), (168, 20) and (154, 23): the happy city, the sorcerer feeding on sleeping children, and the dream root that grew under the city. Look into all three and the gate at (161, 16) opens on the way north to the Halls of Reflekshun (at (161, 14)).
+[/SPOILER]
+The sphinxes. Six alcoves along the hall, three on each side, each hold a sphinx (DracoSphinxes, and one ChimeraSphinx, all levels 6 to 8). Each asks a riddle: answer right and she flees shrieking; answer wrong and she attacks. The gates at (160, 18) and (162, 18) lead into the side chambers.
+[SPOILER]
+The side-chamber gates open by the state of the three alcoves on their side: click the back wall of each of the three alcoves once (you meet that alcove's sphinx on the way in), then work the lever on the inner wall beside the gate, (160, 19) on the west side, (162, 19) on the east.
+[/SPOILER]
 [HINT]
 The riddles, in the order of the alcoves from north to south. West side: something that falls until the mother is bare; something a hand counts round; a sword from the air that dawn drinks and the sun breaks. East side: a stick sawn up that no longer weighs the same; a walker who always goes half the rest of the way; a fat hat on a stool.
 [/HINT]
@@ -50,10 +59,19 @@ Other finds.
 - A crafting shrine at (49, 67), for the "Patron Argent".
 The tower gate. At (57, 73), facing the bars, a hoarse voice speaks: Knorlos Knossos knows you have come for the tablet and dares you to come for him through the maze. The gate rises, and the passage at (58, 73) leads into the Tower of Knossos. The way at (42, 73) leads to the Well of Reflekshun.
 ## {well-of-reflekshun} Well of Reflekshun
-A small room (in from the Halls at (177, 20)) with a sign for the bridge control at (178, 16). Random monsters are those of the Halls. The control at (179, 17) moves the bridge pieces at (174, 20) and (175, 20), and the way at (171, 20) leads on to the Hold of Knossos. A switch at (177, 24) raises the gate at the control. The control has settings: data value 1 lays the bridge piece at (175, 20), value 2 the piece at (174, 20). The dial starts at 0 and moves one setting per click: click it twice and both pieces are laid, for good.
+A small room (in from the Halls at (177, 20)) with a sign for the bridge control at (178, 16). Random monsters are those of the Halls. A bridge control at (179, 17) works the gap before the way at (171, 20), which leads on to the Hold of Knossos.
+[SPOILER]
+The control at (179, 17) moves the bridge pieces at (174, 20) and (175, 20). A switch at (177, 24) raises the gate at the control. The control has settings: data value 1 lays the bridge piece at (175, 20), value 2 the piece at (174, 20). The dial starts at 0 and moves one setting per click: click it twice and both pieces are laid, for good.
+[/SPOILER]
 ## {hold-of-knossos} Hold of Knossos
 You come in at (38, 121). Random monsters are warlocks, psyclops, bandersnatches and neurophrites (levels 6 to 10).
-Three floor switches at (38, 113), (38, 114) and (38, 115) each lay a floor over two open pits further in: (25, 115) and (25, 122); (21, 115) and (27, 120); (21, 120) and (32, 122). All six pits start open, and walking into one kills the party; work each switch once (a second click opens its pits again).
+Three floor switches stand near the way in, and open pits lie further in; walking into a pit kills the party.
+[HINT]
+Each switch covers two of the pits. A second click undoes the first.
+[/HINT]
+[SPOILER]
+The floor switches at (38, 113), (38, 114) and (38, 115) each lay a floor over two open pits further in: (25, 115) and (25, 122); (21, 115) and (27, 120); (21, 120) and (32, 122). All six pits start open, and walking into one kills the party; work each switch once (a second click opens its pits again).
+[/SPOILER]
 The sprout. Among the bones at (31, 117) a little green root grows from a skull's eye socket; LOOK closer and you see a tiny, twisted face in its petals.
 [HINT]
 It feeds on dreams. Give it some.
@@ -64,7 +82,13 @@ Rest on the cell at (31, 117), three times. The first sleep is haunted; after th
 - A locked chest at (36, 125) (level 8) with random treasure, and a crafting cauldron at (21, 124).
 - The passage at (38, 118) leads to the Spiral Deathtrap; so does the pit at (36, 124), which a lever at (36, 122) works.
 ## {spiral-deathtrap} Spiral Deathtrap
-A maze whose sign at (58, 64) promises you'll never escape. Random monsters are attercobs, spore fungi, electrapedes and marshlights (levels 2 to 10). Three notes at (62, 55) are the diary of one McCallum, who outlived his party in here. The pit from the Hold drops you at (49, 63), outside the spiral; the only way out, the passage at (55, 59) back to the Hold, is at its very centre, so walk the spiral inwards.
+A maze whose sign at (58, 64) promises you'll never escape. Random monsters are attercobs, spore fungi, electrapedes and marshlights (levels 2 to 10). Three notes at (62, 55) are the diary of one McCallum, who outlived his party in here. The pit from the Hold drops you at (49, 63), outside the spiral.
+[HINT]
+The sign is wrong, but the way out is not where you would look first.
+[/HINT]
+[SPOILER]
+The only way out, the passage at (55, 59) back to the Hold, is at the spiral's very centre, so walk the spiral inwards.
+[/SPOILER]
 The chest of everyone who never got out, "Spiral Deathtrap Reward", is at (53, 52) (lock level 10): always "Waterwalkers" boots, the "Armor Shield" spellbook, a "True North" scroll, Stone Bullets and a "True Seeing" potion, often a "Locate Item" scroll, sometimes a Beholder stave, the "Knock Knock" spellbook, an Amulet vs. Hypno and musical instruments.
 ## {tower-of-knossos} Tower of Knossos
 You come in at (54, 123) from the Halls. Random monsters are banshees, dreamdusters, warlocks and psyclops (levels 2 to 9). Books at (53, 115), (54, 116) and (55, 115), "Metaphysique" I to III, describe how a dream being grows a cocoon to hatch a body in the real world, and that a magic blade cutting its silver cord stops it.

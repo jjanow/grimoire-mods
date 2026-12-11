@@ -1,7 +1,13 @@
 @title Otherworld: the Daemongate and Oblivion
 @summary The demons' side of the N-Space Grid: three Cenobites, a kettle and a pearl, the faces of Oblivion and the Thanatos tablet, the window on the demon horde, and the Entity's room at the edge of the universe.
 @part The journey
-The N-Space Grid under Blackspike holds back a horde of demons from null space. The Daemongate is their side of it: a chamber of torches and bars at the edge of an endless dark full of floating demon heads. Below it lies Oblivion, a darkness that has no end. A party comes here from the grid's stones, and the only ordinary way back out is to give the demons what they asked for. It is a single visit: once you leave by the demons' window the stones no longer bring you back. So do everything here before you show the window the Thanatos: the kettle and the pearl, Oblivion, the coin and the horde (bring the Crown Of Gorgon with you), the Hellbinder and the Infernal Writ.
+The N-Space Grid under Blackspike holds back a horde of demons from null space. The Daemongate is their side of it: a chamber of torches and bars at the edge of an endless dark full of floating demon heads. Below it lies Oblivion, a darkness that has no end. A party comes here from the grid's stones, and the only ordinary way back out is to give the demons what they asked for. It is a single visit: once you leave by the demons' window the stones no longer bring you back.
+[HINT]
+Do everything you can here before you give the demons what they want, and come with a crown from Bahomet.
+[/HINT]
+[SPOILER]
+Do everything here before you show the window the Thanatos: the kettle and the pearl, Oblivion, the coin and the horde (bring the Crown Of Gorgon with you), the Hellbinder and the Infernal Writ.
+[/SPOILER]
 |! Area | What it is | Random monsters (levels) | Ways in and out
 | Daemongate | the demons' gate chamber | fire beetles, homunculi, salamanders; 3 to 9 | the N-Space Grid's stones; Oblivion; the window back to the grid
 | Oblivion | two dark places with no way between them | none | a fall from the Daemongate (west); teleports (east)
@@ -60,12 +66,22 @@ The Cenobites shouted the answers before they died.
 [SPOILER]
 Say TIME at (26, 126), ETERNITY at (20, 126) and ENTROPY at (19, 135). Each face answers "It is agreed"; a wrong word is "meaningless". The chest at (23, 126) holds the "Daemongate Safekeep": the Thanatos tablet for certain (a twin of the White Owl's tablets, but of unearthly stone: an anti-tablet the demons need), with the robe, hood and cloak of a necromancer (NecroSkirt, NecroHood, NecroShroud), the shield "[[reference/items-armour#alter|Vault Defender]]", the flail "[[reference/items-weapons#flail|Hadesmonger]]", and by chance the ankh "[[reference/items-magic#talisman|Doom Chanter]]" and "Earthquake", "Firestorm" and "Crushing Hand" scrolls. The chest is the niche in the east wall of (23, 126): click it. Once all three words are given, any of the faces sends a party that holds the Thanatos back up to the Daemongate at (23, 132).
 [/SPOILER]
+[HINT]
+LOOK through the rubbish of the dark: something there glitters.
+[/HINT]
+[SPOILER]
 LOOK in the refuse at (25, 136): a glittering Demonhead Coin, which may draw demons with its light.
+[/SPOILER]
 ### {the-east-the-entitys-room} The east: the Entity's room
-A room at the edge of the universe at (31..37, 126..131), with no way to the west half. Two scripted events put you here, at (31, 127):
+A room at the edge of the universe at (31..37, 126..131), with no way to the west half. Two scripted events put you here, at (31, 127).
+[SPOILER]
 - [[reference/bestiary-named#berserker|Lord Ahriman]], if he meets you after you freed [[reference/companions#the-companions|Balderdash]] from his crystal jar (Kublai Axis): he sends you here to be rid of you for a few thousand years.
 - The [[reference/bestiary-named#sage|Entity]], the golden infant from beyond who wanders Hyperborea to observe: try to read his mind and he answers with a contest of wills (Willpower, helped by Meditation); beat him and he gives you his Bling Ring; after he has greeted you eight times, ask him for HELP and he brings you here to choose one cosmic artifact: the "Brain Pinata", "The Krell Foozle" or "The Om". He does this once. Losing the contest leaves the talker unconscious or insane.
+[/SPOILER]
 In the room:
 - An Acme Premium Vendor at (37, 128).
-- An unmade bed at (33, 131): under the sheet, a "Baby Quilt Cover", taken from another dimension; finding it is a small quest of its own, 1,000 experience.
+- An unmade bed at (33, 131).
 - An orb at (35, 127) that sends you back to where you were when you were brought here.
+[SPOILER]
+Under the bed's sheet lies a "Baby Quilt Cover", taken from another dimension; finding it is a small quest of its own, 1,000 experience.
+[/SPOILER]

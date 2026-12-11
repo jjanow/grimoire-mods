@@ -22,15 +22,21 @@ Once you pass (65, 105), just inside the entrance, the pyramid has marked you. F
 You come down the stairs at (60, 105) into halls carved with Rhattu murals. The way back out is (59, 105). If [[reference/companions#the-companions|Greech]] is in the party he warns you at (61, 105) and (64, 105) that this is the point of no return.
 People.
 - [[reference/companions#the-companions|Snivels]] (levels 2 to 4), a young Rhattu, hides in the barrel at (67, 106) and jumps out when you open it. His tribe has sent him to the Soul-Eater, and he is terrified. He joins the party if asked and promises to lead you to Grendel if you lead him out again. With him in the party the pyramid gets easier: he reads the priests' glyphs, marks the Path of the Elders on your map and explains the stone heads in Grendel's domain (below).
-- [[reference/bestiary-named#thief|Vermint]] (levels 5 to 7), an old stonecarver, works at a fresco at (65, 102). He is gloomy and unhelpful, but his talk says what matters: the Orb of Nerukzan at the summit sees all, and the only way out would be to blind the all-seeing eye. He carries a pair of Vulcanic Gloves. Once you have killed Grendel he blows a whistle and an army of Rhattu rushes in to avenge their god.
+- [[reference/bestiary-named#thief|Vermint]] (levels 5 to 7), an old stonecarver, works at a fresco at (65, 102). He is gloomy and unhelpful, but his talk says what matters: the Orb of Nerukzan at the summit sees all, and the only way out would be to blind the all-seeing eye. He carries a pair of Vulcanic Gloves.
+[SPOILER]
+Once you have killed Grendel, Vermint blows a whistle and an army of Rhattu rushes in to avenge their god.
+[/SPOILER]
 Priests. At (70, 102) a procession of mystic priests (levels 3 to 4) is consecrating an arch; they attack the "blasphemous trespassers", once.
 The poisoned levers. The levers in the pyramid (here at (72, 107), which raises the gate at (71, 108)) are painted with a caustic poison, marked by a "Flesh Poison" rune. The gate opens either way, but bare hands get the party poisoned. With Vulcanic Gloves equipped the gloves smoke instead and nobody is hurt. The chest at (70, 100) (lock level 9) holds the "Nerukruel Pyramid Chest": a pair of Vulcanic Gloves for certain, Pilgrim Tea and Acid Splash potions, and by chance a Gris-Gris Bag, the spellbook "Fire Shield", the lyre "[[reference/items-magic#lyre|Halcyonic Lyre]]" and "Firewalkers". The gloves stay a quest item until you leave the pyramid alive.
 Other things.
 - A forge at (67, 100), a shrine at (72, 102) (it takes the "Patron Argent" figurine) and an alchemy bench at (74, 103).
 - A fountain at (73, 102) that gives the one who drinks 6d6 hit points and cures light conditions and poison.
-- A hidden wall switch at (72, 99) and one at (73, 108); each removes the west wall it sits on, opening a hidden way west.
+- Two hidden wall switches, each opening a hidden way west.
 - An Acme Premium Vendor at (74, 110).
 - Urns and murals at (62..64, 104..106): the murals tell the pyramid's story (a beast herded into the pyramid, priests carrying a crystal to the apex, the old and the young marched inside, a soul rising from a monster's mouth).
+[SPOILER]
+The hidden wall switches are at (72, 99) and (73, 108); each removes the west wall it sits on.
+[/SPOILER]
 Exits. (74, 105) and (73, 110) are stairs up to the Upper Pyramid (you arrive at (142, 99) and (141, 104)). (66, 111), under the sign "This way to the path of the elders", leads down to the Path of the Elders (169, 104).
 ## {upper-pyramid} Upper Pyramid
 The priests' chambers. The gate at (141, 98) leads on to the Ziggurat Nexus, and a voice behind it decides who passes.
@@ -49,13 +55,24 @@ Loot. The chest at (141, 97) (lock level 9) holds random treasure.
 Exits. (142, 99) and (141, 104) down to the lower halls; (142, 98), beyond the gate, to the Ziggurat Nexus (you arrive at (159, 103)).
 ## {ziggurat-nexus} Ziggurat Nexus
 A temple at the heart of the pyramid.
-- LOOK in the shallow pool at (156, 99): 7 Vending Tokens.
-- The Nexus Key lies at (159, 102); it opens the gate at (151, 101), on the way to the apex.
-- A poisoned lever at (158, 101) raises the gate at (158, 102); a warning is painted on it. The lever's cell and the cell at (151, 99) are pits, closed by working (156, 105) and (158, 98) respectively. A pit is a cell with no floor: walking into an open one kills the whole party.
+- A shallow pool at (156, 99).
+- A locked gate at (151, 101), on the way to the apex.
+- A poisoned lever at (158, 101) raises the gate at (158, 102); a warning is painted on it. The lever's cell and the cell at (151, 99) are pits. A pit is a cell with no floor: walking into an open one kills the whole party.
 - The temple chest at (157, 105) (lock level 6) holds the priests' relics, the "Ziggurat Temple Box": a Ring Pro Fire, an Amulet vs. Sorcery, the pipes "[[reference/items-magic#lute|Sheolic Pipes]]", the spellbook "Wizard's Eye", "Hold Monsters" and "Lightning" scrolls, a Fizzlestick, a Night Hood, Robe and Leggings, and a "True Seeing" potion.
+[HINT]
+The gate's key is close by in the temple, the pool is worth a LOOK, and something in the temple closes each pit.
+[/HINT]
+[SPOILER]
+- LOOK in the shallow pool at (156, 99): 7 Vending Tokens.
+- The Nexus Key lies at (159, 102); it opens the gate at (151, 101).
+- The pits at the lever's cell (158, 101) and at (151, 99) are closed by working (156, 105) and (158, 98) respectively.
+[/SPOILER]
 Exits. (159, 103) back to the Upper Pyramid; (150, 102), past an inscription about four guardians who hold the ancestral bones, up to the Pyramid Apex (165, 100).
 ## {pyramid-apex} Pyramid Apex
-The top of the pyramid. Two statues hold bowls of scorched Rhattu bones: at (164, 100) and at (161, 103). Take a Rhattu Bones from each; the second bowl also holds a Zandrithar Totem. The bones are for Grendel's domain, the totem for the Caverns of Zandrithar (Great Dominion).
+The top of the pyramid. Two statues hold bowls of scorched Rhattu bones: at (164, 100) and at (161, 103). Take a Rhattu Bones from each; the second bowl also holds a Zandrithar Totem.
+[SPOILER]
+The bones are for Grendel's domain, the totem for the Caverns of Zandrithar (Great Dominion).
+[/SPOILER]
 (165, 100) leads back to the Nexus; (159, 101) to the Chrytosphere Mount (162, 107).
 ## {chrytosphere-mount} Chrytosphere Mount
 A tiny room around the orb's pedestal, the eye of the pyramid. One mural here shows Rhattu priests covering the apex crystal with some kind of net; the other shows a Rhattu leaving the pyramid with a death's head above the eye. Touching the orb before it is covered brings a flare, and the party must resist a harmful condition.
@@ -67,7 +84,7 @@ Use the Copper Damper Mesh (from Grendel's domain) on the orb at (161, 107). The
 [/SPOILER]
 (163, 107) leads back to the apex.
 ## {path-of-the-elders} Path of the Elders
-From the lower halls you come down at (169, 104). The floor is dark and riddled with shafts: most of its cells carry the same special marker, and the carvings at (168, 102) show a wise Rhattu walking between chasms where his companions plunge to their deaths. The marker itself does nothing; the shafts are cells with no floor, and a step into one kills the whole party. However strong the party, the step ends the game: "YOU PLUNGED TO YOUR DEATH". A wall switch at (164, 92) lays a floor over the shaft at (160, 96). The signs read "Path of the Elders" (174, 100) and "The Unbeliever Steps Unwisely" (172, 100).
+From the lower halls you come down at (169, 104). The floor is dark and riddled with shafts: most of its cells carry the same special marker, and the carvings at (168, 102) show a wise Rhattu walking between chasms where his companions plunge to their deaths. The marker itself does nothing; the shafts are cells with no floor, and a step into one kills the whole party. However strong the party, the step ends the game: "YOU PLUNGED TO YOUR DEATH". The signs read "Path of the Elders" (174, 100) and "The Unbeliever Steps Unwisely" (172, 100).
 [HINT]
 Snivels knows the path. Bring him.
 [/HINT]
@@ -76,18 +93,35 @@ With Snivels in the party, he stops at (173, 98), looks into the dark and marks 
 [/SPOILER]
 Things on the path.
 - A dead Rhattu at (167, 99) still carries a Ring Pouch.
-- The Key Of The Domain lies at (160, 97): it opens the gate into Grendel's chamber. The pit at (160, 96) beside it is closed by working (164, 92).
+- A key lies somewhere on the path, beyond a shaft.
 - A lever at (170, 101) works a gate on the same cell.
+[HINT]
+Grendel's gate needs a key that the path keeps; a switch on the path makes the last stretch safe.
+[/HINT]
+[SPOILER]
+The Key Of The Domain lies at (160, 97): it opens the gate into Grendel's chamber. The pit at (160, 96) beside it is closed by working the wall switch at (164, 92), which lays a floor over the shaft.
+[/SPOILER]
 Exits. (170, 104) back up to the lower halls; (166, 100) to Grendel's domain at (164, 109), both ways; and (172, 91), which drops you into the domain at (177, 97). The passage at (177, 97) in the domain leads back up to (172, 91).
 ## {domain-of-grendel} Domain of Grendel
 The stone heads. Two stone heads at (176, 101) and (178, 101) breathe a glowing blue mist. With Snivels in the party, he stops you at (177, 101): the mist will drain all your magic in the chamber beyond the gate, and the elders wrote that the mouths must be stopped with bones.
 [SPOILER]
 Use a Rhattu Bones (from the apex statues) on each head. With both stopped, the chamber at (177, 103) no longer drains the party: the antimagic of its stones is overridden. Leave either open and you lose your magic as you enter and cannot cast in there.
 [/SPOILER]
-The gate. The Key Of The Domain opens the gate at (177, 102), under Grendel's sign and his motto about burning all flesh in his furnace. A hidden wall switch is at (175, 103), on its north wall.
-Grendel the Soul-Eater (levels 8 to 12) tends his kettle at (177, 107) and comes for you as soon as you step there; you cannot flee this fight. Once he is dead the game records it, both Rhattu Bones stop being quest items, and the party sees him for what he was: a hungry tyrant, not a god. Back at (177, 110), Snivels says he feels braver and that his stutter may go. Vermint takes the news badly (see above).
+The gate. A locked gate at (177, 102), under Grendel's sign and his motto about burning all flesh in his furnace.
+[SPOILER]
+The Key Of The Domain (from the Path of the Elders) opens it. A hidden wall switch is at (175, 103), on its north wall.
+[/SPOILER]
+Grendel the Soul-Eater (levels 8 to 12) tends his kettle at (177, 107) and comes for you as soon as you step there; you cannot flee this fight.
+[SPOILER]
+Once he is dead the game records it, both Rhattu Bones stop being quest items, and the party sees him for what he was: a hungry tyrant, not a god. Back at (177, 110), Snivels says he feels braver and that his stutter may go. Vermint takes the news badly (see above).
+[/SPOILER]
 After the fight.
-- The Copper Damper Mesh lies in a niche at (175, 102), behind the north wall of (175, 103), where a hidden wall switch is: the way out of the pyramid alive. Press the switch to open that wall, step north, and click the niche in the north wall of (175, 102); the switch on its east wall opens a wall further south, at (175, 106).
+[HINT]
+The thing you need to leave the pyramid alive is hidden in this den, behind a wall near the gate.
+[/HINT]
+[SPOILER]
+The Copper Damper Mesh lies in a niche at (175, 102), behind the north wall of (175, 103), where a hidden wall switch is: the way out of the pyramid alive. Press the switch to open that wall, step north, and click the niche in the north wall of (175, 102); the switch on its east wall opens a wall further south, at (175, 106).
+[/SPOILER]
 - The chest at (174, 106) (lock level 10) holds "Grendel's Treasure Hoard": the dagger "[[reference/items-weapons#dagger|GraveGuide]]", the sword "[[reference/items-weapons#sword|Giant Killer]]", a Gris-Gris Bag, Crimson Ambrosia, a Ring Of Smiting, and "Magic Moth" and "Earthquake" scrolls.
 - The kettle at (177, 108) holds what you would expect.
 The White Owl's seal. At (171, 106) the party recognises another of the White Owl's seals and grumbles about where he chooses to hide them.

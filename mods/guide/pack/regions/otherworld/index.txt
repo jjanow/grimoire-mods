@@ -12,11 +12,14 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 - The Astral Plane is reached by the spell Astral Travel or a wish of the Bottle Djinn; its moongate goes to the Dominion Exemplar (Great Dominion), one way.
 - The Eerie Wastes are a start of the game, and lead to the Village of Crowl (Avian Mountains), one way.
 ## {how-the-game-ends} How the game ends
+The game has several endings, and the way to each runs through this region. How the story ends and how to reach each ending are in the spoilers below.
+[HINT]
+Every ending turns on one thing the White Owl will tell you about, if you ask him where it is. After that, look for anything marked "Reality Hijinx" or "RH", and listen to strangers who come looking for you.
+[/HINT]
+[SPOILER]
 The [[reference/bestiary-named#mythical|White Owl]] brought a device to Hyperborea, the Metronome Mysterium or Clock of Fate, from a firm called Reality Hijinx, and never finished paying for it. With it came the Havoc Seed (the "Black Seed"), a defective product that Reality Hijinx has recalled. The Owl says the seed cannot be destroyed by normal means and must go back to where it was made. The endings in the data are the different ways of getting it there, plus one that steps outside time.
 Rewinding the Clock of Fate with the Pipes Majestyk completes the clock's quest (9,000 experience) but does not end the game. Every ending saves your party in a special format for import into the next game.
-[HINT]
-Everything starts with digging up the Havoc Seed in the Haunted Wastes. Then look for anything marked "Reality Hijinx" or "RH": a ship, a pad, a barrel, and two agents who will come looking for you.
-[/HINT]
+[/SPOILER]
 [SPOILER]
 |! # | Where | What it needs | What happens
 | 1 | Mountain Plateau (Blackspike), the ship's beam (64, 130) | the Havoc Seed; the plateau gate opens only after the clock has been destroyed with the seed | the ship flies you and the seed to Reality Hijinx's home, through the stars
@@ -30,18 +33,39 @@ The two agents. [[reference/bestiary-named#mythical|Mr. Zyrinx]] and [[reference
 [/SPOILER]
 ## {a-route-through-the-region} A route through the region
 The Otherworld is the end of the game, and its parts are entered from Blackspike.
+1. The Daemongate, from the N-Space Grid, a single visit.
+2. The Cromlech (Blackspike).
+3. The Haunted Wastes, through the first pad.
+4. The Moon Abyss, the Spring of EverLife and the Outworld Realms, through the other pads.
+5. Choose an ending (above).
+[HINT]
+Go into the Daemongate prepared: you get one visit, and a crown from Bahomet matters there.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. The Daemongate, from the N-Space Grid, a single visit: bring the Crown Of Gorgon from Bahomet. The three Cenobites, the kettle and the Pearl Of Evil, the faces of Oblivion, the Thanatos tablet and the Demonhead Coin; back in the Daemongate, petrify the horde with the coin and the crown (10,000 experience each) and take the Hellbinder; only then the Thanatos window back to the grid.
 2. The Cromlech (Blackspike): lockdown, and rewind the clock if you wish.
 3. The Haunted Wastes, through the first pad: the Havoc Seed and the bones of [[reference/companions#the-companions|Xerxes]]; out through the Vault of Terror.
 4. The Moon Abyss, the Spring of EverLife and the Outworld Realms, through the other pads: the Eldritch Puzzle Box, the Spring's pools and the Armageddon cages if you want the fights and the Necrospawn's hoard.
 5. Choose an ending (above).
 The Astral Plane can be visited whenever the party casts Astral Travel successfully or uses the Djinn's wish; the Eerie Wastes only at the start. The Entity's room in Oblivion comes when Lord Ahriman or the [[reference/bestiary-named#sage|Entity]] sends you there.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| The Havoc Seed | the White Owl | the seed; the endings | realms
-| The demons' tablet | the horde behind the window | the way out of the Daemongate | Daemongate
-| The demon horde | the window | 10,000 experience each | Daemongate
-| The Hellbinder | the bull's brazier | the sword "Hellbinder" | Daemongate
-| The Baby Quilt Cover | the Entity's bed | 1,000 experience | Daemongate
-| The Armageddon cages | the Outworld Realms | seven fights; the Hoard of Necrospawn | realms
-| The Astral Plane hoard | its earth titan | "DragonSlayer", "Diamond Luna", mithril armour | realms
+|! Quest | Given by | Part
+| The Havoc Seed | the White Owl | realms
+| The demons' tablet | the horde behind the window | Daemongate
+| The demon horde | the window | Daemongate
+| The Hellbinder | the bull's brazier | Daemongate
+| The Baby Quilt Cover | the Entity's bed | Daemongate
+| The Armageddon cages | the Outworld Realms | realms
+| The Astral Plane hoard | its earth titan | realms
+[SPOILER]
+The rewards:
+- The Havoc Seed: the seed; the endings.
+- The demons' tablet: the way out of the Daemongate.
+- The demon horde: 10,000 experience each.
+- The Hellbinder: the sword "Hellbinder".
+- The Baby Quilt Cover: 1,000 experience.
+- The Armageddon cages: seven fights; the Hoard of Necrospawn.
+- The Astral Plane hoard: "DragonSlayer", "Diamond Luna", mithril armour.
+[/SPOILER]

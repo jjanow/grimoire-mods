@@ -8,7 +8,13 @@ Below Skulheim the Spider Queen Shelach has spun her nest: the Loom, the Womb wh
 | Shelach's Website | kitchens, crypts and a chapel | 2 to 12 | passage to the Womb; passage down to the Shrine
 | Shrine of the Psychopomp | the marriage chamber | 2 to 12 | passage to the Website
 ## {the-webs} The webs
-Shelach's webs hang across passages in Skulheim (16, 59) and (16, 65), the Loom (110, 59) and the Website (141, 82), (146, 86), (150, 87), (138, 89) and (156, 92). They look fragile but are as hard as diamond cable. Two things cut them: the Quantum Ichor (one charge per web) and the Jeweled Scimitar (not used up). How to make the Ichor is in the [[regions/skulheim-plateau/skulheim#sepulchre-of-shades|Sepulchre of Shades]]; the Scimitar is Khan Raji's, in the Kublai Axis, given when you agree to rescue his daughter. Both stay locked to your party until you reach the Shrine of the Psychopomp.
+Shelach's webs hang across passages in Skulheim (16, 59) and (16, 65), the Loom (110, 59) and the Website (141, 82), (146, 86), (150, 87), (138, 89) and (156, 92). They look fragile but are as hard as diamond cable.
+[HINT]
+Ordinary blades won't do. One thing that cuts them is brewed under Skulheim; another is a gift from someone who wants the princess back.
+[/HINT]
+[SPOILER]
+Two things cut them: the Quantum Ichor (one charge per web) and the Jeweled Scimitar (not used up). How to make the Ichor is in the [[regions/skulheim-plateau/skulheim#sepulchre-of-shades|Sepulchre of Shades]]; the Scimitar is Khan Raji's, in the Kublai Axis, given when you agree to rescue his daughter. Both stay locked to your party until you reach the Shrine of the Psychopomp.
+[/SPOILER]
 ## {loom-of-shelach} Loom of Shelach
 The stairs from Skulheim come down at (99, 60), under the sign "Loom of Shelach"; a black archway at (102, 60) looks like a mouth waiting to swallow you. Random monsters are ghosts, gargoyle mages, spectres and phase spiders (levels 4 to 12).
 The four waters. Four inscriptions at (109..110, 58..60) name the waters of the all-seeing eye: the Water of Night, the Water of Spirits, the plasm before time, and the quantum ichor. They are the recipe for the Ichor (the spoiler in the Sepulchre of Shades).
@@ -43,14 +49,44 @@ When the sixth is in, you pour the stew into a barrel: the "Catering Meal". Use 
 The caterers. At (137, 90) the real caterers, pale men in red jackets, catch you and attack (Coffin Caterers, levels 8 to 12).
 Other finds.
 - "Webslinger Supply" at (147, 83) (lock level 6): always a Talisman Of SpiderClimb and Acme Slugs (5 to 25); often a RuneShield, a Wand of Webs, a Terror Stave, the "Featherfall" spellbook, sometimes an Amulet vs. Death.
+- Something hidden in the alcove at (141, 84), and cold breezes through some walls.
+[SPOILER]
 - A gilded box behind a false panel in the alcove at (141, 84), the "Gilded Hidden Box": always a Periapt Of Accursed Wind and Crimson Ambrosia, and chances of a Ring Of Featherfall, an Unholy Symbol, the scrolls "Cosmic Gate", "Deep Freeze" and "AntiMagic", a Sparkler Rod, a Caduceus of Healing, a Luck Stone and an "Invisibility" potion. Click the switch on the north wall of (141, 84): the east wall turns into a panel, and a click on it opens the box.
 - A cold breeze blows through the walls at (156, 84) and (147, 89): hidden passages, most likely.
-The Chamber of Regrets (sign at (141, 93)) holds those who resisted the Queen Mother. Kneel and pray at the broken pew at (143, 94): if the Devotion test (against 60) succeeds, the character gains 2d6 in the resistance to Death and spots a ring set into the stained glass, a Ring Of Protection. The game asks which character prays; the test passes when a roll from 1 up to their Devotion reaches 60, and a failure can be tried again.
+[/SPOILER]
+The Chamber of Regrets (sign at (141, 93)) holds those who resisted the Queen Mother.
+[HINT]
+A devout character might find something here.
+[/HINT]
+[SPOILER]
+Kneel and pray at the broken pew at (143, 94): if the Devotion test (against 60) succeeds, the character gains 2d6 in the resistance to Death and spots a ring set into the stained glass, a Ring Of Protection. The game asks which character prays; the test passes when a roll from 1 up to their Devotion reaches 60, and a failure can be tried again.
+[/SPOILER]
 The passage down to the Shrine of the Psychopomp is at (140, 92).
 ## {shrine-of-the-psychopomp} Shrine of the Psychopomp
 You come in at (98, 55). Random monsters are mystagogues, grues, Spawn and phase spiders, with ramoras and piranhas in the water (levels 2 to 12). A line at (93, 53) praises "the eye that sees all", and an inscription at (99, 53) names these the nuptial chambers of the marriage on the day the star-stone fell before the maiden. Stepping on (98, 53) frees the Quantum Ichor and the Jeweled Scimitar from your party's item lock.
-Shelach. In the marriage chamber, at (98, 49), the Spider Queen drops from the ceiling (Shelach, levels 12 to 16). When she dies, the game marks her defeated and you find the Key Of Psychopomp. Her treasure chest at (103, 49), "Shelach's Treasure Hoard", holds every one of: the sword "[[reference/items-weapons#sword|Widower]]", the crossbow "[[reference/items-weapons#bow|Winged Justice]]", the axe "[[reference/items-weapons#axe|Massacre]]", "[[reference/items-ranged#arrow|Dralkar's Fury]]" arrows, the shield "[[reference/items-armour#alter|Necromantle]]", Mithril Cuirass, Greaves and Armet, a Battle Gauntlet, a Caduceus Of Life, a "Magic Moth" scroll, an "Invisibility" potion, an Amphorae and a Silver Spoon.
-Princess Dahlia is locked in a cell at (103, 51). Use the Key Of Psychopomp on the bars, step in, and she comes to you: the game marks her rescued. She is Khan Raji's daughter and wants to go home to her father; she can join you. She carries a Key of the Ancients.
-The Psychopomp. The cache at (98, 47) holds the "ARACHNE" tablet, one of the nine. Taking it brings the Psychopomp himself through the walls (levels 7 to 9), furious that you killed his handmaiden. When he falls you find the Psychopompic Orb.
-The cold orb. At (94, 50) a glass orb gives a vision of the maiden and the star-stone, says that only the carrier's death can end the plague, and raises a character's Wisdom by 1d6. A touch sets it off (no item is needed), once; the game asks which character gains the Wisdom.
-After Shelach. [[reference/companions#the-companions|Lilith]] and [[reference/companions#the-companions|Renfeeld]] won't speak to you again. Take Dahlia home to [[reference/bestiary-named#cleric|Khan Raji]] in the Kublai Axis.
+Shelach. In the marriage chamber, at (98, 49), the Spider Queen drops from the ceiling (Shelach, levels 12 to 16).
+[SPOILER]
+When she dies, the game marks her defeated and you find the Key Of Psychopomp. Her treasure chest at (103, 49), "Shelach's Treasure Hoard", holds every one of: the sword "[[reference/items-weapons#sword|Widower]]", the crossbow "[[reference/items-weapons#bow|Winged Justice]]", the axe "[[reference/items-weapons#axe|Massacre]]", "[[reference/items-ranged#arrow|Dralkar's Fury]]" arrows, the shield "[[reference/items-armour#alter|Necromantle]]", Mithril Cuirass, Greaves and Armet, a Battle Gauntlet, a Caduceus Of Life, a "Magic Moth" scroll, an "Invisibility" potion, an Amphorae and a Silver Spoon.
+[/SPOILER]
+Princess Dahlia is locked in a cell at (103, 51).
+[HINT]
+Her jailer carries the key.
+[/HINT]
+[SPOILER]
+Use the Key Of Psychopomp on the bars, step in, and she comes to you: the game marks her rescued. She is Khan Raji's daughter and wants to go home to her father; she can join you. She carries a Key of the Ancients.
+[/SPOILER]
+The Psychopomp. The cache at (98, 47) holds the "ARACHNE" tablet, one of the nine.
+[HINT]
+Be ready for a fight before you take it.
+[/HINT]
+[SPOILER]
+Taking it brings the Psychopomp himself through the walls (levels 7 to 9), furious that you killed his handmaiden. When he falls you find the Psychopompic Orb.
+[/SPOILER]
+The cold orb. At (94, 50) a glass orb gives a vision of the maiden and the star-stone.
+[SPOILER]
+The orb says that only the carrier's death can end the plague, and it raises a character's Wisdom by 1d6. A touch sets it off (no item is needed), once; the game asks which character gains the Wisdom.
+[/SPOILER]
+After Shelach.
+[SPOILER]
+[[reference/companions#the-companions|Lilith]] and [[reference/companions#the-companions|Renfeeld]] won't speak to you again. Take Dahlia home to [[reference/bestiary-named#cleric|Khan Raji]] in the Kublai Axis.
+[/SPOILER]

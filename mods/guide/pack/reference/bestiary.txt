@@ -31,7 +31,10 @@ The game's monster table describes 255 creatures. 63 of them are people with a s
 - Hobknob (levels 8 to 12) attacks six times a round, its bite drains life, and it answers the party's spells.
 - The wizard Worrfair (Avian Mountains) casts thirteen spells from Magic Missile to Deadly Blades, throws powder bags (insanity, dread, blinding, stink bombs) and drops his robes, cap and shawl, three spell items and a Faerie Staff.
 - The Green Hand gang are brigands of levels 3 to 4 in groups of three to six, armed with bastard swords; they resist Mesmeric spells (80) and have nothing else special.
-- The Black Lich (levels 6 to 8) casts Magic Missile, Fireball, Chilling Touch, Paralysis and Tarantella, strikes with a life-draining Necrostaff, falls back, calls for help and answers the party's spells; it always drops the Necrostaff, a Ring Pro Magic and a Blood Tamarinde.
+- The Black Lich (levels 6 to 8) casts Magic Missile, Fireball, Chilling Touch, Paralysis and Tarantella, strikes with a life-draining Necrostaff, falls back, calls for help and answers the party's spells.
 - The Displacer has 242 to 290 hit points and a tail barb that paralyses.
 - Dragonflies sting with Deadly Poison. Colossus Adders bite with Deadly Poison and crush with the tail.
 - A fight's experience is the sum of what each beaten monster is worth, shared among the survivors: PackRats are worth 82 each, and a party of eight got 10 points for one, 20 for two, 30 for three and 41 for four. What the remaining monster flags do (five bits copied into the fighting character) is not decoded. [?]
+[SPOILER]
+What the Black Lich leaves: it always drops the Necrostaff, a Ring Pro Magic and a Blood Tamarinde.
+[/SPOILER]

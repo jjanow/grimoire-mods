@@ -1,5 +1,5 @@
 @title Fertile Crescent
-@summary The jungle at the foot of Lalain Falls and the crossroads of the middle game: the druids of the Wicker Man and the ATROPOS tablet, the Royal Bestiary and its chained dragon, the Harradan Groves with the werewolf and the Tomb of Doom, and the Nether Passage to Gideon. 12 areas, a route through them, and what each step needs.
+@summary The jungle at the foot of Lalain Falls and the crossroads of the middle game: the druids of the Wicker Man, the Royal Bestiary and its chained dragon, the Harradan Groves with a huntsman's cabin and the Tomb of Doom, and the Nether Passage to Gideon. 12 areas, a route through them, and what each step needs.
 @part The journey
 The Fertile Crescent is the jungle at the foot of Lalain Falls, where the climb down from the Avian Mountains ends. Besides the Avian Mountains, five regions open off it: Waterport, the Kublai Axis, the Skulheim Plateau, Gideon and the Great Dominion. It has 11 areas of its own, plus the Tomb of Doom, which the game files under no region; its only door opens into the Harradan Groves. This chapter is in two parts:
 |! Part | Areas | Monster levels | The big fights
@@ -15,20 +15,44 @@ Monster levels are those of the monsters the areas' tables can roll and of the f
 - From the Crescent Valley: the Hive Labyrinth to the Empress Wasp Mound (Kublai Axis), and the Nether Passage to the Desolation of Gideon. The valley also leads back to the Barrow Caverns.
 ## {a-route-through-the-region} A route through the region
 The data puts no level gates on the region; keys, items and a few warnings order the route.
+1. The Crescent Wilderness: the foot of the falls and the druid's camp.
+2. The Royal Bestiary: the keeper's house and the cages below.
+3. The barrows: the Caverns, the Arbor and the Pits.
+4. The Crescent Valley: the gnome's camp and the Deathstone.
+5. The Nether Passage: the thieves' road to Gideon.
+6. The Harradan Groves: Conachur's Cabin and the Tomb of Doom.
+[HINT]
+Show the druid of the Wilderness what you carried down from the mountains before you go anywhere near the barrows, and save first. The Bestiary's keeper hid his keys where he slept.
+[/HINT]
+[SPOILER]
+The route, step by step:
 1. The Crescent Wilderness. Come down Lalain Falls. If you have a tablet (the Avian Mountains give you LACHESIS), show it to [[reference/bestiary-named#thaumaturge|Morgana LeFey]] for her Druid Burnoose and the way to the grove; save first.
 2. The Royal Bestiary. Take the Keeper's Keys from under the mattress, answer the sphinx, kill the cockatrice for the Braided Golden Cord, and free [[reference/bestiary-named#dragon|Q'Orl]] with the Dragon Key from the fountain.
 3. The barrows. Wear the burnoose past the archmage, take the ATROPOS tablet from the Wicker Man in the Arbor, and raise [[reference/companions#the-companions|Medea]] from her bones if you want her.
 4. The Crescent Valley. Meet [[reference/bestiary-named#plant|Knok-Knok]] (his wasp quest is finished in the Kublai Axis). Leave the Deathstone alone unless someone is a master of Necromancy.
 5. The Nether Passage. Pay Ducat's thieves or fight them; open the Owl chest. Go on to Gideon.
 6. The Harradan Groves. Meet [[reference/companions#the-companions|Elias Conachur]] in his cabin. In the Tomb of Doom, press the portrait plaques in order of descent and take the Unicorn Statue and its password to the Theosophy Lodge in Gideon. From here the ways lead on to the Skulheim Plateau, the Kublai Axis and the Great Dominion.
+[/SPOILER]
 ## {quests-and-rewards-in-the-region} Quests and rewards in the region
-|! Quest | Given by | Reward | Part
-| The Green Way | Morgana LeFey | the Druid Burnoose; the grove entrance marked | Wilderness
-| Q'Orl's chains | the Bestiary Underground | 2,000 experience | Wilderness
-| The sphinx's riddle | the Bestiary Underground | she flees instead of fighting | Wilderness
-| The order of descent | the Tomb of Doom's plaques | the Unicorn Statue, the lodge's password, the crypts' treasure | Wilderness
-| The ATROPOS tablet | the Wicker Man, Barrow Arbor | one of the nine tablets | Barrows
-| The wasp plague | Knok-Knok, Crescent Valley | 1,000 gold, 2,000 experience, three secret fruits | Barrows
-| A rare fish (Ichysaurus) | the well, Crescent Valley | 1,000 experience each | Barrows
-| The Deathstone's vision | the Deathstone, Crescent Valley | 3d6 resistance to Death; death of the party on a failed test | Barrows
-| The Owl chest | Ducat (for a payment) | the chest's combination | Barrows
+|! Quest | Given by | Part
+| The Green Way | Morgana LeFey | Wilderness
+| Q'Orl's chains | the Bestiary Underground | Wilderness
+| The sphinx's riddle | the Bestiary Underground | Wilderness
+| The order of descent | the Tomb of Doom's plaques | Wilderness
+| The ATROPOS tablet | the Wicker Man, Barrow Arbor | Barrows
+| The wasp plague | Knok-Knok, Crescent Valley | Barrows
+| A rare fish (Ichysaurus) | the well, Crescent Valley | Barrows
+| The Deathstone's vision | the Deathstone, Crescent Valley | Barrows
+| The Owl chest | Ducat (for a payment) | Barrows
+[SPOILER]
+The rewards:
+- The Green Way: the Druid Burnoose; the grove entrance marked.
+- Q'Orl's chains: 2,000 experience.
+- The sphinx's riddle: she flees instead of fighting.
+- The order of descent: the Unicorn Statue, the lodge's password, the crypts' treasure.
+- The ATROPOS tablet: one of the nine tablets.
+- The wasp plague: 1,000 gold, 2,000 experience, three secret fruits.
+- A rare fish (Ichysaurus): 1,000 experience each.
+- The Deathstone's vision: 3d6 resistance to Death; death of the party on a failed test.
+- The Owl chest: the chest's combination.
+[/SPOILER]

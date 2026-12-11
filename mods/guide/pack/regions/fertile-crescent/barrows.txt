@@ -1,5 +1,5 @@
 @title Fertile Crescent: the barrows, the Crescent Valley and the Nether Passage
-@summary The druids' Barrow Caverns and the Wicker Man's grove with the ATROPOS tablet, the Crescent Valley with the Deathstone and the wasp-plagued oak, the hive tunnels, and the Nether Passage to Gideon.
+@summary The druids' Barrow Caverns and the Wicker Man's grove, the Crescent Valley with the Deathstone and the wasp-plagued oak, the hive tunnels, and the Nether Passage to Gideon.
 @part The journey
 Under the Crescent Wilderness lie the barrows of the druids of the Wicker Man, and beyond them the quiet Crescent Valley. From the valley, tunnels lead to the wasps' hive and, through the Nether Passage, to the dead city of Gideon.
 |! Area | What it is | Random monsters (levels) | Ways in and out
@@ -11,8 +11,17 @@ Under the Crescent Wilderness lie the barrows of the druids of the Wicker Man, a
 | Nether Passage | a long tunnel | 1 to 6 | the valley; the Desolation of Gideon
 ## {barrow-caverns} Barrow Caverns
 The hidden way from the Crescent Wilderness comes down at (129, 17). Random monsters are druids, myconorids, fire beetles, wicker cultists, salamanders and phase spiders (levels 2 to 12).
-The archmage. At (125, 19) a druid archmage (levels 4 to 7) asks whether you know the green way of the earth and bow to the Wicker. If someone in the party wears a Druid Burnoose, he takes you for a brother and lets you pass; if not, he attacks. Morgana LeFey's burnoose is the one to wear (see the [[regions/fertile-crescent/wilderness#crescent-wilderness|previous part]]).
-Ways on. The passage at (114, 13) leads to the Barrow Arbor, those at (119, 14) and (123, 14) down to the Barrow Pits, and a pit at (121, 18) drops into them too. The way at (111, 20) leads to the Crescent Valley. Hidden switches at (125, 17), (126, 16) and (117, 24) open the walls.
+The archmage. At (125, 19) a druid archmage (levels 4 to 7) asks whether you know the green way of the earth and bow to the Wicker.
+[HINT]
+He judges you by what you wear. The druids' leader roams the jungle above.
+[/HINT]
+[SPOILER]
+If someone in the party wears a Druid Burnoose, he takes you for a brother and lets you pass; if not, he attacks. Morgana LeFey's burnoose is the one to wear (see the [[regions/fertile-crescent/wilderness#crescent-wilderness|previous part]]).
+[/SPOILER]
+Ways on. The passage at (114, 13) leads to the Barrow Arbor, those at (119, 14) and (123, 14) down to the Barrow Pits, and a pit at (121, 18) drops into them too. The way at (111, 20) leads to the Crescent Valley. Hidden switches open the walls.
+[SPOILER]
+The Barrow Caverns' hidden switches are at (125, 17), (126, 16) and (117, 24).
+[/SPOILER]
 A locked chest at (125, 14) (lock level 3) holds random treasure.
 ## {barrow-arbor} Barrow Arbor
 You come in at (150, 25). Random monsters are shriekers, druid archmages, dryads, dark fairies and marshlights, with coecanthes, mermaids and seawitches in the water (levels 2 to 12).
@@ -24,9 +33,19 @@ Look closely at the kindling round its feet.
 [SPOILER]
 LOOK at the stump: under the charred kindling lies a stone tablet, the ATROPOS tablet, put there to be burnt. When you reach for it, a long wooden groan answers, and the Wicker Man (levels 8 to 12) comes to life. Kill it and the tablet is yours; the game marks the Wicker Man slain. Its remains hold a druid's tunic, hood and robes. If the cache was already raided by someone else, the tablet is not there. The raiders are the wandering tablet hunters: Sir Coffergus, Mordecai, Lord Ahriman, Lilith and the Codex Troll.
 [/SPOILER]
-Medea's bones. At (131, 24) the bones of an enchantress are well enough preserved to be raised: the Bones Of [[reference/companions#the-companions|Medea]]. Raised, Medea can join you. In the unmodded game she never comes back after you part from her (the mods fix this; see Bugs and fixes).
+Medea's bones. At (131, 24) lie the bones of an enchantress.
+[HINT]
+They are remarkably well preserved. A healer's strongest spell might do more than bury them.
+[/HINT]
+[SPOILER]
+The bones are well enough preserved to be raised: the Bones Of [[reference/companions#the-companions|Medea]]. Raised, Medea can join you. In the unmodded game she never comes back after you part from her (the mods fix this; see Bugs and fixes).
+[/SPOILER]
 ## {barrow-pits} Barrow Pits
-A small cave under the Caverns. The passages at (147, 11) and (150, 11) lead up, and the pit from the Caverns lands at (148, 15). Random monsters are skinkasaurs, myconorids, wrokwyrms and spore fungi (levels 2 to 7). Hidden switches at (148, 13) and (151, 15) open its walls. The pit's landing and the two passages up are joined by open ways. Nothing else is recorded here.
+A small cave under the Caverns. The passages at (147, 11) and (150, 11) lead up, and the pit from the Caverns lands at (148, 15). Random monsters are skinkasaurs, myconorids, wrokwyrms and spore fungi (levels 2 to 7). Hidden switches open its walls.
+[SPOILER]
+The Barrow Pits' hidden switches are at (148, 13) and (151, 15).
+[/SPOILER]
+The pit's landing and the two passages up are joined by open ways. Nothing else is recorded here.
 ## {crescent-valley} Crescent Valley
 From the Barrow Caverns you come out at (21, 150). Random monsters are night lilies, glowmoths, chlorazoids, stinkbugs, treants and monarch nettles (levels 1 to 8). An untrodden forest path at (39, 141) promises danger and interest.
 The Deathstone at (30, 149). A character skilled in Necromancy (60) senses that it is charged with death, and one versed in Ancient History (60) remembers that such pillars kill whoever touches them, and everyone nearby, unless they are very skilled in Necromancy.
@@ -36,17 +55,31 @@ The two warnings are the whole story: only a true master of Necromancy should to
 [SPOILER]
 Touching the Deathstone tests a character's Necromancy against 80. Fail, and the whole party dies: the game is over. Pass, and the character falls into a trance and sees the Clock of Fate slow and stop, gains 3d6 in the resistance to Death, and the game remembers the vision. The game asks which character touches it. The test passes only when a roll from 1 up to that character's Necromancy reaches 80: below 80 it always fails, and even at 100 it passes about one time in five. Save before you try.
 [/SPOILER]
-The deep well at (22, 139). With a 100-foot fishing line and hook you pull up the legendary Ichysaurus after a long wait, and every member of the party gets 1,000 experience for the catch. [[reference/bestiary-named#metalsmith|Chiang]] of the Kublai Axis collects rare fish.
-[[reference/bestiary-named#plant|Knok-Knok]], an old oak tree on root-legs, lives in the valley. Wasps have built nests in his crown and he asks you to burn out their hive, which spawns from the hive of their queen. Kill the Empress Wasp (in the Empress Wasp Mound, through the Hive Labyrinth), then talk to him about the wasps again: he pays 1,000 gold, the party earns 2,000 experience, and he lets you pick three of the secret fruits hidden in his crown (Galen Apples, Elysium Berries, Dracaena Petals, a Garland Of Thorns). The gold and experience come once; if your packs are full, he offers the fruit again at the next talk. Without the game-fixes mod (2.3.1 or later) the gold and experience come again with every talk until the fruit is taken.
+The deep well at (22, 139).
+[HINT]
+Something lives at the bottom, very far down. Bring a long line.
+[/HINT]
+[SPOILER]
+With a 100-foot fishing line and hook you pull up the legendary Ichysaurus after a long wait, and every member of the party gets 1,000 experience for the catch. [[reference/bestiary-named#metalsmith|Chiang]] of the Kublai Axis collects rare fish.
+[/SPOILER]
+[[reference/bestiary-named#plant|Knok-Knok]], an old oak tree on root-legs, lives in the valley. Wasps have built nests in his crown and he asks you to burn out their hive, which spawns from the hive of their queen.
+[HINT]
+Follow the wasps back to where their queen lives.
+[/HINT]
+[SPOILER]
+Kill the Empress Wasp (in the Empress Wasp Mound, through the Hive Labyrinth), then talk to him about the wasps again: he pays 1,000 gold, the party earns 2,000 experience, and he lets you pick three of the secret fruits hidden in his crown (Galen Apples, Elysium Berries, Dracaena Petals, a Garland Of Thorns). The gold and experience come once; if your packs are full, he offers the fruit again at the next talk. Without the game-fixes mod (2.3.1 or later) the gold and experience come again with every talk until the fruit is taken.
+[/SPOILER]
 Other finds. A locked chest at (39, 150) (lock level 8, random treasure). At (33, 150) a way leads into the Hive Labyrinth. The passage at (21, 137) leads into the Nether Passage.
 ## {hive-labyrinth} Hive Labyrinth
 A short maze of tunnels: you arrive at (1, 166), the same corner leads back to the valley, and the passage at (6, 175) leads on into the Empress Wasp Mound of the Kublai Axis. Random monsters are mudwasps, myconorids and dragonflies (levels 1 to 6).
 ## {nether-passage} Nether Passage
 From the Crescent Valley you come in at (166, 124), at the east end; the west end at (149, 121) leads to the Desolation of Gideon. Random monsters are brigands, terrormites, giant bats and toxic amoebas (levels 1 to 6).
-Ducat and the Tunnel Plumbers. At (162, 125) a band of thieves surrounds you, and their boss, Ducat (level 5, a group of levels 6 to 9), introduces himself. He knows you as the Heralds of the Winged Exemplar (or greets you as old friends, if you have met him before elsewhere), says you are trespassing on his turf, and asks for "consideration".
-- The game asks whether you pay. With 5,000 gold or more he wants 70 to 90 % of it; with less he demands 5,000, which you can't pay. If you pay, Ducat is pleased, tells you the combination of the Owl chest in the passage, and his crew leaves.
+Ducat and the Tunnel Plumbers. At (162, 125) a band of thieves surrounds you, and their boss, Ducat (level 5, a group of levels 6 to 9), introduces himself. He knows you as the Heralds of the Winged Exemplar (or greets you as old friends, if you have met him before elsewhere), says you are trespassing on his turf, and asks for "consideration". The game asks whether you pay.
+[SPOILER]
+- With 5,000 gold or more he wants 70 to 90 % of it; with less he demands 5,000, which you can't pay. If you pay, Ducat is pleased, tells you the combination of the Owl chest in the passage, and his crew leaves.
 - If you refuse, or can't pay, they attack. Ducat's own treasure is a blade, "[[reference/items-weapons#sword|Daguerro]]", and a Ring Of Swordsmen.
 So with 5,000 gold or more you may buy your way out; otherwise you fight.
+[/SPOILER]
 The Owl chest at (153, 121) has a lock of picture runes that no thief can pick; its buttons are Star, Bird, Moon, Man, Fire and Fish.
 [HINT]
 Ducat knows the combination. Pay him, or work it out from his line if someone else has told you.
@@ -54,4 +87,7 @@ Ducat knows the combination. Pay him, or work it out from his line if someone el
 [SPOILER]
 Press Fire, Fire, Moon, Star, Man, Bird. Ducat's line gives the same order. The "Nether Owl Chest" holds all of: a Blood Tunic, Blood Robes and a Blood Shawl, a Horn Of Horror, a Composite Bow with 12 to 36 Flame Arrows, the whip "[[reference/items-weapons#lashchain|Toxibarb]]", a Luck Stone and Megiddo Ivy.
 [/SPOILER]
-Other finds. The "Discount Dungeon Dispenser" machine at (148, 124) (scrolls, potions, food, a Luck Stone, Locksmith's Glue). Two fountains: (155, 126) "CURATIVE!" and (160, 126) "DRAINING!". A hidden switch at (151, 123).
+Other finds. The "Discount Dungeon Dispenser" machine at (148, 124) (scrolls, potions, food, a Luck Stone, Locksmith's Glue). Two fountains: (155, 126) "CURATIVE!" and (160, 126) "DRAINING!". A hidden switch is somewhere in the passage.
+[SPOILER]
+The Nether Passage's hidden switch is at (151, 123).
+[/SPOILER]

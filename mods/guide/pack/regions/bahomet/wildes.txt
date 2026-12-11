@@ -26,14 +26,26 @@ The Romans left their money behind in a chest in these caves.
 [SPOILER]
 Put a Talenton (from the "Roman Expedition" chest at (61, 68)) in the socket at (75, 70). The script on the pillar becomes legible: lines on the road to the Hyperboreans, which no one finds by ship or on foot, ascribed to Pindar. The coin is used up. Nothing else is recorded for it.
 [/SPOILER]
-The tidal pool. At (61, 73) a jump into the pool lands you on the back of its resident, a dragon turtle (levels 8 to 10), once. LOOK at the bottom at (61, 74) while someone wears the Diving Bell helmet: they find the Caduceus Of Life, a staff that raises the dead when touched to their forehead. Two fossil skeletons lie at the pool's edge at (60, 77).
+The tidal pool. At (61, 73) a jump into the pool lands you on the back of its resident, a dragon turtle (levels 8 to 10), once. Two fossil skeletons lie at the pool's edge at (60, 77).
+[HINT]
+The pool is deeper than anyone can hold their breath; come back with something to breathe through.
+[/HINT]
+[SPOILER]
+LOOK at the bottom at (61, 74) while someone wears the Diving Bell helmet: they find the Caduceus Of Life, a staff that raises the dead when touched to their forehead.
+[/SPOILER]
 Chests.
 - (61, 68), lock level 10: the "Roman Expedition": Galen Apples, Elysium Berries, a Garland Of Thorns, Dracaena Petals, Scullcap, Coffin Orchids, three Amphorae and a Talenton.
 - (75, 72), lock 8; (73, 78), lock 8; (77, 78), lock 12; (63, 78), lock 13: random treasure.
+Some walls of the caves hide switches.
+[SPOILER]
 Three hidden wall switches sit at (61, 67), (64, 74) and (76, 74); each removes the wall it is on. The one at (61, 67) opens the way south to a chest at (61, 68) (lock level 10); the other two open small nooks at (64, 73) and (76, 75).
+[/SPOILER]
 ## {swamp-shack} Swamp Shack
 A deserted cabin in the fens that smells of old wine. You come in at (80, 161); the same cell takes you back out.
 - Rubbish, decanters and a bull idol with a crusted libation bowl (80, 163).
-- At (81, 164) a knothole in the wall turns out to be a secret button. It removes that wall: behind it, at (82, 164), a Sphinx lies in wait.
+- The back room is not where you'd expect a door.
+[SPOILER]
+At (81, 164) a knothole in the wall turns out to be a secret button. It removes that wall: behind it, at (82, 164), a Sphinx lies in wait.
+[/SPOILER]
 - In the doorway of the back room, at (82, 164), a DracoSphinx (levels 6 to 8), the classic guardian of an alchemist's work, is lying on the floor; it attacks, once.
 - Behind it, at (82, 162), a complete alchemy laboratory: an alchemy bench for crafting.

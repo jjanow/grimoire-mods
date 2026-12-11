@@ -1,28 +1,40 @@
 @title Kublai Axis: the gaol, the arena and the sewers
-@summary The Axis Gaol and how to get out of it (a forged pardon or the arena), the champion of the Axis Coliseum, the sewers under the gaol and the guards' barracks.
+@summary The Axis Gaol and how to get out of it, the champion of the Axis Coliseum, the sewers under the gaol and the guards' barracks.
 @part The journey
-The Khan's prison lies apart from the streets. Most parties arrive in it against their will, and the way out runs either through a forged pardon or through the arena. The sewers below join the gaol to the guards' barracks and from there to the city.
+The Khan's prison lies apart from the streets. Most parties arrive in it against their will, and there is more than one way out. The sewers below join the gaol to the guards' barracks and from there to the city.
 |! Area | What it is | Random monsters (levels) | Ways in and out
 | Axis Gaol | the cells | turnscrews, 1 to 4 | dropped in from the bazaar or the palace gate; out to the Royal Aviary Park, the arena and the sewers
 | Axis Coliseum | the arena | cophrophages and flesh grubs, 1 to 4 | from the gaol; out only into the sewers
 | Gaol Sewers | the drains | 1 to 6 | from the gaol, the arena and the barracks
 | Guard Barracks | the guards' quarters | barracks guards, 4 to 6 | from the street at (158, 30); down to the sewers
 ## {axis-gaol} Axis Gaol
-How you get here. Trespassing behind Diabla's curtains in the Carnivale Bazaar knocks you out, and you come to in the cell at (174, 62). The same cell is the far end of a drop at the gate of the Celestian Palace in the Royal Aviary Park, at (17, 153). The hole is open until you give the sentries the password: the right answer closes it for good, and stepping onto (17, 153) while it is open drops you in. Either way the game notes that you were sent to the gaol, and [[reference/bestiary-named#necromancer|Diabla]] and [[reference/bestiary-named#berserker|Lord Ahriman]] remember it.
-In the cell. Search before you do anything else:
+How you get here. Two traps elsewhere in the city drop you into a cell here.
+[SPOILER]
+Trespassing behind Diabla's curtains in the Carnivale Bazaar knocks you out, and you come to in the cell at (174, 62). The same cell is the far end of a drop at the gate of the Celestian Palace in the Royal Aviary Park, at (17, 153). The hole is open until you give the sentries the password: the right answer closes it for good, and stepping onto (17, 153) while it is open drops you in. Either way the game notes that you were sent to the gaol, and [[reference/bestiary-named#necromancer|Diabla]] and [[reference/bestiary-named#berserker|Lord Ahriman]] remember it.
+[/SPOILER]
+In the cell. Search before you do anything else.
+[SPOILER]
+What the cell holds:
 - LOOK under the straw at (173, 61): a soiled broadsheet, the Royal Leaflet. It explains the only legal way out: volunteer for the arena.
 - LOOK at (174, 62): old rations, one Iron Rations and one Spoiled Rations.
 - Rest on the hay at (175, 62): you wake with a feather under your nose, the "Ink Quill".
+[/SPOILER]
 The jailer answers at the spyhole at (175, 61). He thinks you still have six years to serve.
 [HINT]
-There are two ways out of the cell: say the right words to the jailer, or show him the right paper. The leaflet and the quill together make the paper.
+There are two ways out of the cell: say the right words to the jailer, or show him the right paper. Search the cell well, even where you sleep; what you find there can be made into that paper.
 [/HINT]
 [SPOILER]
 The arena. Tell the jailer the word VOLUNTEER, and when he asks what for, any of ARENA, BATTLE, COLISEUM, DEATHMATCH, FIGHT or TOURNAMENT. He grumbles that the selection is over but puts your name forward. About 20 turns later a voice from the shaft says your application is accepted and the way to the arena opens.
 The pardon. MERGE the Royal Leaflet with the Ink Quill (Scribe skill 25) to make a Forged Pardon Letter. Hold it on the pointer and use it on the jailer: he reads the signature and lets you out at once, through the gate at (174, 60).
 Either way the leaflet, the quill and the letter stop being critical items, so you can drop or sell them. Using the pardon also removes the jailer's volunteering talk, so the arena can no longer be entered that way.
 [/SPOILER]
-Keys and the other cells. The gaol's key hangs on the wall at (178, 65), under a sign reserved for the captain of the guard; click it to take the Gaol Key. It opens the barred gates at (172, 57), (176, 57), (174, 60), (168, 61), (170, 62), (172, 64), (168, 65) and (175, 66).
+Keys and the other cells. Barred gates close off the other cells.
+[HINT]
+The captain of the guard keeps his key where he can reach it.
+[/HINT]
+[SPOILER]
+The gaol's key hangs on the wall at (178, 65), under a sign reserved for the captain of the guard; click it to take the Gaol Key. It opens the barred gates at (172, 57), (176, 57), (174, 60), (168, 61), (170, 62), (172, 64), (168, 65) and (175, 66).
+[/SPOILER]
 [[reference/companions#the-companions|Chuckles]]. Behind the gate at (168, 65) a prisoner whispers that he is a political prisoner. Open it and he thanks you at (168, 66): Chuckles (levels 7 to 8), once the Khan's court jester, jailed for a joke too many at Lord Ahriman's expense. He joins the party if asked. He sells joke and trick items: playing cards, Firewalkers, "Featherfall", Exploding Cigars, Stink Bombs, a Punch Puppet, a Puppet of Doom, "[[reference/items-armour#lower|Tragic Pants of Fail]]" and more. Ask him about [[reference/companions#the-companions|Balderdash]]: he knows about the spirit jar in the cathedral, and your journal notes it.
 Exits. A passage at (171, 57) leads down into the Gaol Sewers (you arrive at (119, 113)). The cell at (175, 63) leads out to the Royal Aviary Park at (9, 162), and from there the way back in arrives at (175, 64). The arena's gate is at (176, 59).
 ## {axis-coliseum} Axis Coliseum
@@ -40,9 +52,11 @@ The drains under the gaol. Random monsters are crypt cleaners, blood leeches, ac
 - Coming from the arena you land at (130, 105), in a block of nine cells (129..131, 104..106) that all carry the same special marker, which does nothing when you step on it.
 - An Acme vending machine, the Aristocrat model, stands at (131, 105); its stock is listed with the Acme Vending Company in [[regions/kublai-axis/city|the city chapter]].
 - A fountain at (126, 108) that cures poison (10d6) for the one who drinks.
-- A switch on the wall at (125, 110) removes that wall, opening the way north to (125, 109).
 - A locked door at (138, 111) (level 9).
 - At (131, 114) lies a ranger who died down here, his Huntsman Quarrel still on his back: a quiver, a carrier for your bolts.
+[SPOILER]
+A switch on the wall at (125, 110) removes that wall, opening the way north to (125, 109).
+[/SPOILER]
 Exits. (119, 113) up to the gaol at (171, 57); (138, 114) to the Guard Barracks at (136, 121).
 ## {guard-barracks} Guard Barracks
 The guards' quarters, between the street and the sewers: from (158, 30) in the city you come down at (131, 118), and (136, 121) leads on to the sewers at (138, 114). Barracks guards (levels 4 to 6) roam it. Two fountains stand at (133, 116) and (133, 120), each restoring 6d6 hit points, vitality and magic to the one who drinks. The pots at (134, 116) and (134, 120) hold random treasure. The bunks hold nothing.
