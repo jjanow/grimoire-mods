@@ -29,6 +29,14 @@ pub fn body() -> (i32, i32, i32, i32) {
     )
 }
 
+/// A game pixel (the picture's 1024×768, as mouse messages carry it once fit-screen mapped them) to the body's
+/// pixels; None outside the body.
+pub fn body_point(gx: i32, gy: i32) -> Option<(i32, i32)> {
+    let (bx, by, bw, bh) = body();
+    let (x, y) = (gx - X - bx, gy - Y - by);
+    (x >= 0 && y >= 0 && x < bw && y < bh).then_some((x, y))
+}
+
 type Rgb = [u8; 3];
 const BG: Rgb = [24, 19, 12];
 const HEAD_BG: Rgb = [44, 33, 18];
@@ -115,7 +123,7 @@ pub fn render(r: &mut Reader, g: &gdi::Gdi, pal: &[Rgb]) -> Vec<u8> {
             None => "F1 contents".to_string(),
         }
     };
-    let help = "Type to search   Tab, Enter: links, spoilers   Backspace: back   Ctrl+T contents   Ctrl+H your area   Esc: close";
+    let help = "Type to search   Click, or Tab and Enter: links, spoilers   Right click, Backspace: back   Ctrl+T contents   Ctrl+H your area   Esc: close";
     let rw = g.width(&right, Style::Dim);
     // A long title is cut to leave room for the keys on the right.
     let room = W as i32 - 3 * PAD - rw;
@@ -589,6 +597,22 @@ mod tests {
         assert!(Y >= 0 && Y as usize + H <= 768);
         let (_, _, bw, bh) = body();
         assert!(bw > 700 && bh > 500);
+    }
+
+    #[test]
+    fn game_pixels_to_body() {
+        let (bx, by, bw, bh) = body();
+        assert_eq!(body_point(X + bx, Y + by), Some((0, 0)));
+        assert_eq!(
+            body_point(X + bx + bw - 1, Y + by + bh - 1),
+            Some((bw - 1, bh - 1))
+        );
+        assert_eq!(body_point(X + bx - 1, Y + by), None);
+        assert_eq!(body_point(X + bx, Y + by + bh), None);
+        // The title bar and the picture's margins are outside the body; fit-screen's parked pointer too.
+        assert_eq!(body_point(X + 20, Y + 5), None);
+        assert_eq!(body_point(10, 10), None);
+        assert_eq!(body_point(2048, 2048), None);
     }
 
     #[test]

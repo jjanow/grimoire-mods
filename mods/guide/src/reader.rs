@@ -11,8 +11,8 @@ pub const CONTENTS: &str = "@contents";
 pub const SEARCH: &str = "@search";
 
 pub const LABELS: Labels = Labels {
-    show: "Spoiler: press Enter to show the answer",
-    hide: "Spoiler (Enter hides it)",
+    show: "Spoiler: click or press Enter to show the answer",
+    hide: "Spoiler (click or Enter hides it)",
     hint: "Hint",
 };
 
@@ -78,7 +78,7 @@ pub fn contents_doc(here: Option<AreaRef>) -> Doc {
     let mut d = Doc {
         slug: CONTENTS.into(),
         title: "Contents".into(),
-        summary: "Tab and Enter follow a link; type to search the whole guide.".into(),
+        summary: "Click a link (or Tab and Enter); type to search the whole guide.".into(),
         ..Doc::default()
     };
     let block = |kind: Kind, spans: Vec<Span>| Block {
@@ -361,6 +361,52 @@ impl Reader {
         !self.query.is_empty()
     }
 
+    /// The target drawn at body pixel (x, y) (from the body's top-left): only lines wholly in view count, as only
+    /// those are drawn.
+    pub fn target_under(&mut self, m: &dyn Measure, x: i32, y: i32) -> Option<usize> {
+        if x < 0 || y < 0 || x >= self.width || y >= self.height {
+            return None;
+        }
+        let (scroll, h) = (self.scroll, self.height);
+        let lay = self.layout(m);
+        let l = &lay.lines[lay.line_at(y + scroll)?];
+        if l.y - scroll < 0 || l.y - scroll + l.h > h {
+            return None;
+        }
+        lay.target_at(x, y + scroll)
+    }
+
+    /// A left click at body pixel (x, y): follows a link or result, opens or closes a spoiler.
+    pub fn click(&mut self, m: &dyn Measure, x: i32, y: i32) -> Outcome {
+        let Some(t) = self.target_under(m, x, y) else {
+            return Outcome::Nothing;
+        };
+        self.focus = Some(t);
+        self.activate(m, t);
+        self.settle(m);
+        Outcome::Redraw
+    }
+
+    /// The pointer at body pixel (x, y): a link or spoiler line under it takes the focus (shown as for Tab).
+    pub fn hover(&mut self, m: &dyn Measure, x: i32, y: i32) -> Outcome {
+        match self.target_under(m, x, y) {
+            Some(t) if self.focus != Some(t) => {
+                self.focus = Some(t);
+                Outcome::Redraw
+            }
+            _ => Outcome::Nothing,
+        }
+    }
+
+    /// A right click: back. While searching it leaves the search (as Escape; Backspace there deletes a letter).
+    pub fn right_click(&mut self, m: &dyn Measure) -> Outcome {
+        if self.searching() {
+            self.key(Key::Escape, m)
+        } else {
+            self.key(Key::Back, m)
+        }
+    }
+
     pub fn key(&mut self, k: Key, m: &dyn Measure) -> Outcome {
         let line = m.line_h(layout::Style::Body);
         let page = (self.height - 2 * line).max(line);
@@ -564,6 +610,99 @@ mod tests {
         assert!(r.layout(&M).height > h);
         r.key(Key::Enter, &M);
         assert!(!r.open[k]);
+    }
+
+    /// Body pixel of a target's first run, if its line is in view.
+    fn point_of(r: &mut Reader, t: usize) -> Option<(i32, i32)> {
+        let scroll = r.scroll;
+        let lay = r.layout(&M);
+        let l = &lay.lines[lay.target_line[t]];
+        let run = l.runs.iter().find(|x| x.target == Some(t))?;
+        Some((run.x + 1, l.y - scroll + 1))
+    }
+
+    #[test]
+    fn click_follows_link_and_right_click_goes_back() {
+        let mut r = reader();
+        let slug = r.doc.slug.clone();
+        r.key(Key::Contents, &M);
+        let lay = r.layout(&M);
+        let t = (0..lay.targets.len())
+            .find(|&t| matches!(lay.targets[t], Target::Link(_)))
+            .unwrap();
+        let (x, y) = point_of(&mut r, t).unwrap();
+        assert_eq!(r.target_under(&M, x, y), Some(t));
+        assert_eq!(r.hover(&M, x, y), Outcome::Redraw);
+        assert_eq!(r.focus, Some(t));
+        assert_eq!(r.hover(&M, x, y), Outcome::Nothing);
+        assert_eq!(r.click(&M, x, y), Outcome::Redraw);
+        assert_ne!(r.doc.slug, CONTENTS);
+        assert_eq!(r.right_click(&M), Outcome::Redraw);
+        assert_eq!(r.doc.slug, CONTENTS);
+        r.right_click(&M);
+        assert_eq!(r.doc.slug, slug);
+        assert_eq!(r.right_click(&M), Outcome::Nothing);
+    }
+
+    #[test]
+    fn click_outside_targets_and_view() {
+        let mut r = reader();
+        assert_eq!(r.click(&M, -1, 5), Outcome::Nothing);
+        assert_eq!(r.click(&M, 5, r.height), Outcome::Nothing);
+        assert_eq!(r.target_under(&M, r.width, 0), None);
+        // A target on a line below the view is not hit, even at a point inside the body.
+        let scroll = r.scroll;
+        let h = r.height;
+        let lay = r.layout(&M);
+        if let Some(t) = (0..lay.targets.len()).find(|&t| lay.target_y(t) >= scroll + h) {
+            let y = lay.target_y(t) - scroll;
+            assert!(y >= h);
+            assert_eq!(r.target_under(&M, 1, y), None);
+        }
+    }
+
+    #[test]
+    fn click_toggles_a_spoiler() {
+        let mut r = reader();
+        // Bring a fold line into view with Tab, then click it.
+        let mut fold = None;
+        for _ in 0..400 {
+            r.key(Key::Tab, &M);
+            let f = r.focus.unwrap();
+            if let Target::Fold(k) = r.layout(&M).targets[f] {
+                fold = Some((f, k));
+                break;
+            }
+        }
+        let (t, k) = fold.expect("a spoiler on the page");
+        r.focus = None;
+        let (_, y) = point_of(&mut r, t).unwrap();
+        // The whole fold line counts, past the end of its text too.
+        let x = r.width - 2;
+        assert_eq!(r.click(&M, x, y), Outcome::Redraw);
+        assert!(r.open[k]);
+        let (_, y) = point_of(&mut r, t).unwrap();
+        r.click(&M, x, y);
+        assert!(!r.open[k]);
+    }
+
+    #[test]
+    fn click_opens_a_search_result_and_right_click_leaves_search() {
+        let mut r = reader();
+        let slug = r.doc.slug.clone();
+        for c in "figurine".chars() {
+            r.key(Key::Char(c), &M);
+        }
+        assert_eq!(r.right_click(&M), Outcome::Redraw);
+        assert!(!r.searching());
+        assert_eq!(r.doc.slug, slug);
+        for c in "figurine".chars() {
+            r.key(Key::Char(c), &M);
+        }
+        let (x, y) = point_of(&mut r, 0).unwrap();
+        r.click(&M, x, y);
+        assert_ne!(r.doc.slug, SEARCH);
+        assert!(!r.searching());
     }
 
     #[test]

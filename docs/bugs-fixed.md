@@ -102,3 +102,9 @@ not listed here; see the release notes for those.
 | No music at all under Proton (B7): Wine ignores the game's request to load the music's instruments (`GUID_Download`) and leaves the drum kit out of MIDI files, and a Proton prefix has no General MIDI instrument set | `music-fix` (instruments loaded), the manager (`gm.dls` into the prefix) | 1.7.0 |
 | Music sounds like several songs at once under Proton: at every track change (area, fight, menu) Wine's DirectMusic dropped the old track's pending note-offs, so some of its notes (sustained strings) played on for the rest of the session | `music-fix` | 1.11.1 |
 | Our own music-fix (1.7.0 to 1.15.0) reloaded the music's instruments through Wine's band code at every track start under Proton: each track change kept another copy of the instruments (memory grew over a session), and one test run crashed in Wine's synthesizer at an area change (cause not pinned down). Now each instrument is loaded once per session | `music-fix` | 1.16.0 |
+
+## Bugs in the mods themselves
+
+| Bug | Fixed by | Since |
+|---|---|---|
+| The mouse didn't work in the in-game guide (2.4.0, 2.4.1): the pointer vanished over the page and clicks did nothing, only keys worked. The page now shows the game's own pointer where the mouse is; a click follows a link or search result or opens a spoiler, a right click goes back; the game's pointer is back where the mouse is once the page closes | `guide` | 2.4.2 |

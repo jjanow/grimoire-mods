@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.4.1 released** (a complete guide to the game inside the game, 14 game fixes) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v2.4.2 released** (a complete guide to the game inside the game, 14 game fixes) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-one mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -439,8 +439,8 @@ running.
   Latin letters as your only layout, N then doesn't open the notebook: set `key` to an F-key or a digit.
 - **guide** (on, new): a complete guide to the game inside it. Press **G** while exploring and the guide opens over
   the screen on the page and section for the area your party is in. Type to search the whole guide (Up and Down
-  pick a result, Enter opens it), **Tab** and **Enter** follow links and open spoilers (they stay folded until
-  you do; search results never show spoiler text), **Backspace** or **Left** goes back, **F1** or **Ctrl+T** shows the
+  pick a result, Enter opens it), a click (or **Tab** and **Enter**) follows a link or opens a spoiler (they stay
+  folded until you do; search results never show spoiler text), a right click, **Backspace** or **Left** goes back, **F1** or **Ctrl+T** shows the
   contents, **F2** or **Ctrl+H** your area's page, the wheel, arrows and Page Up/Down scroll, **Escape** closes. Not in a fight. The text
   is built into the loader (no download, works offline). `key` picks another key (a letter, a digit or
   F1..F12); don't also list that key in key-map. On a wide screen side-panels can show the guide too (below).

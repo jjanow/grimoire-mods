@@ -45,9 +45,9 @@ ourgame() { for p in $(pgrep -x Grimoire.exe); do
   tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -qx "WINEPREFIX=$S/compat/pfx/\?" && echo $p; done | head -1; }
 [ -n "$(ourgame)" ] && { say "this copy's game is already running ($(ourgame)); rigstop.sh $N first"; exit 1; }
 # Resource guard (s69: an earlier run coincided with the OOM killer taking the user's Steam). Every Grimoire.exe on
-# the machine counts, any session's; GRIM_MAX_GAMES (default 2, s70) and GRIM_MIN_MEM_GB (MemAvailable, default 6).
+# the machine counts, any session's; GRIM_MAX_GAMES (default 3, s71) and GRIM_MIN_MEM_GB (MemAvailable, default 6).
 NG=$(pgrep -cx Grimoire.exe); MEMGB=$(awk '/^MemAvailable:/ {print int($2/1048576)}' /proc/meminfo)
-[ "$NG" -ge "${GRIM_MAX_GAMES:-2}" ] && { say "$NG game(s) already running (cap ${GRIM_MAX_GAMES:-2}); wait for the other rig to stop"; exit 3; }
+[ "$NG" -ge "${GRIM_MAX_GAMES:-3}" ] && { say "$NG game(s) already running (cap ${GRIM_MAX_GAMES:-3}); wait for the other rig to stop"; exit 3; }
 [ "$MEMGB" -lt "${GRIM_MIN_MEM_GB:-6}" ] && { say "only ${MEMGB} GB available (floor ${GRIM_MIN_MEM_GB:-6}); not starting"; exit 3; }
 cp -- "$DLL" "$S/game/version.dll"
 

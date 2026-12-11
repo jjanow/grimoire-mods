@@ -213,6 +213,12 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 
 ## s56 additions: jump-to-screen starts (2.39)
 
+**Rig memory habits (s71, with the cap of three rigs):** a rig costs about 2 GB fresh and grew to 5–6 GB in a
+long run (the game process to 3.7 GB, ~2 GB of full-size screenshots in the RAM-backed /tmp). So: save crops
+of the part that matters (or small `-resize` copies) rather than full frames, delete each screenshot once it has
+been read, and restart the rig from its spot (`rigstop.sh N`, then `rigstart.sh N SPOT`, 20–40 s) after about
+30 minutes of play or when the game's RSS passes ~2 GB (`ps -o rss= -p PID`). Lane briefs repeat these habits.
+
 Name a spot in a lane brief instead of describing the route. Built from Quick Start, the selftest mod and the
 console, so there are no saves to keep.
 

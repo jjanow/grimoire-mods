@@ -1,8 +1,8 @@
 //! guide: the published guide inside the game (PLAN 2.54, user s67/s70).
 //!
 //! - **The page** (this mod): press **G** while exploring and the guide opens over the screen on the page and
-//!   section for the area the party is in. Type to search the whole guide, Tab and Enter follow links and open
-//!   spoilers, Backspace goes back, F1 or Ctrl+T shows the contents, F2 or Ctrl+H the party's area, the wheel and the arrow keys
+//!   section for the area the party is in. Type to search the whole guide, a click (or Tab and Enter) follows a
+//!   link or opens a spoiler, a right click or Backspace goes back, F1 or Ctrl+T shows the contents, F2 or Ctrl+H the party's area, the wheel and the arrow keys
 //!   scroll, Escape closes. Built like the notebook's page: the key is taken in the exploring pass's own key
 //!   translation, the page runs its own message loop on the game's thread after the pass, and is drawn onto a copy
 //!   of the game's frame on its way to the window (gdi32 `SetDIBitsToDevice`), so fit-screen scales it with the
@@ -20,6 +20,7 @@ pub mod doc;
 pub mod layout;
 pub mod pack;
 pub mod page;
+pub mod pointer;
 pub mod reader;
 pub mod search;
 
@@ -67,6 +68,11 @@ static PAGE: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 static FRAME: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 static LAST_FULL: Mutex<Option<[usize; 12]>> = Mutex::new(None);
 static NOTED: AtomicU32 = AtomicU32::new(0);
+/// While the page is up: the pointer's picture, where the mouse is (game pixels), and what lay under the pointer
+/// the game drew last (its position and pixels), laid back so that pointer doesn't stay frozen in the margins.
+static POINTER: Mutex<Option<pointer::Sprite>> = Mutex::new(None);
+static MOUSE: Mutex<(i32, i32)> = Mutex::new((i32::MAX, i32::MAX));
+static UNDER: Mutex<Option<(i32, i32, pointer::Sprite)>> = Mutex::new(None);
 
 fn note_once(bit: u32, what: &str) {
     if NOTED.fetch_or(1 << bit, Ordering::Relaxed) & (1 << bit) == 0 {
@@ -183,20 +189,43 @@ fn compose(
     // SAFETY: the game's DIB holds `height` scan lines of `stride` bytes from scan line 0 (checked above).
     unsafe { std::ptr::copy_nonoverlapping(bits as *const u8, frame.as_mut_ptr(), total) };
     // Game pixel (gx, gy) is window (gx, gy): memory row = sy + (h - 1) - (gy - y), column = sx + (gx - x).
-    for row in 0..page::H {
-        let gy = page::Y + row as i32;
+    let at = |gx: i32, gy: i32| -> Option<usize> {
         let mr = sy + (h as i32 - 1) - (gy - y);
-        if mr < 0 || mr as usize >= dib.height || gy < y || gy >= y + h as i32 {
-            continue;
-        }
-        for col in 0..page::W {
-            let gx = page::X + col as i32;
-            let mc = sx + (gx - x);
-            if mc < 0 || mc as usize >= dib.width || gx < x || gx >= x + w as i32 {
-                continue;
+        let mc = sx + (gx - x);
+        (mr >= 0
+            && (mr as usize) < dib.height
+            && gy >= y
+            && gy < y + h as i32
+            && mc >= 0
+            && (mc as usize) < dib.width
+            && gx >= x
+            && gx < x + w as i32)
+            .then(|| mr as usize * dib.stride + mc as usize)
+    };
+    if let Ok(u) = UNDER.lock()
+        && let Some((ux, uy, under)) = u.as_ref()
+    {
+        under.plot(*ux, *uy, |gx, gy, v| {
+            if let Some(i) = at(gx, gy) {
+                frame[i] = v;
             }
-            frame[mr as usize * dib.stride + mc as usize] = page[row * page::W + col];
+        });
+    }
+    for row in 0..page::H {
+        for col in 0..page::W {
+            if let Some(i) = at(page::X + col as i32, page::Y + row as i32) {
+                frame[i] = page[row * page::W + col];
+            }
         }
+    }
+    if let (Ok(p), Ok(m)) = (POINTER.lock(), MOUSE.lock())
+        && let Some(sprite) = p.as_ref()
+    {
+        sprite.plot(m.0, m.1, |gx, gy, v| {
+            if let Some(i) = at(gx, gy) {
+                frame[i] = v;
+            }
+        });
     }
     Some(frame.as_ptr() as usize)
 }
@@ -312,6 +341,13 @@ mod win {
             mask: u32,
         ) -> u32;
         pub fn GetKeyState(vk: i32) -> i16;
+        pub fn GetDoubleClickTime() -> u32;
+        pub fn PostThreadMessageW(thread: u32, msg: u32, wparam: usize, lparam: isize) -> i32;
+    }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        pub fn GetCurrentThreadId() -> u32;
     }
 
     pub const WM_CLOSE: u32 = 0x10;
@@ -321,6 +357,10 @@ mod win {
     pub const WM_CHAR: u32 = 0x102;
     pub const WM_DEADCHAR: u32 = 0x103;
     pub const WM_SYSKEYDOWN: u32 = 0x104;
+    pub const WM_MOUSEMOVE: u32 = 0x200;
+    pub const WM_LBUTTONDOWN: u32 = 0x201;
+    pub const WM_RBUTTONDOWN: u32 = 0x204;
+    pub const WM_RBUTTONDBLCLK: u32 = 0x206;
     pub const WM_MOUSEWHEEL: u32 = 0x20A;
     pub const MOUSE_BUTTONS: std::ops::RangeInclusive<u32> = 0x201..=0x209;
     pub const XBUTTONS: std::ops::RangeInclusive<u32> = 0x20B..=0x20D;
@@ -331,6 +371,14 @@ mod win {
         // SAFETY: a plain Win32 call.
         unsafe { GetKeyState(vk) < 0 }
     }
+}
+
+/// Whether a left press is the second press of a double-click after `prev` (message time in ms, position): within
+/// the double-click time and 4 game pixels.
+pub fn second_press(prev: (u32, (i32, i32)), now: (u32, (i32, i32)), limit_ms: u32) -> bool {
+    let (t0, (x0, y0)) = prev;
+    let (t1, (x1, y1)) = now;
+    t1.wrapping_sub(t0) <= limit_ms && (x1 - x0).abs() <= 4 && (y1 - y0).abs() <= 4
 }
 
 /// A key press to a reader key (None: let it make a character, or ignore it).
@@ -390,6 +438,39 @@ fn run() {
         }
     };
     render(&mut r);
+    // The pointer: the game's own (its normal shape), else our arrow; it starts where the game had it.
+    let (sprite, old_shape) = pointer::game::normal_pointer();
+    let sprite = match sprite {
+        Some(s) => s,
+        None => {
+            note_once(
+                5,
+                "the game's pointer could not be read; the page draws its own arrow",
+            );
+            let pal = palette().unwrap_or_default();
+            let near = |c: [u8; 3]| {
+                pal.iter()
+                    .enumerate()
+                    .min_by_key(|(_, p)| {
+                        (0..3)
+                            .map(|i| (i32::from(p[i]) - i32::from(c[i])).pow(2))
+                            .sum::<i32>()
+                    })
+                    .map_or(0, |(i, _)| i as u8)
+            };
+            pointer::arrow(near([0, 0, 0]), near([255, 255, 255]))
+        }
+    };
+    let mut mouse = pointer::game::pos();
+    if let Ok(mut p) = POINTER.lock() {
+        *p = Some(sprite);
+    }
+    if let Ok(mut m) = MOUSE.lock() {
+        *m = mouse;
+    }
+    if let Ok(mut u) = UNDER.lock() {
+        *u = pointer::game::under();
+    }
     OPEN.store(true, Ordering::Relaxed);
     redraw();
     note_once(
@@ -409,8 +490,20 @@ fn run() {
     let mut open_held = true;
     let mut first_key = true;
     let mut quit: Option<usize> = None;
+    let pos = |lp: isize| {
+        (
+            lp as u32 as u16 as i16 as i32,
+            (lp as u32 >> 16) as u16 as i16 as i32,
+        )
+    };
+    // Hover (the target under a resting pointer takes the focus) waits until the mouse rests: each focus change is
+    // a whole render (~50 ms), which must not hold the pointer back while it sweeps across a list of links.
+    const HOVER_REST: std::time::Duration = std::time::Duration::from_millis(100);
+    let mut rest: Option<std::time::Instant> = None;
+    let mut last_left: Option<(u32, (i32, i32))> = None;
     'outer: loop {
         let mut changed = false;
+        let mut moved = false;
         let mut msg = Msg::default();
         // SAFETY: Win32 message calls with a message struct of our own.
         while unsafe { PeekMessageW(&mut msg, 0, 0, 0, PM_REMOVE) } != 0 {
@@ -499,15 +592,78 @@ fn run() {
                         changed = true;
                     }
                 }
+                // Positions come in game pixels: fit-screen maps them in the window's procedure, before the game's
+                // posts them to this thread.
+                WM_MOUSEMOVE => {
+                    mouse = pos(msg.lparam);
+                    moved = true;
+                    rest = Some(std::time::Instant::now());
+                }
+                // A left double-click acts once: its second press (a second WM_LBUTTONDOWN on the rig, where the
+                // class has no CS_DBLCLKS) is dropped, so a double-click on a spoiler opens it (doesn't open and
+                // shut it) and one on a link doesn't go on to whatever lies under the pointer on the new page. Two
+                // right clicks go back twice.
+                WM_LBUTTONDOWN
+                    if last_left.is_some_and(|p| {
+                        second_press(p, (msg.time, pos(msg.lparam)), unsafe {
+                            GetDoubleClickTime()
+                        })
+                    }) =>
+                {
+                    last_left = None;
+                }
+                WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_RBUTTONDBLCLK => {
+                    mouse = pos(msg.lparam);
+                    moved = true;
+                    rest = None;
+                    let left = msg.message == WM_LBUTTONDOWN;
+                    last_left = left.then_some((msg.time, mouse));
+                    let before = r.doc.slug.clone();
+                    let out = if left {
+                        page::body_point(mouse.0, mouse.1)
+                            .map_or(reader::Outcome::Nothing, |(x, y)| r.click(&g, x, y))
+                    } else {
+                        r.right_click(&g)
+                    };
+                    if keylog {
+                        grim_runtime::log(&format!(
+                            "{ID} click: {} at ({}, {}) on {before} -> {} ({out:?})",
+                            if left { "left" } else { "right" },
+                            mouse.0,
+                            mouse.1,
+                            r.doc.slug
+                        ));
+                    }
+                    if out == reader::Outcome::Redraw {
+                        changed = true;
+                    }
+                }
+                // Other buttons and every button release: dropped, so no click reaches the game afterwards.
                 n if MOUSE_BUTTONS.contains(&n) || XBUTTONS.contains(&n) => {}
                 _ => {
-                    // SAFETY: as above; paint, focus, Alt+Tab and mouse moves go on to the window.
+                    // SAFETY: as above; paint, focus and Alt+Tab go on to the window.
                     unsafe {
                         TranslateMessage(&msg);
                         DispatchMessageW(&msg);
                     }
                 }
             }
+        }
+        if moved && let Ok(mut m) = MOUSE.lock() {
+            *m = mouse;
+        }
+        if let Some(t) = rest
+            && t.elapsed() >= HOVER_REST
+        {
+            rest = None;
+            if let Some((x, y)) = page::body_point(mouse.0, mouse.1)
+                && r.hover(&g, x, y) == reader::Outcome::Redraw
+            {
+                changed = true;
+            }
+        }
+        if moved && !changed {
+            redraw();
         }
         if changed {
             let t0 = std::time::Instant::now();
@@ -529,11 +685,30 @@ fn run() {
                 ));
             }
         }
-        // SAFETY: waits for the next message, or 250 ms.
-        unsafe { MsgWaitForMultipleObjects(0, std::ptr::null(), 0, 250, QS_ALLINPUT) };
+        let wait = rest.map_or(250, |t| {
+            HOVER_REST.saturating_sub(t.elapsed()).as_millis() as u32 + 1
+        });
+        // SAFETY: waits for the next message, or until the hover is due, or 250 ms.
+        unsafe { MsgWaitForMultipleObjects(0, std::ptr::null(), 0, wait, QS_ALLINPUT) };
     }
     OPEN.store(false, Ordering::Relaxed);
+    if let Ok(mut p) = POINTER.lock() {
+        *p = None;
+    }
+    if let Ok(mut u) = UNDER.lock() {
+        *u = None;
+    }
     redraw();
+    if let Some(old) = old_shape {
+        pointer::game::set_shape(old);
+    }
+    // The game's pointer goes to where the mouse is now (the page took every move): its own pump handles this
+    // move as any other.
+    if quit.is_none() {
+        let lp = ((mouse.1 as u32 & 0xFFFF) << 16 | (mouse.0 as u32 & 0xFFFF)) as i32 as isize;
+        // SAFETY: a message posted to this (the game's) thread, as the window's procedure posts mouse moves.
+        unsafe { PostThreadMessageW(GetCurrentThreadId(), WM_MOUSEMOVE, 0, lp) };
+    }
     if let Some(code) = quit {
         // SAFETY: hands the quit on to the game's own loop.
         unsafe { PostQuitMessage(code as i32) };
@@ -665,6 +840,15 @@ mod tests {
         assert_eq!(parse_key("g"), Some(0x47));
         assert_eq!(parse_key("F2"), Some(0x71));
         assert_eq!(parse_key("Tab"), None);
+    }
+
+    #[test]
+    fn double_click_second_press() {
+        let p = (1000, (100, 200));
+        assert!(second_press(p, (1300, (102, 199)), 500));
+        assert!(!second_press(p, (1600, (100, 200)), 500));
+        assert!(!second_press(p, (1100, (110, 200)), 500));
+        assert!(second_press((u32::MAX - 10, (0, 0)), (50, (0, 0)), 500));
     }
 
     #[test]
