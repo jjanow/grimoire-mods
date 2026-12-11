@@ -1,0 +1,90 @@
+@title Bahomet: the Megalith and the Seven Coils
+@summary The tower of the Naga: the Megalith and its pit, the trapdoor floors of the 2nd to 6th Coils, the Medusa's crèche, and the Megalith Spire where the Methuselah Gorgon'Ra guards her egg and the Gorgon tablet.
+@part The journey
+The Bahomet Megalith is the tower of the Naga'an, the serpent people. Its floors are the Coils of the Chaos Wyrm, and at the top, in the Megalith Spire, lives their queen, the Methuselah Gorgon'Ra, on a nest with her heir. The Gorgon tablet is hidden in her hall.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Bahomet Megalith | the ground floor | king cobras, Naga scavengers; 4 to 9 | the Wildes; the pit; up to the 2nd Coil
+| Pit of Bahomet | a pit under the ground floor | electrapedes, colossus adders; 4 to 10 | a fall from the ground floor; a way back up
+| 2nd Coil | the serpent thrones | king cobras, Naga scavengers; 4 to 9 | the ground floor; the 3rd Coil
+| 3rd Coil | urns, hidden chests and a viewing glass | king cobras, Naga warriors and scavengers; 4 to 9 | the 2nd and 4th Coils
+| 4th Coil | shafts and pitfalls | king cobras, Naga warriors, shamans and scavengers; 4 to 9 | the 3rd and 5th Coils
+| 5th Coil | the Naga host and the Serpent Oracle | king cobras, Naga warriors, shamans and firstborn; 4 to 12 | the 4th and 6th Coils
+| 6th Coil | the crèche of Gorgon-Ra | Naga warriors, shamans and firstborn, colossus adders; 7 to 12 | the 5th Coil; the Spire
+| Megalith Spire | the queen's hall | fire beetles, salamanders, Naga shamans, imperial guards and firstborn, medusae; men-o'-war, hydras, dragon carp and dragon turtles in the water; 2 to 12 | the 6th Coil; the Seat of the Prophetess; a way down
+The queen, the Methuselah, is of levels 12 to 16.
+## {how-the-tower-works} How the tower works
+Each floor leads to the next by a single way up, and the 2nd to 6th Coils are full of trapdoors. A viewing glass on the 3rd Coil shows what waits above: shafts and pitfalls on the 4th, closed with hidden pull chains; the Naga host on the 5th; the crèche tended by Medusae on the 6th; and the queen in her hall of glass at the top. An open trapdoor is a cell with no floor, and walking onto one kills the whole party: save before you explore the 4th Coil, and close the shafts first.
+On each trapdoor floor, a pull chain closes a trapdoor somewhere else on the same floor, and some trapdoors, once closed, have the next chain on them. The pairs (chain, then the trapdoor it closes) are listed per floor below, behind spoilers.
+## {bahomet-megalith} Bahomet Megalith
+You come in at (86, 136), where something with slanted yellow eyes slithers back into the shadows. The way out is (86, 137). At (92, 125) a sign reads "Enter Ye The Seven Coils of the Chaos Wyrm"; the way up to the 2nd Coil is at (91, 125) (you arrive at (115, 126)).
+- The Serpentine Key lies at (81, 125); it opens the door at (94, 127). Its own text says you need it to enter the Megalith.
+- (79, 126) is a hole down into the Pit of Bahomet; stepping on the plates at (79, 127) and (79, 128) works it. The hole starts open; each step onto either plate flips its cover shut or open again. While open, stepping on (79, 126) drops the party into the pit, 4d6 damage each. The hole drops you at (144, 129), and (83, 125) also leads down into the pit, to (147, 130). The pit is a small cave of 13 cells with a hidden wall switch at (145, 128); its way back up is (147, 130), to (83, 125). The switch removes the wall it sits on, opening a short way east.
+- An alchemy bench at (90, 132).
+- Coming down from the Megalith Spire by the queen's back door you arrive at (86, 127).
+## {2nd-coil} 2nd Coil
+You arrive at (115, 126); (116, 126) takes you back down. At (114, 126) Naga warriors (levels 7 to 9) pour out of the archways, once. Pictographs at (108, 121) show three serpents on three thrones. Three Cobra Statues lie together at (107, 122).
+[HINT]
+Three thrones, three statues. Seat them, and listen.
+[/HINT]
+[SPOILER]
+Use a Cobra Statue on each Serpent Throne: at (100, 121), (106, 125) and (111, 127). Each time a trap door closes somewhere: the thrones close the trapdoors at (105, 127), (114, 128) and (116, 120). Then the pull chains (chain, then the trapdoor it closes): (116, 120) closes (115, 123); (115, 123) closes (105, 131); (105, 131) closes (103, 120), beside the way up. The statues are used up.
+[/SPOILER]
+The way up to the 3rd Coil is at (104, 120) (you arrive at (136, 122)). A hidden wall switch at (110, 122) removes its own (west) wall, opening the way to (109, 122).
+## {3rd-coil} 3rd Coil
+You arrive at (136, 122); (135, 122) leads back down.
+- Urns. Along the rows x = 119 and x = 125 (y = 121..126) stand urns; eight of them let you pick one item from the "Bahomet Lucky Grab": swamp leeches, flowers and herbs (Amaranth, Black Lotus, Black Rose, Harpy Crown, Blood Tamarinde, Coffin Orchids, Feverfew, White Bryon, Golden Flaxseed), fruit and food, Black Pearls, or a Prankstone. The others are dry.
+- The snakeskin pouch. LOOK at the heap of corruption at (126, 122): a Snakeskin Pouch, a carrier. The bones of a lost soul lie in the same dead end.
+- Hidden chests. Behind an illusionary wall at (127, 124) a chest (lock level 13) holds the "Hidden Coil Chest": Medusa Dust, the ring "[[reference/items-magic#ring|Restoration]]", an Adamantium Shield, the spellbook "Deadly Blades" and the arcana "Rainbow Rays". The shield, "Deadly Blades" and "Rainbow Rays" are certain (chances stored above 100 always pass); the Medusa Dust comes 77 times in 100 and the ring 66. A wall switch at (127, 125) is beside it. The chest at (118, 129) (lock 13), the "Parlour Coil Chest", holds the mace "[[reference/items-weapons#mace|Earthbuster]]", a Fiery Dart, a Ring Of Featherfall, a Ring Pro Magic, a "Magic Screen" scroll, Gold Leaf, a Mirror Shard, a Blood Ruby and a Lustrous Amethyst.
+- The Remote Viewing Glass at (126, 126): touch it for the four visions of the floors above (see above). Then it goes dark.
+- A fresco at (128, 126) shows a war of all the races of Hyperborea with something evil buried beneath them, stirring them on.
+[SPOILER]
+Pull chains (chain, then the trapdoor it closes): (129, 123) closes (127, 123); (118, 130) closes (122, 127); (122, 130) closes (118, 132); (133, 130) closes (135, 123); (130, 133) closes (126, 129); (133, 133) closes (135, 130).
+[/SPOILER]
+The way up to the 4th Coil is at (118, 127) (you arrive at (13, 108)).
+## {4th-coil} 4th Coil
+You arrive at (13, 108); (12, 108) leads back down. The floor of shafts and pitfalls.
+- Two urns with the "Bahomet Lucky Grab" at (17, 100) and (19, 104).
+- The chest at (2, 96) (lock level 12) is trapped: random treasure, and opening it calls up Naga firstborn (levels 10 to 12).
+[SPOILER]
+Pull chains (chain, then the trapdoor it closes): (10, 97) closes (10, 104); (16, 97) closes (11, 98); (1, 101) closes (1, 102); (8, 107) closes (5, 107); (5, 107) closes (2, 107); (2, 107) closes (8, 105).
+[/SPOILER]
+The way up to the 5th Coil is at (5, 101) (you arrive at (29, 103)).
+## {5th-coil} 5th Coil
+You arrive at (29, 103); (28, 103) leads back down. This is the floor of the Naga host; firstborn (levels 10 to 12) are among its random monsters.
+- The Serpent Oracle at (33, 110), under its sign: place an item in its jaws and it tells you about it, 7 times in all (assay level 40).
+- Hieroglyphs on the east wall (39, 101..103): the flat world resting over a great serpent that swallows its own tail, a naga queen with a tiara, the naga life from egg to grave, two serpents embracing the sun, and the royal castes: a queen served by male warriors and guarded by female assassins at the spire, and a nursery of serpent eggs nursed by robed human women.
+- Chests at (20, 103) and (25, 110) (lock level 13): random treasure.
+- Hidden wall switches at (30, 103) and (28, 110).
+[SPOILER]
+Pull chains (chain, then the trapdoor it closes): (33, 99) closes (34, 102); (35, 99) closes (33, 98); (30, 104) closes (25, 103); (21, 105) closes (29, 107); (35, 105) closes (37, 100); (29, 109) closes (33, 106).
+[/SPOILER]
+The way up to the 6th Coil is at (28, 98) (you arrive at (50, 99)).
+## {6th-coil} 6th Coil
+You arrive at (50, 99); (51, 99) leads back down. The Crèche of Gorgon-Ra: nests of serpent eggs, most of them hatched, empty or rotten. Disturbing the rotten egg at (51, 106) releases a sulphurous stench the party must resist.
+The Medusa. At (49, 108) someone stands in the shadows of the archway. At (49, 109) a hooded old woman rocks an infant, humming an eerie lullaby, until her hair starts to move: a Medusa (levels 8 to 10). A Medusa leaves the Crown Of Gorgon when killed: a Medusa's head that turns to stone any creature that looks into its eyes. The notes of her lullaby are inscribed at (49, 109): someone with Music 25 can read them and writes them into the journal; with less, the notation means nothing. The reader is the character you pick; the test passes when a roll from 1 up to their Music reaches 25 (Music 25: 1 chance in 25; Music 50: about half), and a failed try can be repeated. You meet the Medusa when you first step onto that cell; nothing ties the notes to the fight's outcome. Keep them: they are needed at the top.
+The Spire Key lies among the nests at (43, 106). It opens the door at (55, 111) ("Unlock the Spire if you want to go higher"). A hidden switch on the north wall of (43, 107) opens the way to it; stand on (43, 106) and click the nest on the floor.
+[SPOILER]
+Pull chain: (53, 111) closes the trapdoor at (44, 112), in front of the way up.
+[/SPOILER]
+A forge at (51, 109). A hidden wall switch at (43, 107). The way up to the Spire is at (40, 112) (you arrive at (97, 82)).
+## {megalith-spire} Megalith Spire
+You arrive at (97, 82) under the sign "Steeple of Gorgon-Ra"; (98, 82) leads back down.
+The view. Face north at the window at (84, 83): by day you see Waterport across the loch, the pyramid of Nerukruel to the north and the wild south; by night, a light flashing in a high watch above Waterport, a blue pulsing glow from the pyramid's apex and the campfires of the Fertile Crescent.
+The queen's hall. Step into the treasure hall at (90, 86) and the bath boils: the Methuselah Gorgon'Ra (levels 12 to 16) rises out of it. Her imperial guard (levels 8 to 9) is waiting at (92, 86). Kill her and the game records it; her body slides back into the pool.
+The nest. On the altar at (88, 86) sits a large egg in a thorny nest crawling with asps and adders. The egg is the Methuselah Egg, the queen's heir, [[reference/companions#the-companions|Parasmus]].
+[HINT]
+Grabbing it gets the party bitten. The Medusa below sang something to the infant in her arms.
+[/HINT]
+[SPOILER]
+Choose WHISTLE MEDUSA'S LULLABYE. It works only if the lullaby's notes are in your journal (from the 6th Coil) and the one whistling passes a Music check against 75; then the snakes fall into a stupor. Then choose REACH IN AND GRAB THE EGG: you get the Methuselah Egg without a bite. Grabbing it before the snakes sleep, or shaking the nest, gets the party bitten and poisoned.
+Parasmus (levels 6 to 7), the prince of the Naga'an, hatches from the egg and can join the party. USE the egg anywhere: it hatches at once (the egg is used up) and Parasmus meets you there.
+[/SPOILER]
+The Gorgon tablet. At (89, 86), next to the nest, lies the Gorgon tablet, one of the White Owl's tablets, unless a treasure-hunting NPC has taken it first. No seal guards it here, and no experience award is recorded.
+The Master of Serpents. From the stairs you reach only the eastern rooms of the Spire: the way to the Seat of the [[reference/bestiary-named#sage|Prophetess]] and the wall at (94, 86). The key from the Prophetess makes that wall crumble, and it is the only way into the queen's hall, to the nest, the tablet and both chests. So visit the Prophetess first.
+Chests.
+- (89, 80), lock level 15: "Riches of Methuselah": the boots "Waterwalkers", the sword "[[reference/items-weapons#sword|Thrice Forged]]", a "Recharge" scroll, Maximilian Plate, Greaves, an Attic Helm, a Heraldic Shield, Gold Leaf and a Lustrous Amethyst.
+- (89, 92), lock 15: random treasure.
+Exits.
+- (93, 93), past the sign "Augury Seat of the Prophetess", to the Seat of the Prophetess (83, 91); see [[regions/nerukruel/woodlands|the Nerukruel chapter]].
+- (81, 86), the queen's back door ("This way to the Queen's egress", a delivery entrance for her meals): down to the ground floor at (86, 127), one way.
+- (98, 82) back down to the 6th Coil.

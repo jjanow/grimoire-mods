@@ -1,0 +1,77 @@
+@title Blackspike: under the mountain
+@summary The River of Time and its warehouses, the alien barracks with their bridge and combat simulator, the Mystic Forge of the Owl and its abyss, the Hyperborean Archives, the N-Space Grid of captive demons, and the Singularity, a tunnel that only lets you through if time runs backwards.
+@part The journey
+Beyond the Pillars of the Owl the mountain is hollow. A canal runs through old warehouses, strangers from another world have left a barracks full of alien machines, the [[reference/bestiary-named#mythical|White Owl]] keeps a forge and a library, and a grid holds demons captive. At the far end a tunnel through time leads to the Cromlech of the Clock.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| River of Time | a canal and empty storerooms | auto-sentinels, psi-borgs and torpedo-bots 9 to 12, alien hunters 12 to 16; sirens, dragon carp, colossochelys and dragon turtles in the water | the Pillars of the Owl; the Alien Barracks; the Mystic Forge
+| Alien Barracks | a wrecked alien outpost | none | the River of Time
+| Mystic Forge of the Owl | a forge across an abyss | amoebic slimes, pack rats, mystagogues, nightfiends, warlocks, spectres; 1 to 9 | the River of Time; the N-Space Grid; the Archives
+| Hyperborean Archives | the Owl's library | crypt cleaners, terrormites, mad monks, acid jellies; 1 to 6 | the Mystic Forge
+| N-Space Grid | a containment grid for demons | psyclops, neurophrites, brainflayers, alien hunters; 6 to 16 | the Mystic Forge; the Singularity; the Daemongate
+| Singularity | a tunnel through time | alien hunters, 12 to 16 | the N-Space Grid; the Cromlech of the Clock
+The Archives are not in any region in the game's own list; they are reached only from the Forge.
+## {river-of-time} River of Time
+You come in at (108, 66) from the Pillars of the Owl; (107, 66) leads back.
+The turtle. At (109, 66) a sign reads "Turtle Transport", and a turtle floats in the canal at (109, 67) as if waiting for passengers. Step onto its back at (109, 68): a short text, and the game sets its "rode the sundial" flag. No record moves the party anywhere: the turtle's back is simply a place to stand in the canal.
+The warehouses. The storerooms are full of broken crates and junk, but some of the heaps hold parts that look useful:
+- (121, 69): a Threaded Rod;
+- (107, 71): a Power Jack;
+- (120, 71): a Propagator Belt;
+- (114, 77): an Axio-Stabilizer;
+- (123, 69): a Quark Power Cell; (117, 72): a Neutrino Power Cell.
+The four parts are for the bridge controller in the Alien Barracks. Odd footprints lead to the back of the chamber at (125, 72).
+Other things. A chest at (115, 67) (lock level 13) holds random treasure; a fountain at (112, 78) restores 25d6 hit points, vitality and magic to the one who drinks, as often as you like. Wall switches at (122, 68), (118, 69), (119, 70), (107, 72), (125, 72) and (114, 76) each remove the wall they are on. The ones at (107, 72) and (114, 76) open small stores where a click on the floor finds the "Power Jack" and the Axio-Stabilizer; the others open short ways on.
+Exits. (125, 74) to the Alien Barracks (58, 83); (107, 79) to the Mystic Forge of the Owl (27, 173).
+## {alien-barracks} Alien Barracks
+You come in at (58, 83); the same cell leads back to the river. The rooms are trashed: broken furniture, beds that smell of tofu, rotten eggs and orange peel, a crate of pink donuts with eyes. A shipping crate at (54, 77) came from "Reality Hijinks".
+The bridge. At (52, 78) you see something on the far side of a chasm, and a bridge that has to be lowered from the ceiling. Its controller at (53, 78), by the sign "Weapons Depo, Authorized Personnel Only", has been burned by an energy blast, but it still has power. Coming in from the river you are shut out of all this: the only way on is a vault door at (57, 78), marked "Maintenance Level", with a hand-sized slot. The Xenoform Passcard opens it; one is in the Sanctuary Artifacts Chest under Crowl (Avian Mountains). Like any vault lock (level 15) it can also be picked or forced. The book "Bridge Operations" lies on a shelf at (52, 83).
+[HINT]
+Four parts from the river warehouses fit the controller, one after another, in the order the drive works: the part that steadies it, the belt to the drum, the rod to the motor, then the power. The dials in the control room must then be set right.
+[/HINT]
+[SPOILER]
+1. Use the parts on the controller at (53, 78) in this order: the Axio-Stabilizer, the Propagator Belt, the Threaded Rod, the Power Jack. Each is mounted in turn; then the controller is working but has no switch of its own.
+2. In the control room the three dials at (50, 81), (50, 82) and (50, 83) must be set: (50, 83) to setting 1, (50, 82) to setting 2, (50, 81) to setting 3. Each dial starts at setting 0 and moves one setting per click: click (50, 83) once, (50, 82) twice and (50, 81) three times.
+3. Work the control at (51, 82): the floor shakes and the bridge comes down from the ceiling.
+[/SPOILER]
+Across the bridge. Stepping onto the bridge at (50, 78) wakes the strangers: alien hunters (levels 12 to 16) shout about unauthorized entry and attack, once. When the last one falls, his helmet rolls to your feet with its visor loose: the Chromatic Visor, which lets you read the control screens of Reality Hijinx machines. The hunters' own loot table gives a Xenoform Passcard one time in ten.
+At the back wall, at (48, 78), two working machines and two magic windows:
+- The Acme Power Shop at (47, 77) sells power cells (Positron, Neutrino, Quark, Muon).
+- The Acme Gun Shop at (47, 79) sells strange weapons and their ammunition: the "[[reference/items-weapons#firepower|Autofire Chaingun]]", a Scattergun, the "[[reference/items-weapons#firepower|Deth-O-Matic 4000]]", the "[[reference/items-weapons#firepower|Phased Plasma Rifle]]", the "[[reference/items-weapons#gauntlet|Star Gauntlet]]", a Muon Beamgun, bullets and shells.
+- The window at (48, 77), with the visor on, is a combat simulator: one character can learn the skill Firearms, Accuracy or Iron Hands (2d6 points, up to 12).
+- The window at (48, 79), with the visor on, shows the strangers' orders from "Reality Hijinx": find the "Black Seed", take it to their headquarters, kill the White Owl and everyone with him, and destroy the barracks on the way home.
+## {mystic-forge-of-the-owl} Mystic Forge of the Owl
+The Forge has three doors: from the River of Time you arrive at (27, 173), from the N-Space Grid at (11, 178), and from the Hyperborean Archives at (13, 166). An abyss cuts the Forge in two between the rows y = 171 and y = 176. The sign at (16, 171) says to step upon the stones to cross.
+[HINT]
+The Stepping Stones are not only for the Samhain Gorge.
+[/HINT]
+[SPOILER]
+Use the Stepping Stones at the ledge (17, 171): they grow a thousandfold and float in a line across the abyss, at (17, 172) to (17, 175). The stones are used up. Hidden wall switches at (15, 165) and (19, 166), in the north room, are secret walls that open the room. The River of Time door (27, 173) is on the north side of the abyss: a passage leads west to the ledge and up into the hall at (17, 168), and a click on the north wall of (19, 166) opens the way into the north room, so a party arriving there can fetch the spare stones without crossing. The north room's floor is lava: each step burns. In it, the switch on the west wall of (15, 165) raises the gate at (15, 166), and the niche in the south wall of (15, 165) shakes the room and gives a new set of Stepping Stones, once only.
+[/SPOILER]
+The forge. The chest at (23, 179) (lock level 15) holds the "Owl Forge Hoard": a Wand Of Fireballs, a "Neutralize Poison" salve, the gauntlets "[[reference/items-weapons#gauntlet|Doom Fists]]" and the spellbook "Summoning I". An owl oracle at the same spot identifies an item placed in its talons, 100 times in all (assay level 150).
+Exits. (12, 166) to the Hyperborean Archives (94, 158); (11, 179) to the N-Space Grid (102, 95); (28, 173) to the River of Time (108, 79).
+## {hyperborean-archives} Hyperborean Archives
+The White Owl's library, reached only from the Forge: you arrive at (94, 158), and (95, 158) leads back. Most shelves hold ledgers and books in forgotten tongues.
+- Arcana. Nine of the shelves (for example (101, 152), (93, 154) and (103, 164)) each let you pick one scroll from the "Ancient Arcana Tome": Invisibility, Hermetic Gag, Matter Clone, Power Nimbus, Rainbow Rays, Recharge, Dimension Door, Illusion, Teleport, Mirror Mirage, Astral Travel or Protect VS Plants.
+- Craft books. LOOK at the shelf at (91, 154) while facing south: "Hearthcraft". LOOK at (98, 164) while facing east: a book hidden behind the others, "Anvilcraft".
+- The Book Oracle at (100, 156) identifies books, tomes and other antiques touched to its lips, 100 times in all (assay level 120).
+- An Acme Excelsior Vendor at (100, 155), by the Private Reading Lounge.
+- A fountain at (99, 157) that purifies and cures poison (10d6 each, for the one who drinks) and a hidden wall switch at (97, 155) that removes its wall into the Private Reading Lounge.
+## {n-space-grid} N-Space Grid
+From the Forge you come in at (102, 95). A sign at (102, 97) names the N-Space Containment Grid and warns never to speak with or listen to the demons held in it, on pain of your sanity. The dark is full of whispers, voices and things flitting past, and spinners turn you around on many cells. At (112, 100) two eyes in the dark ask whether you know who you really are, and how the bird stole you away.
+The convenience store. At (110, 96) a 24-hour store with flickering lights and bloodstained tiles.
+- The N-Space Convenience Store machine at (111, 94) sells odd goods: a Bag Of Terrors, Gris-Gris Bags, Viper Ashes, a Bone Biscuit, Jelly Beans and a Bottle Of Milk, Unholy Symbols, a Plague Needle, Mirror Shards, Blood Rubies, "Evil-Off", Phantasmal Harmonia, Water Glasses, Rods Of Nightmares and "[[reference/items-ranged#arrow|Demon Killer]]" arrows.
+- The clerk at (109, 95) wears the mask of a grinning doll and asks whether you came for the milk and jelly beans, at the price of your sanity; looking behind the mask costs the party a test against madness.
+Qix (levels 12 to 16), an agent of Reality Hijinx, has the grid as his home. He starts dormant, and no event, item or script in the data wakes or summons him: as far as the data goes he cannot be met in this build. He is looking for a malfunctioning "interference engine" that called for help, and says a jump ship parked nearby will take it home once it is on board (your journal notes the ship). He sells power cells, the "Star Gauntlet" and "[[reference/items-magic#reagent|Telepathic Toothpaste]]".
+The stones. Four stones of warm, clammy rock stand in alcoves around the grid: at (117, 95), (101, 103), (103, 107) and (108, 107). Each touch makes the stone vibrate.
+[SPOILER]
+Touch each of the four stones once. The stones count together, but each counts only the first time it is touched; when the last of the four has been touched, it takes the party into the Daemongate (29, 132), the demons' side of the grid ([[regions/otherworld/daemongate|Otherworld chapter]]). This works only once: coming back through the demons' window moves the count past the stones for good. So bring everything the Daemongate needs before the last touch, above all the Crown Of Gorgon for the demon horde. The only way back from there is by the demons' window, which returns you to the grid at (117, 104), on the far side of the gate at (115, 104). That side holds the lever at (116, 103), which raises the gate, and the way on to the Singularity at (119, 104).
+[/SPOILER]
+Other things. A pool at (117, 107) drains 4d6 magic from everyone who steps in.
+Exits. (102, 94) to the Mystic Forge (11, 178); (119, 104) to the Singularity (82, 100), and back to (118, 104).
+## {singularity} Singularity
+A long tunnel from the grid (you arrive at (82, 100)) to the Cromlech of the Clock at (100, 100). Halfway, at (92, 100), the tunnel seems to go on forever: walk on and you find yourself back at (85, 100).
+At (86, 104) a chest stands under two inscriptions, "Time must run backwards to breach the gap" and "Reverse The Order To Invert The Flow". It holds the Hourglass Of Relapse, whose own text suggests walking backwards while holding it forward.
+[SPOILER]
+Equip the Hourglass Of Relapse and walk backwards: step onto (92, 100) facing west, back towards the grid, while moving east. The time warp lets you through, and stays open after that. Without the hourglass, or facing the way you walk, it sends you back to (85, 100).
+[/SPOILER]
+Exits. (81, 100) back to the N-Space Grid (118, 104); (100, 100) to the Cromlech of the Clock (37, 132), and back to (99, 100).

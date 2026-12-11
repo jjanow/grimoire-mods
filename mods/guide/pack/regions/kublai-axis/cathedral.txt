@@ -1,0 +1,71 @@
+@title Kublai Axis: the cathedral, its bell and its vault
+@summary The Kublai Cathedral: Morraha in hiding, the wizard Balderdash in his spirit jar, the broken bell that has to be fished out of the lochs and hung again, and the vault of the Megaera tablet.
+@part The journey
+The Kublai Cathedral is one of the oldest buildings of Hyperborea, a hall of stained glass on the White Owl's story. The Vanguard has made it a prison: [[reference/bestiary-named#berserker|Lord Ahriman]] sealed a wizard in a jar here, and his soldiers sold off the cathedral's bell. Under it lies a vault that holds one of the nine tablets.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Kublai Cathedral | the nave, the priests' rooms and a shrine | mad monks, 3 to 4 | from the Royal Aviary Park, (3, 151)
+| Bell Tower | the empty belfry | condors, 2 to 4 | from the cathedral at (24, 70)
+| Cathedral Vault | healing pools and the Megaera tablet | blood leeches 3 to 6; ramoras and hydras in the water, 5 to 8 | stairs from the cathedral at (29, 72)
+## {kublai-cathedral} Kublai Cathedral
+From the Royal Aviary Park you come in at (19, 72); the way back out is at (18, 72). A map of the whole cathedral is carved into the wall at (21, 68): reading it reveals the cathedral on your map, with the stairs down to the east.
+The windows. Stained glass at (19, 70), (20, 70), (19, 74) and (20, 74) shows the [[reference/bestiary-named#mythical|White Owl]] above the cathedral, the Owl touching the bell with a wingtip, the Owl raising his seal before a long corridor, and the Owl flying between two moons with a tablet. Each goes into your journal.
+Things to see and use.
+- A fountain at (22, 72) that calms the mind (20d6 off Insanity, Charm, Fear, Confusion, Silence and Berserk) for the one who drinks.
+- Rest at (22, 71) or (22, 73) and you dream: soldiers trying to break the White Owl's seal in the vault below, and Lord Ahriman imprisoning a great wizard in an enchanted urn, the spirit jar.
+- The spirit jar itself stands in a glass cabinet at (26, 70); a face seems to scream inside it. The plaque at (26, 71) names it the spirit jar of [[reference/companions#the-companions|Balderdash]] and threatens death to trespassers by Ahriman's order.
+- In the priests' rooms, a ledger at (26, 77), "Concord With Ahriman", records how the priests were made to sell the belfry's bell, which [[reference/companions#the-companions|Admiral Boondoggle]] and his men took away.
+- A shrine at (27, 77), like the one in the Shrine of the Raptor: a crafting shrine, and the place to present the "Patron Argent" figurine, which pays off a character's experience to the next level.
+- Locked doors at (25, 76) (level 9) and (20, 78) (level 6).
+[[reference/companions#the-companions|Morraha]]. In a bedroom at (27, 75), smelling of perfume, hides Morraha (levels 1 to 3), a lady of the court in rags. She is starving and will hardly talk until fed.
+[HINT]
+A hungry woman with a palace password.
+[/HINT]
+[SPOILER]
+Give her any food or drink that is not a critical item. Then ask her about the PASSWORD: she hands you the password parchment for the Imperial Palace. (If you have stolen it from her before she gives it, she notices and turns cold: her friendliness drops by 10.) Once fed she joins the party if asked; it needs a character with Fellowship 30 or more to ask. She is glad to hear that Balderdash is free, that the princess is rescued and that Shelach is dead, and she likes you less if you have joined the Vanguard.
+[/SPOILER]
+[HINT]
+Shrike accepts more than one kind of proof that the Mandarin's crystal is out of reach.
+[/HINT]
+[SPOILER]
+The Mandarin's "death". Lieutenant Shrike's third task wants the Green Mandarin's Moongate Crystal. Tell Morraha that the Mandarin is dead: she says she knows someone who will pay well for the news, and when you part she spreads the rumour. Shrike then counts the task as done, and you keep the crystal. Feed her first: until she has eaten, TALK only brings her hunger lines. Then pick TALK, type MANDARIN IS DEAD (THE MANDARIN IS DEAD works too) in the box that opens and press Enter; she answers that she knows someone who will pay well for that information. GREEN MANDARIN DEAD, without "is", only gets her account of the Mandarin. The rumour is out once the meeting ends (the global MANDARIN_RUMORED_DEAD reads TRUE after EXIT).
+The Pagoda Key and the rumour. If the rumour is already out when Shrike would give the third task, he counts the task done at once; with the game-fixes mod (2.3.1 or later) he still hands over the Pagoda Key at the end of the talk. Without the mod he never does, and the Parlour's front door has a lock that can't be picked, so spread the rumour only after Shrike has given you the third task.
+[/SPOILER]
+The vault gate. The gate at (27, 72) bars the stairs down to the vault. No record in the data opens that gate; the way into the vault is the corridor that the bell breaks open at (28, 69) (see the bell quest below), and the stairs at (29, 72) then lead down.
+The lever and the dials. A lever at (18, 77) in the south-west room reads two dials.
+[HINT]
+The windows tell the White Owl's story; one of them shows two moons.
+[/HINT]
+[SPOILER]
+The lever checks the dial at (18, 79) and then the one at (18, 78); with both at data value 2 it raises the gate at (21, 70), in the narrow passage that runs north to the carved map at (21, 68). Both dials start at 0 and move one setting per click: click each twice, then pull the lever. The gate opens that northern passage.
+[/SPOILER]
+## {bell-tower} Bell Tower
+The passage at (24, 70) climbs into the tower (you arrive at (76, 104)). The rope at (80, 103) hangs from an empty beam: the tower has no bell.
+### {the-bell-quest} The bell quest
+[HINT]
+The Green Mandarin knows where the bell went. The pieces lie on the bottom of the lochs, too deep to reach by swimming alone.
+[/HINT]
+[SPOILER]
+1. Find the gear. Admiral Boondoggle, on the H.M.S. Intrepid in the Inland Lochs, carries the Diving Bell (a helmet) and the Dead Ringer Chart. How you get them from him is in the Inland Lochs chapter.
+2. Dive. With the Diving Bell worn, LOOK on four spots of the lochs:
+  - Loch Lalain (34, 42): the Bell Clapper;
+  - Loch Titan (86, 45): the Bell Hasp;
+  - Loch Titan (82, 48): a Bell Fragment;
+  - Sargasso of the Kraken (103, 44): another Bell Fragment.
+3. Mend it with MERGE, no skill needed: Fragment + Fragment = Bell Jacket; Bell Jacket + Bell Hasp = Bell Casing; Bell Casing + Bell Clapper = the Cathedral Bell.
+4. Hang it. In the tower, use the Cathedral Bell on the rope at (80, 103): you haul it up and latch it onto the beam. Clicking the rope now rings it.
+5. Ring it from below. Turn the wheel at (80, 102): the rope disappears up into the steeple. Go back down to the cathedral and ring the bell from (25, 69): the peal shakes the building, the glass cabinet shatters, and the wall at (28, 69) collapses, opening a corridor into the vault.
+6. Free the wizard. At the shattered cabinet (26, 69) a rainbow grows round the jar and Balderdash steps out of the light, free.
+[/SPOILER]
+### {balderdash} Balderdash
+The wizard Balderdash (levels 9 to 12) joins the party if asked. He talks about Ahriman, the Khan, the [[reference/bestiary-named#mythical|Kraken]], [[reference/companions#the-companions|Kroondergraf]], the metronome and the tablets. Ask him about ELDRITCH for a secret page of the Eldritch school. Ask him about [[reference/bestiary-named#cleric|Khan Raji]] or the princess after the party has killed either, and he fights you. Freeing him also matters to Lord Ahriman (see [[regions/great-dominion/exemplar|the Great Dominion chapter]]).
+## {cathedral-vault} Cathedral Vault
+The vault of the priests of Kublai, a place of healing for the veterans of the wars of the Black Seed. You come down at (30, 69).
+Healing. The "Waters of the Wounded" at (31, 66) are meant for soldiers to wash their wounds and illnesses away; two holy pools at (31, 70) and (33, 70) are said to cure many afflictions. The fountain gives the one who drinks 10d6 hit points and cures their light conditions; the pool at (31, 70) restores hit points, vitality and magic and cures light conditions and poison, the one at (33, 70) calms the mind, purifies and cures light conditions and poison, 30d6 each, for the whole party.
+Chests. A chest at (35, 63) (lock level 8) holds random treasure; the chest at (36, 63) holds the "Cathedral Vault Chest" hoard: the dagger "[[reference/items-weapons#dagger|DethSkul]]", the hammer "[[reference/items-weapons#hammer|Mjolnir]]", the lash "[[reference/items-weapons#lashchain|Retribution]]", the sceptre "[[reference/items-weapons#mace|Purifier]]", the ankh "[[reference/items-magic#talisman|Doom Chanter]]", the necklace "[[reference/items-magic#jewelry|Brisingamen]]", a Sabre Halberd, Pilgrim Tea and Hobor's Holy Hash, all certain.
+The White Owl's seal. An inscription at (34, 68) says the White Owl hid his holy tablet here, in atonement for bringing the Black Seed to Hyperborea. The door at (36, 69) is scarred from an army's attempts to force it.
+[HINT]
+The seal is the White Owl's, and so is the key that opens it.
+[/HINT]
+[SPOILER]
+The door at (36, 69) opens to the Key Of The Exemplar (the key the Mechano Owl brought back in the Avian Mountains). Behind it, at (41, 69), lies the Megaera tablet, and finding it gives 6,000 experience. If the dust shows a trail where a chest was dragged away (at (37, 69)), a treasure-hunting NPC got here first and the tablet is gone. The key is not used up at the door.
+[/SPOILER]

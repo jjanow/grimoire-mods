@@ -1,0 +1,36 @@
+@title Blackspike
+@summary The Blackspike Mountains and the White Owl's seal inside them; the River of Time, the alien barracks, the Owl's forge and library, the demon grid and the Singularity; and the Cromlech of the Clock, where the Clock of Fate is rewound or destroyed. 13 areas, a route through them, and what each step needs.
+@part The journey
+The Blackspike Mountains are the highest in Hyperborea, and the end of the White Owl's errand lies inside them: the Cromlech of the Metronome Mysterium, the Clock of Fate. The region has 13 areas: 11 that the game counts as Blackspike, plus the Hyperborean Archives and the Vault of Terror, which are reached only from inside it or from the Otherworld. This chapter is in three parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/blackspike/mountains|The mountains, the summit and the Pendulum Hall]] | Blackspike Mountains, Blackspike Crag, Blackspike Summit, Pendulum Hall | 3 to 12 | Ducat's gang (6 to 9)
+| [[regions/blackspike/owlworks|Under the mountain]] | River of Time, Alien Barracks, Mystic Forge of the Owl, Hyperborean Archives, N-Space Grid, Singularity | 1 to 16 | alien hunters (12 to 16)
+| [[regions/blackspike/cromlech|The Cromlech of the Clock, the plateau and the Vault of Terror]] | Cromlech of the Clock, Mountain Plateau, Vault of Terror | 2 to 12 | Lord Ahriman (16 to 24), auto-sentinels (9 to 12)
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The way up is the cliff from the Dominion Exemplar (Great Dominion) to the Blackspike Mountains, both ways. From the mountains a climb leads down to Kroondergraf's Hollow (Great Dominion).
+- From the Crag, the summit (and below it the Dominion Crevasse and the Lair of the White Owl, Great Dominion) and the Pendulum Hall.
+- The Pendulum Hall opens, once the tablets and the Codex are in place, onto the Pillars of the Owl (Great Dominion), which lead on to the River of Time.
+- Under the mountain the River of Time, the Mystic Forge and the N-Space Grid join up; the Alien Barracks hang off the river and the Archives off the Forge. The grid's far side, reached only through the Daemongate (Otherworld), leads through the Singularity to the Cromlech.
+- The Cromlech is the hub of the endgame: four jump pads to the Otherworld (the Haunted Wastes one way, the Outworld Realms, the Moon Abyss and the Spring of EverLife both ways), the plateau, and the way in from the Vault of Terror.
+## {a-route-through-the-region} A route through the region
+The region belongs to the end of the game. Before the Pendulum Hall you need all eight of the White Owl's tablets from the other regions and his Exemplar Codex, and for the clock the Pipes Majestyk (Ravenlands). This order meets each need before it comes up:
+1. Climb from the Dominion Exemplar to the mountains. On the Crag or the summit, take a roc egg if [[reference/bestiary-named#warrior|Lieutenant Shrike]] still wants one. Take the Talisman Of SpiderClimb from the summit pool.
+2. The Lair of the White Owl (from the summit, Great Dominion) for the Exemplar Codex, if you do not have it.
+3. The Pendulum Hall: beat Ducat's ambush, open the first seal with the Key Of The Exemplar, set the eight tablets and the Codex. Keep the tablets away from [[reference/bestiary-named#berserker|Lord Ahriman]] until then.
+4. Through the Pillars of the Owl to the River of Time: collect the four bridge parts.
+5. The Alien Barracks: mend and lower the bridge, beat the alien hunters for the Chromatic Visor, and learn from the combat simulator.
+6. The Mystic Forge (bring Stepping Stones) and the Archives for the arcana and the two craft books.
+7. The N-Space Grid: touch each of its four stones to be taken into the Daemongate, once only, so bring the Crown Of Gorgon (Bahomet) if you want the demon horde; get out again with the Thanatos tablet (see [[regions/otherworld/daemongate|the Otherworld chapter]]). You come back on the grid's far side.
+8. The Singularity: the Hourglass Of Relapse, and walk backwards through the time warp.
+9. The Cromlech: lockdown with the Chromatic Visor, then rewind the clock with the Pipes Majestyk (9,000 experience). Use the jump pads: the Haunted Wastes for the Havoc Seed (back through the Vault of Terror), the Moon Abyss, the Spring of EverLife and the Outworld Realms.
+10. The end. Decide what to do with the Havoc Seed: the choices are set out in [[regions/otherworld/index|the Otherworld chapter]]. One of them is to destroy the clock with the seed and take the ship on the plateau.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| A roc egg for the Vanguard | Lieutenant Shrike (Kublai Axis) | a Large Bird Egg (one of his three tasks) | mountains
+| The White Owl's seal | the White Owl | the way under the mountain | mountains (tablets from every region)
+| The alien bridge | the burned controller | the Chromatic Visor, the combat simulator, the gun shop | under the mountain
+| The time warp | the Singularity's inscriptions | the way to the Cromlech | under the mountain
+| The Clock of Fate | the White Owl | 9,000 experience; order restored | Cromlech
+| The repossession | the Havoc Seed | the clock destroyed; the ship on the plateau | Cromlech
+| The key down the well | the stone face | the Zorb Key, the way out of the Vault of Terror | Cromlech

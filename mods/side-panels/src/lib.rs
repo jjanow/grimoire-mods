@@ -38,8 +38,9 @@ pub static MOD: ModDef = ModDef {
     id: "side-panels",
     about: "Panels in the black bars beside the picture on a wide screen (needs fit-screen).",
     enabled: true,
-    defaults: "# The panels in the bar left and right of the picture, top to bottom: party, map, log, info (in the file,\n\
-               # names separated by commas; \"\" leaves that bar black). Bars narrower than 200 pixels show none.\n\
+    defaults: "# The panels in the bar left and right of the picture, top to bottom: party, map, log, info, guide (the\n\
+               # guide's page for the party's area; in the file, names separated by commas; \"\" leaves that bar\n\
+               # black). Bars narrower than 200 pixels show none.\n\
                left = \"party, map\"\n\
                right = \"log, info\"\n\
                # The party window's text colour (names, bar names, numbers; conditions, LEVEL UP and the dead keep\n\

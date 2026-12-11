@@ -1,0 +1,43 @@
+@title Avian Mountains
+@summary The first region of the game: Briarpatch Woods, the village of Crowl, the Gardens of MidKnight and the underground realm of Samhain. 42 areas, a route through them, and what each step needs.
+@part The journey
+The Avian Mountains are the first of the game's thirteen regions, and the biggest: 42 areas. Most parties start here, and the region's quests run from the first meadow to a cliff high above the jungle of the Fertile Crescent. This chapter is in four parts, one for each cluster of areas that link to each other:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/avian-mountains/briarpatch|Briarpatch Woods and the first dungeons]] | Briarpatch Woods, Shrine of the Raptor, Shrine Subterranea, Aquavia, Aquavia Causeway | 1 to 6 | Skinkasaur (2 to 4), Shiva-Han-Goromu (2 to 3)
+| [[regions/avian-mountains/crowl|The Village of Crowl]] | the village, Crowl Supply Store, Bronze Cauldron, Museum of Magic, Enigma Well, Crusader Temple, Crowl Archives, Catacombs, Crypt of Monks, Sacred Pools, Mantor Garrison, The Armory, Crowl Prison, Sanctuary | 1 to 6 | Jackalope (3 to 6), Ungrateful Dead (4 to 6)
+| [[regions/avian-mountains/midknight|The Gardens of MidKnight and the high peaks]] | Gardens of MidKnight, Spirit Caves, Cenotaph of the Black Lich, Cenotaph Vault, Pit of Hobknob, Inner Sanctum, Tomb of Saint George, The Eyrie, Raptor Grotto, The Wizard's Sky Barge | 1 to 8 | Black Lich (6 to 8), Hobknob (8 to 12), the wizard Worrfair (8 to 10)
+| [[regions/avian-mountains/samhain|Samhain]] | Samhain Gorge, Ukluk Mining Company, Cistern Zero, Deepsink Project, Great Hall of Samhain, Samhain Mausoleum, Samhain Underworld, Bowels of Samhain, Chamber of the Waters, Seal of the Horror, Abode of the Horror, Vault of the Exemplar, Lalain Falls | 1 to 10 | Colossus Adder (8 to 10), the Samhain Horror (6 to 8)
+Monster levels are the levels of the monsters that the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {starting-points} Starting points
+Four of the game's five starting points are in this region: the meadow of Briarpatch Woods (with the Owl Figurine), the Gardens of MidKnight (with the Key of the Ancients), a cell of the Crowl Prison, and the Sanctuary under Crowl. The fifth, the Eerie Wastes, leads into Crowl too. Which choice on the start screen gives which spot is still to be checked. [?]
+## {how-the-region-links-up} How the region links up
+- Briarpatch Woods lie north of Crowl, the Gardens of MidKnight south of it. The four parts meet in Crowl and the gardens.
+- From the gardens, separate ways lead into the Spirit Caves, the Cenotaph and the Tomb of Saint George.
+- Samhain is reached from the bottom of the Pit of Hobknob, under the Cenotaph. A second way in, from the baths under the Crowl temple, comes out deep inside at the Seal of the Horror.
+- Ways out of the region: Lalain Falls, a climb down into the Fertile Crescent (the way on); a long passage from the Armory under Crowl to Kublai Axis; and two stones that only work with the Moongate Crystal, much later: the monolith in the gardens (to the Nerukzan Woodlands) and the menhir in the Great Hall of Samhain (to the Ramparts of Moravia).
+## {a-route-through-the-region} A route through the region
+The data puts no level gates on the region; what orders the route is keys and items. This order meets every need before it comes up:
+1. Briarpatch Woods. If you started here, take the Owl Figurine to the Shrine of the Raptor. Clear Aquavia and its Causeway for King Loogmar's treasure and the King's Crest; Shiva-Han-Goromu guards the tomb.
+2. Crowl. Meet the shopkeepers. Mention [[reference/companions#the-companions|Little Rosy]] to Magus [[reference/bestiary-named#wizard|Trimestes]] for a free wand. Win Gorlo's trust for the Key of the Catacombs. In the Catacombs, the Keeper of the Mystery wants a password, and the urns hold the Dead Rat you will need. In the Crypt of Monks, take the Hand Of Glory.
+3. The Cenotaph. Open its door with the Hand Of Glory. Take the Tome of the Spider to [[reference/companions#the-companions|Gorlo]]. Free [[reference/companions#the-companions|Junga Din]] from his cocoon for the Spirit Goblet. Find the Bane Of Hobnob, and pass the stone face and the goblet door to the Inner Sanctum and the [[reference/bestiary-named#undead|Black Lich]]. Take Mistral's bones and the Necrostaff. The altar with the Dead Rat and the Bane drops you into the Pit of Hobknob, where the lost expedition's Seahorse Signet lies.
+4. Back to Crowl. Show [[reference/bestiary-named#ranger|Captain Krone]] the signet, then the Necrostaff, for the Armoury Key, and loot the Armory. Lay Mistral's bones in the Crypt of Monks for the Key Of Saints.
+5. The Tomb of Saint George and the Eyrie. Open the saint's gate with the Key Of Saints and climb to the Eyrie. Dig up the Amulet Astrixus for [[reference/companions#the-companions|Sir Coffergus]], find the Avian Helm and dream your way to the Sky Barge. Take the Cosmic Egg from the Raptor Grotto.
+6. Into Samhain. From the Pit of Hobknob, go down to the Samhain Gorge. At the Ukluk Mining Company, open the crest gate with the King's Crest, fetch the Letter of Marque and build the Outrigger Harness. In the Deepsink Project, open the crusher room and crush the Deepsink Ore (Stepping Stones) and the Cosmic Egg (Cosmic Egg Yolk).
+7. Crowl again. [[reference/bestiary-named#metalsmith|Smithers]] takes the Letter of Marque and gives you his Royal Seal; MERGE the King's Crest into it for the Royal Seal Of Loogmar. In the Museum of Magic, solve the Chronoworks for the Jeweled Egg, MERGE it with the Cosmic Egg Yolk, and turn the Mechano Egg into the Mechano Owl.
+8. The Eyrie again. Let the Mechano Owl fly: it brings back the Key Of The Exemplar.
+9. Samhain. Cross the gorge on the Stepping Stones, open the Great Hall with the Royal Seal Of Loogmar, earn Caliburnus in the Mausoleum (Sir Coffergus deciphers the catechism), hold Alonzo's funeral for the Dirge, cross the Chamber of the Waters, and find Clara's broach at the Seal of the Horror. Kill the Samhain Horror, open the Vault of the Exemplar for the Lachesis tablet, and climb down Lalain Falls.
+Once the Horror is dead (or its secret found), [[reference/bestiary-named#cleric|Argosyre]] of the Crusader Temple turns on you. [[reference/bestiary-named#assassin|Mordecai]] the assassin wants the Lachesis tablet.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| Clara's fate (the Ruby Broach) | Raghilda, Crowl | 500 experience; 200 and Raghilda joins if she is with you when you find it | Crowl, Samhain
+| The Tome of the Spider | Gorlo, Crowl Archives | 1,000 experience; Gorlo joins | Crowl, MidKnight
+| The lost expedition (Seahorse Signet) | Captain Krone | 500 gold, 250 experience | Crowl, MidKnight
+| Proof of the Lich's death (Necrostaff) | Captain Krone | the Armoury Key | Crowl, MidKnight
+| The Letter of Marque | Smithers | 400 experience, the Royal Seal | Crowl, Samhain
+| The Golden Armour (Golden Lock) | Smithers | the Magnificent Golden Armor for about 40,000 gold; 1,000 experience | Crowl (lock found elsewhere)
+| Mistral's rest (Monk's Bones) | Mistral's shrine, Crypt of Monks | the Key Of Saints | Crowl, MidKnight
+| Saint George's amulet | Sir Coffergus, the Eyrie | 300 experience; he joins | MidKnight
+| Dreamed into the Sky Barge | the Avian Helm | 1,000 experience each | MidKnight
+| Alonzo's funeral | the Dirge, Samhain Underworld | 2,000 experience; the Chamber of the Waters key | Samhain
+| The Lachesis tablet | the Vault of the Exemplar | 4,000 experience; the first of the nine tablets | Samhain
+| Little Daisy | Little Rosy, Crowl | 4,100 to 5,000 gold | Crowl (Daisy is far away)

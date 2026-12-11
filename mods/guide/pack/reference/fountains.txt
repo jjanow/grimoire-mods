@@ -1,0 +1,83 @@
+@title Fountains and pools
+@summary Every fountain and magic pool in the game: where it is, what drinking or bathing does, how strong it is, and the word it shows.
+@part Reference
+The map holds 64 fountains and magic pools. A fountain asks which character drinks and applies its effects to that one character; a magic pool applies its effects to everyone in the party as soon as you step in. The strength is a number of six-sided dice, rolled afresh for each effect (and, in a pool, for each character): so the HEALING! fountain marked 4d6 below restores 4d6 hit points. None of them dries up: drink or bathe as often as you like. A fountain's word on screen (REFRESHING!, HEALING!, BAD WATERS! ...) is a hint, not a list of what it does: some fountains do more than their word says, and one does something else entirely.
+The effects, in the game's own list, each by the rolled amount:
+- +HP, +vitality, +magic: restore hit points, vitality or magic; -HP, -vitality, -magic take them away.
+- cures mind: lowers Insanity, Charm, Fear, Confusion, Silence and Berserk.
+- holy purify: restores Spirit and lowers Poison, Blindness, Paralysis, Petrification, Curse, Disease and Lycanthropy, the only water that touches Disease, Curse and Lycanthropy.
+- cures light conditions: lowers Nausea, Blindness and Irritation; cures poison: lowers Poison.
+- disease, poison, paralysis, stone, morph: the drinker gains that condition by the rolled amount (morph changes its shape).
+A character in a state that stops them drinking is refused at a fountain.
+"Other areas" are map areas the data assigns to no region.
+|! Region | Area | Cell | Kind | Effects | Dice | Message
+| Avian Mountains | Aquavia | (76, 3) | fountain | cures mind | 6d6 | CALMING!
+| Avian Mountains | Catacombs | (86, 9) | fountain | +vitality | 5d6 | REFRESHING!
+| Avian Mountains | Chamber of the Waters | (64, 25) | fountain | morph | 10d6 | UNUSUAL!
+| Avian Mountains | Deepsink Project | (27, 19) | fountain | cures poison | 10d6 | PURIFYING!
+| Avian Mountains | Inner Sanctum | (112, 11) | pool | cures mind, cures light conditions, cures poison | 2d6 | -
+| Avian Mountains | Inner Sanctum | (114, 11) | fountain | +magic | 10d6 | ENERGIZING!
+| Avian Mountains | Raptor Grotto | (36, 19) | fountain | stone | 1d6 | BAD WATERS!
+| Avian Mountains | Samhain Mausoleum | (141, 137) | fountain | holy purify | 10d6 | CURATIVE!
+| Avian Mountains | Samhain Mausoleum | (148, 131) | pool | cures light conditions | 50d6 | -
+| Avian Mountains | Samhain Underworld | (99, 145) | fountain | stone | 10d6 | BAD WATERS!
+| Avian Mountains | Samhain Underworld | (101, 148) | fountain | +HP, cures light conditions | 10d6 | HEALING!
+| Avian Mountains | Seal of the Horror | (149, 149) | fountain | paralysis | 20d6 | BAD WATERS!
+| Avian Mountains | Shrine Subterranea | (16, 14) | pool | cures mind, holy purify, cures poison | 2d6 | -
+| Avian Mountains | Shrine of the Raptor | (20, 7) | fountain | +HP | 4d6 | HEALING!
+| Avian Mountains | Shrine of the Raptor | (24, 0) | fountain | +vitality | 10d6 | REFRESHING!
+| Avian Mountains | Spirit Caves | (58, 11) | fountain | poison | 1d6 | TOXIC!
+| Avian Mountains | The Armory | (173, 130) | fountain | +HP, +vitality, cures light conditions, cures poison | 10d6 | HEALING!
+| Avian Mountains | Tomb of Saint George | (97, 2) | fountain | cures mind, cures light conditions | 4d6 | CURATIVE!
+| Avian Mountains | Tomb of Saint George | (108, 2) | fountain | -vitality, holy purify, cures light conditions | 20d6 | STRANGE!
+| Avian Mountains | Ukluk Mining Company | (153, 13) | fountain | +vitality | 20d6 | REFRESHING!
+| Avian Mountains | Ukluk Mining Company | (155, 13) | fountain | +vitality | 20d6 | REFRESHING!
+| Avian Mountains | Ukluk Mining Company | (159, 12) | fountain | +vitality | 20d6 | REFRESHING!
+| Avian Mountains | Vault of the Exemplar | (172, 5) | fountain | +HP | 10d6 | REFRESHING!
+| Avian Mountains | Vault of the Exemplar | (176, 5) | fountain | +magic, cures mind, holy purify, cures light conditions, cures poison | 10d6 | REFRESHING!
+| Blackspike | N-Space Grid | (117, 107) | pool | -magic | 4d6 | -
+| Blackspike | River of Time | (112, 78) | fountain | +HP, +vitality, +magic | 25d6 | REFRESHING!
+| Fertile Crescent | Bestiary Underground | (175, 48) | fountain | +vitality | 10d6 | REFRESHING!
+| Fertile Crescent | Nether Passage | (155, 126) | fountain | holy purify | 6d6 | CURATIVE!
+| Fertile Crescent | Nether Passage | (160, 126) | fountain | -magic | 8d6 | DRAINING!
+| Gideon | Gideon Reservoir | (23, 166) | fountain | +vitality | 20d6 | REFRESHING!
+| Gideon | Halls of Reflekshun | (47, 65) | fountain | morph | 10d6 | STRANGE!
+| Gideon | Ruins of Gideon | (23, 161) | fountain | -vitality, cures mind | 4d6 | BIZARRE!
+| Gideon | Ruins of Gideon | (24, 158) | fountain | disease | 1d6 | TOXIC!
+| Gideon | Ruins of Gideon | (27, 162) | fountain | disease | 6d6 | BAD WATERS!
+| Kublai Axis | Cathedral Vault | (31, 66) | fountain | +HP, cures light conditions | 10d6 | CURATIVE!
+| Kublai Axis | Cathedral Vault | (31, 70) | pool | +HP, +vitality, +magic, cures light conditions, cures poison | 30d6 | -
+| Kublai Axis | Cathedral Vault | (33, 70) | pool | cures mind, holy purify, cures light conditions, cures poison | 30d6 | -
+| Kublai Axis | Gaol Sewers | (126, 108) | fountain | cures poison | 10d6 | PURIFYING!
+| Kublai Axis | Guard Barracks | (133, 116) | fountain | +HP, +vitality, +magic | 6d6 | REFRESHING!
+| Kublai Axis | Guard Barracks | (133, 120) | fountain | +HP, +vitality, +magic | 6d6 | REFRESHING!
+| Kublai Axis | Kublai Cathedral | (22, 72) | fountain | cures mind | 20d6 | CALMING!
+| Nerukruel | Nerukruel Pyramid | (73, 102) | fountain | +HP, cures light conditions, cures poison | 6d6 | REFRESHING!
+| Other areas | Evil Undercroft | (83, 154) | fountain | +HP, +vitality, +magic, cures light conditions, cures poison | 12d6 | ENERGIZING!
+| Other areas | Farulosonoth Fissure | (92, 108) | pool | cures mind, holy purify, cures poison | 2d6 | -
+| Other areas | Hyperborean Archives | (99, 157) | fountain | holy purify, cures poison | 10d6 | SOOTHING!
+| Other areas | Tattletale Circus | (99, 135) | fountain | +HP, +vitality, +magic | 5d6 | REFRESHING!
+| Other areas | Titan Underground Lake | (81, 96) | pool | +HP, +vitality, +magic, cures mind, holy purify, cures light conditions, cures poison | 2d6 | -
+| Other areas | Tomb of Doom | (50, 158) | fountain | cures mind, holy purify, cures light conditions, cures poison | 6d6 | CURATIVE!
+| Other areas | Vault of Terror | (87, 171) | pool | +HP | 6d6 | -
+| Otherworld | Spring of EverLife | (168, 131) | pool | +HP, +vitality, +magic, cures mind, holy purify, cures light conditions, cures poison | 3d6 | -
+| Otherworld | Spring of EverLife | (168, 135) | pool | morph | 3d6 | -
+| Ravenlands | Moravia Level VI | (75, 78) | fountain | disease, poison | 32d6 | ENERGIZING!
+| Ravenlands | Moravia Level VII | (175, 17) | fountain | +HP, +vitality, +magic, cures mind, holy purify, cures light conditions, cures poison | 32d6 | ENERGIZING!
+| Ravenlands | Orchestral Collonade | (55, 90) | pool | -magic | 8d6 | -
+| Ravenlands | Orchestral Collonade | (57, 95) | pool | cures poison | 8d6 | -
+| Ravenlands | Orchestral Collonade | (59, 90) | pool | cures light conditions | 8d6 | -
+| Ravenlands | Orchestral Collonade | (59, 96) | pool | morph | 8d6 | -
+| Skulheim Plateau | Loom of Shelach | (101, 62) | fountain | +magic, -vitality | 20d6 | BIZARRE!
+| Skulheim Plateau | Necropolix | (67, 29) | fountain | +HP, cures mind, holy purify, cures light conditions, cures poison | 7d6 | CURATIVE!
+| Skulheim Plateau | Necropolix | (67, 37) | pool | +HP, -magic, cures light conditions | 3d6 | -
+| Skulheim Plateau | Necropolix | (67, 40) | fountain | disease | 10d6 | BAD WATERS!
+| Skulheim Plateau | Pits of Skulheim | (27, 59) | fountain | +HP, -vitality, -magic | 4d6 | UNUSUAL!
+| Skulheim Plateau | Skulheim | (11, 61) | fountain | paralysis | 10d6 | BAD WATERS!
+| Skulheim Plateau | Skulheim | (11, 63) | fountain | stone | 10d6 | BAD WATERS!
+## {worth-knowing} Worth knowing
+- The two labelled fountains in the Shrine of the Raptor do what their plaques say: the one for the tired restores vitality (10d6), the one for the wounded restores hit points (4d6).
+- BAD WATERS! always harms: stone in the Raptor Grotto, the Samhain Underworld and Skulheim; paralysis in the Seal of the Horror and Skulheim; disease in Gideon and the Necropolix.
+- UNUSUAL! and STRANGE! fountains in the Chamber of the Waters and the Halls of Reflekshun morph the drinker; the STRANGE! one in the Tomb of Saint George drains vitality but purifies and cures light conditions.
+- The ENERGIZING! fountain on Moravia Level VI gives disease and poison (32 dice of each), while the one on Level VII restores everything. It is the only harmful fountain with a cheerful word, so treat it as a trap: never drink there. A drink leaves the drinker with Poison and Disease. The game-fixes mod changes its word to "BAD WATERS!".
+- The richest are the two pools in the Cathedral Vault (30d6 each, between them restoring and curing almost everything), the Spring of EverLife and the Titan Underground Lake. The Spring of EverLife's second pool morphs.

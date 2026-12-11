@@ -1,0 +1,80 @@
+@title Fertile Crescent: the wilderness, the Harradan Groves and the Royal Bestiary
+@summary The jungle at the foot of Lalain Falls and its crossroads, the Harradan Groves with the werewolf's cabin and the Tomb of Doom, and the abandoned Royal Bestiary where the astral dragon Q'Orl lies chained.
+@part The journey
+The Crescent Wilderness, at the foot of Lalain Falls, is the crossroads of the middle of the game: climbs lead down to the City of Waterport and the Harradan Groves, and the groves open onto the Skull Wilderness, the Kublai Axis and the Caverns of Zandrithar. Six areas of the region are described here. The druids' barrows and the way to Gideon are in the [[regions/fertile-crescent/barrows|next part]].
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Crescent Wilderness | the jungle crossroads | 1 to 8 | up to Lalain Falls; down to Waterport and to the Harradan Groves; the Bestiary gate; a hidden way into the Barrow Caverns
+| Harradan Groves | woods below the wilderness | 1 to 8 | up to the Wilderness; edges to the Skull Wilderness and the Kublai Axis; the Caverns of Zandrithar; the cabin; the Tomb of Doom
+| Conachur's Cabin | the werewolf's home | none | the groves
+| Tomb of Doom | three families' crypts | 1 to 8 | the groves
+| Royal Bestiary | the king's zoo | 2 to 10 | the Wilderness; the cages below
+| Bestiary Underground | the cages | 2 to 9 | up to the Bestiary
+The game puts the Tomb of Doom in no region; it is here because its only door opens into the Harradan Groves.
+## {crescent-wilderness} Crescent Wilderness
+Coming down Lalain Falls from the Avian Mountains, you arrive at (92, 13). Random monsters are night lilies, glowmoths, chlorazoids, blood leeches, dragonflies, treants and monarch nettles, with ramoras and hydras in the water (levels 1 to 8).
+Ways on. The climb at (101, 14) goes down to the Harradan Groves and the one at (110, 26) down to the City of Waterport. They are climbs, not stairs: each has a difficulty and a fall that hurts. The way down to the groves is difficulty 4 of 10 (8d6 damage if you fall), the way back up from them difficulty 4 (10d6); the way down to Waterport is difficulty 2 (1d6), and the climb back up Lalain Falls at (92, 13) difficulty 3 (2d6). The whole party climbs: each member rolls (Climbing and Agility, helped by Spider Scale), and one failure fails the climb; then everyone falls and takes the damage, each rolled apart, unless they save, which Feather Fall helps (it also cuts the damage). Each success makes that climb one step easier. The gate at (93, 22), with a sign for the Royal Bestiary at (100, 25), leads into the zoo. At (107, 23) a hidden way leads down into the Barrow Caverns, the druids' "Grove Entrance". It is there from the start: stand on (107, 23) and click the floor. Morgana's mark only puts it on your map.
+LOOK finds: a Galen Apple at (108, 18), a Swamp Leech in the shallow pool at (95, 19), and a Black Lotus floating at (105, 25). Fog and the ruins of the old zoo houses fill the clearing at (93, 24).
+[[reference/bestiary-named#thaumaturge|Morgana LeFey]], the leader of the Cult of the Wicker Man, roams these woods. Her cult would burn the tablets of the Winged Exemplar on the Wicker Man's fire, and she says the sacred grove, in the Arbor under the Barrow, is hidden from all but those who walk the "Green Way". She wears a Druid Burnoose.
+[HINT]
+Show her what her cult wants to burn.
+[/HINT]
+[SPOILER]
+Offer Morgana one of the tablets (any of the eight named LACHESIS, NEMESIS, ATROPOS, MEGAERA, SCYLLA, ARACHNE, AURORA and GORGON; THANATOS is not on her list): she gives you her Druid Burnoose and marks the Grove Entrance at (107, 23) on your map, and tells you to lay the tablet before the Wicker Man. She does not keep the tablet: it stays with you. Showing her another tablet later does nothing more. Wearing the burnoose, you pass the druids' archmage in the Barrow Caverns without a fight. Killing her gets it too: after a fight with her and her robed men and priestesses, her loot window held the burnoose (unidentified, as "Robe"), and she stays dead. (If she no longer has it when you show a tablet, she attacks.)
+[/SPOILER]
+## {harradan-groves} Harradan Groves
+The climb from the Wilderness comes down at (43, 150). Random monsters are night lilies, glowmoths, chlorazoids, stinkbugs, treants and monarch nettles (levels 1 to 8).
+Ways on.
+- The north-east corner at (60, 137) leads up onto the Skull Wilderness (the Skulheim Plateau chapter), and the north-west corner at (42, 138) into the Kublai Axis.
+- (57, 147) leads to the Caverns of Zandrithar, in the Great Dominion.
+- A door at (50, 150) opens into Conachur's Cabin.
+- At (52, 143) you step into the Tomb of Doom; a patch of trodden earth at (50, 147) is nearby.
+The [[reference/bestiary-named#sage|Entity]], an observer from another world, wanders the groves. It talks too much about items and puzzles, and a contest of minds can win you its "[[reference/items-magic#mascot|Bling Ring]]", which calls it to help you in a fight. Cast MindRead on it during a meeting: the caster's Willpower, helped by Meditation, is tested against 120 less twice the spell's power. Win and it hands over the ring (once); lose and the caster is knocked out or driven insane for a while, and you may try again.
+## {conachurs-cabin} Conachur's Cabin
+A cabin of two rooms behind the door at (50, 150) (you come in at (50, 149)). The bunk at (45, 151) has chains bolted round it, and charcoal drawings of wolves under the full moon cover the cellar planks at (49, 151). A secret room behind the wall at (45, 150) has manacles with animal hair at (46, 149). There is a crafting cauldron at (44, 152) and a random treasure at (44, 150).
+[[reference/companions#the-companions|Elias Conachur]]. Once you have seen the secret room, stepping to (48, 151), by the locked door (a vault lock, level 8), brings him in: an angry man who finds you prying in his home. He is a huntsman who brought a curse out of the deep woods: a werewolf, as the drawings and the manacles say. He can join you, warning that you may not live to regret it. He sells herbs (twenty kinds, from Wolfsbane and Garlic to Mandrake Root and Archangelicus). He carries a Wolf's Head ring. [[reference/bestiary-named#warrior|Lieutenant Shrike]], in the Kublai Axis, wants Conachur brought to him as a prisoner and recognises that ring; that quest belongs to the Kublai Axis chapter.
+## {tomb-of-doom} Tomb of Doom
+The crypts of three families: the Pendragons, kings of Harridan, the Walencias and the Festuses. You come in at (60, 167); the cell beside it, (61, 167), takes you back out. Thieves have broken in before you (the smashed walls at (57..59, 163..167)). Random monsters are hellhounds, vampire bats, wraiths and lich lords (levels 1 to 8).
+Fights. Tomb guardians led by a ghoul at (53, 166) (levels 3 to 5), and a shambling mob of mummies at (44, 162) (levels 1 to 2).
+The three plaques. Each family's gate is closed by a plaque of six portrait buttons, one per buried family member, and the plaques want the buttons pressed in the "order of descent". The plaques stand at (57, 153) (Walencia), (45, 162) (Pendragon) and (54, 165) (Festus).
+[HINT]
+Every family member's crypt carries a sign that says which of the line he was: the First, the Second, and so on.
+[/HINT]
+[SPOILER]
+Press the portraits from the First to the Sixth, by the names on the crypt signs:
+1. Walencia: Benjamin, Zadu, Oliver, Ronald, Baron, James.
+2. Pendragon: Charles, Jasper, Luther, Walter, Arthur, Petre.
+3. Festus: Mick, Pepe, Franco, Dupore, Dalton, Drak.
+[/SPOILER]
+Behind the gates.
+- The Pendragon royals' crypts on the west side, (42, 162..165), hold random treasure, and at (42, 162) a chest with a small white marble figurine of a unicorn, the Unicorn Statue. Under the lid are written two words, a password. Both are for the Theosophy Lodge in the Hedgemaze of Gideon.
+- A bull idol at (53, 162) can be turned on its base with a feat of strength (difficulty 10); a drawbridge lowers nearby.
+- The gate at (46, 158), signed "Access to Devotional", opens onto a crafting shrine at (47, 159) (for the "Patron Argent"), a forge at (49, 159) and a fountain at (50, 158) ("CURATIVE!").
+- An alchemy bench at (55, 154) with a crafting cauldron and an old trunk at (56, 154) (lock level 12, random treasure). Phan-Fang-Zoom, the alchemist's assistant at (55, 153), identifies any item you put in his mouth, seventy-five times in all.
+- LOOK finds: a Blood Tamarinde in the crypt at (53, 158), and a "[[reference/items-magic#ring|Sanctuary]]" ring on a skeletal hand at (58, 161). Coffin Orchids lie at (55, 158) and (47, 163), Grave Moss at (57, 165).
+- A still pool at (60, 156) looks a safe place to rest.
+## {royal-bestiary} Royal Bestiary
+The gate from the Wilderness brings you in at (39, 58); the same cell leads back. Random monsters are banshees, tarantulas, reavers and colossus adders (levels 2 to 10). The zoo is empty: its enclosures and glass cases at (34..45, 52..54) are long abandoned.
+- A floor plan of the zoo at (38, 58) goes into your automap.
+- The guest shop (sign at (44, 56)) has a guest book at (44, 58) full of familiar-sounding names.
+- Two fireplaces at (35, 51) and (44, 51) are crafting fires.
+- The "Bestiary Hoard" at (41, 50) (lock level 7) holds all of: a Ring Of Deflection, the scrolls "Hold Monsters" and "Magic Moth", Dragonic Bile, a "Bug-Off" spray and a "[[reference/items-magic#instrument|Screecher]]" music box.
+- The way at (48, 49), under the sign "Underground Cages", leads to the Bestiary Underground.
+## {bestiary-underground} Bestiary Underground
+You come down at (179, 43). Random monsters are attercobs, barghests, blinkcats and reavers (levels 2 to 9). The keepers starved their animals in these cells; the remains lie everywhere.
+The keys. LOOK under the mattress in the keeper's room at (171, 46): a big rusty key tumbles out, the Keeper's Key, ten of them. Each cage door takes one and uses it up, and there are ten doors.
+The cockatrice. Entering (168, 43), a cockatrice (levels 7 to 9) flies at you from the rafters. Kill it and you find what held it: a Braided Golden Cord, which gives you a small static shock as you pull it free, and a Cockatrice Feather. The cord is wanted at the Tabernacle of Music, in the Ravenlands. LOOK at the broken mirror at (171, 43) for a Mirror Shard.
+The sphinx's cage. Behind the door at (177, 46), a sphinx (ChimeraSphinx, levels 6 to 8) lies on her pile of bones and asks a riddle before she eats you.
+[HINT]
+It runs and never walks, has a bed and never sleeps, has a mouth and never eats.
+[/HINT]
+[SPOILER]
+Answer "RIVER": she flees. A wrong answer means a fight.
+[/SPOILER]
+Q'Orl the Magnificent. In the cell at (168..169, 54), behind the sign at (171, 52), the astral dragon [[reference/bestiary-named#dragon|Q'Orl]] lies chained with links of glass. A plaque tells how the wizard [[reference/companions#the-companions|Balderdash]] brought him from the Astral Plane as the zoo's prize specimen.
+[HINT]
+His chains have a keyhole. Look for a key where something might have been dropped.
+[/HINT]
+[SPOILER]
+Drink from the fountain at (175, 48) ("REFRESHING!"): someone dropped a key in its basin, the Dragon Key. Give it to Q'Orl: he unlocks his chains, swears his gratitude, and the party earns 2,000 experience. When you leave him, he opens a rainbow gate and goes home to the Astral Plane. Without the game-fixes mod (2.3.1 or later) his script sends him to the Outworld Realms instead. With the fix he can be met again at the Astral Plane's meeting places. Without the game-fixes mod, don't go back into his cell once he has gone: the cell's doorway (169, 54) makes him meetable again and the cell itself (168, 54) calls him into a meeting there, which puts him back in the Bestiary Underground for good; his script only sends him home once. With the fix the cell can still call him in, but he is back on the Astral Plane at your next step, and a Q'Orl already stuck in the Bestiary in a saved game goes home too. On the rig, met in the cell after he had left, he was on the Astral Plane again after Exit and was met there at (131, 176).
+[/SPOILER]
+Other finds. Two chests in the "Creature Remedies" room: at (176, 49) a Caduceus Of Life, Fungal Anodyne and a Caduceus of Healing, and at (176, 51) six healing potions and salves ("Neutralize Poison", "Cure Paralysis", "Cure Lt. Condition", "Stone-To-Flesh", "Cure Heavy Wounds", "Cure Lt. Wounds"). A random treasure at (179, 44). A starved jackalope (levels 3 to 6) is still alive in the cage at (176, 53). A crafting forge at (173, 48) and a cauldron at (171, 51).

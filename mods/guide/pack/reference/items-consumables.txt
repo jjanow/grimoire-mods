@@ -1,0 +1,137 @@
+@title Items: potions, food and reagents
+@summary Potions, food and drink, plants, reagents, gems and stones: what each does when used, charges or doses, and where it is found.
+@part Reference
+Potions, food, drink, plants, reagents and stones, grouped by class and ordered by name. Many of them are merge ingredients: see [[reference/recipes|Recipes]]. How to read the columns: [[reference/items|Items]].
+### {crystal} Crystal
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Arachne's Vial | Crystal | - | - | - | - | critical | 0.4 | 50000 | Sepulchre of Shades
+| Ice Crystal | Crystal | - | - | - | - | critical | 0.2 | 7500 | Titan Underground Lake
+| Mirror Shard | Crystal | - | use: Mirror Mirage 3 | 2-5 | - | fragile | 0.2 | 3000 | Bestiary Underground; 3rd Coil
+| Moongate Crystal | Crystal | - | - | - | - | indestructible, critical | 0.6 | 65000 | -
+### {drink} Drink
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Bottle Of Milk | Drink | - | on hit: Magic Drink 2 | - | - | fragile | 1.4 | 10 | -
+| Cherry Wine | Drink | - | on hit: Magic Drink 1 | 4-8 | - | fragile | 0.8 | 8 | Shrine of the Raptor; Ukluk Mining Company (80%); Hecatombs of the Sphinx (90%); Snark Mistress; +3 more
+| Cooking Wine | Drink | - | - | - | - | critical | 0.8 | 8 | Shelach's Website
+| Crimson Ambrosia | Drink | - | on hit: Vamphyr Food 7 | 3-10 | - | fragile | 0.8 | 70 | Aquavia (80%); Hecatombs of the Sphinx (75%); Shelach's Website; Domain of Grendel; +2 more
+| Lemon Juice | Drink | - | on hit: Nausea 2 | - | - | fragile | 1.6 | 38 | -
+| Lethe Liqeur | Drink | Lower | on hit: Sleep 2 | - | - | fragile | 1.6 | 32 | Briarpatch Woods (40%)
+| Pilgrim Tea | Drink | - | on hit: Magic Drink 3 | 2-4 | - | fragile | 1.2 | 4 | Hecatombs of the Sphinx (90%); Cathedral Vault; Nerukruel Pyramid; shop: Argosyre
+### {food} Food
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Baldercake | Food | - | on hit: Magic Food 6 | 3-6 | - | - | 2.8 | 60 | Hecatombs of the Sphinx (80%); shop: Argosyre; shop: Raghilda
+| Blackberries | Food | - | on hit: Cure Light Cond 4 | - | - | - | 0.2 | 240 | 4th Coil; 3rd Coil
+| Bone Biscuit | Food | - | on hit: Magic Food 1 | 3-3 | - | - | 0.2 | 42 | -
+| Catering Meal | Food | - | - | - | - | critical | 4 | 75 | Shelach's Website
+| Cheddar Cheese | Food | - | - | 5-6 | - | critical | 2.8 | 12 | Shelach's Website
+| Elysium Berries | Food | - | on hit: Renew Mana 2 | - | - | - | 0.2 | 99 | Briarpatch Woods; Gardens of MidKnight; Hecatombs of the Sphinx (50%); White Cliffs; +5 more
+| Galen Apple | Food | - | on hit: Cure Disease 3 | 3-3 | - | - | 0.1 | 28 | Briarpatch Woods; Crescent Wilderness; Gardens of MidKnight; Hecatombs of the Sphinx (75%); +5 more
+| Hobor's Holy Hash | Food | Adorn | on hit: Magic Food 7 | 6-24 | - | - | 0.3 | 1920 | Vault of the Exemplar; Hecatombs of the Sphinx (60%); Cathedral Vault; shop: Argosyre; +1 more
+| Iron Rations | Food | - | on hit: Magic Food 4 | - | - | - | 0.4 | 16 | Shrine of the Raptor; Hecatombs of the Sphinx; Kublai Axis; Snark Mistress; +5 more
+| Lamb Cutlet | Food | - | - | 3-3 | - | critical | 1.6 | 9 | Shelach's Website
+| Leg Of Ham | Food | - | on hit: Magic Food 2 | 3-3 | - | - | 1.6 | 6 | Shrine of the Raptor; shop: Raghilda; drop: Coffin Caterer; drop: Ki-Rin
+| Oatmeal Cookie | Food | - | on hit: Magic Food 1 | - | - | - | 0.2 | 4 | shop: Raghilda
+| Pack Of Jelly Beans | Food | - | on hit: Magic Food 3 | 2-10 | - | - | 0.2 | 8 | shop: Chuckles
+| Pink Lady | Food | - | on hit: Sound Mind 3 | 3-3 | - | - | 0.1 | 112 | 4th Coil; 3rd Coil
+| Spoiled Rations | Food | - | on hit: Rotten Food 2 | - | - | - | 0.4 | 10 | Ukluk Mining Company; Axis Gaol; Dark Warren; Bowels of Samhain
+### {gem} Gem
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Blood Ruby | Gem | Adorn | - | - | System res +10 | - | 0.4 | 1290 | Ukluk Mining Company; 3rd Coil; Titan Mines
+| Cobalt Sapphire | Gem | Adorn | - | - | Paralytic res +10 | - | 0.4 | 245 | Briarpatch Woods (20%); Ukluk Mining Company; Snark Mistress; Titan Mines
+| Jade Cornet | Gem | Adorn | - | - | Mesmeric res +10 | - | 0.4 | 910 | Ukluk Mining Company; Titan Mines; shop: Green Mandarin
+| Lustrous Amethyst | Gem | Adorn | - | - | Luma res +10 | - | 0.4 | 730 | Megalith Spire; 3rd Coil; Titan Mines
+| Pearl Of Evil | Gem | - | - | - | - | indestructible, critical | 0.5 | 8420 | Daemongate
+| Skull Ruby | Gem | - | - | - | - | critical | 0.3 | 6400 | Skulheim
+### {organic} Organic
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Cockatrice Feather | Organic | Adorn | use: Serpent Bane 3 | - | Toxin res +10, Iron Hands +10 | indestructible, critical, takes poison | 0.1 | 1000 | Bestiary Underground
+| Crabshell | Organic | - | - | - | - | indestructible, critical | 0.2 | 10 | Hall of Commerce
+| Crown Of Gorgon | Organic | Alter | use: Flesh to Stone 7 | 3-6 | Earth res +20 | indestructible | 6.1 | 7600 | drop: Medusa
+| Dead Rat | Organic | - | on hit: Rotten Food 1 | 4-4 | - | indestructible, critical | 0.9 | 0 | Catacombs
+| Hermit Crab | Organic | - | - | - | - | indestructible, critical | 0.2 | 10 | -
+| Homeless Crab | Organic | - | - | - | - | indestructible, critical | 0.2 | 10 | Loch Lalain
+| Honey Samovar | Organic | - | - | - | - | indestructible, critical | 3.2 | 3600 | Farulosonoth Fissure
+| Hot Chili Sardine | Organic | - | on hit: Blister 1 | - | - | - | 0.1 | 6 | Carnivale Bazaar; Tattletale Circus
+| King Cucaracha | Organic | - | - | - | - | critical | 0.1 | 8 | Farulosonoth Fissure
+| Large Bird Egg | Organic | - | on hit: Magic Food 4 | - | - | fragile | 7.5 | 900 | Blackspike Summit; Blackspike Mountains; Blackspike Crag; shop: Chuckles
+| Monster Bait | Organic | - | on hit: Rotten Food 1 | - | - | indestructible, critical | 0.9 | 0 | Titan Underground Lake
+| Rhattu Bones | Organic | - | - | - | - | critical | 4.2 | 10 | Pyramid Apex
+| Swamp Leech | Organic | Adorn | on hit: Detoxify 4 | 1-4 | HP -1/tick | - | 0.2 | 60 | Briarpatch Woods; Village of Crowl; Crescent Wilderness; Gardens of MidKnight; +4 more
+| Titan Trout | Organic | - | - | - | - | indestructible, critical | 3.4 | 60000 | Titan Underground Lake
+### {plant} Plant
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Amaranth | Plant | - | on hit: Sound Mind 2 | - | Mesmeric res +10 | - | 0.2 | 76 | 4th Coil; 3rd Coil; shop: Elias Conachur
+| Archangelicus | Plant | - | use: Armorplate 2 | - | - | - | 0.2 | 175 | shop: Elias Conachur; shop: Diabla
+| Bitter Tuber | Plant | - | on hit: Cold Shield 1 | - | - | - | 0.2 | 92 | shop: Diabla
+| Black Lotus | Plant | - | use: Charm 1; on hit: Charm 1 | - | - | - | 0.1 | 52 | Briarpatch Woods; Crescent Wilderness; Garden of the Oracle; Kublai Axis; +3 more
+| Black Pearls | Plant | - | on hit: Remove Curse 3 | - | - | - | 0.2 | 260 | Zephyr Isles; 4th Coil; 3rd Coil
+| Black Rose | Plant | - | on hit: Cure Heavy Wounds 3 | - | - | - | 1.5 | 315 | 4th Coil; 3rd Coil; shop: Diabla
+| Blood Tamarinde | Plant | - | on hit: Undead Ward 1 | - | - | - | 0.1 | 190 | 4th Coil; 3rd Coil; Tomb of Doom; shop: Elias Conachur
+| Coffin Orchids | Plant | - | use: Slow 1; on hit: Slow 1 | - | - | - | 0.1 | 84 | White Cliffs; 4th Coil; 3rd Coil; Samhain Underworld; +1 more
+| Copperthorn | Plant | - | on hit: Protect Vs Plants 3 | - | - | - | 0.2 | 560 | shop: Diabla
+| Dionysian Garland | Plant | Head | - | - | Willpower +33, Mental res +33, Astral Vision +33, Vitality +1/tick | cursed 4, indestructible | 0.9 | 19200 | Titan Mines; shop: Chuckles
+| Dracaena Petals | Plant | - | on hit: Fire Shield 7 | 6-12 | - | - | 0.3 | 8400 | White Cliffs; The Armory (40%); shop: Elias Conachur
+| Feverfew | Plant | - | on hit: Cure Disease 1 | 2-7 | - | - | 0.2 | 10 | 4th Coil; 3rd Coil; shop: Elias Conachur
+| Funeral Wreath | Plant | Head | - | - | - | indestructible, critical | 0.9 | 1000 | Bowels of Samhain
+| Garlic | Plant | Adorn | on hit: Undead Bane 1; worn: Undead Bane 1 | - | - | - | 0.1 | 24 | shop: Raghilda; shop: Elias Conachur
+| Golden Flaxseed | Plant | - | on hit: Undead Bane 2 | 3-12 | - | - | 0.2 | 56 | 4th Coil; 3rd Coil; shop: Elias Conachur; shop: Diabla
+| Grave Moss | Plant | - | use: Dread 1; on hit: Dread 1 | - | - | - | 0.1 | 18 | Tomb of Doom; shop: Elias Conachur
+| Harpy Crown | Plant | - | use: Purify Air 3 | - | - | - | 0.2 | 630 | 4th Coil; 3rd Coil; shop: Diabla
+| Mandrake Root | Plant | - | on hit: Strength 1 | - | - | - | 0.2 | 62 | shop: Elias Conachur
+| Megiddo Ivy | Plant | Head | - | - | System res +20 | indestructible | 0.2 | 13400 | Nether Passage
+| Mistletoe | Plant | - | use: Charm 1; on hit: Charm 1 | - | - | - | 0.2 | 16 | shop: Elias Conachur
+| Nightshade | Plant | - | use: Poison 1; on hit: Poison 1 | - | - | - | 0.1 | 110 | shop: Diabla; drop: Library Policeman
+| Peckle Plantain | Plant | - | on hit: Cerebral Shield 2 | - | - | - | 0.2 | 340 | shop: Elias Conachur
+| Periwinkle | Plant | - | on hit: Insect Bane 1 | - | - | - | 1.2 | 36 | shop: Elias Conachur
+| Pointy Stick | Plant | Prime | on hit: Blinding Flash 3 | 8-32 | - | fragile, bane Psychopomp +50, takes sharpen/poison | 0.4 | 80 | Briarpatch Woods
+| Psi Garland | Plant | Head | - | - | Intelligence +25, Mesmeric res +25, Litany +25 | cursed 3, indestructible | 0.6 | 16900 | -
+| Scullcap | Plant | - | on hit: Cure Disease 1 | - | - | - | 0.2 | 50 | White Cliffs; shop: Elias Conachur
+| Sprig of Parsley | Plant | - | - | - | - | critical | 0.2 | 12 | Shelach's Website
+| Stench Weed | Plant | - | use: Stinking Cloud 1; on hit: Nausea 1 | - | - | - | 0.2 | 30 | shop: Elias Conachur
+| Tai-Gi-Ar | Plant | - | on hit: MindRead 7 | - | - | - | 0.2 | 990 | shop: Green Mandarin; shop: Chiang
+| Toadweed | Plant | - | use: Nausea 1; on hit: Nausea 1 | - | - | - | 0.2 | 8 | shop: Elias Conachur; shop: Diabla
+| Valerian Root | Plant | - | on hit: Sleep 1 | - | - | - | 0.3 | 48 | shop: Elias Conachur; shop: Diabla
+| White Bryon | Plant | - | use: Stone To Flesh 7 | - | - | - | 0.1 | 3400 | Orchestral Collonade; 4th Coil; 3rd Coil; Titan Mines; +2 more
+| Whiterot | Plant | - | use: Irritation 1; on hit: Irritation 1 | - | - | - | 0.2 | 12 | shop: Diabla
+| Wolfsbane | Plant | Adorn | on hit: Werebane 3; worn: Werebane 3 | - | - | - | 0.2 | 28 | shop: Elias Conachur; shop: Diabla
+| Woundwort | Plant | - | on hit: Cure Light Wounds 1 | - | - | - | 0.2 | 22 | shop: Elias Conachur
+### {potion} Potion
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Blink | Potion | - | on hit: Shadow Phase 2 | 3-7 | - | fragile | 1.2 | 60 | The Armory
+| Bug-Off | Potion | - | use: Insect Bane 7 | 6-6 | - | fragile | 1.4 | 5450 | Royal Bestiary; shop: Chuckles
+| Cream De Menthe | Potion | - | - | - | - | critical | 1.5 | 17 | Shelach's Website
+| Cure Heavy Wounds | Potion | - | on hit: Cure Heavy Wounds 7 | 3-7 | - | fragile | 1.2 | 40 | Pit of Hobknob; Kublai Axis; Bestiary Underground; The Armory (40%); +1 more
+| Cure Lt. Condition | Potion | - | on hit: Cure Light Cond 3 | 4-16 | - | fragile | 1.2 | 10 | Briarpatch Woods (60%); Shrine of the Raptor; Pit of Hobknob; Bestiary Underground; +1 more
+| Cure Lt. Wounds | Potion | - | on hit: Cure Light Wounds 7 | 3-12 | - | fragile | 1.2 | 24 | Briarpatch Woods (40%); Shrine of the Raptor; Ukluk Mining Company (80%); Bestiary Underground; +2 more
+| Cure Paralysis | Potion | - | use: Cure Paralysis 3; on hit: Cure Paralysis 3 | 2-6 | - | fragile | 1.2 | 75 | Shrine of the Raptor; Bestiary Underground
+| Evil-Off | Potion | - | on hit: Demon Ward 7 | 6-6 | - | - | 1.4 | 5600 | Hecatombs of the Sphinx (25%)
+| Fungal Anodyne | Potion | - | use: Plant Repellent 3; on hit: Paralysis 2; on bane hit: Blood Clutch 7 | 4-12 | - | fragile, bane Yuggoth/Parasite | 0.4 | 120 | Bestiary Underground; Dark Warren
+| Glass Vial | Potion | - | - | - | - | indestructible, critical | 1.6 | 1000 | Great Hall of Samhain
+| Invisibility | Potion | - | on hit: Invisibility 4 | 3-5 | - | fragile | 1.2 | 3400 | Shrine of the Psychopomp; Loom of Shelach; Shelach's Website (20%)
+| Locksmith's Glue | Potion | - | use: Trap Glue 3 | 3-9 | - | - | 1.4 | 36 | Ukluk Mining Company (60%); Aquavia (15%); Loch Titan (40%); Dark Warren
+| MegaBrew I | Potion | - | use: Magic Moth 7 | 3-12 | - | fragile | 1.2 | 12000 | -
+| Neutral Medium | Potion | - | - | - | - | fragile | 1.5 | 10 | shop: Raghilda
+| Neutralize Poison | Potion | - | on hit: Neutralize Poison 3 | 3-12 | - | fragile | 1.2 | 80 | Briarpatch Woods (20%); Shrine of the Raptor; Aquavia (10%); Pit of Hobknob; +5 more
+| Prematter Ectoplasm | Potion | - | - | - | - | indestructible, critical | 3.2 | 6740 | -
+| Quantum Ichor | Potion | - | - | 0-12 | - | indestructible, critical | 3.2 | 14640 | Sepulchre of Shades
+| Remove Curse | Potion | - | on hit: Remove Curse 7 | 1-3 | - | fragile | 1.2 | 240 | Briarpatch Woods (20%); Aquavia (60%); Hecatombs of the Sphinx (75%); shop: Argosyre; +1 more
+| Rotgut Tincture | Potion | - | - | - | - | indestructible, critical | 1.6 | 1000 | Great Hall of Samhain
+| Stone-To-Flesh | Potion | - | use: Stone To Flesh 3 | 6-18 | - | fragile | 1.2 | 125 | Kublai Axis; Bestiary Underground; Ruins of Gideon
+| True Seeing | Potion | - | use: True Seeing 7 | 3-6 | - | fragile | 1.2 | 2000 | Shrine of the Raptor; Aquavia Causeway; Inner Sanctum; Pit of Hobknob; +8 more
+| Vial Of Night Mists | Potion | - | - | - | - | indestructible, critical | 1.6 | 5000 | Sepulchre of Shades
+| Vial Of Spirit Essence | Potion | - | - | - | - | indestructible, critical | 1.6 | 5000 | Sepulchre of Shades
+### {reagent} Reagent
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Alonzo's Ashes | Reagent | - | - | - | - | - | 0.4 | 28 | Chamber of the Waters
+| Cinnamon | Reagent | - | - | - | - | critical | 0.4 | 28 | Shelach's Website
+| Cracker Soda | Reagent | - | - | - | - | indestructible, critical | 0.8 | 12 | Lower Berth of the Snark
+| Kejuro-Ti-Lungwa | Reagent | - | use: Magic Bells 3 | 2-6 | - | - | 0.2 | 980 | shop: Drak Serat; shop: Green Mandarin; shop: Chiang
+| Ranspur Agonite | Reagent | Adorn | on hit: Strength 1; worn: Strength 1 | - | - | - | 0.2 | 44 | shop: Diabla
+### {stone} Stone
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Cankerweight | Stone | - | - | - | - | critical | 150 | 40 | Fortress of the Dead
+| Deepsink Ore | Stone | - | - | - | - | indestructible, critical | 25 | 90 | Deepsink Project
+| Luck Stone | Stone | - | use: Luck Angel 4 | 1-3 | Destiny +25 | takes poison | 2.4 | 400 | Halls of Reflekshun; Shelach's Website (20%); Orchestral Collonade; Nether Passage; +1 more
+| Prankstone | Stone | - | - | - | - | - | 900 | 22 | 4th Coil; 3rd Coil; shop: Chuckles
+| Soothing Stone | Stone | - | on hit: Sound Mind 1 | - | Mental res +10 | - | 0.6 | 140 | Briarpatch Woods (50%); shop: Chiang; drop: Library Policeman
+| Stepping Stones | Stone | - | - | - | - | indestructible, critical | 1.6 | 900 | Deepsink Project; Mystic Forge of the Owl

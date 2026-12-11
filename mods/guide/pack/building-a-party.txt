@@ -1,0 +1,30 @@
+@title Building a party
+@summary Up to eight characters: the jobs a party needs covered, the marching order, companions who join you, and getting a dismissed character back.
+@part Your party
+A party holds up to eight characters, your own and companions who join on the way. Experience from a fight is shared evenly among the living members, so a smaller party levels faster per head.
+## {jobs-to-cover} Jobs to cover
+The game tests skills at every turn, and some tests take the best member while others need everyone.
+|! Job | Skills and attributes | Who is tested
+| Opening locks | Lockpicking and AGI, Inspection and INT | the character who picks
+| Spotting secrets and safe havens | Scout | every member, at every step
+| Naming items | Assaying, plus Ancient History, Nature Lore, Metallurgy or Inspection for their kinds | each member in turn
+| Naming monsters | Mythology | each member in turn, until one succeeds
+| Climbing | Climbing and AGI | every member: one failure fails the climb
+| Swimming | Swimming | every member loses Vitality in deep water
+| Recruiting | FEL | the character who asks
+| Talking an angry NPC round | Diplomacy and FEL | the character who negotiates
+| Healing and support | a casting class with healing spells | 
+| Crafts | the crafts a class gains, and their skills | the character at the bench
+Spells come in five books, and the classes reach different ones (see [[classes#spells|Classes]]): a party with two or three spell lists has more answers. A scroll or wand needs no class of its own, only Incantation or Invocation in combat.
+## {marching-order-and-guarding} Marching order and guarding
+Click a character's name plate to swap places with another member. A SHIELD order guards only the character beside the guard in the row of portraits, or the guard itself. So keep a sturdy fighter next to each frail caster you want to protect.
+## {companions} Companions
+Many people you meet can join: use RECRUIT in a meeting. An NPC joins only if the character asking has at least the Fellowship that NPC wants, and only if the NPC is willing at all; a refusal often reads "NO ROOM IN PARTY", even with room to spare. With a full party, the game asks whom to dismiss. A companion brings what it carries, and draws no wage. Companions keep their own class for good: they can't change class.
+When a companion is dismissed, it goes home and can be met there again. Without the game-fixes mod, some never come back, and those who do have forgotten what they learned with you (see [[bugs-fixed#people|Bugs and fixes]]).
+## {getting-a-dismissed-character-back} Getting a dismissed character back
+[HINT]
+A character you made and then dismissed is not lost. Look for the tombs in a shrine near the start.
+[/HINT]
+[SPOILER]
+A dismissed character you created goes into one of the eight bull tombs of the Shrine of the Raptor, below Briarpatch Woods. Its items, worn ones too, are left behind as a pile for you to take. Step up to the tomb and click the remains in the alcove: its sheet opens with ADD TO PARTY. Only eight can wait there at once. See the [[regions/avian-mountains/briarpatch|Briarpatch chapter]].
+[/SPOILER]

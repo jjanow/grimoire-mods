@@ -1,0 +1,70 @@
+@title Combat
+@summary Giving orders, who acts first, how a blow lands, armour, resistances and saves, conditions, death and Destiny, and what a won fight brings.
+@part How the game plays
+## {giving-orders} Giving orders
+A fight is fought in rounds. Before each round every character who can act gets an order through the round action icon on its panel: FIGHT, USE, SHIELD, EQUIP, SPELL, RETREAT, HIDE or USE POWER. BATTLE lights up once everyone able to act has an order, and starts the round; REVIEW shows the orders table; ENDGAME gives up the game. Orders stay for the next round as long as they still make sense, so a fight can often be run by clicking BATTLE.
+|! Order | What it does
+| FIGHT | attack with what is in the hands; pick the attack and, if there is a choice, the monster group
+| USE | use an item: a scroll, wand, potion or instrument
+| SHIELD | guard yourself or the character beside you; foes must get past the guard
+| EQUIP | change what the character holds
+| SPELL | cast a spell at a chosen power
+| RETREAT | stay back from the fight
+| HIDE | try to vanish; needs at least one other member standing
+| USE POWER | the racial power, or a Berserker's rage
+The party-orders mod adds a window with the whole party's orders, presets and saved plans (P in the orders phase).
+Monster groups. Monsters come in groups. With more than one group, an attack that reaches far enough lets you pick the group. Between rounds the groups move closer or fall back. In the unmodded game a fight holds at most three groups.
+## {who-acts-first} Who acts first
+Each order has a base: USE POWER 175, FIGHT 200, a targeted spell 225, SPELL, HIDE and USE 300. The game takes off Speed plus a roll of up to half Speed, and the lowest result acts first; ties go to the faster. So fast fighters strike before slow casters. A FIGHT order gives one attack below Speed 100, two from 100, three from 150 and four at 200.
+## {how-a-blow-lands} How a blow lands
+A blow goes through three tests in turn:
+1. Hit or dodge. The attacker's score is Agility plus to-hit bonuses (at most 40) plus the weapon skill; the defender dodges with a roll of up to the higher of its Speed and Agility.
+2. Parry. A defender holding a weapon or shield may deflect the blow with Deflection and, guarding itself, Shield and Agility.
+3. Armour. The blow gets through when a roll of the attacker's strike beats a roll of the defender's armour for that kind of attack. The strike is Strength times current Vitality / 100, plus a roll of the weapon skill.
+Armour never lowers damage: it stops whole blows. Damage is the weapon's dice, and nothing else adds to it except crafted edges, banes and the special skills (Backstabbing, Berserking, Ninjitsu, Iron Hands). Fighting while tired is fighting weak: as Vitality drains, the strike shrinks with it.
+## {armour} Armour
+The total armour (TAC on the review screen) adds up five parts:
+|! Part | From
+| NAC | the race's natural armour (Drake 22, Feyfolk and Naga 20, most races 10, Aeorb 0)
+| BAC | the class (Jester and Assassin 20, fighters 10, casters 0)
+| CAC | conditions: Curse +50, Paralysis +125, Petrification +175
+| IAC | worn items, each piece's armour plus its forging
+| MAC | spells; it fades by a tenth with each passing moment of game time
+The piece of armour struck adds its value once more against that blow. In the unmodded game blows on the party nearly always strike the lower body armour, so helmets, sleeves and boots only count in the total; with the game-fixes mod every piece can be struck.
+## {resistances-and-saves} Resistances and saves
+Sixteen resistances guard against spells and effects. To land, an effect needs its attack to beat a roll of 1..(resistance + the spell's bonus); a resistance of 240 or more always saves. Many damage spells also cut their damage by the resistance as a percentage. A spell's attack is power × 30 × the caster's skill / 100.
+|! Resistance | Guards against (examples)
+| System | Lethal Blow, Nausea, Disease, plague, drains, waking from stone
+| Death | Death Gaze, Finger of Death, banishing, polymorph
+| Sorcery | Magic Missile, Silence, Fizzle Field, Magic Drain
+| Sonic | Shrill Sound
+| Mental | Fear, Confusion, Insanity, Mind Flay, Dread
+| Mesmeric | Sleep, Charm, Phantasm, Rainbow Rays
+| Luma | Blindness, Blinding Flash, Solar Flare
+| Toxin | poison of every kind
+| Fire, Cold, Air, Aqua, Earth, Galvanic | the matching elemental spells
+| Caustic | Acid Cloud, Insect Swarm, Irritation
+| Paralytic | Paralysis and the Hold spells
+Meditation raises Sonic, Mental and Mesmeric, Astral Vision raises Luma, and Mephistics raises Toxin, by their value in percent.
+## {conditions} Conditions
+|! Condition | Effect
+| Sleep, Unconscious | lose every turn and can't dodge; a hit usually wakes a sleeper
+| Paralyzation | loses every turn, armour +125; a hit may break it; wears off
+| Petrification | loses every turn, armour +175; never wears off by itself
+| Fear | from 50, a Mental save each turn or the turn is lost
+| Confusion | from 25, a Mental save each turn or the turn is lost; may act on its own
+| Insanity | from 75, a Mental save each turn or the turn is lost; may act on its own
+| Charm | a Mesmeric save each turn or the turn is lost; may act for the charmer
+| Blindness | from 75, a Luma save each turn or the turn is lost; can't hide or shield
+| Nausea | from 30, a System save each turn or the turn is lost
+| Irritation | from 60, a Caustic save each turn or the turn is lost
+| Poison | loses 4d6 hit points at a failed Toxin save, again and again; from 90 also loses turns
+| Disease | never wears off by itself; may bring blindness, insanity, paralysis; from 90 loses turns
+| Curse | armour +50; never wears off by itself; may bring Disease
+| Silence | can't talk; stops monsters' spells (and, with the game-fixes mod, the party's)
+| Berserk | weapon skill halved, frenzy attacks; can't hide, shield, use or equip
+A condition's number is its strength, and most wear off over time. In the unmodded game any Curse loses every turn; with the game-fixes mod only as often as its strength in percent.
+## {death-destiny-and-raising-the-dead} Death, Destiny and raising the dead
+When a blow would kill, Destiny may cheat it: a roll of 1..100 below Destiny saves the character, at the cost of a Destiny point. A character at 0 hit points is dead; the review screen counts the days dead, up to 7. Resurrection fails after six days; Raise Dead works whenever it is cast, since it clears the count first. Each return from death costs 10 Constitution for good.
+## {after-the-fight} After the fight
+Experience is shared evenly among the members still alive. Treasure is offered in a TAKE/LEAVE window; a quest item can't be left there in the unmodded game. With the game-fixes mod and CRITICAL ITEM LOCK at NONE, a left quest item goes to the floor, and Shift with LEAVE ITEM leaves everything still offered. The fast-combat mod plays rounds out at once and skips the pauses after a victory.

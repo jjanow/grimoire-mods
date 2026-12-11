@@ -1,0 +1,41 @@
+@title Ravenlands
+@summary A haunted forest reached only by moongate: the Tabernacle of Music with the Pipes Majestyk, Castle Moravia, a fungus cave and a wyrm-worshipping church. 16 areas, a route through them, and what each step needs.
+@part The journey
+The Ravenlands are cut off from the rest of the world: the only ways in are two moongate stones, so you come here once you carry the Moongate Crystal. At their heart lie the Raven Wildes, a haunted forest, and off them the Tabernacle of Music, where the Pipes Majestyk wait, Castle Moravia with its six levels of treasure, the Dark Warren and the Accursed Church. 16 areas, in three parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/ravenlands/wildes|The Raven Wildes, the Dark Warren and the Accursed Church]] | Raven Wildes, Dark Warren, Accursed Church, Evil Undercroft | 2 to 16 | the Yuggoth (5 to 7), two cult bands (4 to 7), Zurggoth (12 to 16)
+| [[regions/ravenlands/tabernacle|The Tabernacle of Music]] | Tabernacle of Music, Lower Tabernacle, Orchestral Collonade, Throne of the Skald Maestro | 2 to 12 | the Library Policeman (8 to 12), the troves' warlocks (6 to 8)
+| [[regions/ravenlands/moravia|Castle Moravia]] | Castle Moravia, Ramparts of Moravia, Moravia Levels II to VII | 2 to 10 | none fixed; reavers (7 to 9) and basilisks (6 to 9) roam
+Monster levels are the levels of the monsters that the areas' tables can roll and of the fixed fights; they are not a recommended party level. The Accursed Church and the Evil Undercroft are later additions that the game's region list leaves out; their only door is in the Raven Wildes.
+## {getting-here} Getting here
+- From the Dominion Exemplar (Great Dominion): the moongate stone at (169, 119) there and the one in the Raven Wildes at (10, 126) join the two, both ways.
+- From the Great Hall of Samhain (Avian Mountains): its menhir moongate and the stone on the Ramparts of Moravia at (38, 166) join the two, both ways.
+Both need the Moongate Crystal; the two stones on this side do not use it up. The Great Hall's menhir also depends on the globe puzzle there (see the [[regions/avian-mountains/samhain#great-hall-of-samhain|Great Hall of Samhain]]).
+## {how-the-region-links-up} How the region links up
+- The Raven Wildes are the hub: east to the Tabernacle of Music, and on to Castle Moravia, the Dark Warren and the church door.
+- The Tabernacle's four areas lead one into the next, ending at the Throne of the Skald Maestro.
+- Castle Moravia leads up to the Ramparts (and the moongate) and down through six levels that end in a dead end.
+- Ways out of the region: only the two moongates.
+## {a-route-through-the-region} A route through the region
+The data puts no level gates here; what orders the route are a few items from far away. Bring:
+- the Braided Golden Cord (Bestiary Underground, Fertile Crescent) for the Tabernacle's golden lock;
+- the Moravia Key (Crowl Prison, Avian Mountains) for the castle gate;
+- the Locksmith's Key for the chest in the Evil Undercroft (it opens several chests across the game);
+- a way to be at the Raven Wildes at midnight, for the church.
+Then:
+1. The Raven Wildes. Meet [[reference/companions#the-companions|Philchit]]; he is good company in the Tabernacle.
+2. The Tabernacle of Music. Open the golden lock with the cord. Below, take the Dunce Cap, pay the library fine with the Bard's Coin and swap the Encyclic Syllabus for The Mabinogion (then deal with the Library Policeman), and play the harpsichord for the Maestro's Bell. Take the Orchestral Key from the trunk, go through the south door, and fetch the Conductor's Wand in the Collonade. Put bell, wand and book in the chest by the north door. Collect the three Bard Trove Keys and open the troves. At the end of the Throne, take the Pipes Majestyk.
+3. The Dark Warren. Kill the Yuggoth (the Fungal Anodyne helps), open its trove, take the Entropy Sword.
+4. Castle Moravia. Open the gate from the Wildes with the Moravia Key and work down the six levels' chests. The Ramparts' moongate is your way back to the Avian Mountains.
+5. The Accursed Church, at midnight. Answer the knocker, beat the cult, go down the well, answer the magic mouth, and ring the bell for Zurggoth if you dare.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| The golden lock | the Tabernacle doors | entry; the Golden Lock, for Smithers' golden armour in Crowl | Tabernacle
+| The library fine | the library rules | The Mabinogion; a fight with the Library Policeman | Tabernacle
+| The harpsichord | Kroondergraf's harmonium | the Maestro's Bell | Tabernacle
+| The secret school | the north door | the way into the Collonade | Tabernacle
+| The balladeers' troves | three chests | Platinum armour, arrows and a Siege Arbalest, a Faerie Staff and more | Tabernacle
+| The Pipes Majestyk | the Skald Maestro | the instrument that tunes the Metronome Mysterium | Tabernacle
+| The Yuggoth | the Dark Warren | Yuggoth's Trove | Wildes
+| The wyrm Zurggoth | the Evil Undercroft | the wyrm driven back; the cult's chest | Wildes
+| Philchit | the Raven Wildes | Philchit can join | Wildes

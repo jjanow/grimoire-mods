@@ -1,0 +1,73 @@
+@title Kublai Axis: the Parlour of the Green Mandarin
+@summary The Green Mandarin's pagoda: the hungry guardian, the two trials of the Donjon below (the Dragon Cauldron and the sticks), and the Celestial Watchtower where the Mandarin waits.
+@part The journey
+The [[reference/bestiary-named#assassin|Green Mandarin]], a sage who does not love the Vanguard, lives at the top of a pagoda in the city. Reaching him is a puzzle of three trials, spread over the Parlour and the Donjon below it. Shrike's third task sends you here for the Mandarin's Moongate Crystal (see [[regions/kublai-axis/city|the city chapter]]), and the Mandarin himself knows a great deal about the cathedral's lost bell.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Parlour of the Mandarin | the pagoda's halls | ninjas 3 to 6, grand masters 5 to 7, goblin spiders 6 to 8, ogre giants 6 to 9 | two doors from the street, (155, 35) and (158, 41)
+| Donjon of the Mandarin | the cellars below, with two trials | ninjas 3 to 6, goblin spiders 6 to 8, ogre mages 8 to 12, Shao-Tzu 10 to 12 | trapdoors from the Parlour; ladders back up
+| Celestial Watchtower | the Mandarin's tower room | none | from the Parlour's inner chamber
+## {parlour-of-the-mandarin} Parlour of the Mandarin
+From the street you come in at (9, 40) or (15, 40). The Mandarin's warning to the Vanguard marines hangs outside: whoever enters will die.
+The front door. The doors at (9, 36) say only the true seeker of enlightenment may pass. Their lock can't be picked; it opens to the Pagoda Key, which [[reference/bestiary-named#warrior|Lieutenant Shrike]] gives you with his third task, after the first two are done. He carries it from the start, so a good thief can also steal it from him in any meeting. The second door from the street, at (15, 40), opens on a small hall; its way on is a hatch in the floor at (15, 38), a ladder down to a corner of the Donjon whose other ladder, at (79, 164), climbs to (19, 38) in the Parlour's eastern halls, where the trapdoors (15, 33) and (12, 34) lie. On the rig the walk from the door to the hatch is open; stepping onto it does nothing, but standing on (15, 38) and clicking the ladder top at the bottom edge of the view climbs down to (75, 164) in the Donjon, without any key. Down there it is a closed pocket of ten squares, (75, 164) and (76, 164) and the two rows (73..76, 165..166), with no way on: every other wall stays shut, and clicking them does nothing. It opens from the far side only, by the hidden switch on the west wall of (77, 165), which the party reaches from the ladder at (79, 164). So the eastern door leads nowhere new without the Pagoda Key; it is the way back out once the Donjon has been opened from inside. The trapdoor at (15, 33) drops you into the Donjon at (75, 159), and a walk from there reached (77, 157), beside the sign of the Ordeal of the Dragon Cauldron at (78, 157), with Drak Serat met on the way. Whether the "secret entrance" Morraha speaks of is this hatch or another way is not settled. [?]
+Inside. The inner halls hold three sayings, on the walls at (8, 35), (9, 29) and (10, 35), and two closed doors north of the front door:
+- the door at (9, 33) opens only after the Ordeal of the Dragon Cauldron;
+- the doors at (10, 35) stay shut until you pass the Trial of Many Sticks.
+Both trials are in the Donjon below (next section).
+Trapdoors, spinners and switches. Six floor cells of the Parlour drop you into the Donjon: (2, 29), (9, 31), (4, 32), (15, 33), (6, 34) and (12, 34). Ladders lead back up from the Donjon to (1, 32), (13, 32), (18, 31), (10, 39), (11, 37), (15, 38) and (19, 38). Four more cells move you across the Parlour without warning: (4, 28) to (7, 37), (3, 37) to (0, 28), and (6, 32) and (0, 38) to each other. Spinners at (14, 28), (13, 37) and (17, 38) turn you around, once each. Events in the Donjon at (68, 156), (61, 160) and (74, 164) change the trapdoor cells (12, 34), (6, 34) and (15, 33) above them, and events at (9, 32) and (3, 33) change (9, 31) and (4, 32). Each is a switch you click (on the floor, or on the west wall at (9, 32)), and each shuts its trapdoor for good. Hidden wall switches sit at (12, 35), (18, 35), (15, 36), (4, 37) and (11, 38); the one at (11, 38) changes the wall at (12, 38). Each of the others removes its own wall, opening a hidden passage.
+The mirror. At (16, 33), facing the mirror, you see the Mandarin's face, smoking a pipe; he finds you curious, persistent and not like the Vanguard brutes, blows a smoke ring at you and vanishes.
+Things to find. Chests at (5, 28) (lock level 7), (17, 33) (level 8) and (14, 35) (level 4) hold random treasure, and seven more spots ((15, 29), (0, 33), (8, 33), (10, 33), (13, 36), (5, 37) and (12, 40)) hold random finds. There is an alchemy bench at (19, 28).
+The guardian. Beyond the two trial doors, the archway at (9, 29) is blocked by a starving beast on a chain. The saying on the wall there speaks of the right medicine being hot.
+[HINT]
+The beast is kept hungry. A fight with it is likely to be lost; something spicy would settle its stomach for good.
+[/HINT]
+[SPOILER]
+Use a Hot Chili Sardine (from Pyewacket's barrel in the Carnivale Bazaar) on the beast at (9, 29): it gulps it down, hops about barking and keels over unconscious. Without one you must fight it: a Ki-Rin, levels 9 to 12. Past it, the way at (9, 27) leads up into the Celestial Watchtower.
+[/SPOILER]
+## {donjon-of-the-mandarin} Donjon of the Mandarin
+The cellars below the Parlour, reached through its trapdoors. A sign at (71, 159) tells the Vanguard marines to go home. Hidden wall switches sit at (72, 154), (68, 157), (61, 158), (72, 158), (60, 162), (74, 163), (68, 164) and (77, 165); each removes its own wall, opening a hidden passage. There is an alchemy bench at (68, 163).
+[[reference/companions#the-companions|Drak Serat]], a ninja master (levels 3 to 6), lives down here. He sells blades and gear of the east (katana, wakizashi, ninjato, naginata, kusarigama, shuriken, sai, tonfa, a bo, Night Hood, Robe and Leggings, and dusts) and joins the party if asked. Ask him about TRAINING: for gold he teaches the speaker a skill, if their class and level allow it. A lesson can fail.
+|! Skill | From level | Base price | Trains up to
+| Scout | 3 | 1,800 | 80
+| Evasion | 3 | 2,400 | 80
+| Stealth | 3 | 3,600 | 70
+| Swordsmanship | 6 | 7,200 | 70
+| Hand to hand | 6 | 7,600 | 70
+| Deflection | 6 | 11,600 | 50
+| Ninjitsu | 9 | 24,700 | 60
+| Iajitsu | 9 | 38,800 | 40
+| Iron Hands | 9 | 42,200 | 50
+The price is bargained from the base. Each skill also needs a class at or above a set rank, and Deflection, Iron Hands and Iajitsu need levels 12, 18 and 22 for a character who does not have the skill yet. The ranks follow the game's class numbers: Warrior, Wizard, Cleric, Thaumaturge, Necromancer, Ranger, Thief, Templar, Berserker, Jester, Bard, Metalsmith, Pirate, Assassin, Sage. So Scout and Swordsmanship are open to every class, Hand to hand to the Ranger and every class after it, Stealth and Evasion to the Thief and after, Deflection and Iron Hands to the Templar and after, Ninjitsu and Iajitsu to the Assassin and the Sage only. A skill is offered only if it is already open to the character (its skill flags set).
+### {the-ordeal-of-the-dragon-cauldron} The Ordeal of the Dragon Cauldron
+At (78, 157) the sign of the ordeal faces four covered cauldrons at (77, 158), (79, 158), (77, 160) and (79, 160): one holds the sacred black pearl, the others a dragon.
+[HINT]
+The right cauldron is not the same each time. Look at the cauldrons closely before you lift a lid.
+[/HINT]
+[SPOILER]
+Facing the cauldrons from (78, 157) picks the pearl's cauldron at random. LOOK at each cauldron: at the right one a character senses that the pearl may lie within. Lift that lid: the pearl rises on a cloud of vapour and the door at (9, 33) in the Parlour opens. A wrong lid lets out a Silver Dragon (levels 6 to 9).
+[/SPOILER]
+### {the-trial-of-many-sticks} The Trial of Many Sticks
+The room behind the sign at (65, 162) holds two smoking barrels, at (63, 164) and (65, 164), each with a fire elemental inside, and a pile of sticks before each, at (63, 165) and (65, 165). The plaque at (64, 165) gives the rules: feed each elemental exactly the right number of sticks. Too many and it falls asleep; too few and it stays hungry. Fed right, it comes out and you can send it back to its plane.
+[HINT]
+The right number changes every time you come into the room. The elementals tell you how they feel.
+[/HINT]
+[SPOILER]
+Entering the room at (64, 162) sets each barrel's appetite afresh, at random. Open a barrel's lid first, then click its pile to throw in one stick at a time. Click the open barrel: "Feed me!" means it wants more; snoring means you have overfed it. An angry howl means still hungry; if it has fallen asleep, leave the room and come back, which resets both barrels. When the count is right the barrel crumbles and a Fire Elemental (levels 6 to 8) comes out to fight: beat both and the doors at (10, 35) in the Parlour open. The check runs from the cells beside the barrels, (62, 164) and (66, 164): click the floor there.
+[/SPOILER]
+## {celestial-watchtower} Celestial Watchtower
+The way up from the guardian's chamber comes out at (85, 159). Two chests at (84, 154) and (86, 154) (lock level 8) hold random treasure.
+The Mandarin is behind a porthole at (85, 156), hidden in smoke. Four urns stand in the room's corners, at (82, 156), (88, 156), (82, 161) and (88, 161).
+[HINT]
+Search the hearth.
+[/HINT]
+[SPOILER]
+In the embers of the hearth at (85, 163) lies a charred pouch: the Ashes of Reverie, four charges. Use the ashes on each of the four urns: each gives a dream in which the Mandarin speaks (of the black pearl, of feeding a flame, of the waters, and of the path you took). With each dream the smoke behind the porthole clears a little; after the fourth the porthole opens and you can meet him at (85, 154).
+[/SPOILER]
+### {the-green-mandarin} The Green Mandarin
+The Mandarin (levels 5 to 8) never joins a party. His shop sells eastern weapons and gear: a No-Dachi, ninjato, tanto, a Chu-Ko-Nu crossbow with Humming Arrows, a Mail Coif, a Jade Cornet, a Luck Stone and dusts. He talks about [[reference/bestiary-named#cleric|Khan Raji]], [[reference/bestiary-named#berserker|Lord Ahriman]], [[reference/companions#the-companions|Balderdash]] and [[reference/companions#the-companions|Admiral Boondoggle]], and knows where they are. Ask him about ELDRITCH for a secret page of the Eldritch school, once.
+The bell. Ask him about the cathedral's bell, the wizard or the diving bell. He foresees that you will need two things to recover it, a brass and glass helmet for breathing deep in the lochs and a chart drawn by a captain without a crew, both on a ship that no longer sails. The bell's pieces lie under the waters, and once mended and hung in the cathedral's steeple, its ringing will free the wizard in the spirit jar and open the way to a tablet. The whole quest is in [[regions/kublai-axis/cathedral|the cathedral chapter]].
+[HINT]
+He studied music in his youth; ask him about where he learned it.
+[/HINT]
+[SPOILER]
+The Moongate Crystal. Ask about the TABERNACLE (or music, or the pipes) while he is friendly: he tells of the moon gates, standing stones that need a rare key, and gives you his Moongate Crystal. If he is not friendly he holds his tongue. Admiral Boondoggle, on the H.M.S. Intrepid in the Inland Lochs, carries the Diving Bell and the Dead Ringer Chart.
+[/SPOILER]

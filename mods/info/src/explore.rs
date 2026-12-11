@@ -303,7 +303,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         Ctl::Map => ("ORIENTEER", "The automap of this area (F3).".into()),
         Ctl::Journal => (
             "JOURNAL",
-            "Quest notes and other journal entries (F4).\n- With notebook: N opens a page for your own notes (mods\\notebook.txt).".into(),
+            "Quest notes and other journal entries (F4).\n- With notebook: N opens a page for your own notes (mods\\notebook.txt).\n- With guide: G opens the guide on the page for the area the party is in (type to search, Tab and Enter for links and spoilers, Escape closes).".into(),
         ),
         Ctl::Menu => (
             "GAME CONTROL",

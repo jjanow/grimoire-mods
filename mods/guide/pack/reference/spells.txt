@@ -1,0 +1,263 @@
+@title Spells
+@summary All 142 spells a character can learn: the five class lists and the circle each spell sits at, its mana cost, the save against it, what it targets and what its script does.
+@part Reference
+The game has 142 spells a character can learn. They sit in five spell lists, named here after the class that uses each list alone: Wizard, Cleric, Necromancer, Thaumaturge and Sage. Every spell also belongs to one of twelve schools (Fire, Frost, Air, Water, Earth, Spirit, Psyche, Astral, Infernal, Necromantic, Arcanum, Eldritch); the spell book window files spells by school.
+## {who-learns-what} Who learns what
+|! Class | Spell lists | First spell at level | Picks per level (max)
+| Warrior | Thaumaturge | 9 | 1
+| Wizard | Wizard | 1 | 3
+| Cleric | Cleric | 1 | 3
+| Thaumaturge | Thaumaturge | 1 | 3
+| Necromancer | Necromancer | 1 | 4
+| Ranger | Thaumaturge | 4 | 2
+| Thief | Thaumaturge | 6 | 1
+| Templar | Cleric | 3 | 2
+| Berserker | Thaumaturge | 10 | 1
+| Jester | Wizard and Sage | 3 | 2
+| Bard | Wizard and Cleric | 3 | 2
+| Metalsmith | Sage | 6 | 1
+| Pirate | Wizard and Thaumaturge | 6 | 2
+| Assassin | Necromancer and Thaumaturge | 4 | 2
+| Sage | Sage | 1 | 4
+- At each level from the "first spell" level on, a caster may learn spells up to circle (level − first spell level + 1) from the class's lists, and gets at most the number of picks in the last column. A Wizard reaches circle 5 at level 5; a Ranger, whose first spell comes at level 4, reaches circle 2 at level 5.
+- There is no cap on the circle: the Cleric's two circle-26 spells (Fire Walking, Holy Word) come at Cleric level 26.
+- Picks not taken at a level-up wait on the REVIEW screen.
+- Spellbooks found in the world teach a spell when scribed: a roll of 1 to the Scribe skill must reach the book's power; a failure leaves the book. 21 spells are on no class list and come only from books ("book only" below); Weapon Rot is on no list and no book teaches it.
+## {casting} Casting
+- Every spell is cast at a power of 1 to 7. Its mana cost is the "Mana per power" figure times the power.
+- "Save" is the resistance the target rolls against; spells marked "-" allow none.
+- "Target": one foe, one foe group, all foes, one ally, the party, the caster; "party effect" spells set an effect on the whole party for a while (light, detection, shields and the like); "special" spells are handled by the game's own code rather than a script.
+- "combat only" and "exploring only" mark spells that cannot be cast in the other mode.
+- Several spell scripts are broken in the unmodded game (Suffocate never kills, Rainbow Rays heals its target, the Hold spells curse instead of holding, and more); the effects below are what the scripts were written to do, which is what they do with the game-fixes mod. Those rows say "script mended by game-fixes"; see the Bugs and fixes part for the plain game's behaviour.
+## {all-spells-a-to-z} All spells, A to Z
+"(power)d6" means as many six-sided dice as the spell's power; "2d8 per power" means 2d8 for each power level. Some of the special spells, cast from exploring on the rig:
+- Dimension Door marks the square you stand on (with its area and facing); nothing else happens. It does nothing on one area of the world (area 189).
+- Teleport takes the party back to the square Dimension Door marked, and the square you left becomes the new mark. It works only when a roll of 1..power beats a roll of 1..5 (at power 7 a little better than half the time); otherwise "TELEPORTED INTO SOLID ROCK" and the game is over. Save before you cast it. Without a mark it does nothing.
+- Astral Travel at power 7 took the party to the Astral Plane at (134, 177).
+- Divination reads the fountain you face (or a pool you stand in) and names its effects, one per power level: at the healing fountain of the Shrine of the Raptor it said "HEALING!".
+- Danger Sense shows the area's map in an orb over the view until you click; it marks squares you have not mapped yet that hold a set fight or a meeting. Wizard Eye shows the same orb map without marks; Locate Item and Psychometry mark the squares that hold items.
+- Raise Dead at power 1 on a party member killed in a fight: "FLINT RETURNS TO LIFE!".
+- Locate Item shows the orb map of the area with the item squares marked.
+- Locate Person reports where people are, one message per person ("Junga Din is at Cenotaph Vault.", "Raghilda is at Village of Crowl.", and so on through a long list).
+- Matter Clone works on the item on the pointer (or one you pick): if it is identified and comes in stacks, and is not a critical item nor one of a few excluded kinds, it adds 3 per power level to the stack, up to 254. Iron Rations are refused: "CANNOT BE CLONED".
+- Recharge works the same way on an identified item with charges: it adds the power level in charges (at least 1), up to the item's own maximum.
+The rest (Knock Knock, MindRead, Psychometry, Wizard Eye, Purify Air, AntiMagic, Invisible Stalker) were not cast on the rig. [?]
+|! Spell | School | Lists (circle) | Mana per power | Save | Target | Effect (from its script)
+| Acid Cloud | Earth | Tha 5 | 16 | Caustic | one foe group, combat only | damage 2d8 per power; lingers as a cloud; cut by Caustic resistance
+| AntiMagic | Astral | Nec 7, Wiz 13 | 28 | Sorcery | special, combat only | special, coded in the game
+| Aquagenesis | Water | Tha 9 | 18 | - | summon, combat only | summons marine kinds; may turn hostile (script mended by game-fixes)
+| Armor Rot | Earth | Nec 7, Wiz 7, Tha 10 | 14 | Sorcery | one foe, combat only | rots armour
+| Armorplate | Earth | Cle 4 | 4 | - | party effect | party effect Armour Plate
+| Astral Travel | Arcanum | book only | 26 | - | special, exploring only | special, coded in the game: if 1..power beats 1..5, moves the party to one fixed place
+| Banish Undead | Necromantic | Nec 5, Cle 7 | 16 | Death | one foe group, combat only | only on undead: slays on a failed save; a ghost that saves may go berserk; fails if a roll on the target's level beats the caster's level
+| Biophosphor | Fire | Sag 1 | 2 | - | party effect, exploring only | party effect Light
+| Bless | Spirit | Cle 1 | 2 | - | one ally | raises spirit, armour, to-hit and Death resistance; curses Vamphyr, undead and necromancers instead
+| Blight | Infernal | Nec 3 | 8 | System | one foe, combat only | disease; full strength on plants, cut by System resistance on others
+| Blinding Flash | Fire | Tha 1, Wiz 1 | 4 | Luma | one foe group, combat only | blindness
+| Blister | Water | Nec 3 | 6 | Fire | one foe, combat only | damage 1d4 per power; irritation; cut by Fire/Caustic resistance
+| Brain Rot | Necromantic | Nec 1, Sag 2 | 4 | Mental | one foe, combat only | insanity or confusion
+| Cerebral Shield | Psyche | Sag 3, Cle 6, Wiz 10, Nec 12 | 4 | - | one ally | raises spirit; Mental resistance up
+| Charm | Psyche | Sag 1, Wiz 1 | 2 | Mesmeric | one foe | charm
+| Chilling Touch | Frost | Tha 1, Wiz 1, Nec 2 | 2 | Cold | one foe, combat only | damage (power)d6, cut by Cold resistance; lowers the armour of crystal kinds
+| Cold Shield | Frost | Tha 3, Wiz 4, Cle 5 | 8 | - | one ally | Cold resistance up
+| Comet of Doom | Frost | Sag 12 | 10 | Mesmeric | one foe group, combat only | confusion; fear; lowers spirit (script mended by game-fixes)
+| Cone of Cold | Frost | Wiz 6, Tha 8 | 16 | Cold | one foe group, combat only | damage 3d4 per power, cut by Cold resistance; paralyses water kinds
+| Confusion | Psyche | Sag 2, Wiz 3 | 6 | Mental | one foe group | confusion
+| Cosmic Gate | Infernal | Nec 6, Cle 8, Wiz 9 | 22 | Death | one foe group, combat only | slays astral and infernal foes outright (script mended by game-fixes)
+| Create Golem | Earth | Tha 8 | 28 | - | summon, combat only | summons golem
+| Create Light | Spirit | Cle 1, Wiz 2 | 2 | - | party effect | party effect Light
+| Crushing Hand | Infernal | Nec 4, Wiz 5, Cle 6 | 12 | System | one foe, combat only | damage 6d8 per power; cut by System resistance
+| Crypt Clarion | Necromantic | Nec 9 | 14 | Mental | all foes, combat only | confusion; fear; lowers spirit (script mended by game-fixes)
+| Cure Disease | Spirit | Cle 4, Sag 4, Tha 5 | 8 | - | one ally | lessens disease
+| Cure Heavy Wounds | Spirit | Cle 3, Tha 4, Sag 5 | 8 | - | one ally | heals HP
+| Cure Light Cond | Spirit | Cle 1, Sag 1, Tha 1 | 4 | - | one ally | lessens blindness; lessens nausea; lessens irritation; lessens silence
+| Cure Light Wounds | Spirit | Cle 1, Tha 1, Sag 2 | 2 | - | one ally | heals 4 HP per power
+| Cure Paralysis | Spirit | Cle 12 | 14 | - | one ally | lessens paralysis
+| Dancing Lights | Fire | Wiz 2 | 6 | Mesmeric | one foe group, combat only | confusion or nausea or unconsciousness or sleep
+| Danger Sense | Astral | Sag 3 | 12 | - | special, exploring only | special, coded in the game; shares a map routine with Wizard Eye and Locate Item
+| Deadly Blades | Eldritch | book only | 26 | System | one foe group, combat only | damage 10d8 per power; cut by System resistance
+| Death Cloud | Necromantic | Nec 12 | 34 | Death | one foe group, combat only | slays outright; lingers as a cloud; not on astral, elemental, infernal, non-corporeal, robot, undead (script mended by game-fixes)
+| Death Gaze | Necromantic | Nec 12, Tha 16 | 28 | Death | one foe group, combat only | slays outright; not on astral, elemental, infernal, non-corporeal, robot, undead, vampire
+| Death Wish | Necromantic | Nec 22 | 36 | Death | all foes, combat only | slays outright; not on astral, elemental, infernal, non-corporeal, robot, undead, vampire
+| Deep Freeze | Frost | Tha 6, Wiz 7, Nec 9 | 14 | Cold | one foe, combat only | damage power×25..100, cut by Cold resistance
+| Deflection Screen | Air | Wiz 7 | 16 | - | party effect | party effect Deflection
+| Demon Ward | Infernal | Nec 3 | 10 | - | one ally | protection
+| Destroyer Vortex | Eldritch | book only | 36 | Sorcery | all foes, combat only | damage 6d8 per power; poison; disease; nausea; irritation; lingers as a cloud; cut by Caustic/Toxin/Air resistance
+| Detect Invisible | Eldritch | book only | 20 | Mesmeric | all foes, combat only | lessens invisibility (script mended by game-fixes)
+| Detect Secret | Psyche | Sag 1, Wiz 1 | 4 | - | party effect | party effect Detect Secret
+| Devil Wind | Infernal | Nec 6 | 20 | Death | one foe group, combat only | damage (power)d12; fear; cut by Air/Mental resistance (script mended by game-fixes)
+| Dimension Door | Arcanum | book only | 32 | - | special, exploring only | special, coded in the game
+| Direction | Earth | Sag 1, Tha 1, Wiz 1 | 4 | - | party effect | party effect Direction
+| Disintegrate | Eldritch | book only | 32 | System | one foe, combat only | slays outright unless a System save
+| Dispel Magic | Astral | Wiz 8 | 12 | - | one foe | strips shields, protection and spell boosts from the target
+| Divination | Psyche | Sag 6 | 22 | - | special, exploring only | special, coded in the game
+| Drain Cloud | Water | Wiz 6, Tha 7 | 18 | Aqua | one foe group, combat only | lowers vitality (cut by Aqua resistance); may slay water kinds; lingers as a cloud (script mended by game-fixes)
+| Dread | Infernal | Nec 1, Sag 2 | 12 | Mental | one foe group, combat only | fear (script mended by game-fixes)
+| Earthquake | Earth | Wiz 8, Cle 10 | 26 | Earth | all foes, combat only | damage 1d6 per power; lingers as a cloud; cut by Earth resistance; not on ghost, non-corporeal
+| Enchanted Blade | Astral | Cle 4 | 14 | - | party effect | party effect Enchant Weapon
+| Energy Bolt | Fire | Wiz 1 | 4 | Galvanic | one foe, combat only | damage (power)d4, cut by Galvanic resistance; heals electric kinds; on water kinds the caster takes it
+| Etherwarp | Eldritch | book only | 28 | System | one foe, combat only | damage (power)d8; confusion; cut by Death/Mental resistance
+| Feather Fall | Air | Sag 4, Cle 5, Tha 5 | 12 | - | party effect | party effect Feather Fall
+| Finger of Death | Necromantic | Nec 8, Tha 12 | 18 | Death | one foe, combat only | slays outright; not on astral, elemental, infernal, non-corporeal, robot, undead, vampire
+| Fire Shield | Fire | Cle 3, Tha 4, Wiz 5 | 8 | - | one ally | Fire resistance up
+| Fire Walking | Fire | Cle 26 | 30 | - | party effect, exploring only | party effect Fire Walking
+| FireStorm | Fire | Wiz 12, Tha 16 | 22 | Fire | one foe group, combat only | damage 4d8 per power, cut by Fire resistance; heals fire kinds; lingers as a cloud
+| Fireball | Fire | Tha 3, Wiz 4 | 12 | Fire | one foe group, combat only | damage 3d4 per power, cut by Fire resistance; heals fire kinds
+| Fizzle Field | Astral | Wiz 8 | 22 | Sorcery | one foe, combat only | fizzle field
+| Flesh to Stone | Earth | Cle 7 | 28 | Earth | one foe, combat only | petrification; not on elemental, ghost, non-corporeal
+| Fog of Frost | Frost | Wiz 8, Tha 10 | 12 | Cold | one foe group, combat only | paralysis, cut by Cold resistance; lingers as a cloud
+| Freezing Sphere | Frost | Nec 9, Wiz 14 | 19 | Cold | one foe group, combat only | damage power×25..100, cut by Cold resistance
+| Gaze Reflection | Air | Sag 7 | 20 | - | party effect | party effect Mirror Mirage
+| Glacier Burst | Frost | Tha 9, Wiz 11 | 24 | Cold | all foes, combat only | damage 4d8 per power; cut by System resistance
+| Hailstorm | Frost | Tha 6, Wiz 8 | 18 | System | one foe group, combat only | damage 2d6 per power; lingers as a cloud; cut by Cold resistance
+| Haste | Water | Cle 2, Sag 4, Wiz 4 | 6 | - | one ally | raises Speed; more attacks
+| Healing Cloud | Spirit | Cle 16 | 36 | - | party, combat only | heals 3d8 per power; lingers as a cloud
+| Hermetic Gag | Arcanum | book only | 18 | Sorcery | one foe group, combat only | silence
+| Hold Monsters | Astral | Wiz 5 | 10 | Paralytic | one foe group, combat only | paralysis unless the target's Will beats the spell (script mended by game-fixes)
+| Hold Undead | Necromantic | Nec 2, Cle 3 | 8 | Paralytic | one foe group, combat only | paralysis of undead (script mended by game-fixes)
+| Holy Word | Spirit | Cle 26 | 44 | Death | all foes, combat only | slays non-corporeal, undead and infernal foes outright (script mended by game-fixes)
+| Hurricane | Water | Cle 8, Tha 12, Wiz 14 | 22 | System | one foe group, combat only | damage 4d6 per power, cut by Aqua resistance; heals water kinds; lingers as a cloud
+| Iceball | Frost | Tha 4, Wiz 4 | 12 | Cold | one foe group, combat only | damage 3d4 per power, cut by Cold resistance; heals ice kinds
+| Identify | Psyche | Sag 1, Wiz 1 | 4 | - | party effect | party effect Identify
+| Illusion | Arcanum | book only | 14 | - | illusion, combat only | summons illusory monsters, real only if more foes believe than disbelieve
+| Improved Identify | Psyche | Sag 4 | 12 | - | party effect | party effect Improved Identify
+| Insect Swarm | Infernal | Nec 1, Cle 3, Tha 4 | 6 | Caustic | one foe group, combat only | damage (power)d4; confusion; irritation; lingers as a cloud; cut by Air resistance
+| Invisibility | Arcanum | book only | 22 | - | caster | invisibility
+| Irritation | Water | Nec 1, Tha 1, Wiz 1 | 2 | Caustic | one foe, combat only | irritation
+| Knock Knock | Earth | Wiz 3, Sag 5 | 6 | - | special | special, coded in the game
+| Leaping Sparks | Fire | Tha 1 | 6 | Galvanic | one foe, combat only | damage 2d2 per power, cut by Galvanic resistance; heals electric kinds; on water kinds the caster takes it
+| Life Drain | Necromantic | Nec 13 | 32 | System | one foe, combat only | damage scaled by power, cut by System resistance, given to the caster as HP; not on undead or non-corporeal; a Death save avoids it (script mended by game-fixes)
+| Lightning Bolt | Fire | Cle 6, Tha 6, Wiz 8 | 14 | Galvanic | one foe, combat only | damage 3d4 per power, cut by Galvanic resistance; heals electric kinds; on water kinds the caster takes it
+| Locate Item | Psyche | Sag 5, Wiz 6 | 16 | - | special, exploring only | special, coded in the game; shares a map routine with Wizard Eye and Danger Sense
+| Locate Person | Psyche | Sag 7, Wiz 10 | 24 | - | special, exploring only | special, coded in the game
+| Magic Bells | Astral | Cle 3, Sag 3, Wiz 3 | 3 | - | party effect | party effect Magic Bells
+| Magic Drain | Astral | Nec 5, Wiz 10 | 8 | Sorcery | one foe, combat only | moves magic from the target to the caster; may slay magical kinds (script mended by game-fixes)
+| Magic Missile | Fire | Wiz 2 | 4 | Sorcery | one foe group, combat only | damage (power)d6; cut by Sorcery resistance
+| Magic Screen | Astral | Wiz 6 | 10 | - | party effect | party effect Mystic Shield
+| Matter Clone | Arcanum | book only | 32 | - | special | special, coded in the game
+| MindRead | Psyche | Sag 4, Wiz 8 | 32 | - | special | special, coded in the game
+| Miracle | Spirit | Cle 14 | 36 | - | party | heals HP; raises vitality; raises magic; raises spirit
+| Mirror Mirage | Arcanum | book only | 24 | - | party effect | party effect Mirror Mirage
+| Missile Shield | Air | Cle 3, Sag 3, Wiz 4 | 8 | - | one ally | missile shield
+| Moonbeam | Eldritch | book only | 24 | Mesmeric | all foes, combat only | charm
+| Neutralize Poison | Spirit | Cle 4, Sag 4, Tha 7 | 10 | - | one ally | lessens poison
+| Nightmare | Infernal | Nec 4 | 14 | Mental | illusion, combat only | summons illusory monsters, real only if more foes believe than disbelieve
+| Paralysis | Frost | Cle 5, Sag 5, Wiz 6 | 10 | Paralytic | one foe, combat only | paralysis
+| Pentagram | Infernal | Cle 9, Tha 14 | 16 | - | party, combat only | protection
+| Poison | Earth | Nec 1, Sag 1, Tha 1 | 2 | Toxin | one foe | poison
+| Power Nimbus | Arcanum | book only | 20 | - | party, combat only | heals HP; raises vitality; raises spirit; raises magic (script mended by game-fixes)
+| Protect Vs Plants | Eldritch | book only | 36 | - | one ally, exploring only | protection
+| Psyonic Blast | Psyche | Sag 2 | 2 | Mental | one foe group, combat only | damage (power)d2 and insanity, cut by Mental resistance; not on IQ below 20
+| Purify Air | Air | Tha 4, Cle 6, Sag 10 | 18 | - | special, combat only | special, coded in the game
+| Rainbow Rays | Arcanum | book only | 16 | Mesmeric | one foe group, combat only | paralysis, petrification or insanity; damage 3d6 per power (script mended by game-fixes)
+| Raise Dead | Necromantic | Cle 10 | 36 | - | special, exploring only | special, coded in the game
+| Read Magic | Astral | Sag 1, Wiz 2 | 4 | - | one ally | raises Scribe
+| Recharge | Arcanum | book only | 18 | - | special | special, coded in the game: adds power charges to the held item, up to its maximum
+| Refresh | Water | Cle 1 | 10 | - | one ally | raises vitality
+| Remove Curse | Infernal | Cle 4 | 20 | - | one ally | uncurses items
+| Resurrection | Spirit | Cle 6, Sag 8, Wiz 10 | 14 | - | one ally | heals HP, then vitality; not on Vamphyr or Aeorb
+| Shivers | Frost | Nec 3, Tha 3 | 6 | Cold | one foe, combat only | confusion or fear or irritation; damage (power)d4; cut by Cold resistance
+| Shrill Sound | Air | Sag 2, Wiz 5 | 10 | Sonic | all foes | damage (power)d4, cut by Sonic resistance; radar-sighted kinds take more and are blinded (script mended by game-fixes)
+| Silence | Air | Cle 2, Wiz 4, Sag 7 | 9 | Sorcery | one foe, combat only | silence
+| Sleep | Air | Cle 1, Wiz 1, Sag 2 | 4 | Mesmeric | one foe group, combat only | sleep
+| Slow | Water | Wiz 2 | 4 | System | one foe, combat only | lowers Speed; fewer attacks
+| Solar Flare | Fire | Wiz 18 | 28 | Luma | all foes, combat only | blindness
+| Sonic Shield | Air | Cle 2, Sag 2, Wiz 3, Tha 4 | 12 | - | party effect | party effect Sonic Barrier
+| Sound Mind | Spirit | Cle 3, Sag 4 | 6 | - | one ally | lessens insanity; lessens fear; lessens confusion; lessens unconsciousness; lessens sleep; lessens charm; lessens berserk; lessens beholden
+| Stinking Cloud | Air | Nec 5, Tha 6, Wiz 6 | 18 | Air | one foe group, combat only | nausea; lingers as a cloud; not on astral, golem, non-corporeal, robot, undead
+| Stone To Flesh | Spirit | Cle 7 | 16 | - | one ally | lessens petrification
+| Strength | Water | Cle 2, Tha 2 | 4 | - | one ally | raises Strength
+| Suffocate | Air | Nec 8, Tha 9, Wiz 9 | 22 | Air | all foes, combat only | slays outright unless an Air save; not on golems, undead, astral, infernal, non-corporeal, robots, vampires, elementals (script mended by game-fixes)
+| Summon Hellspawn | Infernal | Nec 10 | 36 | - | summon, combat only | summons infernal (script mended by game-fixes)
+| Summon Undead | Necromantic | Nec 4 | 12 | - | summon, combat only | summons undead (script mended by game-fixes)
+| Summoning I | Eldritch | book only | 16 | - | summon, combat only | summons mythical kinds; may turn hostile
+| Summoning II | Eldritch | book only | 22 | - | summon, combat only | summons mythical, elemental or dragon kinds; may turn hostile (script mended by game-fixes)
+| Teleport | Arcanum | book only | 32 | - | special, exploring only | special, coded in the game
+| Time Stop | Eldritch | book only | 36 | - | party effect, combat only | party effect Time Stop
+| Toxic Vapours | Earth | Nec 3, Tha 5 | 16 | Toxin | one foe group, combat only | poison; lingers as a cloud
+| True Seeing | Psyche | Sag 4, Cle 7, Wiz 7 | 16 | - | party effect | party effect True Seeing
+| Undead Ward | Necromantic | Nec 2, Cle 4, Tha 7 | 26 | - | one ally, combat only | protection
+| Ventriloquism | Air | Sag 4 | 10 | Mental | one foe group, combat only | confusion or fear (script mended by game-fixes)
+| Vitality Drain | Water | Tha 5, Wiz 6 | 14 | System | one foe, combat only | moves vitality from the target to the caster; may slay water kinds and plants
+| VivoGenesis | Earth | Cle 8, Tha 16 | 24 | - | summon, combat only | summons living creatures; may turn hostile
+| Water Walking | Water | Cle 10, Wiz 22 | 32 | - | party effect | party effect Water Walking
+| Weapon Rot | Earth | none | 22 | - | one foe, combat only | rots weapons
+| WitchHex | Infernal | Nec 1, Tha 1 | 2 | Death | one foe, combat only | curse
+| Wither | Water | Nec 2, Tha 3, Wiz 5 | 10 | Aqua | one foe, combat only | moves vitality from the target to the caster
+| Wizard Eye | Astral | Wiz 5 | 16 | - | special, exploring only | special, coded in the game; shares a map routine with Locate Item and Danger Sense
+### {wizard-list-61-spells} Wizard list (61 spells)
+|! Circle | Spells
+| 1 | Blinding Flash, Charm, Chilling Touch, Detect Secret, Direction, Energy Bolt, Identify, Irritation, Sleep
+| 2 | Create Light, Dancing Lights, Magic Missile, Read Magic, Slow
+| 3 | Confusion, Knock Knock, Magic Bells, Sonic Shield
+| 4 | Cold Shield, Fireball, Haste, Iceball, Missile Shield, Silence
+| 5 | Crushing Hand, Fire Shield, Hold Monsters, Shrill Sound, Wither, Wizard Eye
+| 6 | Cone of Cold, Drain Cloud, Locate Item, Magic Screen, Paralysis, Stinking Cloud, Vitality Drain
+| 7 | Armor Rot, Deep Freeze, Deflection Screen, True Seeing
+| 8 | Dispel Magic, Earthquake, Fizzle Field, Fog of Frost, Hailstorm, Lightning Bolt, MindRead
+| 9 | Cosmic Gate, Suffocate
+| 10 | Cerebral Shield, Locate Person, Magic Drain, Resurrection
+| 11 | Glacier Burst
+| 12 | FireStorm
+| 13 | AntiMagic
+| 14 | Freezing Sphere, Hurricane
+| 18 | Solar Flare
+| 22 | Water Walking
+### {cleric-list-47-spells} Cleric list (47 spells)
+|! Circle | Spells
+| 1 | Bless, Create Light, Cure Light Cond, Cure Light Wounds, Refresh, Sleep
+| 2 | Haste, Silence, Sonic Shield, Strength
+| 3 | Cure Heavy Wounds, Fire Shield, Hold Undead, Insect Swarm, Magic Bells, Missile Shield, Sound Mind
+| 4 | Armorplate, Cure Disease, Enchanted Blade, Neutralize Poison, Remove Curse, Undead Ward
+| 5 | Cold Shield, Feather Fall, Paralysis
+| 6 | Cerebral Shield, Crushing Hand, Lightning Bolt, Purify Air, Resurrection
+| 7 | Banish Undead, Flesh to Stone, Stone To Flesh, True Seeing
+| 8 | Cosmic Gate, Hurricane, VivoGenesis
+| 9 | Pentagram
+| 10 | Earthquake, Raise Dead, Water Walking
+| 12 | Cure Paralysis
+| 14 | Miracle
+| 16 | Healing Cloud
+| 26 | Fire Walking, Holy Word
+### {necromancer-list-36-spells} Necromancer list (36 spells)
+|! Circle | Spells
+| 1 | Brain Rot, Dread, Insect Swarm, Irritation, Poison, WitchHex
+| 2 | Chilling Touch, Hold Undead, Undead Ward, Wither
+| 3 | Blight, Blister, Demon Ward, Shivers, Toxic Vapours
+| 4 | Crushing Hand, Nightmare, Summon Undead
+| 5 | Banish Undead, Magic Drain, Stinking Cloud
+| 6 | Cosmic Gate, Devil Wind
+| 7 | AntiMagic, Armor Rot
+| 8 | Finger of Death, Suffocate
+| 9 | Crypt Clarion, Deep Freeze, Freezing Sphere
+| 10 | Summon Hellspawn
+| 12 | Cerebral Shield, Death Cloud, Death Gaze
+| 13 | Life Drain
+| 22 | Death Wish
+### {thaumaturge-list-45-spells} Thaumaturge list (45 spells)
+|! Circle | Spells
+| 1 | Blinding Flash, Chilling Touch, Cure Light Cond, Cure Light Wounds, Direction, Irritation, Leaping Sparks, Poison, WitchHex
+| 2 | Strength
+| 3 | Cold Shield, Fireball, Shivers, Wither
+| 4 | Cure Heavy Wounds, Fire Shield, Iceball, Insect Swarm, Purify Air, Sonic Shield
+| 5 | Acid Cloud, Cure Disease, Feather Fall, Toxic Vapours, Vitality Drain
+| 6 | Deep Freeze, Hailstorm, Lightning Bolt, Stinking Cloud
+| 7 | Drain Cloud, Neutralize Poison, Undead Ward
+| 8 | Cone of Cold, Create Golem
+| 9 | Aquagenesis, Glacier Burst, Suffocate
+| 10 | Armor Rot, Fog of Frost
+| 12 | Finger of Death, Hurricane
+| 14 | Pentagram
+| 16 | Death Gaze, FireStorm, VivoGenesis
+### {sage-list-40-spells} Sage list (40 spells)
+|! Circle | Spells
+| 1 | Biophosphor, Charm, Cure Light Cond, Detect Secret, Direction, Identify, Poison, Read Magic
+| 2 | Brain Rot, Confusion, Cure Light Wounds, Dread, Psyonic Blast, Shrill Sound, Sleep, Sonic Shield
+| 3 | Cerebral Shield, Danger Sense, Magic Bells, Missile Shield
+| 4 | Cure Disease, Feather Fall, Haste, Improved Identify, MindRead, Neutralize Poison, Sound Mind, True Seeing, Ventriloquism
+| 5 | Cure Heavy Wounds, Knock Knock, Locate Item, Paralysis
+| 6 | Divination
+| 7 | Gaze Reflection, Locate Person, Silence
+| 8 | Resurrection
+| 10 | Purify Air
+| 12 | Comet of Doom

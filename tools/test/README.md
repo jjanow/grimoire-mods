@@ -263,3 +263,77 @@ console, so there are no saves to keep.
 - The tombs: 8 bull tombs in the Shrine of the Raptor at cells (19..21, 0..2). `WARP 19 1`, face north, step onto
   (19, 0) and click the remains in the alcove (game 512,240): the character sheet with "ADD TO PARTY", ACCEPT
   (388,595).
+
+## s70 additions (rig checks, lane r2)
+
+- **Click slots need a real step:** a console `WARP` does not refill the wall and floor click slots (0x58A0A0), so
+  a fountain, button or niche ignores clicks until the party steps onto the cell (or off and back on). Face the
+  object while stepping in.
+- **Dismiss messages with a click on the message area** (game 512,700), not Return: after a portrait or icon
+  click, Return activates the focused element (a portrait opens the review, then the portrait picker). A pending
+  message also swallows console keys, and typed letters then move the party (`a`, `w`, `d` are moves).
+- **Equipment:** an item on the pointer goes onto a worn slot through the hand slot in the side panel (Flint
+  127,127 → his equipment screen; feet slot at 302,398); dropping it on the review screen's body lost it.
+- **Hit points live** at character +0x4B (word); combatants: `[[0x6C36B8] + 0x4DD] + 13·i`, HP dword +0x4B and
+  max +0x4F, group count `[0x6C36B8] + 0x27A`. Writing a word at +0x4D (inside the dword) was followed by a
+  silent exit of the game a few rounds later: write both dwords.
+- **Spells for any caster:** console MERLIN (after SUPACHEETA) teaches every spell; cast from the action icon's
+  right-click list, SPELL, school icon, scroll the list, power die, CAST.
+- **Skills:** slot n at +0x209 + 4n (`@SKILLS` order, Robbery 36); poking only the base byte to 100 did not lift
+  STEAL's odds (W12): the +3 flag byte was 0 (see r5 below).
+
+## s70 additions (rig checks, lane r3)
+
+- **Meetings and shops:** step onto the shopkeeper's cell (Chiang (6, 77), Diabla (16, 75) in the Carnivale
+  Bazaar), click the message area until the meeting shows, then right-click the action icon: BUY (game 143,53),
+  SELL (143,71); in SELL pick the item on the bar, then click the action icon: "X OFFERS N GOLD?", ACCEPT at
+  512,362. Leave with the meeting's exit (632,597). `shop.py PID gold N` sets the purse.
+- **Benches:** SETCRAFT records are click tags: after a real step, click the bench picture in the view (forge
+  and shrine font mid-view, hearth and alchemy table on the faced wall); the workshop (backpack icon 750,655) then
+  lights the bench's crafts (FORGE 708,95, SHARPEN 708,210, POISON 708,320, ENCHANT 708,440). Craft bits: poke
+  character +0x1B (the CRAFTS cheat did not set them).
+- **Ladders and hatches** (floor objects with MOVEXY): stand on the cell and click the ladder top at the bottom
+  edge of the view (game ~510,425).
+- **Start places:** main menu SETTINGS, GAME START (347,196) cycles THE SHRINE, WILDERNESS, EERIE WASTES,
+  IMPRISONED, SANCTUARY; ACCEPT 322,695. A Library party (LIBRARY, ASSEMBLE PARTY 768,321, ADD TO PARTY 768,108,
+  a slot, EXIT, EXIT) then starts there.
+- **Teleport can end the run** ("TELEPORTED INTO SOLID ROCK"); after a game over the game returns to the main menu.
+- **Key presses sent from a Python walker** (subprocess xdotool) were often ignored or applied late on this rig,
+  while `keys.sh` from bash worked; drive walks from bash (one `keys.sh` per move, `world.py pos` after each).
+- A fight's level-ups open the review screen per character: CONTINUE 870,678, CANCEL in SCRIBE 698,563.
+
+## s70 additions (rig checks, lane r4)
+
+- **Items into a slot:** `mem.py PID set SLOT HEX16` writes the 8 bytes raw: id (LE word), charges, quantity, then
+  the flags bytes as stored (an identified item: `00000003`, e.g. `9b02000100000003` for item 667). The bar shows
+  it after a click on its cell, which also puts it on the pointer; click the object (pedestal) or the NPC's
+  picture in a meeting with it held.
+- **Meeting a roaming NPC:** clear its away bit (`shop.py PID npcflag N 31 0`), then step onto one of its area's
+  spot cells (map +0xFD2, one bit per cell y·180 + x, LSB first). NPC feelings live in its 0x94 record (world
+  +0x222 table): Amity +0x2C + party, Enmity +0x3C + party (party 1 = the player); Enmity 10 opens the meeting
+  angry with a BATTLE button. Countdown word +0x5C (period +0x5E): poke it to 1 and turn once to run its tick.
+- **Fights the Quick Start party can't win:** ZEUS (999 HP) and the monsters' HP dword (+0x4B in the combatant
+  record, `mist.py list` gives the addresses) set to 1 before `rigwin.sh`; some monsters (Bandersnatch,
+  Salamander in Zandrithar) take no damage from that party at all and the fight never ends: restart from a save.
+- **Fewer random fights:** `m.py PID w8 0x5880dd 0xeb` (the chance test's `jg` → `jmp`, scratch memory only) did
+  not stop the fight on Zandrithar's (69, 149): something else starts that one `[?]`.
+
+## s70 additions (rig checks, lane r5)
+
+- **Skills by poke need the flag byte:** skill n's +3 byte (category bits 0..1) must be non-zero, or 0x5F0020
+  returns 0 whatever the base; Robbery was set with bytes `100 100 0 2` (base, item bonus, temporary, flags) at
+  character +0x209 + 4·36 (W12: STEAL then passed at once).
+- **Item on the pointer onto a wall object:** a wall object with no action of its own (e.g. the Raptor alcove,
+  tag 87) runs `{9, tag}` when clicked with the item held; slide into the cell already facing it (Z / X) for the
+  real step.
+- **Talking:** TALK opens a text box under the mood bar; type with `keys.sh` (letters, `space`), Return sends it,
+  Escape closes it. An NPC whose `OnTalk` returns true (Morraha before she is fed) never opens it.
+- **Reading items:** LOOK with a book or note on the pointer opens its ID.TXT page (Blacky's Diary); USE says
+  "NOTHING HAPPENS".
+- **Combat hit points** of combatants are words at record +0x4B (current) and +0x4F (max); the fight's group count
+  is `[0x6C36B8] + 0x27A`, monsters +0x26A, monster cap +0x266.
+- **Casting from explore:** right-click the action icon, SPELL (143,89), school icon (row y 280: FIRE 286 ... PSYCH
+  530, ASTRA 572, NECRO 654, ARCAN 696), list scroll-down arrow (742,242), list rows from y 91 in steps of 20, power
+  die n at x 452 + 47·(n−1), y 340, CAST (573,404); a "WHO?" pointer then wants a portrait click.
+- **Encounter every step** (fight spot) also fires on a click in the lower view that moves the party: keep clicks
+  to the message area (512,700) between fights.

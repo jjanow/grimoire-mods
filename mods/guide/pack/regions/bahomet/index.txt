@@ -1,0 +1,29 @@
+@title Bahomet
+@summary The marshes of Bahomet, the sea cliffs at the end of the land, an alchemist's shack, and the tower of the Naga: seven coils up to the Methuselah Gorgon'Ra, her egg and the Gorgon tablet. 11 areas, a route through them, and what each step needs.
+@part The journey
+Bahomet is a marshland at the western edge of Hyperborea, dominated by the Megalith, the tower of the Naga'an. The region has 11 areas: ten that the game counts as Bahomet and the Swamp Shack, reached only from its marsh. This chapter is in two parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/bahomet/wildes|The Wildes, the White Cliffs and the Swamp Shack]] | Wildes of Bahomet, White Cliffs, Swamp Shack | 1 to 10 | a dragon turtle (8 to 10), trog warriors (4 to 6), a DracoSphinx (6 to 8)
+| [[regions/bahomet/tower|The Megalith and the Seven Coils]] | Bahomet Megalith, Pit of Bahomet, 2nd to 6th Coil, Megalith Spire | 2 to 12 | the Methuselah (12 to 16), Naga firstborn (10 to 12), the Medusa (8 to 10)
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The only way in from outside is the climb up from the Sargasso of the Kraken (Inland Lochs) into the Wildes, and back down the same way.
+- The Wildes lead to the White Cliffs, the Swamp Shack and the gate of the Megalith.
+- The tower goes up floor by floor: the ground floor, the 2nd to 6th Coils and the Megalith Spire. From the Spire a back door drops you to the ground floor (one way), and a passage leads to the Seat of the Prophetess, which the game counts as Nerukruel.
+## {a-route-through-the-region} A route through the region
+1. Arrive from the Sargasso of the Kraken. Visit the White Cliffs for the Roman chest, the coast and, if you have Admiral Boondoggle's Diving Bell, the Caduceus Of Life in the tidal pool.
+2. The Swamp Shack, if you want an alchemy bench (past a DracoSphinx).
+3. The Megalith: the Serpentine Key on the ground floor; on the 2nd Coil, seat the three Cobra Statues to close the trapdoors.
+4. The 3rd Coil: the urns, the two hidden chests and the viewing glass, which shows what lies above.
+5. The 4th and 5th Coils: find the pull chains and close the trapdoors as you go.
+6. The 6th Coil: kill the Medusa (the Crown Of Gorgon is needed in the Daemongate of the Otherworld), copy her lullaby (Music 25), take the Spire Key.
+7. The Megalith Spire: visit the [[reference/bestiary-named#sage|Prophetess]] first for the Master of Serpents. Then soothe the nest with the lullaby (Music 75) and take the egg, kill the Methuselah, and take the Gorgon tablet. Leave by the queen's back door.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| The end of the land | the coast | 2,000 experience | Wildes
+| The Roman pillar | the expedition marker | Pindar's lines on the Hyperboreans | Wildes
+| The serpent thrones | the 2nd Coil pictographs | the trapdoors closed | tower
+| The Medusa's lullaby | the Medusa | the notes in your journal; the Crown Of Gorgon | tower
+| The queen's egg | the Methuselah's nest | the Methuselah Egg (Parasmus) | tower
+| The Gorgon tablet | the queen's hall | one of the White Owl's tablets | tower
+| The prophecy | the Prophetess (Nerukruel) | the Master of Serpents | tower

@@ -1,0 +1,34 @@
+@title Magic
+@summary Spell books and schools, how casting works (power, cost, fizzles, saves), learning new spells, and magic from items.
+@part How the game plays
+## {books-schools-and-circles} Books, schools and circles
+Spells belong to five spell books, one per casting tradition: Sorcery, Holy, Unholy, Pagan and Sage. Each class casts from one or two of them (see [[classes#spells|Classes]]). In the spell window the spells are sorted into twelve schools: Fire, Frost, Air, Water, Earth, Spirit, Psyche, Astral, Infernal, Necromantic, Arcanum and Eldritch. There are 142 spells a character can learn.
+A spell sits in each book at a circle. A class reaches circle 1 at its first spell level, and one circle more with each level after that, with no upper limit: a Cleric gets the circle-26 spells at level 26.
+[HINT]
+Arcanum and Eldritch spells are not in any of the five books.
+[/HINT]
+[SPOILER]
+Each Arcanum and Eldritch spell is taught only by its own book, found in the world. The Eldritch school is closed until certain people are asked about ELDRITCH; four NPCs (and one wish of a djinn) open it for the whole party.
+[/SPOILER]
+## {casting} Casting
+Choose SPELL on the action icon, pick the spell and its power, from 1 to 7, then the target.
+- Cost: the spell's cost times the power, in Magic, paid before anything else. Without enough Magic the spell fizzles at once and costs nothing.
+- Fizzle: a spell fizzles when a roll of 1..(casting skill) falls below the spell's difficulty plus the power. Some spells never fizzle. A few can backfire instead, hitting the wrong side. Nothing but the casting skill, the power and an enemy's Fizzle Field enters the chance; no attribute does.
+- Saves: a spell that allows a save attacks with power × 30 × skill / 100 against the target's resistance (see [[combat#resistances-and-saves|Combat]]).
+- Strength: most damage and healing are power × 14 × skill / 100.
+So power is a trade: more cost and more fizzles for a stronger, surer spell. A low-skill caster does better at low power. Some spells work only in combat, some only while exploring, and some only in water or on open ground. In the unmodded game the last kind says NOTHING HAPPENS in the wrong place and then works anyway; the game-fixes mod makes it stop there.
+AUTOHEAL on the action icon casts, in one click, the strongest healing spell the caster can afford on whoever is most hurt. The key-map mod's B key casts a character's last spell again.
+## {learning-spells} Learning spells
+- At a level-up, a casting class may choose new spells of its circles in the Scribe Spell window, up to its number of picks. Picks left over can be made later from the review screen.
+- From a spellbook: USE the book outside combat. The book's kind must be identified first, the class must use that book, and a roll of 1..Scribe must reach the book's power; a failure leaves the book for another try.
+- From a Spell Tome: these need Arcanum instead. A failed try can bring 6d6 Insanity unless Meditation or a Mental save holds.
+- From items that carry spells, and from companions, who bring their own spells when they join.
+[HINT]
+In the unmodded game a spellbook bought in a shop may refuse to be scribed.
+[/HINT]
+[SPOILER]
+The shop's IDENTIFY marks only that one copy as known, so scribing it says "FAILED TO ID". Drop the book, pick it up again and identify it with ASSAY: a character's own identify records the kind of book, and then it can be scribed. The game-fixes setting shop_identify fixes this for good.
+[/SPOILER]
+## {magic-from-items-and-races} Magic from items and races
+Scrolls, wands, instruments and trick toys cast their spell with the user's item skill in combat: Incantation, Invocation, Music or Trickery. Out of combat they always work, at full strength. Racial powers cost Vitality instead of Magic (see [[races#armour-powers-and-lifespan|Races]]).
+Magic comes back over time, faster the fuller it is, and a rest makes the time pass quickly. Each spell cast also raises the caster's maximum Magic a little.

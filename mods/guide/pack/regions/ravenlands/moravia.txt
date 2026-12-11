@@ -1,0 +1,27 @@
+@title Ravenlands: Castle Moravia
+@summary A castle locked with the Moravia Key, its ramparts with a moongate back to Samhain, and six levels down to a treasure chest on each.
+@part The journey
+A castle on the edge of the Raven Wildes, with ramparts above and six levels below. Every level below has a locked chest of fixed treasure, and none of it is guarded by anything but the castle's roaming monsters: skeletons, werewolves, basilisks and reavers (levels 4 to 9), with Man'O'Wars, hydras, mermaids, water elementals, dragon carp and dragon turtles where the lowest levels have water. The levels lead one into the next and end at Level VII, a dead end.
+|! Area | Chest (lock) | What it holds | Also here
+| Castle Moravia | (49, 171) (level 10) | random treasure | the Moravia Key gate; ways to the Ramparts and down
+| Ramparts of Moravia |  |  | a moongate to the Great Hall of Samhain
+| Moravia Level II | (171, 155) (level 12) | Night Hood, Night Robe, Night Leggings, the "Dulcet Courage" lute, the scrolls "Remove Curse" and "Recharge", the "Deadly Blades" spellbook | a forge (171, 162)
+| Moravia Level III | (89, 150) (level 12) | the "Apocalypse Stave", a Caduceus Of Life, a Scrying Crystal, the "Strings of Agony" lyre, the "Destroyer Vortex" spellbook | an alchemy bench (83, 148); a Patron Argent shrine (81, 153)
+| Moravia Level IV | (175, 168) (level 12) | the "Firewalkers" boots, a Cranequin, 24 to 48 "Demon Killer" arrows, an Ice Wand, a Water Glass, the "Orchestrion" music box, the "Detect Invisible" spellbook | 
+| Moravia Level V | (173, 127) (level 12) | the Necro set (NecroHelm, NecroHood, NecroShroud, NecroSkirt, the "Necromantle" shield, the "Necrostave"), a Warwind Wand, the "Etherwarp" and "Moonbeam" spellbooks | 
+| Moravia Level VI | (62, 80) (level 12) | the "Stone Fists", the "Cap O'Rushes", an Amulet vs. Sorcery, the "Summoning II" spellbook | a fountain (75, 78)
+| Moravia Level VII | (166, 13) (level 15) | the "Minigolf Mallet of Doom", the "Cap Of Perseus", an Amulet vs. Death, a Phantasmal Harmonia | a fountain (175, 17); a secret wall (165, 12)
+Every item listed is certain.
+## {castle-moravia} Castle Moravia
+From the Raven Wildes at (19, 123) you arrive at (50, 165); (50, 164) leads back.
+The Moravia Key. The gate at (50, 166), between the path from the Wildes and the rest of the castle, opens with the Moravia Key, which is used up. A party that arrives by the Ramparts' moongate is already on the inner side of it. Nothing on that side works the gate: without the key it stays shut. The key lies in the Crowl Prison, in the Avian Mountains, at (179, 152). Click the north wall of that cell to find it (see [[regions/avian-mountains/crowl#crowl-prison|Crowl Prison]]). Two more gates inside, at (50, 167) and (52, 168), are raised from the cells (51, 167) and (51, 171). Click the switch on the north wall of each of those cells.
+Ways on. (52, 167) to the Ramparts; (50, 178) down to Level II.
+## {ramparts-of-moravia} Ramparts of Moravia
+A short walk along the walls, haunted by vampire bats, ghosts, dreamdusters and marshlights (levels 2 to 10). At (38, 166) a moongate stone takes a party with the Moongate Crystal to the Great Hall of Samhain in the Avian Mountains, and the stone in the Great Hall brings you here.
+## {the-levels-below} The levels below
+The stairs run: Castle (50, 178) → Level II (161, 155); Level II (175, 167) → Level III (82, 141); Level III (89, 155) → Level IV (178, 172); Level IV (177, 162) → Level V (175, 122); Level V (171, 128) → Level VI (71, 79); Level VI (77, 80) → Level VII (171, 12). Each also leads back up.
+The Patron Argent shrine on Level III at (81, 153) is one of the crafting shrines where a "Patron Argent" figurine pays off a character's remaining experience to the next level in gold. One such figurine lies in the Theosophy Lodge at (138, 146).
+Two [[reference/fountains|fountains]], both with the message "ENERGIZING!". By the game's list of water effects their flags read very differently:
+- Level VI (75, 78): causes disease and poison (amount 32). A drinker comes away with both, and the poison bites at every step until cured. With the game-fixes mod this fountain says "BAD WATERS!" instead.
+- Level VII (175, 17): more hit points, vitality and magic, and cures the mind, holy purification, light conditions and poison (amount 32).
+The game's fountain code confirms that reading (32 dice each): never drink from the Level VI one.

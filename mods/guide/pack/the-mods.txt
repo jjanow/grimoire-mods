@@ -1,0 +1,40 @@
+@title The Grimoire mods
+@summary What the mod loader is, how to install it, and what each of its mods does.
+@part Start here
+The Grimoire mods are a set of fixes and comforts for the current Steam version of the game. If you are reading this guide inside the game, you already have them.
+## {how-they-work} How they work
+The mods come as one small file, a mod loader, that goes next to Grimoire.exe in the game folder. The game loads it when it starts, and the loader patches the game in memory. No game file is changed: take the loader out and the game is exactly as before. The loader works only with the current Steam build (3.0.0.0-R) and leaves any other build alone.
+After the first start with the loader there is a mods folder in the game folder, holding your settings (grimoire-mods.toml, one section per mod) and a log of what the loader did. Settings take effect the next time the game starts; there is no menu for them inside the game.
+A manager app (for Windows, Linux and Macs with Apple silicon) does the work for you: it finds the game, installs and updates the loader, sets the Proton launch option or the Mac bottle's setting, switches mods on and off and explains every setting. By hand, copy the loader into the game folder; on Linux also set the launch option shown in [[installing|Installing and running the game]].
+## {the-mods} The mods
+All mods below are on when installed; each can be switched off.
+Fixes
+|! Mod | What it does
+| game-fixes | fixes the game's bugs, each with its own setting; see [[bugs-fixed|Bugs and fixes]]
+| music-fix | cures the crawling mouse and the silent or tangled music under Proton and Wine
+| fast-blit | smoother play under Proton: only the changed part of the picture is drawn
+| smooth-turn | turns and side-steps animate under Proton instead of jumping
+| cpu-trim | under Proton and Wine, the game stops keeping a whole processor core busy while it waits
+| audio | monsters' idle grunts and calls play one at a time instead of piling up; music can play once instead of looping
+Screen and speed
+|! Mod | What it does
+| fit-screen | fills the monitor with the game's picture, sharp, without switching the screen mode; Alt-Tab works
+| side-panels | on a wide screen, panels in the black bars: the party's bars, the area map, the message history, help
+| skip-intro | cuts the splash screen's and loading screen's fixed waits
+| fast-load | a much shorter LOADING screen
+| quick-text | message boxes appear at once instead of fading in
+| fast-combat | combat rounds play out at once, and the pauses after a victory go
+Controls and screens
+|! Mod | What it does
+| key-map | choose your own keys while exploring; adds keys for the map, journal, rest, inventory, sliding, a screenshot key (Pause) and a cast-last-spell key (B)
+| escape-back | Escape closes pop-up lists and the equipment screen, and opens the game menu while exploring
+| action-icon | the mouse wheel steps through a character's actions; keys for Autoheal, Look, Use and Pick Lock
+| party-orders | the whole party's combat orders in one window (P), with presets and saved plans
+| inventory-switch | Tab switches between a character's equipment screen and the inventory workshop
+| split-stack | Shift-click a stack to pick up half of it
+| info | rest the pointer on almost anything for an explanation with the real numbers from the game's code
+| notebook | your own notes in the game (N); Ctrl+L writes where the party stands
+| portraits | use your own pictures as character portraits
+Each mod's settings and their defaults are explained in the manager app and in the settings file.
+## {things-the-mods-leave-alone} Things the mods leave alone
+The mods never edit the game's own files; their changes live in memory while the game runs. Some fixes do put right values in your characters, which are then saved with your game as usual. Fixes that change how the game plays are settings you can switch off; the plain bug fixes are on unless you switch them off, and a few that only stop crashes or plain slips are always on. Matters of taste, such as unlimited bonus rolls at character creation or a longer Time Stop, are options that start off.

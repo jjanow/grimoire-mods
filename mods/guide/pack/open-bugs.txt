@@ -1,0 +1,38 @@
+@title Suspected bugs not yet fixed
+@summary What may still go wrong in the game's quests after the fixes, what each may cost you, and how to stay clear of it.
+@part Bugs and fixes
+While writing the region chapters we read every quest script and map event. The plain slips we found are fixed by the game-fixes mod (2.3.1 or later); they are listed in [[bugs-fixed#quests|Bugs and fixes]]. The points below are not fixed: either the game may mean them, or what they cost you has not been settled in play yet. [?] Each comes with a hint and, behind a spoiler, how to play around it.
+## {lord-ahriman-and-the-tablets-blackspike} Lord Ahriman and the tablets (Blackspike)
+[HINT]
+Think about which of your treasures you carry when you expect to meet Lord Ahriman.
+[/HINT]
+[SPOILER]
+At each meeting Lord Ahriman asks for one of the White Owl's tablets if you carry any, and a refusal means a fight. A tablet you give him goes into his own belongings. It is not lost: at your next meeting a thief can steal it back (his guard against theft is low), and the Pendulum Hall needs all eight. Simpler still, leave the tablets somewhere safe before you go where he walks. See [[regions/great-dominion/exemplar|Lord Ahriman]].
+[/SPOILER]
+## {the-treasury-key-kublai-axis} The Treasury Key (Kublai Axis)
+[HINT]
+Khan Raji rewards a rescue differently depending on whether you agreed to it first.
+[/HINT]
+[SPOILER]
+Bring Princess Dahlia back after accepting the Khan's request and you get the Treasury Key; bring her back without having accepted and he pays 25,000 gold and keeps the key. He carries it, and a thief can steal it from him: one STEAL brought it on the test rig. Or accept his request first. See the [[regions/kublai-axis/palace|palace chapter]].
+[/SPOILER]
+## {the-moongate-crystal-kublai-axis} The Moongate Crystal (Kublai Axis)
+[HINT]
+Lieutenant Shrike's third task is to take something from the Green Mandarin. What he takes, he keeps.
+[/HINT]
+[SPOILER]
+Handing the Moongate Crystal to Shrike for his third task leaves it with him, and every moongate needs it. He carries what he takes, and a thief can steal from him (the keys he carries came back that way on the test rig). Or spread the rumour of the Mandarin's death instead: it finishes the task and you keep the crystal. With the game-fixes mod Shrike still gives you the Pagoda Key then; without it, spread the rumour only after he has set the third task. See the [[regions/kublai-axis/city|city chapter]].
+[/SPOILER]
+## {the-observatory-of-knossos-gideon} The Observatory of Knossos (Gideon)
+[HINT]
+One globe in the observatory does not follow the pattern of its neighbours. The puzzle still works out.
+[/HINT]
+[SPOILER]
+The globe at (83, 107) changes a different set of globes than its neighbours suggest. The puzzle can still be solved, so nothing is changed here; whether the odd globe is meant is not known. [?] See the [[regions/gideon/knossos|Knossos chapter]].
+[/SPOILER]
+## {harmless-slips} Harmless slips
+[SPOILER]
+- Khan Raji's library task. His script sets out a reward of 10,000 gold for it, but no line ever pays it. Don't count on that money.
+- The Skull Belfry bell. Ringing it sets a mark that only Lord Ahriman reads, for a passing remark. See the [[regions/skulheim-plateau/skulheim|Skulheim chapter]].
+- The Necropolix gate asks for five skulls, while the story speaks of four kings. This looks like a slip in the writing. The gate does not open with four: with four skulls in their urns it stays shut, and it rises only when the fifth goes in and you step up to it. All five skulls lie in the tomb, so nothing is lost.
+[/SPOILER]

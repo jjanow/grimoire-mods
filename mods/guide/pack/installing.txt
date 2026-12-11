@@ -1,0 +1,22 @@
+@title Installing and running the game
+@summary Running Grimoire on Windows, on Linux and the Steam Deck through Proton, and on a Mac through a Wine wrapper, with the fixes each needs.
+@part Start here
+Grimoire is a Windows program. On Linux and the Steam Deck it runs through Steam's Proton, and on a Mac through a Wine wrapper.
+The game draws a picture of 1024 × 768 pixels. In fullscreen it switches the monitor to that mode; the fit-screen mod instead scales the picture to fit your screen without changing its mode (see [[the-mods|The Grimoire mods]]).
+Saved games are the files 001.SVG to 012.SVG in the game folder, and the settings are kept in the file game.cfg beside them. To find the folder, right-click the game in Steam, then Manage, Browse local files. Back up the save files before you try anything risky.
+## {windows} Windows
+Install from Steam and play. Two things can annoy: by the game's code the pointer can trail behind a very fast gaming mouse, and fullscreen switches your monitor's mode and blocks Alt-Tab. Both are fixed by the Grimoire mods.
+## {linux-and-the-steam-deck-proton} Linux and the Steam Deck (Proton)
+Steam runs the Windows game through Proton. Without the mods, three things go wrong under Proton:
+- The mouse crawls. The pointer creeps after the mouse and keeps moving long after you stop; menus react seconds late, and quitting is hard. The cause: Wine tells the game its music has stopped, so the game restarts the song and then pauses a fifth of a second, in every single frame.
+- No music. The music needs a set of MIDI instruments that Windows has and a Proton install lacks, and Wine also skips the game's request to load them.
+- Turns jump instead of turning smoothly, and walking runs at about 40 frames a second.
+The quick fix without mods turns the music off, which cures the crawling mouse. Put this in the game's Steam Launch Options (Properties, General):
+` WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d" %command%
+Sound effects still play.
+With the Grimoire mods none of this is needed: the music-fix mod cures the mouse with the music on, loads the instruments, and the manager app puts the instrument file in the game's Proton folder for you. Proton needs one launch option to load the mods at all:
+` WINEDLLOVERRIDES="version=n,b" %command%
+The manager app can set it for you while Steam is closed. If you also want the music off, put both lists in one setting, separated by a semicolon:
+` WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d;version=n,b" %command%
+## {mac-crossover-whisky-wineskin} Mac (CrossOver, Whisky, Wineskin)
+There is no Mac version. On a Mac you install the Windows version of Steam into a Wine "bottle" (CrossOver, Whisky or Wineskin) and the game into that Steam. Nobody working on this guide or the mods has a Mac, so none of this has been tried there. [?] The Linux notes above should apply: the crawling mouse and the missing music come from Wine, not from Linux. The mods load in a bottle with one Wine setting instead of the launch option: the library override version, set to "Native then Builtin" in the bottle's Wine configuration; the manager app can set it. Don't put the Proton launch option into the bottle's Steam.

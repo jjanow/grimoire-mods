@@ -1,0 +1,79 @@
+@title Inland Lochs: the two ships
+@summary The wrecked naval ship H.M.S. Intrepid and its stranded admiral, and the pirate galleon Snark Mistress: Black Pierre, his contests, his locked cabin and the fairy in the barrel.
+@part The journey
+Two ships lie on the lochs: the wreck of the Vanguard's H.M.S. Intrepid off the shore of Loch Lalain, and the pirates' galleon Snark Mistress at anchor in Loch Titan. Each has two decks. Their decks count as dry ground, not water.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| H.M.S. Intrepid | the wreck's lower deck | mutineers, sandfleas, spore fungi, buccaneers, 3 to 7 | the gangway to Loch Lalain; up to the upper deck
+| Intrepid Upper Deck | the upper berth | mutineers, buccaneers, 3 to 7 | down to the lower deck
+| Snark Mistress | the pirates' main deck and cabins | cophrophages, myconorids, mutineers, buccaneers, 1 to 7 | the gangway to Loch Titan; four ways down to the lower berth
+| Lower Berth of the Snark | the hold | mutineers, sandfleas, spore fungi, buccaneers, 3 to 7 | up to the main deck
+## {hms-intrepid} H.M.S. Intrepid
+The old galleon off Loch Lalain at (30, 41) has lost most of her stern, as if cut off with a knife; you board at (157, 44), and the same spot takes you back to the shore. The water fills the lower hull.
+- The pantry at (159, 47) is empty of food, but the pantry itself is worth taking: a carrier.
+- Something at (155, 49) holds random treasure.
+- The ways up to the upper deck are at (151, 48) and (151, 49).
+[[reference/companions#the-companions|Admiral Boondoggle]] comes staggering towards you on the upper deck at (118, 58): the Intrepid's commander, alone, wounded, half-starved and very glad to see anyone. He was sent out by [[reference/bestiary-named#berserker|Lord Ahriman]], supposedly to fight the [[reference/bestiary-named#mythical|Kraken]]; his crew is dead. He carries a Diving Bell (a helmet) and the Dead Ringer Chart. His script has lines for joining, but his data lacks the mark that lets anyone join, so in the unmodded game he only answers "no room"; with the game-fixes mod he joins if asked (see [[bugs-fixed|the fixes]]). An alchemy bench stands at (123, 60).
+[HINT]
+He wants rescuing. Promise it, and see to his wounds.
+[/HINT]
+[SPOILER]
+1. Ask him about RESCUE and say yes when he asks you to rescue him as soon as you can.
+2. Ask him about the MAP and the HELMET: having your promise, he hands over the Dead Ringer Chart and the Diving Bell.
+3. Heal his wounds.
+4. Give him back the chart: healed and promised, he marks the four places where his crew sank the pieces of the Kublai Cathedral's bell, around Loch Lalain, Loch Titan and the Sargasso, and shows you the first one you still need. The rest is in [[regions/inland-lochs/lochs#the-drowned-bell|the drowned bell]].
+Stealing the chart or the helmet from him instead makes him less friendly, and a stolen chart is never marked.
+[/SPOILER]
+He never takes the chart: it stays with you, marked.
+## {snark-mistress} Snark Mistress
+The pirates' galleon is boarded at its gangway in Loch Titan (83, 44); you arrive on deck at (109, 46). Four ways lead down to the lower berth: at (110, 43), (118, 43), (120, 46) and (110, 49). [[reference/companions#the-companions|Little Daisy]], Little Rosy's sister from Crowl, is somewhere aboard, and so is the pirates' captain.
+Around the deck. Shelves of books on sailing, jewellery and tides, warm bunks, a crate covered in playing cards and rum bottles, and an alchemy bench at (119, 50). A ledger with a Vanguard wax seal at (122, 48) records payments to [[reference/bestiary-named#pirate|Black Pierre]] and his crew. Through a window at (121, 45) you see pirates at a card table, who ignore you.
+The captain's cabin at (121, 46) is barricaded from inside, and nobody answers your knocking.
+[HINT]
+The captain is in there with his cronies, smoking. Something in the hold below could smoke them out.
+[/HINT]
+[SPOILER]
+In the Lower Berth, take the Cracker Soda from (136, 46) and drop it into the barrel of pickling vinegar at (142, 44), right under the grate of the cabin floor. The foam and fumes rise into the cabin, the doors are thrown open, and Black Pierre comes out coughing.
+[/SPOILER]
+Black Pierre (levels 8 to 12) is the pirates' leader, and the one who steers the Kraken for "his lordship". He carries the Kraken helm "[[reference/items-armour#head|Mollusk Master]]" and Pierre's Chest Key. He trusts nobody who is not in his crew, and joining means beating him in a contest.
+[HINT]
+Pierre's crew settles things with a trial of champions. The character who talks to him is the one who competes.
+[/HINT]
+[SPOILER]
+When you try to talk, he offers three contests, each at three levels: pimp-slapping (Constitution against 50), drinking (Constitution against 60) and fancy stitching (Agility against 70). The talker's Deflection helps at pimp-slapping, Meditation at drinking and Accuracy at stitching; an Assassin talker gets a further bonus at pimp-slapping, a Bard at drinking and stitching. Win one and the talker gains 100 + 300 × the level in experience, and you are in his crew; lose and the talker suffers a condition (unconsciousness, blindness, nausea, paralysis, insanity or confusion) for a while. Once in the crew, ask him about a CONTEST for more rounds, each won for 100 × the level in gold; each level can be won once. Without the game-fixes mod (2.3.1 or later) every talker gets the same fixed help instead of their own skill, and no win is recorded, so any level can be played again for gold.
+[/SPOILER]
+[HINT]
+Pierre has no patience with children's questions.
+[/HINT]
+[SPOILER]
+In one meeting, ask him "are we there yet" over and over. The sixth time, he has a fit and collapses unconscious; while he is out, your thief can pick his pockets for the helm and the chest key. It works only once, and when he comes to, he likes you a lot less. If you later ask him about the helm and it is gone, he attacks unless he is charmed.
+[/SPOILER]
+The window lasts for the rest of that meeting: the next meeting starts with him awake again.
+Pierre's chest at (122, 47), by the cabin doors, has a level 15 lock and opens with Pierre's Chest Key. Picking it springs a trap: Pierre's hostility rises sharply and he comes for you. Inside: a Cutlass, the "Whistler" hat, a Cobalt Sapphire, the "Crushing Hand" scroll, a "Zephyr Cola", Iron Rations and Cherry Wine.
+The singing fairy. A sign at (123, 48) says "SINGING FAIRY DO NOT TAP ON GLASS!". From a barrel behind the glass a little girl sings sea songs. The glass on the side is too thick; the front pane looks thinner.
+[HINT]
+Something in the hold vibrates hard enough to break glass.
+[/HINT]
+[SPOILER]
+Strike the Tuning Fork from the Lower Berth (139, 42) on the front pane at (124, 47): the glass shatters. If Pierre is still about, his crew comes running: a fight with buccaneers (level 4) that you cannot flee. Then open the barrel: Little Daisy, a fairy, flies out. She is grateful, gives the party 3,000 experience, and goes home to the Village of Crowl, where her sister Rosy has a reward for you. Daisy can join the party.
+Black Pierre is not pleased. The next time you meet him he demands a ransom for his fairy: 140,000 gold, or 80,000 if you are in his crew. Pay and he lets you go, hating you; refuse or fall short and he fights.
+[/SPOILER]
+## {lower-berth-of-the-snark} Lower Berth of the Snark
+The hold of the Snark Mistress, full of rotten rations and the pirates' junk.
+- The Ancient Treasure Chest at (133, 41) (level 8 lock) holds a Caduceus of Healing, Bolas, a Horn of Winter and the "Deadly Blades" spellbook.
+- Crates and barrels: the Tuning Fork at (139, 42); a Djinn Bottle at (135, 46) (rub it and a djinn appears; the text warns it can be mischievous); the Cracker Soda at (136, 46); and at (132, 49), after one empty barrel too many, the barrel itself, an All Purpose Barrel carrier.
+- The barrel of vinegar under the cabin grate at (142, 44).
+- More crates with random treasure at (136, 44), (145, 45) and (140, 46).
+- A locked door at (142, 46) (level 10 lock) and stone buttons at (130, 45), (141, 45) and (133, 46).
+The Djinn Bottle. Rub it and a djinn in rich robes appears, who will not serve you "until thou command me by my name". The game never tells you his name or his words: they appear in no text or book, only in his own reactions (spoiler below).
+[SPOILER]
+His name is AGDULHANISH: say it first. Then each of these words grants one wish, once each.
+1. ALAVARZOO: a level up.
+2. ARRAKEEZAR: raises a dead party member (refused if nobody is dead).
+3. ALAKASHAR: restores hit points (refused if there is nothing to heal).
+4. ANASHSANSAR: fills food, vitality and magic.
+5. ALAVANZOO: reveals a secret spellbook page.
+6. ABBADOODOO: fetches an item you name, if it is not a quest item.
+7. ABBAKOOKOO: carries the party to the monolith of the Astral Plane.
+8. AXASHAZZAR: no wish, but he names his master.
+After each wish he goes back into the bottle. The bottle has three charges and never recharges, and each rub that brings him spends one; after the third the bottle is gone: three wishes in all, so choose the three you want most.
+[/SPOILER]

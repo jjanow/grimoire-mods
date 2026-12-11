@@ -1,0 +1,125 @@
+@title Recipes
+@summary Every merge recipe in the game: what two items make, which skill it needs and how high, and what the product does when used.
+@part Reference
+Two items merged in the workshop can become a third. The game holds 98 such recipes. Each names a skill and a value: 61 use Alchemistry, 13 Mephistics, 2 Nature Lore, 1 Scribe, and 21 need no skill at all.
+## {how-a-merge-works} How a merge works
+- Pick the two items in the workshop and choose MERGE. The order you pick them in never changes the result.
+- If the recipe names a skill, the merge works when a roll of 1 to the character's skill comes up at or above the value needed. So a character with exactly the needed value succeeds only now and then, and the odds climb as the skill rises past it: with skill S and need N the chance is (S − N + 1) in S.
+- If the skill is below the value, the game refuses and shows the value needed; a failed roll only says the merge almost worked. Nothing is used up on a failure.
+- Merging never trains the skill.
+- The product comes out identified.
+- Recipes that need no skill also work straight from the item bar, without the workshop and without a roll; a product made there is marked MERGED and is identified only if you already know its kind.
+- A bench's bonus to a skill only changes the workshop's recipe list (which recipes it colours as possible, and whether it names the product); the merge itself rolls on the bare skill. The four station kinds are, by the value each bench sets: 1 a forge, 2 a hearth, 3 a shrine, 4 an alchemy bench or cauldron.
+The "Use" column gives the spell the product casts when used, and its power, where it has one.
+### {alchemistry} Alchemistry
+|! Need | Makes | Use (spell, power) | From
+| 8 | Cure Heavy Wounds | Cure Heavy Wounds 7 | Cure Lt. Condition + Cure Lt. Wounds
+| 8 | Cure Lt. Condition | Cure Light Cond 3 | Peckle Plantain + Periwinkle
+| 10 | Bag Of Whispers | Silence 2 | Garlic + Woundwort
+| 12 | Bag Of Slumber | Sleep 1 | Amaranth + Nightshade
+| 12 | Bag Of Slumber | Sleep 1 | Amaranth + Woundwort
+| 12 | Cure Paralysis | Cure Paralysis 3 | Cure Lt. Condition + Lethe Liqeur
+| 14 | Bag Of Chuckles | Insanity 3 | Black Lotus + Toadweed
+| 16 | Neutralize Poison | Neutralize Poison 3 | Burning Oil + Cure Lt. Condition
+| 16 | Neutralize Poison | Neutralize Poison 3 | Cherry Wine + Cure Heavy Wounds
+| 16 | Poison Dust | Poison 3 | Arsenic + Black Lotus
+| 18 | Cure Lt. Wounds | Cure Light Wounds 7 | Feverfew + Woundwort
+| 18 | Neutralize Poison | Neutralize Poison 3 | Bottle Of Milk + Lethe Liqeur
+| 18 | Paralysis Dust | Paralysis 4 | Mandrake Root + Nematic Dust
+| 20 | Poison Dust | Poison 3 | Arsenic + Dracaena Petals
+| 20 | Poison Dust | Poison 3 | Arsenic + Nightshade
+| 20 | Stink Bomb |  | Dragonic Bile + Zephyr Cola
+| 20 | Stink Bomb |  | Toadweed + Whiterot
+| 20 | Super Burning Oil |  | Burning Oil + Zephyr Cola
+| 22 | Cure Paralysis | Cure Paralysis 3 | Arsenic + Cure Heavy Wounds
+| 22 | Wolfsbane | Werebane 3 | Arsenic + Grave Moss
+| 24 | Stone-To-Flesh | Stone To Flesh 3 | Amaranth + Cure Heavy Wounds
+| 25 | Cure Heavy Wounds | Cure Heavy Wounds 7 | Cure Lt. Wounds + Woundwort
+| 25 | Paralysis Dust | Paralysis 4 | Black Lotus + Nightshade
+| 26 | Neutralize Poison | Neutralize Poison 3 | Feverfew + Golden Flaxseed
+| 26 | Sleep Sand | Sleep 3 | Arsenic + Coffin Orchids
+| 28 | Cure Disease | Cure Disease 4 | Mandrake Root + Scullcap
+| 28 | Stone-To-Flesh | Stone To Flesh 3 | Lethe Liqeur + Pilgrim Tea
+| 28 | Super Burning Oil |  | Burning Oil + Stink Bomb
+| 29 | Cure Lt. Condition | Cure Light Cond 3 | Bitter Tuber + Garlic
+| 30 | Cure Heavy Wounds | Cure Heavy Wounds 7 | Black Rose + Valerian Root
+| 30 | MegaBrew II |  | MegaBrew I + MegaBrew I
+| 30 | Remove Curse | Remove Curse 7 | Cure Heavy Wounds + Nightshade
+| 30 | Sleep Sand | Sleep 3 | Coffin Orchids + Grave Moss
+| 32 | MegaBrew I | Magic Moth 7 | Dracaena Petals + Dragonic Bile
+| 32 | Super Burning Oil |  | Burning Oil + Dragonic Bile
+| 34 | Crimson Ambrosia | Vamphyr Food 7 | Cherry Wine + Lethe Liqeur
+| 34 | Cure Paralysis | Cure Paralysis 3 | Cure Lt. Condition + Woundwort
+| 34 | Cure Paralysis | Cure Paralysis 3 | Mandrake Root + Ranspur Agonite
+| 34 | Dazzler Dust |  | Dracaena Petals + Rock Salts
+| 36 | Medusa Dust |  | Paralysis Dust + Poison Dust
+| 36 | Remove Curse | Remove Curse 7 | Centaur Bane + Wolfsbane
+| 36 | Remove Curse | Remove Curse 7 | Grave Moss + Mandrake Root
+| 40 | MegaBrew III | Nightmare 7 | MegaBrew II + MegaBrew II
+| 42 | Neutralize Poison | Neutralize Poison 3 | Nightshade + Zephyr Cola
+| 44 | Cure Paralysis | Cure Paralysis 3 | Lemon Juice + Lethe Liqeur
+| 44 | Evil-Off | Demon Ward 7 | Blood Tamarinde + Coffin Orchids
+| 44 | Super Burning Oil |  | Acid Splash + Dragonic Bile
+| 45 | Blink | Shadow Phase 2 | Blood Tamarinde + Harpy Crown
+| 45 | True Seeing | True Seeing 7 | Burning Oil + Neutral Medium
+| 46 | Stone-To-Flesh | Stone To Flesh 3 | Cure Lt. Condition + Zephyr Cola
+| 48 | Cure Heavy Wounds | Cure Heavy Wounds 7 | Dracaena Petals + Mandrake Root
+| 50 | MegaBrew IV | FireStorm 7 | MegaBrew III + MegaBrew III
+| 50 | Neutralize Poison | Neutralize Poison 3 | Blood Tamarinde + Valerian Root
+| 56 | Repel Undead | Undead Ward 7 | Dragonic Bile + Stink Bomb
+| 58 | Cure Paralysis | Cure Paralysis 3 | Amaranth + Zephyr Cola
+| 60 | MegaBrew Ultra | Time Stop 7 | MegaBrew IV + MegaBrew IV
+| 62 | Viper Ashes | Deadly Poison 7 | Hemlock + Paralysis Dust
+| 64 | Bag Of Sparkles | Leaping Sparks 2 | Archangelicus + Valerian Root
+| 65 | Dionysian Garland |  | Dracaena Petals + Garland Of Thorns
+| 68 | Repel Undead | Undead Ward 7 | Mandrake Root + Periwinkle
+| 75 | Cure Paralysis | Cure Paralysis 3 | Bitter Tuber + Valerian Root
+### {mephistics} Mephistics
+|! Need | Makes | Use (spell, power) | From
+| 10 | Poison Dagger | Poison 1 | Dirk + Poison Dust
+| 10 | Poison Dagger | Poison 1 | Gauche + Poison Dust
+| 10 | Poison Dagger | Poison 1 | Ginsu Aerator + Poison Dust
+| 10 | Poison Dagger | Poison 1 | Poison Dust + Sai
+| 10 | Poison Dagger | Poison 1 | Poison Dust + Tanto
+| 10 | Poison Dart |  | Blowdarts + Poison Dust
+| 12 | Poison Dagger | Poison 1 | Hunting Knife + Poison Dust
+| 25 | Poison Dart |  | Cosmic Dart + Poison Dust
+| 25 | Poison Dart |  | Dizzy Dart + Poison Dust
+| 25 | Poison Dart |  | Fiery Dart + Poison Dust
+| 25 | Poison Dart |  | Needle Darts + Poison Dust
+| 25 | Poison Dart |  | Plague Needle + Poison Dust
+| 34 | Poison Arrow |  | Barbed Arrows + Poison Dust
+### {nature-lore} Nature Lore
+|! Need | Makes | Use (spell, power) | From
+| 14 | Stink Bomb |  | Neutral Medium + Stench Weed
+| 18 | Neutralize Poison | Neutralize Poison 3 | Mistletoe + Woundwort
+### {scribe} Scribe
+|! Need | Makes | Use (spell, power) | From
+| 25 | Forged Pardon Letter |  | Ink Quill + Royal Leaflet
+### {no-skill-needed} No skill needed
+|! Need | Makes | Use (spell, power) | From
+| - | Alonzo Sangursu |  | Alonzo's Remains + Charon's Toll
+| - | Bell Casing |  | Bell Hasp + Bell Jacket
+| - | Bell Jacket |  | Bell Fragment + Bell Fragment
+| - | Cathedral Bell |  | Bell Casing + Bell Clapper
+| - | Cryonic Coffer | Freezing Sphere 7 | Cryonic Coffer + Muon Power Cell
+| - | Donut Of Destruction | Death Cloud 7 | Donut Of Destruction + Muon Power Cell
+| - | Fishing Hook (100 ft) |  | Fishing Hook + Fishing Line (100 ft)
+| - | Fishing Line (100 ft) |  | Fishing Line (25 ft) + Fishing Line (75 ft)
+| - | Fishing Line (100 ft) |  | Fishing Line (50 ft) + Fishing Line (50 ft)
+| - | Fishing Line (100 ft) |  | Fishing Line (50 ft) + Fishing Line (75 ft)
+| - | Fishing Line (100 ft) |  | Fishing Line (75 ft) + Fishing Line (75 ft)
+| - | Fishing Line (50 ft) |  | Fishing Line (25 ft) + Fishing Line (25 ft)
+| - | Fishing Line (75 ft) |  | Fishing Line (25 ft) + Fishing Line (50 ft)
+| - | Hermit Crab |  | Crabshell + Homeless Crab
+| - | Honey Baited Wick |  | Honey Samovar + Oil Wick
+| - | Mechano Egg |  | Cosmic Egg Yolk + Jeweled Egg
+| - | Mr. Lobotomy | Decapitate 7 | Mr. Lobotomy + Muon Power Cell
+| - | Outrigger Harness |  | Broken Harness + Linchpin
+| - | Prematter Ectoplasm |  | Vial Of Night Mists + Vial Of Spirit Essence
+| - | Rope & Hook |  | Baling Hook + Rope (25 ft.)
+| - | Royal Seal Of Loogmar |  | King's Crest + Royal Seal
+## {odd-entries-in-the-data} Odd entries in the data
+- Twelve recipe slots name a product but no partner, so nothing can ever match them: Poison Dust from a Throwing Knive, a Stiletto, a Humming Arrow or a Demon Killer, and lone slots on Hemlock, Rock Salts, Crabshell and Broken Harness. They are left out of the tables.
+- Nightshade with Arsenic is stored twice, once on each item, and gives Poison Dust either way.
+- The Cryonic Coffer, the Donut Of Destruction and Mr. Lobotomy each take a Muon Power Cell to recharge: the "recipe" gives back the same device.

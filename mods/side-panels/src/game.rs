@@ -162,11 +162,14 @@ mod detours {
         crate::panels::info::on_pass();
         let todo: Vec<Request> =
             std::mem::take(&mut *REQUESTS.lock().unwrap_or_else(|e| e.into_inner()));
-        // A long pass ran a modal window (or a fight): what was asked before it is stale.
-        if now.saturating_sub(prev) > PASS_FRESH_MS {
-            return;
-        }
+        // A long pass ran a modal window (or a fight): clicks made before it are stale. Lookups still run: the map
+        // asks for an area's name once, so a lookup dropped here left its title "MAP" for that area (s70 rig: a
+        // console WARP, whose window ran inside the pass, then a step into Kublai Axis).
+        let stale = now.saturating_sub(prev) > PASS_FRESH_MS;
         for r in todo {
+            if stale && !matches!(r, Request::AreaName(_)) {
+                continue;
+            }
             match r {
                 Request::Review(k) => review(s, k),
                 Request::Map => crate::panels::map::open_map(s),

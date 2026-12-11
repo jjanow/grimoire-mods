@@ -67,9 +67,15 @@
 //!
 //! **The Codex Troll lost after a dismissal** (outright): see `npcs.rs`.
 //!
+//! **Q'Orl pulled back into the Bestiary after he was freed** (outright): see `npcs.rs`.
+//!
+//! **Mr. Zyrinx and Mr. Nebulon, the agents of the third ending, never met** (outright): see `npcs.rs`.
+//!
 //! **Quest flags and NPC script slips** (outright: the Shellhorn's crab flag, the Kraken flag on a fled fight, Elias
 //! Conachur's hand-over, the Pagoda Key, Q'Orl's home, Knok-Knok's reward, Black Pierre's contests, the Entity's
 //! magazine): see `quests.rs`.
+//!
+//! **The Moravia Level VI fountain says ENERGIZING! but gives disease and poison** (outright): see `fountains.rs`.
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
@@ -82,6 +88,7 @@ pub mod conditions;
 mod crashes;
 pub mod destiny;
 pub mod difficulty;
+pub mod fountains;
 mod itembar;
 mod leave;
 pub mod leftover;
@@ -113,7 +120,7 @@ const ID: &str = "game-fixes";
 
 pub static MOD: ModDef = ModDef {
     id: "game-fixes",
-    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a power cell found in treasure fires 99 shots instead of one, the Locksmith's Key opens any lock but vaults without setting off its trap, as its text promises, a thrown dart or lead ball that hits costs one from the stack, not two, merging two stacks of charged items (Caduceus of Life, berries, rations) keeps every charge and item, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, Rainbow Rays damages instead of healing, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, every fight uses DIFFICULTY LEVEL (fights used to drift below it) and NPCs' stats follow it too, a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\" and show a monster's own verb (SINGS, YELLS, FIRES CANNONS ...), spells bound to water or to ordinary ground stop at \"NOTHING HAPPENS\" elsewhere instead of working anyway, a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, the Quest Locker and Quest Pouch hold quest items and quests find items inside the party's containers, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, Admiral Boondoggle and Jaqque Nefarge can join the party (FEL and DEV 10, Nefarge with a portrait), skill points left unspent at a level-up are still there after the next one, Neriad's Shellhorn needs the Hermit Crab put back in its pool (not a walk through the Sacred Pools' gate), fleeing the Kraken no longer counts as killing it, Lord Ahriman learns of Elias Conachur's hand-over, Lieutenant Shrike gives the Pagoda Key even when his third task ended through the Mandarin rumour, Q'Orl goes to the Astral Plane, Knok-Knok pays the hive reward's gold once, Black Pierre's contests use the speaker's skill and can be won only once per level, the Entity knows the World Mgr. Monthly from the Bones Of Xerxes, and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer. A shortcut (on by default): in the TAKE/LEAVE window, Shift + click on LEAVE ITEM leaves every item still offered.",
+    about: "Fixes plain bugs in the game: HIGHLIGHT KEYWORDS the right way round, shop-identified spellbooks can be scribed, same-item recipes (fishing line) work in the workshop, a single arrow or power cell no longer shows a leftover charges number as its count, a power cell found in treasure fires 99 shots instead of one, the Locksmith's Key opens any lock but vaults without setting off its trap, as its text promises, a thrown dart or lead ball that hits costs one from the stack, not two, merging two stacks of charged items (Caduceus of Life, berries, rations) keeps every charge and item, the pointer is normal in the game menu and quest notes, no cursor lag with fast (1000 Hz) mice, the volume sliders work cleanly, spells whose script had a broken line (Suffocate, Detect Invisible, Drain Cloud, Glory Trumpet, Power Nimbus, Revealer Mist, Shrill Sound) work, Revealer Mist reaches the whole party, Magic Drain and Life Drain no longer raise the caster's maximum spell points or hit points, Rainbow Rays damages instead of healing, the Hold spells hold instead of cursing, Mental Law and Universal Law raise mental skills, Aquagenesis summons, Ventriloquism, Crypt Clarion and Comet of Doom test their save as written, Death Cloud spares golems and Suffocate elementals, racial powers of created characters are cast at the power that does the most for their skill, and their racial skill trains with use, conditions change the stats they are meant to (Encumbrance slows SPE and AGI instead of halving CON, no more skills gained or lost to Disease or Charm), each race ages from its own old age, not 90, the item bar's double-right arrow wraps cleanly, invisible, blinking and hidden characters can only be struck by foes who see through it, a fight can hold the four monster groups its screens are made for, every fight uses DIFFICULTY LEVEL (fights used to drift below it) and NPCs' stats follow it too, a grey action icon refuses the action, enemies' cast lines no longer show \"@SPELLTAG\" and show a monster's own verb (SINGS, YELLS, FIRES CANNONS ...), spells bound to water or to ordinary ground stop at \"NOTHING HAPPENS\" elsewhere instead of working anyway, a guard who can't act (asleep, paralysed, dead) no longer takes the blows meant for the character they shield, ENCHANT keeps to its Devotion 32 rule, the Quest Locker and Quest Pouch hold quest items and quests find items inside the party's containers, Mistral, Medea and Kroondergraf can be met again after a talk or a dismissal, Admiral Boondoggle and Jaqque Nefarge can join the party (FEL and DEV 10, Nefarge with a portrait), Mr. Zyrinx and Mr. Nebulon, the agents of the third ending, start on the Mountain Plateau and roam from there (they stood in no area and could never be met), skill points left unspent at a level-up are still there after the next one, Neriad's Shellhorn needs the Hermit Crab put back in its pool (not a walk through the Sacred Pools' gate), fleeing the Kraken no longer counts as killing it, Lord Ahriman learns of Elias Conachur's hand-over, Lieutenant Shrike gives the Pagoda Key even when his third task ended through the Mandarin rumour, Q'Orl goes to the Astral Plane and goes back there if his old cell in the Bestiary calls him in, Knok-Knok pays the hive reward's gold once, Black Pierre's contests use the speaker's skill and can be won only once per level, the Entity knows the World Mgr. Monthly from the Bones Of Xerxes, and stepping or falling into a cell that belongs to no area (the Skulheim pier, the Alien Barracks' broken glass, pits in the Tower of Knossos) no longer crashes the game. An option (off by default) makes Time Stop last longer. A shortcut (on by default): in the TAKE/LEAVE window, Shift + click on LEAVE ITEM leaves every item still offered.",
     enabled: true,
     defaults: "# HIGHLIGHT KEYWORDS (Configuration) did the opposite of what it said: UNDERLINE marked nothing and\n\
                # NONE marked the keywords. true = fixed.\n\
@@ -871,6 +878,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     destiny::install(ctx)?;
     leftover::install(ctx)?;
     npcs::install_troll(ctx)?;
+    npcs::install_agents(ctx)?;
     if ctx.bool("metabol_rows") {
         metabol::install(ctx)?;
     }
@@ -924,6 +932,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     }
     crashes::install_view_walk(ctx)?;
     quests::install(ctx)?;
+    fountains::install(ctx)?;
     timestop::install(ctx)?;
     combat::install(ctx)?;
     shield_guard::install(ctx)?;

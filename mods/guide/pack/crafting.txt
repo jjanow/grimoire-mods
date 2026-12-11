@@ -1,0 +1,26 @@
+@title Crafting and the workshop
+@summary Merging items into new ones, the four crafts (forge, sharpen, poison, enchant), the benches, and what each craft level does.
+@part How the game plays
+The Inventory Workshop (the backpack icon under the 3D view, or INVENTORY WORKSHOP on a portrait's right-click menu) shows the party's items in a grid, with buttons for the crafts. Some places in the world have a bench: a workshop opened there lets the crafts that belong to that bench work.
+## {merging} Merging
+Two items can be merged into a new one when a recipe joins them. The game has 98 recipes: potions, powders and poisons from herbs and reagents, longer fishing lines from shorter ones, stronger MegaBrews from weaker ones, poisoned weapons and more. Most need a skill: Alchemistry for 61 of them, Mephistics for 13, Nature Lore for 2, Scribe for one; 21 need none.
+- On the item bar, drop one item on the other. Only the recipes that need no skill work there, with no roll.
+- In the workshop, MERGE makes any recipe. It succeeds when a roll of 1..skill reaches the recipe's need. If the skill is below the need you see "MERGE REQUIRES" and the skill and value; a near miss says "ALMOST HAD IT". A failed merge loses nothing, so you can try again. Merging never trains a skill.
+- The order in which you pick the two items doesn't matter. The product comes out identified.
+In the unmodded game the workshop's MERGE ignores recipes made from two identical items, such as two 25 ft fishing lines or two MegaBrews; the item bar knows them. The game-fixes setting workshop_recipes fixes it.
+## {the-four-crafts} The four crafts
+|! Craft | Needs | Costs | Does
+| FORGE | Metallurgy 12, an armour piece that can be forged | 5 % of Vitality | adds armour to the piece
+| SHARPEN | Bladesmanship 6, an edged weapon | 2 % of Vitality | one more damage die
+| POISON | Mephistics 8, a weapon that can be poisoned | 2 % of Vitality | a hit gives Poison (3 × the level) on a failed Toxin save
+| ENCHANT | Litany 16, Devotion 32, Magic 5 or more | 10 % of Magic | +32 to hit
+Each cost is at least 2 points. The craft's level runs from 1 to 7: 7 × the skill / 100. Levels wear off with use: a sharpened or poisoned weapon loses a level with each hit, forged armour with each blow it takes. A blade holds either the sharpening or the poison, not both: poisoning a sharpened knife took its extra die away, and sharpening a poisoned one took the poison off. An enchantment lasts until the weapon kills certain foes. [?]
+Who can craft. Crafts come with class levels (a Metalsmith starts with two), a level early for Drow and Durendil; craft books teach them too, if the reader's Scribe is high enough. The review screen shows six craft boxes, with a question mark for those not known.
+Benches. Each craft works only at its own kind of bench: FORGE at one kind, SHARPEN at that one or a second, POISON at the second or a third, ENCHANT at a fourth. The backpack's workshop away from any bench never runs them. The world has 79 benches of four kinds, each marked on its square in the map: Standing on the square is not enough: click the bench itself in the view (the forge or the shrine's font in the middle of the square, the hearth or the alchemy table on its wall), and the bar under the view says "* YOU ARE AT THE FORGE *" (or the alchemy bench, the shrine); a hearth answers with its fire text instead. Then open the workshop from the backpack icon: the crafts that bench allows light up, the others stay dark, and the round picture by EXIT shows the bench (a hammer, a hearth, a still, a gargoyle). Checked on the rig at the Crowl forge (45, 3), the Crowl hearth (31, 2), the Raptor shrine (23, 6) and the bazaar's alchemy table in Kublai Axis (15, 73). After a console WARP the bench answers a click only once the party has stepped onto the square for real.
+|! Bench | Crafts | How many | Some of them
+| Forge | FORGE, SHARPEN | 16 | Village of Crowl (45, 3), Kublai Axis (143, 28), Tomb of Doom (49, 159), Periwinkle Blacksmith (75, 175)
+| Hearth (a fireplace) | SHARPEN, POISON | 22 | Village of Crowl (31, 2) and (43, 8), Crowl Supply Store (37, 2), nine in Kublai Axis, Periwinkle Kitchen (177, 176)
+| Shrine | ENCHANT | 14 | Shrine of the Raptor (23, 6), Kublai Cathedral (27, 77), Periwinkle Chapel (107, 165), Tomb of Doom (47, 159)
+| Alchemy bench | POISON | 27 | Kublai Axis (159, 40), Conachur's Cabin (44, 152), Swamp Shack (82, 162), Acme Vending Company (119, 172)
+Every hearth answers a click with a line about its fire; the other benches only name themselves in the bar under the view, so the table and the regional chapters are the guide to finding them. A bench also helps some skills in the workshop's recipe list (more recipes shown as within reach) and its identify list, but not the merge roll itself and not the craft levels.
+In the unmodded game ENCHANT says it needs Devotion 32 and then enchants anyway; with the game-fixes setting enchant_devotion it stops there.

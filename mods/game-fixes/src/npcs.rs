@@ -55,6 +55,27 @@
 //! says so; one already left in area 0 (alive, not in the party) is moved there. He then comes back after his
 //! period (1500 turns) as before.
 //!
+//! **Q'Orl pulled back into the Bestiary after he was freed** (s70, found on the rig, outright; notes:
+//! docs/re/quest-slips.md). Freed with the Dragon Key, Q'Orl (18) leaves at the meeting's end: his script sets its
+//! flag 3 ("resides on the Astral Plane") and moves him home, once. His old cell stays live: the doorway (169, 54)
+//! clears his away bit (map action 76) and the cell (168, 54) meets him (action 89, repeatable), and the 89 case
+//! (0x581F4B) writes the party's area into his record (+0x58 at 0x582043) before the meeting opens, so after such
+//! a meeting he stayed in the Bestiary Underground for good. Fix: while his NPCDAT.DBS record holds the shipped
+//! flags and home (111, the Astral Plane), a Q'Orl whose flag 3 is set, alive and found in another area is put
+//! back in 111 at the next step. This also brings home one already stuck in a saved game, and one an unfixed game
+//! sent to the Outworld Realms (112, quests.rs). The cell can still call him into a meeting there.
+//!
+//! **Mr. Zyrinx and Mr. Nebulon never met** (s70, outright; notes: docs/re/npcs.md). The two Reality Hijinx agents
+//! (53, 54; flags 0x07008535, kind 0 roaming with bit 5, home the Mountain Plateau 121) carry ending 3: met with the
+//! Havoc Seed, either asks for it (25,000 gold, 8,000 experience, the end). Their area +0x58 is 0, and the roam step
+//! 0x5DD670 -> 0x5DD150 does nothing for an NPC whose area is below 1; no map event, script or item places them,
+//! so they stay nowhere and the ending can't be reached. Fix: while their NPCDAT.DBS records still hold the shipped
+//! flags, area 0 and home 121, one alive, not dormant, not in the party and in area 0 is put in its home, the
+//! Mountain Plateau (23 spot cells); the game's own roaming takes over from there (bit 15 lets them walk into any
+//! area, as The Entity, flags 0x0700803D, does). Saved games included. The hand-over retires the agent with
+//! `SetActive(SELF, false)` (dormant) and `MoveNPCTo(0, SELF)` before the end, so a retired or dead agent stays put.
+//! In a real area they also trade news with the NPCs there (0x5E7C60, the tick's NPC-to-NPC step): no fights.
+//!
 //! **NPCs forgot what they learned when dismissed** (s66, player report "her spellbook was reset"). Dismissing an
 //! NPC (0x5DBC30) copies only level, HP, magic, vitality and INT back into its live record (0x5DC5E0); a rejoin
 //! (0x5E52F0) builds a fresh character from the NPC's type. Spells scribed, skills trained, attributes raised,
@@ -102,8 +123,20 @@ const RETURNS: (usize, &str, u32) = (51, "Kroondergraf", 0x0300_009F);
 /// The Codex Troll and his shipped NPCDAT flags; his new home, the Dominion Caverns (`@CHKPOINTS` 97).
 const TROLL: (usize, &str, u32) = (59, "Codex Troll", 0x0E00_039A);
 const TROLL_HOME: u8 = 97;
+/// (NPC, name) of the two agents; their shipped NPCDAT flags, area and home (the Mountain Plateau).
+const AGENTS: [(usize, &str); 2] = [(53, "Mr. Zyrinx"), (54, "Mr. Nebulon")];
+const AGENT_DATA: (u32, u8, u8) = (0x0700_8535, 0, 121);
 /// NPC record: home area (byte).
 const HOME: usize = 0x5A;
+/// Q'Orl, his shipped NPCDAT flags and home (the Astral Plane, `@CHKPOINTS` 111).
+const QORL: (usize, &str, u32) = (18, "Q'Orl", 0x0700_0085);
+const QORL_HOME: u8 = 111;
+/// World object: the NPCs' extension table (0x1F0 bytes each; their script flags at +0x90, `Set`/`Get` 0x5DA290).
+const WORLD_NPCX: usize = 0x22E;
+const NPCX_SIZE: usize = 0x1F0;
+const NPCX_FLAGS: usize = 0x90;
+/// NPC18.CS `Flag_Resides_On_Astral_Plane`: set when he leaves for home after being freed.
+const QORL_RESIDES: usize = 3;
 
 /// Recruiting 0x5E52F0 (thiscall: ECX = the world object, the NPC at world +0x27E): `push ebp; mov ebp, esp;
 /// push -1`.
@@ -177,8 +210,10 @@ static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TICK_IN: AtomicU32 = AtomicU32::new(0);
 /// `npc_return` is on.
 static RETURN_ON: AtomicU32 = AtomicU32::new(0);
-/// The Codex Troll fix is in (always, with game-fixes).
+/// The Codex Troll and Q'Orl fixes are in (always, with game-fixes).
 static TROLL_ON: AtomicU32 = AtomicU32::new(0);
+/// The agents' fix is in (always, with game-fixes).
+static AGENTS_ON: AtomicU32 = AtomicU32::new(0);
 static LOGGED: AtomicU32 = AtomicU32::new(0);
 static JOIN_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// Bit i: `JOINS[i]` is switched on.
@@ -222,6 +257,24 @@ fn troll(live: u32, area: u8, home: u8, data: Option<(u32, u8)>) -> Option<(u8, 
         area
     };
     ((a, h) != (area, home)).then_some((a, h))
+}
+
+/// Q'Orl: his area once fixed (the Astral Plane), from his live flags and area, his script's "resides on the Astral
+/// Plane" flag and his data's flags and home. None when nothing changes.
+fn qorl(live: u32, area: u8, resides: bool, data: Option<(u32, u8)>) -> Option<u8> {
+    (data == Some((QORL.2, QORL_HOME))
+        && resides
+        && live & ALIVE != 0
+        && live & JOINED == 0
+        && area != QORL_HOME)
+        .then_some(QORL_HOME)
+}
+
+/// An agent's new area: its home when it still stands in area 0, alive, awake and not in the party, and its data
+/// (flags, area, home) is as shipped. None when nothing changes.
+fn agent(live: u32, area: u8, data: Option<(u32, u8, u8)>) -> Option<u8> {
+    let placed = area == 0 && live & (ALIVE | DORMANT | JOINED) == ALIVE;
+    (data == Some(AGENT_DATA) && placed).then_some(AGENT_DATA.2)
 }
 
 /// The flags with bit 1 when `npc` is one of the switched-on `JOINS` and its data still holds the shipped flags.
@@ -355,6 +408,53 @@ extern "C" fn before_tick(world: usize) {
                         }
                         *r.add(AREA) = a;
                         *r.add(HOME) = h;
+                    }
+                }
+                let (npc, name, _) = QORL;
+                let data = data_record(rec, npc).map(|p| {
+                    // SAFETY: the NPC's NPCDAT.DBS record (0x94 bytes).
+                    unsafe { ((p.add(FLAGS) as *const u32).read_unaligned(), *p.add(HOME)) }
+                });
+                // SAFETY: the world's NPC extension table pointer; record npc (< 64) of it and of the NPC table.
+                unsafe {
+                    let npcx = *((world + WORLD_NPCX) as *const usize) as *const u8;
+                    if !npcx.is_null() {
+                        let sf = *npcx.add(npc * NPCX_SIZE + NPCX_FLAGS + QORL_RESIDES / 8);
+                        let resides = sf & (1 << (QORL_RESIDES % 8)) != 0;
+                        let r = table.add(npc * NPC_SIZE);
+                        let live = (r.add(FLAGS) as *const u32).read_unaligned();
+                        if let Some(a) = qorl(live, *r.add(AREA), resides, data) {
+                            note(format!(
+                                "{name} (NPC {npc}) was back in area {} after leaving for home; now in area {a}",
+                                *r.add(AREA)
+                            ));
+                            *r.add(AREA) = a;
+                        }
+                    }
+                }
+            }
+            if AGENTS_ON.load(Ordering::Relaxed) != 0 {
+                for (npc, name) in AGENTS {
+                    let data = data_record(rec, npc).map(|p| {
+                        // SAFETY: the NPC's NPCDAT.DBS record (0x94 bytes).
+                        unsafe {
+                            (
+                                (p.add(FLAGS) as *const u32).read_unaligned(),
+                                *p.add(AREA),
+                                *p.add(HOME),
+                            )
+                        }
+                    });
+                    // SAFETY: record npc (< 64) of the live NPC table.
+                    unsafe {
+                        let r = table.add(npc * NPC_SIZE);
+                        let live = (r.add(FLAGS) as *const u32).read_unaligned();
+                        if let Some(a) = agent(live, *r.add(AREA), data) {
+                            *r.add(AREA) = a;
+                            note(format!(
+                                "{name} (NPC {npc}) stood in no area; now in area {a}"
+                            ));
+                        }
                     }
                 }
             }
@@ -676,6 +776,18 @@ pub fn install_troll(ctx: &mut ModCtx) -> Result<(), String> {
     install_tick(ctx)?;
     TROLL_ON.store(1, Ordering::Relaxed);
     ctx.log("the Codex Troll goes to the Dominion Caverns when dismissed (he had no home) and can be met again");
+    ctx.log(
+        "Q'Orl, once freed, goes back to the Astral Plane if his old cell calls him into a meeting",
+    );
+    Ok(())
+}
+
+/// Mr. Zyrinx and Mr. Nebulon placed in their home (always installed with game-fixes, no option).
+#[cfg(target_arch = "x86")]
+pub fn install_agents(ctx: &mut ModCtx) -> Result<(), String> {
+    install_tick(ctx)?;
+    AGENTS_ON.store(1, Ordering::Relaxed);
+    ctx.log("Mr. Zyrinx and Mr. Nebulon start on the Mountain Plateau and roam from there (they stood in no area)");
     Ok(())
 }
 
@@ -768,6 +880,11 @@ pub fn install_troll(_: &mut ModCtx) -> Result<(), String> {
 }
 
 #[cfg(not(target_arch = "x86"))]
+pub fn install_agents(_: &mut ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
+#[cfg(not(target_arch = "x86"))]
 pub fn install_joins(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
@@ -821,6 +938,47 @@ mod tests {
         assert_eq!(troll(met, 0, 0, Some((TROLL.2, 5))), None);
         assert_eq!(troll(met, 0, 0, Some((TROLL.2 ^ WAKES, 0))), None);
         assert_eq!(troll(met, 0, 0, None), None);
+    }
+
+    #[test]
+    fn qorl_goes_back_home() {
+        let data = Some((QORL.2, QORL_HOME));
+        // As he left: alive, away, no longer dormant.
+        let left = 0x8700_0005;
+        // Pulled into the Bestiary Underground (129) or sent to the Outworld Realms (112): home again.
+        assert_eq!(qorl(left, 129, true, data), Some(QORL_HOME));
+        assert_eq!(qorl(left & !AWAY, 112, true, data), Some(QORL_HOME));
+        // Already home, still chained (flag 3 clear), dead, or odd data: left alone.
+        assert_eq!(qorl(left, QORL_HOME, true, data), None);
+        assert_eq!(qorl(QORL.2, 129, false, data), None);
+        assert_eq!(qorl(left & !ALIVE, 129, true, data), None);
+        assert_eq!(qorl(left, 129, true, Some((QORL.2, 112))), None);
+        assert_eq!(
+            qorl(left, 129, true, Some((QORL.2 | WAKES, QORL_HOME))),
+            None
+        );
+        assert_eq!(qorl(left, 129, true, None), None);
+    }
+
+    #[test]
+    fn agents_get_their_home() {
+        let data = Some(AGENT_DATA);
+        let shipped = AGENT_DATA.0;
+        // A new game (away until the first tick) or an old save: moved home.
+        assert_eq!(agent(shipped | AWAY, 0, data), Some(121));
+        assert_eq!(agent(shipped, 0, data), Some(121));
+        // Already somewhere: left alone.
+        assert_eq!(agent(shipped, 121, data), None);
+        assert_eq!(agent(shipped, 120, data), None);
+        // Retired by the hand-over (dormant, area 0), dead, or in the party: left alone.
+        assert_eq!(agent(shipped | DORMANT | AWAY, 0, data), None);
+        assert_eq!(agent(shipped & !ALIVE, 0, data), None);
+        assert_eq!(agent(shipped | JOINED, 0, data), None);
+        // Changed data.
+        assert_eq!(agent(shipped, 0, Some((shipped, 0, 120))), None);
+        assert_eq!(agent(shipped, 0, Some((shipped, 5, 121))), None);
+        assert_eq!(agent(shipped, 0, Some((shipped ^ WAKES, 0, 121))), None);
+        assert_eq!(agent(shipped, 0, None), None);
     }
 
     #[test]

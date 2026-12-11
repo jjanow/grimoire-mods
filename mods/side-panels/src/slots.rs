@@ -13,10 +13,17 @@ pub enum Panel {
     Map,
     Log,
     Info,
+    Guide,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 4] = [Panel::Party, Panel::Map, Panel::Log, Panel::Info];
+    pub const ALL: [Panel; 5] = [
+        Panel::Party,
+        Panel::Map,
+        Panel::Log,
+        Panel::Info,
+        Panel::Guide,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -24,6 +31,7 @@ impl Panel {
             Panel::Map => "map",
             Panel::Log => "log",
             Panel::Info => "info",
+            Panel::Guide => "guide",
         }
     }
 }
@@ -59,7 +67,9 @@ pub fn parse(key: &str, v: Option<&toml::Value>) -> Result<Vec<Panel>, String> {
             Panel::ALL
                 .into_iter()
                 .find(|p| p.name() == low)
-                .ok_or_else(|| format!("{key}: unknown panel \"{n}\"; use party, map, log or info"))
+                .ok_or_else(|| {
+                    format!("{key}: unknown panel \"{n}\"; use party, map, log, info or guide")
+                })
         })
         .collect()
 }

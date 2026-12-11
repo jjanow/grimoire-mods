@@ -1,0 +1,62 @@
+@title Skills
+@summary All 49 skills grouped by what they are for, what each one does in the game's code, and how skills improve.
+@part Your party
+A character has up to 49 skills, each a number that is rolled against a target: most checks succeed when a roll of 1..skill reaches some value. A skill's base goes up to 100; items and spells can add to it, up to 200. The review screen shows the base, with a star when items or spells change it. A skill the character doesn't know counts as 0.
+## {how-skills-improve} How skills improve
+Three ways:
+- Use. Each skill learns from certain events: a weapon skill from hits, kills and some misses, Lockpicking from each lock picked, the casting skill from each cast. Every event adds training points, and the skill gains a point when they reach the class's threshold for it. A threshold of 0 means the class can't train that skill by use. Some learning first needs an INT roll (after a success) or a WIS roll (after a failure).
+- Skill points at each level-up, split between martial, physical and mental skills by class. You spend them on the review screen, one point per click. See [[levelling|Levelling]].
+- Teachers. Some NPCs teach skills for a fee. A taught skill the character didn't know starts at 2 to 12.
+Some skills never improve by use at all: Barter, and (unless a teacher helps) Astral Vision, Inspection, Ancient History, Mephistics and Metallurgy. With the game-fixes mod's trap disarming, Inspection also learns from each trap disarmed.
+## {weapons-and-fighting} Weapons and fighting
+|! Skill | What it does
+| Axe&Scimitar, Bladesmanship, Hammer&Mace, Lash&Chain, Swordsmanship, Spear&Lance, Staff&Rod, Slings&Bolas, Archery, Firearms | the skill of the weapon in hand: added to the to-hit score, rolled into the strike and into where the blow lands
+| Throwing | the skill of every thrown attack, whatever is thrown
+| Accuracy | added to the weapon skill for thrown and shot attacks
+| Hand-to-Hand | the skill of fists and natural attacks
+| Ninjitsu | with both hands empty, extra rounds of attacks and extra damage dice on fist hits
+| Iron Hands | extra damage dice on fist hits; with something in the left hand, extra rounds of attacks
+| Berserking | opens the frenzy attack (MELEE) with extra damage dice; helps keep control while Berserk
+| Backstabbing | while hidden or invisible, a chance to double (sometimes triple) the weapon's damage
+| Lethal Blow | with a lethal weapon, a chance to kill outright; the target gets a System save and its Destiny
+| Iajitsu | when a foe deflects your blow, a chance to destroy the item that deflected it
+| Deflection | helps parry while holding a weapon or shield
+| Shield | with SHIELD on another character, foes must beat it to get past you; on yourself, it helps parry
+| Evasion | protects a character who retreats (works only with the game-fixes mod)
+| Stealth | the HIDE order in combat: hidden characters can backstab, and foes must see through them first
+A weapon skill is halved in frenzy (MELEE) and while Berserk. More in [[combat|Combat]].
+## {magic} Magic
+|! Skill | What it does
+| Sorcery, Litany, Alchemistry, Necromancy | the casting skills; each class casts with one (see [[classes|Classes]])
+| Incantation | reading scrolls in combat
+| Invocation | wands, rods, talismans and other magic items in combat
+| Music | playing instruments in combat; it also sets the power of the tune
+| Trickery | the trick toys (puppets, cigars, prank stones) in combat
+| Arcanum | scribing the Spell Tomes; a failure can drive the scribe mad
+| Scribe | copying a spellbook into the character's own spells, and reading craft books
+Casting: a spell fizzles when a roll of 1..skill falls below the spell's difficulty plus the power chosen. The same skill sets the spell's strength: most damage and healing are power × 14 × skill / 100. Out of combat, scrolls, wands and instruments always work, at full strength. Music: in combat an instrument plays at power Music/15 + 1 (at most 7), so at low Music a tune rarely lands. Scribing: succeeds when a roll of 1..Scribe reaches the book's power, and the book's kind must be identified first.
+## {knowledge-and-identifying} Knowledge and identifying
+|! Skill | What it does
+| Assaying | identifying items: Assaying plus any helper skill plus Identify magic must reach the item's level; there is no roll
+| Ancient History | added to Assaying for artifacts, tablets and old books
+| Nature Lore | added to Assaying for plants and creatures' parts; needed for two recipes
+| Metallurgy | added to Assaying for armour; the FORGE craft needs 12
+| Mythology | names unknown monsters in combat; once named, a kind stays known
+| Inspection | added to Assaying for tools, cloaks and containers; shows the partner of a lock's pin
+Identifying also happens by itself: in a shop, and when loot is handed out, every member who can tries each item.
+## {locks-thieving-and-the-outdoors} Locks, thieving and the outdoors
+|! Skill | What it does
+| Lockpicking | the lock puzzle: a wrong pairing strikes unless a roll of Lockpicking + AGI/4 beats it
+| Robbery | STEAL in a meeting: a roll of 1..(Robbery + AGI/10) against the person's guard
+| Scout | at each step, a chance of Scout in 200 for each member to spot secrets and safe havens; can name a lock's trap
+| Climbing | every climber rolls Climbing and Agility against the climb's difficulty; one failure fails the climb
+| Swimming | each step in deep water costs a share of Vitality: less the better the swimmer, at least 10 % of it
+Locks and traps: [[exploring#locks-and-traps|Exploring]].
+## {people-trade-and-crafts} People, trade and crafts
+|! Skill | What it does
+| Diplomacy | NEGOTIATE in a meeting rolls 1..(Diplomacy + FEL); a few NPCs want Diplomacy 12
+| Barter | does not change shop prices; lowers a few NPCs' prices for services (training, brewing, forging)
+| Mephistics | raises Toxin resistance; the POISON craft needs 8; the skill of thirteen poison recipes
+| Meditation | raises Sonic, Mental and Mesmeric resistance; guards against Spell Tome madness
+| Astral Vision | raises Luma resistance
+Meditation, Astral Vision and Mephistics add their value in percent to the resistance: 100 doubles it. Meditation trains when its owner resists a mental or mesmeric attack. The crafts: [[crafting|Crafting]].

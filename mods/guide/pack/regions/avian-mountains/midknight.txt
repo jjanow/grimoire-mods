@@ -1,0 +1,128 @@
+@title Avian Mountains: the Gardens of MidKnight and the high peaks
+@summary The gardens south of Crowl and what they lead to: the Spirit Caves, the Cenotaph of the Black Lich and the Pit of Hobknob, the Tomb of Saint George, the Eyrie, the Raptor Grotto and the Wizard's Sky Barge.
+@part The journey
+South of Crowl lie the Gardens of MidKnight, and from them four ways lead on: into the Spirit Caves, into the Cenotaph of the Black Lich, into the Tomb of Saint George, and through a moongate far away. From the tomb a ladder climbs to the Eyrie at the top of the mountains. Ten areas in all.
+|! Area | What it is | Random monsters (levels) | Way in
+| Gardens of MidKnight | open gardens | 1 to 6 | from Crowl (north edge)
+| Spirit Caves | a haunted cave | 1 to 4 | stairs at (12, 15) in the gardens
+| Cenotaph of the Black Lich | the Lich's library and halls | 2 to 6 | the gardens' west edge (1, 16), a sealed door
+| Cenotaph Vault | the inner Cenotaph | 3 to 6 | from the Cenotaph at (102, 10)
+| Pit of Hobknob | the spider demon's lair | 1 to 8 | a trapdoor in the Vault; stairs from the Samhain Gorge
+| Inner Sanctum | the Lich's throne room | 1 to 6 | from the Vault at (120, 5)
+| Tomb of Saint George | the knight's tomb | 1 to 6 | the gardens' south-west corner (0, 25)
+| The Eyrie | the mountain top | 1 to 6 | the ladder in the tomb (106, 2)
+| Raptor Grotto | a cave below the Eyrie | 1 to 6 | from the Eyrie at (147, 12)
+| The Wizard's Sky Barge | a ship in the clouds | 2 to 6 | by a dream at the Eyrie
+The levels are those of the monsters the area's tables can roll.
+## {gardens-of-midknight} Gardens of MidKnight
+You come down from Crowl at (18, 16). Weeds, insects, brigands and giant bats (levels 1 to 6) roam here. One of the game's starting points is in these gardens, at (1, 17): a party that starts there wakes in the meadow and is given the Key of the Ancients. That key opens something sealed beneath the imperial palace, far away. It is the WILDERNESS choice of GAME START (main menu, SETTINGS): the party wakes at (1, 17) facing south with the key in hand.
+Exits.
+- (12, 15): stairs down into the Spirit Caves.
+- (1, 16): the way to the Cenotaph of the Black Lich, arriving at its door at (111, 8).
+- (0, 25): the way to the Tomb of Saint George, arriving at (96, 0).
+- (16, 23): a moongate. With the Moongate Crystal on the pointer it sends you to the Nerukzan Woodlands. The crystal comes from much later in the game.
+Things to find. LOOK finds Galen Apples at (5, 22), Elysium Berries at (16, 25) and a Swamp Leech at (7, 25).
+## {spirit-caves} Spirit Caves
+The stairs at (12, 15) come down at (50, 10). Slimes, toadstools and black bats (levels 1 to 4) live here.
+- At (52, 3) a ghost (levels 4 to 6) forms out of the dark.
+- At (55, 5) the ceiling explodes into giant bats (levels 2 to 4).
+- At (59, 11) a banshee (levels 2 to 3) attacks.
+- At (58, 0) a dead adventurer still clutches an Ivory Scrollcase, the scroll case of the necromancer Thresgik.
+- At (52, 8) a hollow voice says "Plugh".
+- Two chests with random treasure: (50, 4), lock level 3, and (61, 12), lock level 5.
+- Hidden switches at (60, 1) and (61, 8) open secret walls.
+- A pool at (58, 11) greets you with "TOXIC!": don't drink. It poisons the drinker (1d6).
+## {cenotaph-of-the-black-lich} Cenotaph of the Black Lich
+The way from the gardens ends at a door at (110, 8) with a sign warning trespassers. Its lock is massive and can't be picked, and a golden seal is painted across it.
+[HINT]
+LOOK closely at the seal on the door.
+[/HINT]
+[SPOILER]
+The seal's centre is the imprint of a hand. Use the Hand Of Glory (found under Crowl, in the monks' crypt) on the door: the hand comes to life, points, and the lock clicks open; the hand is used up.
+[/SPOILER]
+Vampire bats, flesh grubs, toxic amoebas and giant rats (levels 2 to 6) roam the halls.
+- At (103, 12) a pack of Festerboils (levels 3 to 4) bounds out of the tunnel.
+- The ruined study at (99, 7) has a hidden room at (97, 9) that the vandals missed. There, at (97, 10), lies the Tome of the Spider, the book [[reference/companions#the-companions|Gorlo]] in Crowl wants back.
+- In the archives at (97, 5), LOOK while facing north and you find the craft book "Bladecraft". It teaches how to sharpen weapons at a forge.
+- A chest at (106, 6) (lock level 3) holds random treasure.
+- Hidden switches at (103, 7) and (97, 8).
+- The way on, to the Cenotaph Vault, is at (102, 10).
+## {cenotaph-vault} Cenotaph Vault
+You arrive at (111, 1). Flesh grubs, Xombis, toxic amoebas and giant rats (levels 3 to 6). Signs name this the den of Hobknob, son of Shelach.
+The cocoon. At (113, 2) a cocoon hangs in the webs, with something alive inside, and you get three choices.
+[SPOILER]
+Choose CUT THE COCOON FREE OF WEB. Inside is [[reference/companions#the-companions|Junga Din]], a treasure hunter. He can join the party. When you part after the rescue, or when you ask him about the Lich, he gives you the Spirit Goblet.
+[/SPOILER]
+The dry well. At (115, 5), a corpse at the bottom of a dry well clutches an old holy symbol: the Bane of Hobknob.
+The altar of Hobknob stands at (117, 1).
+[HINT]
+The altar was used to call up the Children of Shelach. It wants an offering, and then the Bane.
+[/HINT]
+[SPOILER]
+Put the Dead Rat (from the urn in the Catacombs) on the altar, then hold up the Bane Of Hobnob over it. A pit opens under you and drops you into the Pit of Hobknob at (125, 6). Be ready for the spider demon.
+[/SPOILER]
+The door to the Inner Sanctum. At (116, 3) a stone face asks you to speak your name, "thou holy brother".
+[HINT]
+The Tome of the Spider was brought here by a renegade monk.
+[/HINT]
+[SPOILER]
+Answer ESOPH. The gate at (115, 2) rises. Further on, at (118, 4), a voice asks for "a drop of the life everlasting from thine cup": use the Spirit Goblet there. The gate at (119, 5) rises, and (120, 5) leads into the Inner Sanctum.
+[/SPOILER]
+Also here: a Patron Argent shrine at (115, 6), a few Vending Tokens in the pool at (115, 9), and a passage at (110, 3) down into the Pit of Hobknob.
+## {pit-of-hobknob} Pit of Hobknob
+The spiders' pit under the Cenotaph, full of the bones of earlier parties. Terrormites, AtterCobs (up to level 8), tarantulas, mudwasps and leeches.
+- Hobknob, the spider demon (levels 8 to 12), comes at (125, 6), where the altar's trapdoor drops you, a short time after you arrive. He is far stronger than anything else in the region.
+- At (120, 13) LOOK at the dead in naval uniforms: one wears the Seahorse Signet, the ring of the lost Vanguard expedition that [[reference/bestiary-named#ranger|Captain Krone]] in Crowl is waiting for.
+- Their footlocker at (120, 12) (lock level 5) always holds a "True Seeing" potion, Poison Dust, a Fizzlestick, a "Neutralize Poison" salve, a "True North" scroll and healing potions.
+- Vending Tokens shine in the pool at (129, 0).
+- Stairs at (118, 8) lead back up to the Vault, and stairs at (131, 9) down to the Samhain Gorge.
+## {inner-sanctum} Inner Sanctum
+The Lich's throne room, entered at (108, 11).
+- At (111, 11) the [[reference/bestiary-named#undead|Black Lich]] (levels 6 to 8) has been waiting for you. He fights with the Necrostaff, which drains life from whatever it hits into its wielder. Show the staff to Captain Krone in Crowl for the Armoury Key. Other NPCs can kill the Lich before you get there.
+- A magic pool at (112, 11) that eases the mind and cures light conditions and poison (2d6 each, the whole party), and a fountain at (114, 11) that is "ENERGIZING!" (10d6 magic for one character).
+- The chest at (117, 11) (lock level 6) always holds an Undead Warder, a Ring Of Smiting, a "Magic Screen" scroll, a "Fire Shield" spellbook, a Bone Dagger, a Death Mask and more.
+- In the alcove at (117, 12) lie the Monk's Bones and Mistral's Letter. The bones are those of [[reference/companions#the-companions|Mistral]], a holy man of the old order of the Crusader Temple who came to destroy the Lich; take them to the Crypt of Monks under Crowl. Mistral's Letter tells of a monk starved to death in the cell behind the sanctum, whose last wish was to be buried with his brothers in the Catacombs. Mistral can also be raised: hold the Monk's Bones and cast Raise Dead (with nobody in the party dead, the spell asks for an item). A failed casting leaves the bones; a successful one uses them up, and Mistral, alive again, meets you on the spot. At that first meeting she hands over the Key of Saints she carries, and she can be recruited.
+## {tomb-of-saint-george} Tomb of Saint George
+You arrive from the gardens at (96, 0). Slimes, cophrophages, earwhiggs and giant rats (levels 1 to 6). The tomb's doors at (95, 1) are sealed (lock level 4). Mosaics along the hall tell the knight's story: his fight, how he drove a creature into a cave and had it walled in, and how he was carried wounded to this tomb.
+- The fountain at (97, 2) is "CURATIVE!", the one at (108, 2) "STRANGE!".
+- LOOK at the bas relief at (101, 3) while facing south: it is a map of the steps Saint George took down into Samhain from near the gardens. It reveals the tomb's own map and adds the hint to your journal.
+- Vending Tokens lie in the pool at (102, 4).
+[SPOILER]
+The gate to the saint's resting place at (104, 2) opens with the Key Of Saints, which Mistral's spirit gives you in the Crypt of Monks; the key is used up. The sword in the saint's arms turns out to be a painted ceramic prop: he was buried without his legendary sword.
+[/SPOILER]
+A ladder at (106, 2) climbs up to the Eyrie.
+## {the-eyrie} The Eyrie
+The highest peak of the Avian Mountains; you arrive at (141, 9). Condors, electromaggots, fire beetles, dragonflies, mudwasps and leeches (levels 1 to 6).
+[[reference/companions#the-companions|Sir Coffergus]], a knight, lives up here.
+- Give him the Amulet Astrixus, Saint George's lost amulet: he gains a good opinion of you (Amity +3), you get 300 experience, and he will then join the party.
+- Give him the Encoded Catechism and, if he is friendly, he deciphers it and gives you the Knightly Catechism, the code every squire learns. It matters in the Samhain Mausoleum.
+[HINT]
+The amulet is buried somewhere on this peak, where the old soil is.
+[/HINT]
+[SPOILER]
+At (151, 6), where the mountain face is sealed with old masonry, LOOK at the clay: digging down finds the Amulet Astrixus. No tool is needed: any LOOK on that cell digs it up.
+[/SPOILER]
+The Avian Helm lies at (144, 3), behind a hidden switch at (144, 2). Its text says to use it at the point of the mountain closest to the Sky Barge.
+[SPOILER]
+Rest at (150, 2) with a character wearing the Avian Helm. (The event runs when a rest on that cell ends. ) They dream of flying, and the party wakes up on the Wizard's Sky Barge.
+[/SPOILER]
+The Mechano Owl. At (146, 1), wind up the Mechano Owl (from the Museum of Magic in Crowl) and let it fly.
+[SPOILER]
+After a while the owl comes back, drops the Key Of The Exemplar at your feet and croaks "L-A-C-H-E-S-I-S". The key opens the Vaults of the Exemplar; the nearest one, the Vault of the Exemplar beyond Samhain, holds the Lachesis tablet.
+[/SPOILER]
+Also: Vending Tokens in the pool at (146, 6). A ladder down at (147, 12) leads to the Raptor Grotto.
+## {raptor-grotto} Raptor Grotto
+You arrive at (48, 14), and the same spot takes you back up to the Eyrie. Slimes, mudwasps, toadstools, giant bats, leeches and oreworms (levels 1 to 6). A ledge at (48, 25) looks down a sheer drop to water far below: no way down there.
+- At (38, 16) a bronze nest holds the Cosmic Egg, laid by the Winged Exemplar. Crush it in the Deepsink Project's ore crusher for the Cosmic Egg Yolk.
+- At (41, 14) the "Raptor Grotto Hoard": a Leather Helm and Gloves, a Phrygian Cone, a Shortbow with arrows, a "Magic Bells" spellbook and more. Stand on that cell and click the floor there to open it.
+- A secret wall at (36, 22) hides a chest at (35, 22) (lock level 6). More hidden switches at (48, 22) and (40, 25).
+- LOOK at the salt-crusted bones at (34, 24): a Ring Of Swordsmen (+12 Swordsmanship, +12 Agility).
+- LOOK at the crystal crust at (44, 23) for Rock Salts.
+- A pool at (36, 19) greets you with "BAD WATERS!".
+## {the-wizards-sky-barge} The Wizard's Sky Barge
+A wooden galleon floating miles above Hyperborea, with a view over the Fertile Crescent and the ruins of Gideon. Reaching it completes the mini-quest "Dreamed into the Sky Barge", worth 1,000 experience for each party member. Terrormites, condors, fire beetles and dragonflies (levels 2 to 6).
+- At (138, 5) a chain snakes across the cabin floor: the wizard's watchdog, a Displacer (levels 5 to 6).
+- At (136, 4) the wizard Worrfair (levels 8 to 10) attacks, furious that you killed his pets. He leaves a Magic Sack behind at (137, 4).
+- A chest at (136, 3) (lock level 5) holds random treasure.
+- The library shelves are mostly in unknown tongues.
+- The way off is at (134, 2), back down to the Eyrie at (150, 2).

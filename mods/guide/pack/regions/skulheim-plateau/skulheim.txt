@@ -1,0 +1,77 @@
+@title Skulheim Plateau: the town of Skulheim and Orloch's exile
+@summary The vampire town of Skulheim, its torture pits and the Sepulchre of Shades, and the belfry route to Count Orloch's hidden vault.
+@part The journey
+Skulheim is a crypt-town of the Vamphyri, the vampire clan of the Spider Queen Shelach. Nine areas hang together here: the town, the torture pits under it, the Sepulchre of Shades with its two fountains, a three-storey tower up to the Skull Belfry, and beyond the belfry the antechamber and vault where the clan's outcast, Count Orloch, lives. The way on to Shelach herself, through the Loom of Shelach, is in the [[regions/skulheim-plateau/shelach|next part]].
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Skulheim | the crypt-town | 1 to 8 | west gate to the Skull Wilderness; stairs to the Sepulchre (two), the Belfry Tower and the Loom of Shelach; passages and two pits to the Pits
+| Pits of Skulheim | torture chambers | 2 to 7 | two passages back up to Skulheim
+| Sepulchre of Shades | the fountains of Spirits and Night | 1 to 9 | two stairs up to Skulheim
+| Belfry Tower L1, L2, L3 | a stair tower | 2 to 8 | Skulheim, each floor, the Skull Belfry
+| Skull Belfry | the bell | 2 to 6 | the tower; the Antechamber of Orloch
+| Antechamber of Orloch | a guarded threshold | 1 to 9 | the belfry; Orloch's Vault
+| Orloch's Vault | Orloch's exile | 1 to 9 | the antechamber
+## {skulheim} Skulheim
+You enter from the Skull Wilderness at (2, 62). Random monsters are hellhounds, vampire bats, blood leeches, grues and revenants, with ramoras and hydras in the water (levels 1 to 8).
+The portcullis. At (5, 62) two red eyes watch you from behind the bars and ask whether you are a friend of darkness.
+[HINT]
+Bring something from the Cenotaph of the Black Lich, back in the Avian Mountains.
+[/HINT]
+[SPOILER]
+Use the Bane Of Hobnob (the ankh from the Cenotaph Vault) on the portcullis: the creature takes you for one of the family and raises the gate. The ankh is not used up, and from here on it is no longer locked to your party.
+[/SPOILER]
+The chrome skull. A second gate at the east end of the crypt, at (14, 62), is watched by a chrome skull with two empty eye sockets. Two Skull Rubies lie in the corner cells at (2, 56) and (2, 68). Put one in each socket and the portcullis climbs up. From the entrance the passage runs east to (5, 62), where the portcullis stops you until it rises. Whether the rubies' corners can be reached before that is not checked. [?] The chrome-skull gate shuts the crypt hall (up to (14, 62)) off from the east end of town, (15, 62) onward, with the webs and the stairs down; it is closed from both sides.
+The town.
+- Carvings on the walls: a family crest at (6, 59), a giant bat over a mound of skulls at (8, 65), and at (18, 62) a line about the "place of the shades" below the steps, where the life blood of the fallen star flows.
+- A skeleton with long canines at (10, 60).
+- Two fountains, at (11, 61) and (11, 63), both "BAD WATERS!".
+- Shelach's webs at (16, 59) and (16, 65): you can't cut them with ordinary means (see the [[regions/skulheim-plateau/shelach|next part]]).
+Stairs and passages. (17, 60) and (17, 64) lead down to the Sepulchre of Shades, (18, 57) into the Belfry Tower, (18, 67) to the Loom of Shelach, and the passages at (15, 61) and (15, 63) down into the Pits.
+The nosferatu. At (16, 68), on the way to the Loom, a gathering of gaunt men is waiting for you (nosferatu, level 4, a group of levels 8 to 12). If [[reference/companions#the-companions|Count Orloch]] is in your party, he sends them away with a word about the Queen Mother's ceremony; otherwise they attack.
+[[reference/companions#the-companions|Lilith]], a Vamphyri maiden, lives in Skulheim. She knows the prophecy about your coming and will join you while Shelach lives. After you free the princess she won't talk to you, and after Shelach's death she refuses to speak with you or to join.
+The Castle Pit Control Room. In the south-west corner a sign at (8, 66) names the room, and an inscription at (6, 66) says that the dials set the combination for closing a pit on the first floor, and the lever applies it. Two dial cells, (6, 67) and (7, 67), carry two dials each, and the lever is at (7, 66). The two combinations are written in the Pits below, too faint to read until you light the lanterns there.
+[HINT]
+Look for writing in the dark under the town, and for something to light it with.
+[/HINT]
+[SPOILER]
+In the Pits of Skulheim, take two Coal Embers from the brazier at (30, 65) and use one on each gargoyle lantern, at (22, 60) and (25, 67). The lantern at (22, 60) then shows "Central Crypt Pit S.S.S.S." and the one at (25, 67) "Belfrey Pit Northeast N.S.E.W.". Set the four dials to those letters and pull the lever: the first combination works the pit at (12, 62), the second the pit at (19, 56), in the north-east corner. The four letters belong, in order, to the dials on the east and south walls of (7, 67) and the south and west walls of (6, 67); each dial starts at N and each click moves it N, W, S, E and round again. So the Central Crypt pit wants every dial clicked twice, the Belfry pit the first dial left alone, the second clicked twice, the third three times and the fourth once; the lever is on the north wall of (7, 66). Both pits drop you into the Pits of Skulheim, at (21, 62) and (28, 56).
+[/SPOILER]
+## {pits-of-skulheim} Pits of Skulheim
+The torture chambers under the town, reached by the passages at (15, 61) and (15, 63), which come out at (24, 61) and (24, 63). Random monsters are vampire bats, tomb guardians, shriekers and grues (levels 2 to 7).
+- The torture chamber (sign at (28, 63)): racks of instruments at (29, 62) and the bones of victims at (30, 63).
+- The forge at (30, 65): a statue holds a brazier of glowing coals, and you can take two Coal Embers from it. The cell at (26, 62) is a crafting forge.
+- Two gargoyle lanterns at (22, 60) and (25, 67), each beside writing too faint to read in the dark; a Coal Ember lights each one (see the pit control room above).
+- A fountain at (27, 59) ("UNUSUAL!").
+## {sepulchre-of-shades} Sepulchre of Shades
+The two stairs from Skulheim come down at (78, 61) and (78, 62). Random monsters are hellhounds, fire beetles, gargoyle mages, homunculi, spectres and salamanders (levels 1 to 9).
+[[reference/companions#the-companions|Renfeeld]], the half-dead servant of Shelach, lives here. He boasts that the Queen cannot die, but he knows more than he means to: show him the Quantum Ichor and he blurts out that the Ichor is the only thing that breaks the threads of her webs. Ask him about the princess and he offers to take you to her; he will join you while Shelach lives. After the princess is free, and after Shelach dies, he won't talk to you any more.
+Keys and gates. Two gates at (66, 61) and (66, 62) close off the western part. The Shades Key North lies at (78, 68) and the Shades Key South at (80, 55), in the far corners. Each opens its own gate and is used up. Both corners have a floor of their own kind, unlike the rest of the Sepulchre; it is lava: every step on it costs each member who fails a Fire save 25d6 hit points. Fire Walking (the Firewalkers boots, used) protects the whole party.
+The fountains. Signs name the Fountain of Spirits (at (72, 59)) and the Fountain of Night (at (72, 64)). A barrel at (64, 65) holds two Arachne's Vials among broken glass. At (65, 67) a nest of flesh grubs (levels 3 to 4) waits. Pictures on the wall at (65, 58) tell how a maiden touched a stone fallen from the stars and became the first of a monstrous, thirsting race. At (65, 56) the ceiling drips a black, churning oil into a vase.
+[HINT]
+The four inscriptions in the Loom of Shelach name four "waters of the all-seeing eye". Two of them flow here.
+[/HINT]
+[SPOILER]
+1. Use an Arachne's Vial on the Fountain of Spirits (72, 59): you get a Vial Of Spirit Essence.
+2. Use the other vial on the Fountain of Night (72, 64): a Vial Of Night Mists.
+3. MERGE the two vials into Prematter Ectoplasm.
+4. Pour the Prematter Ectoplasm into the vase at (65, 56): after a colourful reaction you take out the Quantum Ichor.
+The Quantum Ichor dissolves Shelach's webs (one charge per web). The Jeweled Scimitar that [[reference/bestiary-named#cleric|Khan Raji]] of the Kublai Axis gives you when you take on his daughter's rescue cuts them too, without being used up.
+[/SPOILER]
+## {belfry-tower-and-the-skull-belfry} Belfry Tower and the Skull Belfry
+A small tower of three floors: the stair at (18, 57) in Skulheim leads to the first floor, and each floor's stair to the next, up to the Skull Belfry. On every floor black bats, vampire bats, gargoyle mages and homunculi roam (levels 2 to 8).
+The Skull Belfry (sign at (26, 53)) is entered from the tower at (26, 53). Random monsters are glowmoths, vampire bats, incubi and gargoyle mages (levels 2 to 6).
+- The bell at (24, 51): ringing it sends a peal across the valley that, the game says, is heard as far as the Kublai Axis, and sets the game's "signalled the king" flag. The only one who reacts to that flag is [[reference/bestiary-named#berserker|Lord Ahriman]] of the Vanguard: from then on he lets you know that he has heard of your dealings with the deposed Khan, in ever sharper words. Nothing in the Khan's own script reads it. What Ahriman's anger costs you is not checked. [?]
+- At (26, 49) well-preserved bones that might still be raised: the Bones Of Paladar. [[reference/companions#the-companions|Paladar]] is a templar; raised from his bones, he can join you.
+- The way at (22, 48) leads on to the Antechamber of Orloch.
+## {antechamber-of-orloch} Antechamber of Orloch
+A short hall between the belfry (in at (81, 53)) and Orloch's Vault (the way on at (82, 61)). A carving at (82, 52) forbids every Vamphyr to pass the threshold of Orloch the betrayer, or to speak of him. A vending machine, "Acme Vamphyri Refreshments", sells Crimson Ambrosia at (84, 52). Random monsters are hellhounds, ghosts, gargoyle mages and spectres (levels 1 to 9).
+## {orlochs-vault} Orloch's Vault
+You come in at (83, 62); the sign at (84, 58) reads "Orlochs' Grotto". The chamber is lit in red and furnished from a forgotten age; the shelves hold old tomes and some joke titles. Random monsters are those of the antechamber.
+Count Orloch steps out of the shadows when you reach (89, 59). He is the clan's historian, banished by Shelach for what he found out. Ask how to destroy Shelach and he tells you she can be killed with the right weapons, and that he has hidden a cache of things to use against her; he offers to lead you to it if he joins you. He carries a Batwing Ring, a Ring Pro Magic, a "Repel Undead" potion, Dazzler Dust and an "Anti-Magic" spellbook.
+[HINT]
+The cache is behind the north wall of the vault, by the gargoyle with the cold lantern.
+[/HINT]
+[SPOILER]
+Walk Orloch, in your party, to (90, 56): he holds up his hand, says a few words, and the wall dissolves. Without him, use his Batwing Ring on the same spot. Behind it are three chests at (95, 56), (96, 57) (lock level 11) and (95, 58) with random treasure. With Orloch in the party, the books at (96, 56) make him tell the origin of the Vamphyri: a maiden infected by a creature from the stars, Shelach, who serves that creature in turn.
+[/SPOILER]
+- A crafting shrine at (93, 64), where the "Patron Argent" figurine works (see the [[regions/gideon/ruins|Gideon chapter]] for where to find it).
+- A switch at (94, 64) lays a floor over the open pit at (91, 58), which kills a party that walks into it.

@@ -1,0 +1,39 @@
+@title Bahomet: the Wildes, the White Cliffs and the Swamp Shack
+@summary The marshes around the Bahomet Megalith, the sea cliffs where a Roman expedition once landed, and an alchemist's hidden shack.
+@part The journey
+A marsh crossed by wooden trestles surrounds the tower of Bahomet. To the west the land ends in sea cliffs at the edge of Hyperborea, and in the fens a deserted shack hides an alchemist's workshop.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Wildes of Bahomet | marshes and trestles | night lilies, toadstools, glowmoths, chlorazoids, flesh grubs, blood leeches, toxic amoebas, monarch nettles, marshlights; seawitches in the water; 1 to 10 | up from the Sargasso of the Kraken; the cliffs; the tower; the shack
+| White Cliffs | sea caves at the end of the land | condors, blood leeches, water elementals; men-o'-war, mermaids, seawitches and dragon carp in the water; 2 to 8 | a climb from the Wildes
+| Swamp Shack | a ruined winery | none | from the Wildes
+## {wildes-of-bahomet} Wildes of Bahomet
+Ways in and out.
+- (147, 68): the way down to the Sargasso of the Kraken (107, 48) in the Inland Lochs; coming up from there you arrive here.
+- (164, 79): a climb up to the White Cliffs (72, 69), and back.
+- (166, 69): the gate of the Bahomet Megalith (you arrive at (86, 136)); at (166, 70) the tower rises before you, with no windows below its fourth level. Its climb is in [[regions/bahomet/tower|the tower part]].
+- (148, 78): the door of the Swamp Shack (you arrive at (80, 161)).
+The marsh.
+- At (155, 68) the marsh has spat out the remains of a whole party of explorers: 358 crowns or a few more.
+- At (157, 69) saurian trog warriors (levels 4 to 6) burst out of the morass onto the scaffold, once.
+- At (155, 78), at night, dancing white lights bob just out of reach across the bog, as if trying to lure you in.
+- A spot at (156, 80) holds random treasure.
+## {white-cliffs} White Cliffs
+You come up at (72, 69) into sea caves; the way down is at the same spot. At (70, 78) you look out over the ocean at the very end of the continent, which counts as a small quest of its own: 2,000 experience.
+The Romans. A Roman expedition landed here in the third century and lost its navigator and its captain to the monsters. A limestone slab at (60, 71) carries the record of Pliny the Elder, their naturalist. Their stone marker at (75, 70) has an empty socket on top the size of a small coin.
+[HINT]
+The Romans left their money behind in a chest in these caves.
+[/HINT]
+[SPOILER]
+Put a Talenton (from the "Roman Expedition" chest at (61, 68)) in the socket at (75, 70). The script on the pillar becomes legible: lines on the road to the Hyperboreans, which no one finds by ship or on foot, ascribed to Pindar. The coin is used up. Nothing else is recorded for it.
+[/SPOILER]
+The tidal pool. At (61, 73) a jump into the pool lands you on the back of its resident, a dragon turtle (levels 8 to 10), once. LOOK at the bottom at (61, 74) while someone wears the Diving Bell helmet: they find the Caduceus Of Life, a staff that raises the dead when touched to their forehead. Two fossil skeletons lie at the pool's edge at (60, 77).
+Chests.
+- (61, 68), lock level 10: the "Roman Expedition": Galen Apples, Elysium Berries, a Garland Of Thorns, Dracaena Petals, Scullcap, Coffin Orchids, three Amphorae and a Talenton.
+- (75, 72), lock 8; (73, 78), lock 8; (77, 78), lock 12; (63, 78), lock 13: random treasure.
+Three hidden wall switches sit at (61, 67), (64, 74) and (76, 74); each removes the wall it is on. The one at (61, 67) opens the way south to a chest at (61, 68) (lock level 10); the other two open small nooks at (64, 73) and (76, 75).
+## {swamp-shack} Swamp Shack
+A deserted cabin in the fens that smells of old wine. You come in at (80, 161); the same cell takes you back out.
+- Rubbish, decanters and a bull idol with a crusted libation bowl (80, 163).
+- At (81, 164) a knothole in the wall turns out to be a secret button. It removes that wall: behind it, at (82, 164), a Sphinx lies in wait.
+- In the doorway of the back room, at (82, 164), a DracoSphinx (levels 6 to 8), the classic guardian of an alchemist's work, is lying on the floor; it attacks, once.
+- Behind it, at (82, 162), a complete alchemy laboratory: an alchemy bench for crafting.

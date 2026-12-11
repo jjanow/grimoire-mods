@@ -1,0 +1,91 @@
+@title Gideon: Knorlos Knossos
+@summary The riddling sphinxes of the Hecatombs, the Halls and Well of Reflekshun, the Spiral Deathtrap, and the tower, hold and observatory of the dream-sorcerer Knorlos Knossos, who keeps the AURORA tablet.
+@part The journey
+[[reference/bestiary-named#noncorporeal|Knorlos Knossos]] was a man once; now he is a parasite who lives in the dreams of sleepers, and he drained Gideon dry. He holds the AURORA tablet, which the [[reference/bestiary-named#mythical|White Owl]] gave him long ago. To reach him you pass the sphinxes of the Hecatombs and the Halls of Reflekshun; to beat him you first cut him off from the two things that feed him, then catch him in his observatory.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Hecatombs of the Sphinx | six riddling sphinxes | 3 to 9 | south to the Green Quandary; north to the Halls of Reflekshun
+| Halls of Reflekshun | library, mirror and the tower gate | 2 to 9 | the Hecatombs; the Well of Reflekshun; the Tower of Knossos
+| Well of Reflekshun | a bridge room | 2 to 9 | the Halls; the Hold of Knossos
+| Hold of Knossos | the root of his power | 6 to 10 | the Well; a passage and a pit to the Spiral Deathtrap
+| Spiral Deathtrap | a maze of no return | 2 to 10 | a passage back to the Hold
+| Tower of Knossos | the dream megalith and the cocoon | 2 to 9 | the Halls; a ladder to the Observatory
+| Observatory of Knossos | twelve crystal globes | 6 to 10 | down to the Tower
+## {hecatombs-of-the-sphinx} Hecatombs of the Sphinx
+You come in from the Green Quandary at (161, 27), at the south end of a long hall. Random monsters are fire beetles, oreworms, barghests, homunculi, fire elementals and salamanders (levels 3 to 9). [[reference/companions#the-companions|Medea]], an enchantress whose bones lie in the Barrow Arbor of the Fertile Crescent, calls these halls home once raised.
+The blind gate. At (162, 17) a voice at the north gate says it is blind and wants three visions of Gideon's past before it opens. Three crystal orbs hold them, in the side chambers at (158, 16), (168, 20) and (154, 23): the happy city, the sorcerer feeding on sleeping children, and the dream root that grew under the city. Look into all three and the gate at (161, 16) opens on the way north to the Halls of Reflekshun (at (161, 14)).
+The sphinxes. Six alcoves along the hall, three on each side, each hold a sphinx (DracoSphinxes, and one ChimeraSphinx, all levels 6 to 8). Each asks a riddle: answer right and she flees shrieking; answer wrong and she attacks. The gates at (160, 18) and (162, 18), into the side chambers, open by the state of the three alcoves on their side: click the back wall of each of the three alcoves once (you meet that alcove's sphinx on the way in), then work the lever on the inner wall beside the gate, (160, 19) on the west side, (162, 19) on the east.
+[HINT]
+The riddles, in the order of the alcoves from north to south. West side: something that falls until the mother is bare; something a hand counts round; a sword from the air that dawn drinks and the sun breaks. East side: a stick sawn up that no longer weighs the same; a walker who always goes half the rest of the way; a fat hat on a stool.
+[/HINT]
+[SPOILER]
+|! Alcove | Answer (any of these is accepted)
+| West (159, 20) | LEAF, LEAVE, LEAVES
+| West (159, 22) | CLOCK, TIMEPIECE, WATCH
+| West (159, 24) | ICICLE, ICE
+| East (163, 20) | SAWDUST, SHAVINGS
+| East (163, 22) | NOON, AFTERNOON, MIDDAY
+| East (163, 24) | MUSHROOM, TOADSTOOL
+[/SPOILER]
+Sphinx Trinkets. A locked chest at (167, 25) (level 8): food and drink (Iron Rations always, often Pilgrim Tea, Cherry Wine, Baldercake, Galen Apples), "Remove Curse", "Cure Disease" and "True Seeing" potions, Cupid's Arrow, a Fizzlestick and a Zapper Rod, sometimes "Raise Dead" as a scroll or a spellbook. A crafting forge at (155, 19).
+## {halls-of-reflekshun} Halls of Reflekshun
+You come in at (44, 70) from the Hecatombs. Random monsters are terrormites, electromaggots, dreamdusters and psyclops (levels 2 to 9).
+The Drink-Me Nook (sign at (43, 64)). A library lies behind barred windows.
+[HINT]
+The bars are too narrow for any of you, as you are now.
+[/HINT]
+[SPOILER]
+A party member who has been turned into a duck, a rat or a toad can slip through the bars at (43, 64), flip the lever and hop back. That opens the gate at (42, 63), and on the shelf at (44, 63) stands an iron-bound tome, the Book Of Reflekshun. The game asks which character tries; it must be morphed (any shape). The fountain at (47, 65) ("STRANGE!") morphs whoever drinks (10d6), and so do the Chamber of the Waters' fountain and the morphing pools (see [[reference/fountains|Fountains and pools]]).
+[/SPOILER]
+The mirror. An inscription at (55, 70) is too dark to read until there is light; it then tells you to face the mirror and recite from the book, and something on the far side will answer.
+[HINT]
+You need the book from the nook, the key from a chest in these halls, and the right place to stand.
+[/HINT]
+[SPOILER]
+Behind the gate at (54, 68), which the Looking Glass Key opens (it lies in the chest at (48, 74), lock level 10), stand at (56, 68) facing the mirror and use the Book Of Reflekshun: the backwards writing turns into a nonsense poem, and the Jabberwocky (levels 6 to 9) smashes out of the mirror. The book is not used up, and the game marks the Jabberwocky defeated when you win. Neither is needed to go on.
+[/SPOILER]
+Other finds.
+- The "Reflekshun Hoard" at (42, 66) (lock level 9): always the sword "[[reference/items-weapons#sword|Vorpal Blade]]", a Talisman Of SpiderClimb and a Luck Stone; often Sleeper Arrows and a Chainmail, sometimes other armour pieces, a Poison Lash and scrolls.
+- A locked chest at (57, 65) (level 10) and a random treasure at (47, 69).
+- The "Acme Deluxe Vendor" machine at (52, 66): scrolls ("Divination", "Locate Person", "True North"), potions and salves ("Cure Lt. Wounds", "True Seeing", "Neutralize Poison"), Undead Warders, Garlic, food, Chattery Teeth, Nausea Powder, Lethe Liqeur, a Soothing Stone and a Silver Spoon.
+- A crafting shrine at (49, 67), for the "Patron Argent".
+The tower gate. At (57, 73), facing the bars, a hoarse voice speaks: Knorlos Knossos knows you have come for the tablet and dares you to come for him through the maze. The gate rises, and the passage at (58, 73) leads into the Tower of Knossos. The way at (42, 73) leads to the Well of Reflekshun.
+## {well-of-reflekshun} Well of Reflekshun
+A small room (in from the Halls at (177, 20)) with a sign for the bridge control at (178, 16). Random monsters are those of the Halls. The control at (179, 17) moves the bridge pieces at (174, 20) and (175, 20), and the way at (171, 20) leads on to the Hold of Knossos. A switch at (177, 24) raises the gate at the control. The control has settings: data value 1 lays the bridge piece at (175, 20), value 2 the piece at (174, 20). The dial starts at 0 and moves one setting per click: click it twice and both pieces are laid, for good.
+## {hold-of-knossos} Hold of Knossos
+You come in at (38, 121). Random monsters are warlocks, psyclops, bandersnatches and neurophrites (levels 6 to 10).
+Three floor switches at (38, 113), (38, 114) and (38, 115) each lay a floor over two open pits further in: (25, 115) and (25, 122); (21, 115) and (27, 120); (21, 120) and (32, 122). All six pits start open, and walking into one kills the party; work each switch once (a second click opens its pits again).
+The sprout. Among the bones at (31, 117) a little green root grows from a skull's eye socket; LOOK closer and you see a tiny, twisted face in its petals.
+[HINT]
+It feeds on dreams. Give it some.
+[/HINT]
+[SPOILER]
+Rest on the cell at (31, 117), three times. The first sleep is haunted; after the second you wake to find the sprout swollen; after the third it rises as the Sprout From Hell (levels 7 to 9), the flower that carries Knossos's soul. Kill it and a scream of pain rings down from the tower: Knossos loses half his hit points.
+[/SPOILER]
+- A locked chest at (36, 125) (level 8) with random treasure, and a crafting cauldron at (21, 124).
+- The passage at (38, 118) leads to the Spiral Deathtrap; so does the pit at (36, 124), which a lever at (36, 122) works.
+## {spiral-deathtrap} Spiral Deathtrap
+A maze whose sign at (58, 64) promises you'll never escape. Random monsters are attercobs, spore fungi, electrapedes and marshlights (levels 2 to 10). Three notes at (62, 55) are the diary of one McCallum, who outlived his party in here. The pit from the Hold drops you at (49, 63), outside the spiral; the only way out, the passage at (55, 59) back to the Hold, is at its very centre, so walk the spiral inwards.
+The chest of everyone who never got out, "Spiral Deathtrap Reward", is at (53, 52) (lock level 10): always "Waterwalkers" boots, the "Armor Shield" spellbook, a "True North" scroll, Stone Bullets and a "True Seeing" potion, often a "Locate Item" scroll, sometimes a Beholder stave, the "Knock Knock" spellbook, an Amulet vs. Hypno and musical instruments.
+## {tower-of-knossos} Tower of Knossos
+You come in at (54, 123) from the Halls. Random monsters are banshees, dreamdusters, warlocks and psyclops (levels 2 to 9). Books at (53, 115), (54, 116) and (55, 115), "Metaphysique" I to III, describe how a dream being grows a cocoon to hatch a body in the real world, and that a magic blade cutting its silver cord stops it.
+The ladder up to the Observatory, at (48, 119), is blocked by a membrane of nerves at (44, 119).
+[HINT]
+The cocoon hangs behind bars where you can't walk. You get there the way Knossos does: in your sleep.
+[/HINT]
+[SPOILER]
+1. Touch the great megalith at (42, 123) and listen to its music, then rest there. You dream of the megalith and wake behind the bars at (42, 116), next to the cocoon.
+2. The box at (42, 115) (lock level 6) holds an ornate dagger, "[[reference/items-weapons#dagger|Umbilica]]".
+3. Use Umbilica on the cocoon: the clone inside dies, its steam rots away the membrane, and Knossos loses half his hit points.
+4. Rest again at (42, 116) and you wake back beside the megalith at (42, 123).
+[/SPOILER]
+Random treasures lie at (40, 113), (49, 114), (56, 121), (41, 122), (43, 122), (41, 124) and (43, 124). A crafting cauldron at (49, 118).
+## {observatory-of-knossos} Observatory of Knossos
+The ladder comes up at (84, 111), in the middle of a ring of twelve crystal globes. Random monsters are warlocks, psyclops, bandersnatches and neurophrites (levels 6 to 10). Every globe you touch makes Knossos's voice mock you a little more.
+[HINT]
+Each globe you touch flips itself and its two neighbours. Light the whole ring.
+[/HINT]
+[SPOILER]
+Touch the four globes at the compass points: north (84, 106), east (88, 111), south (84, 116) and west (80, 111). Each of them flips itself and the globes on either side, so the four together light all twelve once. The other way round works too: (85, 107), (87, 112), (83, 115) and (81, 110). The globes start dark, and the four compass globes do bring him out. Walk into each alcove, face the globe and click it; a lit globe glows blue. If you have touched others, touch them again to undo them.
+When the ring is complete, Knorlos Knossos is drawn into the world and you fight him (levels 10 to 12), with a cluster of neurophrites.
+He carries the AURORA tablet, and his treasure is the "Knossos Leftovers": the "[[reference/items-magic#lute|Sheolic Pipes]]", "Seven Leagues" boots, the "[[reference/items-magic#instrument|Soul Harvester]]" music box, a Lethe Harp, a Dreamcatcher, a Phoenix Feather and sometimes a "Magic Moth" scroll. Killing the sprout and the cocoon first takes half of his hit points each. Once he is dead, the game marks him killed when you next step onto the ladder cell.
+[/SPOILER]

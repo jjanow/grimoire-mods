@@ -1,0 +1,64 @@
+@title Creating a character
+@summary The creation steps in the Library, the bonus roll, how the roll decides which classes you may take, and where the leftover points go.
+@part Your party
+New characters are made in the Library, from the main menu. Characters you make there are kept in the Library between games, and a party is put together from them.
+## {the-steps} The steps
+1. LIBRARY, then CREATE.
+2. Race, then sex. A female starts with a quarter less Strength and a fifth more Fellowship.
+3. The bonus roll. Choose 6D8 or 8D6. You get up to three rolls; ROLL AGAIN asks for the dice again, and the third roll is the one you keep. Leaving creation and starting over gives three fresh rolls.
+4. Profession. The list shows only the classes this roll can pay for (below).
+5. The leftover. If the roll was more than the class needed, a box offers the rest for one of: ADD TO ATTRIBUTES, ADD TO HITPOINTS, ADD TO DESTINY or ADD TO SKILL POINTS.
+6. Spells, for a class that casts from level 1.
+7. Name and portrait.
+To play, use ASSEMBLE PARTY, ADD TO PARTY for each member, then JOURNEY ONWARD. The main menu's Quick Start skips all this with a ready-made party of eight.
+Both dice choices roll 48 at most: 6D8 averages 27 and 8D6 averages 28, and 8D6 lands near the middle more often.
+## {how-the-roll-picks-your-classes} How the roll picks your classes
+For each class the game multiplies your roll by the race's percentage for that class (Giant Warrior +50 %, for example), then pays out of it every point the character's attributes fall short of the class's needs. If that leaves 0 or more, the class is offered, and what is left is the leftover. There is no other rule: no class is barred by race or sex as such, only by these sums. Race percentages: [[races#race-and-class|Races]]; class needs: [[classes|Classes]].
+The tables give the smallest roll that opens each class; a dash means no roll can (the most is 48).
+Male characters
+|! Race | War | Wiz | Cle | Tha | Nec | Ran | Thi | Tem | Ber | Jes | Bar | Met | Pir | Ass | Sag
+| Human | 10 | 5 | 15 | 15 | 40 | 10 | 10 | – | 20 | – | 35 | 30 | – | – | 25
+| Drow | 15 | 0 | 10 | 10 | 35 | 15 | 10 | – | 30 | – | 30 | 32 | – | 34 | 20
+| Barrower | 10 | 5 | 10 | 12 | 40 | 5 | 20 | – | 12 | – | 35 | 25 | – | – | 24
+| Wolfin | 5 | 5 | 5 | 15 | – | 4 | 0 | – | 15 | – | 37 | 20 | – | – | 25
+| Feyfolk | 25 | 0 | 10 | 0 | 22 | – | 0 | – | – | – | 20 | 48 | – | 35 | 15
+| Saurian | 0 | 35 | – | – | – | – | 15 | – | 0 | – | – | – | – | – | –
+| Naga | 10 | 5 | 20 | 15 | 40 | 20 | 0 | – | 25 | – | 40 | 25 | – | 34 | 25
+| Drake | 5 | 15 | 31 | 25 | 35 | 25 | 18 | – | 14 | – | 40 | 30 | – | – | 31
+| Rhattu | 13 | 10 | 30 | 25 | – | 25 | 0 | – | 24 | – | 45 | 30 | 48 | 42 | 30
+| Leonar | 5 | 15 | 15 | 25 | 40 | 20 | 10 | – | 13 | – | 35 | 40 | – | – | 30
+| Aeorb | 45 | 0 | 15 | 15 | 20 | 45 | 40 | – | – | – | 40 | – | – | – | 5
+| Durendil | 15 | 0 | 0 | 0 | 42 | 32 | 9 | 30 | 35 | – | 10 | 10 | – | 45 | 10
+| Vamphyr | 5 | 15 | – | 20 | 24 | 30 | 5 | – | 25 | – | 30 | 40 | – | 39 | 25
+| Giant | 10 | 29 | 28 | 30 | – | 15 | 41 | – | 15 | – | 45 | 30 | – | – | 30
+Female characters
+|! Race | War | Wiz | Cle | Tha | Nec | Ran | Thi | Tem | Ber | Jes | Bar | Met | Pir | Ass | Sag
+| Human | 20 | 5 | 10 | 15 | 40 | 20 | 10 | – | 30 | – | 30 | 30 | – | – | 25
+| Drow | 23 | 0 | 5 | 10 | 35 | 23 | 10 | – | 38 | – | 25 | 32 | – | 38 | 20
+| Barrower | 21 | 5 | 5 | 12 | 40 | 11 | 20 | – | 21 | – | 30 | 25 | – | – | 24
+| Wolfin | 15 | 5 | 5 | 15 | – | 10 | 0 | – | 25 | – | 37 | 20 | – | – | 25
+| Feyfolk | 30 | 0 | 5 | 0 | 22 | – | 0 | – | – | – | 15 | 48 | – | 37 | 15
+| Saurian | 7 | 35 | – | – | – | – | 15 | – | 10 | – | – | – | – | – | –
+| Naga | 18 | 5 | 13 | 15 | 40 | 28 | 0 | – | 33 | – | 33 | 25 | – | 39 | 25
+| Drake | 12 | 15 | 22 | 25 | 35 | 27 | 18 | – | 25 | – | 33 | 30 | – | – | 31
+| Rhattu | 25 | 10 | 23 | 25 | – | 33 | 0 | – | 34 | – | 38 | 30 | 48 | 47 | 30
+| Leonar | 16 | 15 | 15 | 25 | 40 | 26 | 10 | – | 22 | – | 35 | 40 | – | – | 30
+| Aeorb | – | 0 | 9 | 15 | 20 | – | 40 | – | – | – | 34 | – | – | – | 5
+| Durendil | 23 | 0 | 0 | 0 | 42 | 46 | 9 | 30 | 43 | – | 10 | 10 | – | – | 10
+| Vamphyr | 15 | 15 | – | 20 | 24 | 40 | 5 | – | 35 | – | 25 | 40 | – | 45 | 25
+| Giant | 10 | 29 | 21 | 30 | – | 15 | 41 | – | 20 | – | 40 | 30 | – | – | 30
+Both tables: (worked out from the race and class records as the game's profession list does). No new character can be a Jester, and only a Durendil a Templar and a Rhattu a Pirate; the others reach these classes by a class change.
+## {the-leftover-points} The leftover points
+|! Choice | What the points become
+| ADD TO ATTRIBUTES | bonus points, spent one per click on any attribute on the review screen
+| ADD TO HITPOINTS | extra hit points
+| ADD TO DESTINY | extra Destiny
+| ADD TO SKILL POINTS | skill points, split between martial, physical and mental skills by the class
+The box shows the leftover with the race's percentage kept: a Barrower Thaumaturge (+30 %) who rolls 21 and needs 15 points of attributes sees 21 × 1.3 = 27, less 15, so 12. With the game-fixes mod that is also what the box gives; the unmodded game differs (below).
+[HINT]
+In the unmodded game, the leftover box can give less than it shows, or not open at all.
+[/HINT]
+[SPOILER]
+After you pick the class, the unmodded game pays the class's needs a second time behind the scenes. If the multiplied roll is less than twice the cost, the leftover is lost and no box opens; otherwise the box shows the right figure but hands out the plain roll less the cost, without the race's percentage. On our test rig a Barrower Thaumaturge's box showed 16 and gave 9, and a leftover of 3 never got its box. The game-fixes mod (2.3.1 or later) makes the box open whenever there is a leftover and give what it shows. Without it, a class that costs little leaves you the most.
+[/SPOILER]
+The game-fixes mod also has an option, off unless you turn it on, for unlimited bonus rolls: ROLL AGAIN then rolls the same dice straight away, as often as you like. The setting is unlimited_bonus_rolls.

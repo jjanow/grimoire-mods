@@ -1,0 +1,41 @@
+@title Waterport
+@summary The drowned port city on the inland sea: its sealed gate, the pirates under the docks, the dead power plant and the troglodyte caves with the Scylla tablet, plus the oracle's garden beyond the woods. 16 areas, a route through them, and what each step needs.
+@part The journey
+Waterport is the great port on the shore of Loch Lalain, the inland sea of Hyperborea. When the party gets there the tide has flooded it and the Vanguard has sealed it, and the empty houses belong to looters and pirates. The region has 16 areas in four parts, one for each group of areas that link to each other:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/waterport/city|The city, the harbour and the Hall of Commerce]] | City of Waterport, Quiddick Harbor, Hall of Commerce | 1 to 10 | Ducat's gang (6 to 9), the gate's marines if you answer wrong
+| [[regions/waterport/smugglers|The Smuggler's Hideout and the Crow's Nest]] | Smuggler's Hideout, Crow's Nest Level One, Level Two and Tower | 3 to 7 | Jaqque Nefarge (6 to 7) if he turns on you
+| [[regions/waterport/works|The Electrophoresis Works and the Saltwyrm Caves]] | Electrophoresis Works, Generator Room, Potentiator Lab, Tidal Pumps Station, Saltwyrm Caves | 3 to 9 | the trog shaman's band (5 to 7), four waves of trog warriors (4 to 6)
+| [[regions/waterport/oracle|The Garden of the Oracle]] | Garden of the Oracle, Prophesy Pitfall, Chasm of the Oracle, Judgement Seat | 1 to 12 | none fixed; phase spiders (8 to 12) roam
+Monster levels are the levels of the monsters that the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {getting-here} Getting here
+- From the Fertile Crescent: a climb down from the Crescent Wilderness at (110, 26) arrives on the west side of the city at (164, 27). This is the way on from the Avian Mountains, after Lalain Falls.
+- From the Nerukzan Woodlands: a climb up arrives at (164, 40), also outside the gate.
+- The Garden of the Oracle has no link to the city at all; it is reached from the Nerukzan Woodlands, at (145, 79).
+## {how-the-region-links-up} How the region links up
+- The city's gate leads in; inside, the door at (178, 27) opens into the Hall of Commerce and a floor exit at (179, 39) goes down to Quiddick Harbor.
+- The Hall of Commerce is the hub: from it you reach the Smuggler's Hideout (and the Crow's Nest above it), the Electrophoresis Works, the harbour (by the well shaft, once a rope hangs in it) and the shore of Loch Lalain.
+- The Electrophoresis Works lead down to the Tidal Pumps Station by the Hydrolift, and down the drained well to the Saltwyrm Caves.
+- Ways out of the region: the shore of Loch Lalain, into the Inland Lochs (the way on); the climbs to the Crescent Wilderness and the Nerukzan Woodlands.
+## {a-route-through-the-region} A route through the region
+The data puts no level gates on Waterport; what orders the route is the items each lock needs. This order meets every need before it comes up:
+1. The gate. Give the guard the answer the notice beside him hints at (see [[regions/waterport/city#city-of-waterport|the gate]]). In the city, pick up the "Kelpy Lullabye" (for [[reference/bestiary-named#mythical|Lysandra]] in the lochs), the Engineer's Memo, the Eyepatch and the Canvas Sack.
+2. The Hall of Commerce. Collect the Stuffed Parrot, the Tricorne Hat, both Magneto Disks, the Gear Band, the Crabshell and a Fishing Line. Meet Ducat: paying him (all your gold) buys the Owl Chest's combination. Spend Vending Tokens at the machine.
+3. Quiddick Harbor. Make a Rope & Hook from the harbour's hook and rope and hang it in the well shaft, a short way back to the Hall of Commerce.
+4. The Smuggler's Hideout. Dressed as a pirate, get past the gate; pay Jaqque Nefarge's tribute (cheaper if you have been on the Snark Mistress); take the Y-Adaptor Plug; climb the Crow's Nest.
+5. The Electrophoresis Works. Fix the generator (Gear Band, then plug), mount the Magneto Disks, ride the Hydrolift down and throw the pump switch. Play with the light switch while you are there.
+6. The Saltwyrm Caves. Down the drained well: break up the ceremony and free Glib-Glub, take the Deep One Totem and carry it through the maze, open the Owl Chest. Show Nefarge the totem for the mosaic's order. The Scylla tablet behind the mosaic needs the Key Of The Exemplar from the Avian Mountains.
+7. On to Loch Lalain from the Hall of Commerce: the homeless crab is on the shore there, and Lysandra wants the lullaby book. See the [[regions/inland-lochs/index|Inland Lochs]].
+8. The Garden of the Oracle, whenever you pass through the Nerukzan Woodlands: its oracle identifies items in full.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| Into the sealed city | the gate guard | entry (the wrong answer brings a fight) | City
+| Ducat's bargain | Ducat, Hall of Commerce | the Owl Chest's combination; costs all your gold | City, Caves
+| Into the hideout | the pirates' gate | entry; the disguise items become ordinary items | Smugglers
+| Nefarge's tribute | Jaqque Nefarge | his friendship; with the totem, the mosaic's order | Smugglers, Caves
+| Restart the power plant | the Engineer's Memo | the Hydrolift, the pumps and the way to the caves | Works
+| Played with light switch | the switch in the pump room | 1,000 experience each | Works
+| The homeless crab | the Homeless Crab, Loch Lalain | 1,000 experience each | City (and the lochs)
+| Glib-Glub | the troglodyte ceremony | Glib-Glub can join | Caves
+| The Owl Chest | the combination lock | nine weapons and items | Caves
+| The Scylla tablet | the mosaic stone and the magic gate | the Scylla tablet | Caves

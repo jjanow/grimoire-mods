@@ -1,0 +1,193 @@
+@title Items: weapons
+@summary Swords, axes, maces, lances, daggers, staves, flails, whips and gauntlets: damage, reach, attack kinds, to-hit, traits, bonuses, spells, who may use them and where they are found.
+@part Reference
+Melee weapons, grouped by item class and ordered by damage within each class. How to read the columns: [[reference/items|Items]].
+### {axe} Axe
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Conundrum | Axe | Axe&Scimitar | 6d12 | 1 | Swing/Melee | +14 | lethal, two-handed, indestructible, takes sharpen/poison | - | - | War, Ran, Tem, Ber, Met, Pir; not Aeorb, Durendil, Feyfolk, Vamphyr | 28 | 52200 | Ancients Level IV
+| Massacre | Axe | Axe&Scimitar | 5d12 | 1 | Swing/Melee | +10 | lethal, two-handed, indestructible, takes sharpen/poison | - | on hit: Decapitate 5 | War, Ran, Tem, Ber, Met, Pir; not Aeorb, Durendil, Feyfolk, Vamphyr | 23 | 45500 | Shrine of the Psychopomp
+| Senor Brainchopper | Axe | Axe&Scimitar | 5d8 | 1 | Swing/Throw/Melee | +20 | lethal, indestructible | - | on hit: Decapitate 3 | all but Wiz, Cle, Thau, Nec, Sag | 3.2 | 16830 | Kublai Axis
+| Brainchopper Jr. | Axe | Axe&Scimitar | 4d8 | 1 | Swing/Throw/Melee | +20 | lethal, indestructible | - | on hit: Decapitate 2 | all but Wiz, Cle, Thau, Nec, Sag | 3.2 | 12360 | -
+| Full Moon | Axe | Axe&Scimitar | 4d8 | 1 | Jab/Swing | +10 | lethal, indestructible, bane Mythical +20, takes sharpen/poison | - | on hit: Decapitate 2; on bane hit: Decapitate 3 | War, Ran, Ber, Jes, Pir, Ass; not Vamphyr | 1 | 11600 | shop: Green Mandarin
+| Labyris | Axe | Axe&Scimitar | 4d6 | 1 | Swing/Melee | +10 | lethal, two-handed, cursed 7, indestructible, takes sharpen/poison | Strength +10, HP +1/tick | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb; women only | 6.8 | 4700 | -
+| Kusarigama | Axe | Axe&Scimitar | 3d8 | 2 | Swing/Melee | +10 | lethal, takes sharpen/poison/enchant | - | - | Ber, Jes, Met, Ass; not Aeorb, Durendil | 7.3 | 2380 | shop: Drak Serat
+| Martel de Fer | Axe | Axe&Scimitar | 3d6 | 1 | Swing/Melee | +12 | lethal, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil | 8.2 | 1710 | Dark Warren; The Armory
+| Moon Axe | Axe | Axe&Scimitar | 4d4 | 1 | Jab/Swing | +10 | lethal, indestructible, takes enchant | - | on hit: Decapitate 1 | Jes, Ass; not Durendil | 1.2 | 2040 | shop: Drak Serat
+| Broad Axe | Axe | Axe&Scimitar | 2d8 | 1 | Swing/Melee | +10 | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil | 7 | 1620 | Briarpatch Woods (80%)
+| Bearded War Axe | Axe | Axe&Scimitar | 2d6 | 1 | Swing/Melee | +10 | lethal, two-handed, takes sharpen/poison/enchant | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 6.5 | 1450 | The Armory; Ruins of Gideon (40%)
+| Bipennis | Axe | Axe&Scimitar | 2d4 | 1 | Swing/Melee | +10 | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk, Giant | 5 | 870 | -
+| Battle Axe | Axe | Axe&Scimitar | 1d8 | 1 | Swing/Melee | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil | 6.5 | 450 | shop: Smithers
+| Duckbill | Axe | Axe&Scimitar | 1d6 | 1 | Swing/Melee | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 3.4 | 125 | -
+| HandAxe | Axe | Axe&Scimitar | 1d4 | 1 | Swing/Throw/Melee | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag | 2.1 | 12 | Briarpatch Woods; shop: Smithers
+### {bow} Bow
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Winged Justice | Bow | Archery | 8d8 | 6 | Shoot | +24 | lethal, two-handed, fragile | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk, Vamphyr | 30 | 19570 | Shrine of the Psychopomp
+| Legend Maker | Bow | Archery | 6d6 | 6 | Shoot | +24 | lethal, two-handed, fragile | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk, Vamphyr | 32 | 10230 | Grand Refuge of the Ancients
+| Siege Arbalest | Bow | Archery | 4d6 | 6 | Shoot | +24 | lethal, two-handed, fragile, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk, Vamphyr | 38 | 8790 | Kublai Axis; Throne of the Skald Maestro
+| Cranequin | Bow | Archery | 3d6 | 6 | Shoot | +20 | lethal, two-handed, fragile, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk, Vamphyr | 12 | 5620 | Moravia Level IV
+| Chu-Ko-Nu | Bow | Archery | 4d4 | 6 | Shoot | +12 | two-handed, bane Mythical +24, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Vamphyr | 26 | 3640 | shop: Green Mandarin
+| Crossbow | Bow | Archery | 2d8 | 6 | Shoot | +12 | lethal, fragile, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk, Vamphyr | 14 | 2500 | Necropolix; Kublai Axis
+| Stone Bow | Bow | Archery | 2d6 | 6 | Shoot | +10 | takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 7.5 | 1050 | -
+| Composite Bow | Bow | Archery | 1d12 | 6 | Shoot | +16 | two-handed | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 6.4 | 360 | Abode of the Horror; Imperial Treasure Keep; Nether Passage; The Armory
+| Gremlin Bow | Bow | Archery | 1d8 | 6 | Shoot | +10 | indestructible | - | - | all | 1.4 | 36 | -
+| Longbow | Bow | Archery | 1d8 | 6 | Shoot | +14 | two-handed, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Vamphyr | 6 | 254 | -
+| Slurbow | Bow | Archery | 1d6 | 6 | Shoot | +10 | two-handed, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Vamphyr | 4 | 160 | -
+| Shortbow | Bow | Archery | 1d4 | 6 | Shoot | - | two-handed | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 26 | 92 | Raptor Grotto; shop: Smithers
+### {dagger} Dagger
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Umbilica | Dagger | Bladesmanship | 6d8 | 1 | Jab/Throw | +10 | lethal, two-handed, cursed 4, indestructible, critical, bane Knorlos Knossos/Astral +25, takes sharpen/poison | Vitality -1/tick | on hit: Life Drain 1; on bane hit: Life Drain 7 | all but Cle, Tem, Sag | 3.2 | 32400 | Tower of Knossos
+| DethSkul | Dagger | Bladesmanship | 5d8 | 1 | Jab/Swing | +10 | lethal, cursed 7, bane Undead +25, takes sharpen/poison | - | on bane hit: Banish Undead 3 | all but Wiz, Cle, Thau, Tem, Sag; not Aeorb, Durendil | 2.8 | 22450 | Cathedral Vault
+| Ginsu Aerator | Dagger | Bladesmanship | 6d6 | 1 | Jab/Swing/Throw | +20 | lethal, fragile, takes sharpen/poison | Backstabbing +10 | - | Jes, Ass; not Durendil | 1.8 | 16440 | -
+| Stingor | Dagger | Bladesmanship | 6d6 | 1 | Jab/Swing | +10 | lethal, takes sharpen/poison | - | use: Create Light 7 | all but Wiz, Cle, Thau, Tem, Sag; not Aeorb, Durendil | 2 | 14100 | Saltwyrm Caves
+| Fangor | Dagger | Bladesmanship | 5d6 | 1 | Jab/Swing | +20 | lethal, takes sharpen/poison | - | - | all but Wiz, Cle, Thau, Tem, Sag; not Aeorb, Durendil | 1.8 | 11800 | Saltwyrm Caves
+| GraveGuide | Dagger | Bladesmanship | 4d6 | 1 | Jab/Swing | +20 | lethal, takes sharpen/poison | - | - | all but Wiz, Cle, Thau, Tem, Sag; not Aeorb, Durendil | 1.6 | 8650 | Domain of Grendel
+| Tanto | Dagger | Bladesmanship | 3d6 | 1 | Swing/Throw | +12 | lethal, takes sharpen/poison/enchant | - | - | Jes, Met, Ass; not Durendil | 1.7 | 900 | shop: Drak Serat; shop: Green Mandarin
+| Bone Dagger | Dagger | Bladesmanship | 3d4 | 1 | Jab | - | lethal, cursed 2, bane Undead, takes sharpen/poison | Magic -1/tick | on hit: Wither 1; on bane hit: Banish Undead 1 | all but Cle, Tem | 2 | 70 | Aquavia Causeway; Briarpatch Woods; Inner Sanctum; Samhain Underworld; +1 more
+| Sai | Dagger | Bladesmanship | 2d6 | 1 | Jab/Throw | +16 | two-handed, takes sharpen/poison | - | - | Jes, Met, Ass; not Durendil | 1.8 | 310 | shop: Drak Serat
+| Poison Dagger | Dagger | Bladesmanship | 2d4 | 1 | Jab/Throw | - | lethal, takes poison | - | on hit: Poison 1 | all but Cle, Tem | 1.5 | 45 | Briarpatch Woods (50%); shop: Smithers
+| Stiletto | Dagger | Bladesmanship | 2d4 | 1 | Jab/Throw | +12 | lethal, takes sharpen/poison | Backstabbing +10 | - | all but Cle, Tem | 1.1 | 38 | Vault of the Exemplar
+| Gauche | Dagger | Bladesmanship | 1d8 | 1 | Jab/Throw | +4 | takes sharpen/poison/enchant | - | - | all but Cle, Tem; not Durendil | 1.5 | 32 | -
+| Dirk | Dagger | Bladesmanship | 1d6 | 1 | Jab/Throw | - | takes sharpen/poison/enchant | - | - | all but Cle, Tem; not Durendil | 1.5 | 20 | -
+| Hunting Knife | Dagger | Bladesmanship | 1d6 | 1 | Jab/Throw | - | takes sharpen/poison | - | - | all but Cle, Tem | 1.4 | 12 | -
+| Throwing Knive | Dagger | Bladesmanship | 1d4 | 1 | Jab/Throw | - | takes poison | - | - | all but Cle, Tem | 1.5 | 8 | The Armory; shop: Smithers
+### {device} Device
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Blowgun | Device | Accuracy | 1d4 | 6 | Shoot | +20 | two-handed | - | - | all but Wiz, Cle, Nec, Tem, Sag; not Durendil, Giant | 0.7 | 270 | The Armory
+### {firepower} Firepower
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Autofire Chaingun | Firepower | Firearms | 8d12 | 6 | Shoot | +60 | two-handed, indestructible | - | - | all but Wiz, Cle, Thau, Nec, Sag | 38 | 28064 | -
+| Deth-O-Matic 4000 | Firepower | Firearms | 8d12 | 6 | Shoot | +60 | two-handed | - | - | all | 42 | 22300 | Titan Mines
+| Phased Plasma Rifle | Firepower | Firearms | 6d12 | 6 | Shoot | +40 | two-handed | - | - | all | 40 | 18900 | Cataclysm
+| Muon Beamgun | Firepower | Firearms | 5d12 | 6 | Shoot | +20 | two-handed, indestructible | - | - | all | 26 | 16500 | -
+| Scattergun | Firepower | Firearms | 4d12 | 6 | Shoot | +20 | two-handed, indestructible | - | - | all but Wiz, Cle, Thau, Nec, Sag | 29 | 7800 | -
+### {flail} Flail
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Hadesmonger | Flail | Lash&Chain | 6d8 | 2 | Lash | +20 | indestructible | - | on hit: Suffocate 2 | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 3 | 12500 | Oblivion
+| Thorndoom | Flail | Lash&Chain | 6d6 | 2 | Lash | +20 | indestructible | - | on hit: Irritation 3 | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 3.2 | 7880 | Saltwyrm Caves
+| Pilgrim Flail | Flail | Lash&Chain | 4d6 | 2 | Lash | +10 | indestructible | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 3.4 | 2260 | -
+| Flagellum | Flail | Lash&Chain | 3d6 | 2 | Lash | - | - | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 6.1 | 285 | -
+| Ball Flail | Flail | Lash&Chain | 4d4 | 2 | Bash/Lash | +6 | takes enchant | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 3.6 | 470 | -
+| Goupillon | Flail | Lash&Chain | 3d4 | 1 | Lash | - | - | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 4.2 | 210 | -
+| Cat'O'Nine Tails | Flail | Lash&Chain | 1d6 | 2 | Lash | - | - | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil | 2.6 | 27 | Aquavia Causeway
+### {gauntlet} Gauntlet
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Stone Fists | Gauntlet | Hand-to-Hand | 6d8 | 1 | Bash/Jab/Melee | +40 | two-handed, indestructible, bane Mythical +75, takes poison | Death res +25 | on hit: Flesh to Stone 6 | all but Wiz, Thau, Nec, Thief, Sag; not Aeorb, Feyfolk | 21 | 44320 | Moravia Level VI
+| Doom Fists | Gauntlet | Metallurgy | 6d6 | 1 | Bash/Jab | - | two-handed, takes poison | - | on hit: Crushing Hand 3 | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 15 | 32400 | Dark Warren; Mystic Forge of the Owl
+| Star Gauntlet | Gauntlet | Firearms | 6d6 | 6 | Shoot | +20 | indestructible | Galvanic res +25 | - | all | 8.6 | 38900 | Sanctuary; shop: Qix; drop: Mythcreant
+| Battle Gauntlet | Gauntlet | Hand-to-Hand | 3d8 | 1 | Bash/Jab | +16 | two-handed | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 11.2 | 3250 | Shrine of the Psychopomp; Ruins of Gideon (20%)
+| Cestus | Gauntlet | Hand-to-Hand | 2d4 | 1 | Bash/Jab | - | two-handed, takes forge | - | on hit: Knockout 2 | War, Thau, Tem, Ber, Met, Ass; not Aeorb, Durendil, Feyfolk | 9.2 | 2230 | -
+| Knuckle Duster | Gauntlet | Hammer&Mace | 1d6 | 1 | Jab/Swing | +10 | - | - | on hit: Knockout 1 | all but Wiz, Cle, Thau, Nec, Tem, Sag; not Aeorb, Durendil, Feyfolk, Giant | 2 | 160 | The Armory (20%)
+### {hammer} Hammer
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Super Monster Maul | Hammer | Hammer&Mace | 10d8 | 3 | Bash/Melee | +20 | two-handed, indestructible | - | on hit: Crush 3 | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 22 | 52300 | Dark Warren
+| Minigolf Mallet of Doom | Hammer | Hammer&Mace | 4d12 | 3 | Bash/Melee | - | two-handed, indestructible | - | on hit: Disintegrate 4 | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 21 | 56700 | Moravia Level VII
+| Stormbringer | Hammer | Hammer&Mace | 7d6 | 1 | Bash/Melee | +15 | two-handed, indestructible, bane Elemental +25 | Galvanic res +25 | use: Hailstorm 4 | War, Cle, Ran, Tem, Ber, Met, Pir; not Aeorb, Durendil, Feyfolk, Vamphyr | 18.4 | 46020 | Imperial Treasure Keep
+| Mjolnir | Hammer | Hammer&Mace | 6d6 | 2 | Bash/Melee | +10 | indestructible, bane Infernal +20 | - | use: Lightning Bolt 3 | War, Cle, Ran, Tem, Ber, Met, Pir; not Aeorb, Durendil, Feyfolk, Vamphyr | 17.6 | 36900 | Cathedral Vault
+| Hammer of the Apocalypse | Hammer | Hammer&Mace | 5d6 | 3 | Bash/Melee | - | two-handed, indestructible | - | on hit: Equinox 4 | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 16 | 22100 | Kublai Axis
+| War Maul | Hammer | Hammer&Mace | 4d6 | 2 | Bash/Melee | - | two-handed, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 12.1 | 2760 | -
+| Bec-De-Corbin | Hammer | Hammer&Mace | 2d8 | 3 | Bash | - | two-handed, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 8.9 | 560 | -
+| War Hammer | Hammer | Hammer&Mace | 3d4 | 2 | Bash/Melee | +10 | two-handed, takes enchant | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 4.5 | 175 | -
+| Forge Hammer | Hammer | Hammer&Mace | 2d4 | 1 | Bash | - | - | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag | 3.5 | 44 | shop: Smithers
+### {lance} Lance
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Elite Corps Pike | Lance | Spear&Lance | 6d8 | 3 | Jab/Swing | +20 | lethal, two-handed, indestructible, takes sharpen/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 6.2 | 25200 | Kublai Axis; shop: Lieutenant Shrike
+| Moon Singer | Lance | Spear&Lance | 6d8 | 3 | Jab/Swing | +10 | lethal, two-handed, indestructible, takes sharpen | - | on hit: Knockout 2; on bane hit: Decapitate 2 | all but Wiz, Cle, Thau, Nec, Sag | 6.8 | 7200 | Samhain Mausoleum
+| Sabre Halberd | Lance | Spear&Lance | 5d8 | 3 | Jab/Swing | +15 | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 6.7 | 5200 | Kublai Axis; Saltwyrm Caves; Cathedral Vault
+| Halberd Pike | Lance | Spear&Lance | 4d8 | 3 | Jab/Swing | +10 | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 6.2 | 4070 | Kublai Axis; Ruins of Gideon (25%)
+| Scythe | Lance | Spear&Lance | 4d6 | 3 | Jab/Swing | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 7.4 | 2460 | -
+| Voulge | Lance | Spear&Lance | 3d8 | 2 | Jab/Swing | - | lethal, two-handed, takes poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 8.2 | 1600 | -
+| Lucerne Hammer | Lance | Spear&Lance | 4d4 | 3 | Jab/Swing | - | lethal, two-handed, takes sharpen/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 8 | 1200 | The Armory
+| Trident | Lance | Spear&Lance | 4d4 | 3 | Jab/Swing/Throw | +10 | lethal, two-handed, bane Sumogorathra +25, takes poison/enchant | - | on hit: Hold 1 | all but Wiz, Cle, Thau, Nec, Sag | 6.4 | 910 | Axis Coliseum
+| Joust | Lance | Spear&Lance | 2d8 | 3 | Jab/Throw | - | two-handed, takes sharpen | - | on hit: Impale 1 | Tem, Met; not Aeorb | 16.4 | 640 | -
+| To-Ono | Lance | Spear&Lance | 2d8 | 3 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | Spear&Lance +6 | - | Jes, Met, Ass; not Aeorb, Durendil | 2.6 | 780 | shop: Drak Serat
+| Guisarme | Lance | Spear&Lance | 3d4 | 2 | Jab/Swing | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 8 | 220 | Vault of the Exemplar
+| Half Moon | Lance | Spear&Lance | 3d4 | 2 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | - | - | Jes, Ass; not Aeorb, Durendil | 5.9 | 360 | -
+| Harpoon | Lance | Spear&Lance | 3d4 | 4 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | - | on hit: Impale 1 | Met, Pir; not Aeorb, Durendil | 2.6 | 180 | -
+| Spetum | Lance | Spear&Lance | 3d4 | 2 | Jab/Throw | - | lethal, two-handed, takes poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 7.2 | 480 | -
+| Awl Pike | Lance | Spear&Lance | 2d6 | 2 | Jab/Swing | - | two-handed, takes sharpen/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 5.9 | 210 | -
+| Berdiche | Lance | Spear&Lance | 2d6 | 2 | Jab/Swing | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 4.6 | 150 | -
+| Brandestoc | Lance | Spear&Lance | 2d6 | 2 | Jab/Swing | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 6.8 | 110 | -
+| Naginata | Lance | Spear&Lance | 2d6 | 3 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | - | - | Jes, Ass; not Aeorb, Durendil | 2.4 | 270 | shop: Drak Serat
+| Pike | Lance | Spear&Lance | 1d10 | 3 | Jab/Throw | - | lethal, two-handed, takes sharpen/poison/enchant | - | on hit: Impale 1 | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 8 | 128 | -
+| Beaked Axe | Lance | Spear&Lance | 2d4 | 2 | Jab/Swing | - | lethal, two-handed, takes sharpen/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 6.1 | 90 | The Armory
+| Javelin | Lance | Spear&Lance | 2d4 | 4 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 2.4 | 140 | Briarpatch Woods (40%)
+| Boar Spear | Lance | Spear&Lance | 1d8 | 4 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 2 | 78 | -
+| Pill | Lance | Spear&Lance | 1d8 | 1 | Jab/Throw | - | takes sharpen/poison/enchant | - | - | all but Cle, Thau, Nec, Sag; not Aeorb, Durendil | 3.5 | 42 | -
+| Pole Axe | Lance | Spear&Lance | 1d8 | 2 | Jab/Swing | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil | 5.6 | 64 | -
+| Pole Fork | Lance | Spear&Lance | 1d8 | 2 | Jab/Throw | - | two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb | 5 | 32 | shop: Smithers
+| Lance | Lance | Spear&Lance | 1d6 | 2 | Jab/Throw | - | lethal, takes sharpen/poison/enchant | - | - | all but Cle, Thau, Nec, Sag; not Aeorb, Durendil | 3.5 | 18 | shop: Smithers
+### {lashchain} Lash/Chain
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Retribution | Lash/Chain | Lash&Chain | 6d8 | 2 | Lash | - | - | - | - | all; not Durendil | 3.1 | 11600 | Cathedral Vault
+| Toxibarb | Lash/Chain | Lash&Chain | 5d8 | 3 | Lash | +22 | - | - | on hit: Deadly Poison 5 | all but Cle, Tem, Sag; not Aeorb, Durendil | 3.4 | 8640 | Nether Passage
+| Scourge | Lash/Chain | Lash&Chain | 6d6 | 2 | Lash | +25 | - | - | - | all; not Durendil | 2.9 | 9200 | Dark Warren
+| Kyogketsu-Shogi | Lash/Chain | Lash&Chain | 6d4 | 3 | Lash | +12 | takes poison | - | on hit: Hold 4 | Jes, Ass; not Aeorb, Durendil | 3.2 | 6760 | shop: Green Mandarin
+| Poison Lash | Lash/Chain | Lash&Chain | 1d12 | 2 | Lash | - | - | - | on hit: Poison 2 | all but Cle, Tem, Sag; not Durendil | 2.8 | 830 | Halls of Reflekshun (20%)
+| Threaded Lash | Lash/Chain | Lash&Chain | 2d4 | 2 | Lash | - | takes poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Tem, Sag; not Aeorb, Durendil | 2.6 | 210 | -
+| Bullwhip | Lash/Chain | Lash&Chain | 1d8 | 2 | Lash | - | takes poison | - | - | all; not Durendil | 2.4 | 150 | Briarpatch Woods (60%); Village of Crowl
+| Lariat | Lash/Chain | Lash&Chain | 1d6 | 4 | Lash/Throw | - | - | - | on hit: Hold 1 | all but Cle | 1.1 | 64 | -
+### {mace} Mace
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Earthbuster | Mace | Hammer&Mace | 8d8 | 2 | Bash/Melee | +20 | - | - | on hit: Earthquake 4 | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 12 | 45040 | 3rd Coil
+| Crackatoa | Mace | Hammer&Mace | 6d8 | 2 | Bash/Melee | +12 | lethal, indestructible | - | on hit: Fireball 6 | all but Wiz, Sag; not Aeorb, Durendil, Feyfolk | 12 | 38100 | Ancients Level IV
+| Purifier | Mace | Hammer&Mace | 6d6 | 1 | Bash | - | indestructible, bane Infernal +30 | - | use: Cosmic Gate 3; on bane hit: Dread 3 | Cle, Tem; not Aeorb, Feyfolk, Vamphyr | 8.1 | 23600 | Cathedral Vault
+| SkullBuster | Mace | Hammer&Mace | 6d6 | 2 | Bash/Melee | +10 | - | - | on hit: Knockout 3 | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 3.8 | 12460 | Abode of the Horror; Kublai Axis
+| Suan-Tou-Fung | Mace | Hammer&Mace | 4d8 | 3 | Bash/Melee | +12 | takes enchant | - | on bane hit: Knockout 4 | Ran, Jes, Ass; not Aeorb, Durendil, Feyfolk | 7 | 3900 | shop: Drak Serat
+| Bopwanker | Mace | Hammer&Mace | 5d6 | 2 | Bash/Melee | +10 | lethal, indestructible | - | on hit: Knockout 3 | all but Wiz, Sag; not Aeorb, Durendil, Feyfolk | 4 | 8790 | Titan Mines
+| Holy Sprinkler | Mace | Hammer&Mace | 4d6 | 1 | Bash | - | indestructible, bane Vamphyr/Undead +20, takes enchant | - | on bane hit: Banish Undead 1 | Cle, Tem; not Aeorb, Feyfolk, Vamphyr | 6.7 | 5940 | -
+| Morningstar | Mace | Hammer&Mace | 3d6 | 1 | - | - | takes enchant | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 12.5 | 420 | -
+| Spoked Mace | Mace | Hammer&Mace | 4d4 | 1 | Bash/Melee | +8 | takes enchant | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 5.6 | 290 | -
+| Nunchaku | Mace | Lash&Chain | 2d8 | 1 | Bash/Lash | +16 | two-handed | - | on hit: Knockout 2 | Jes, Ass; not Durendil | 1.9 | 1220 | -
+| Tonfa | Mace | Hammer&Mace | 3d4 | 1 | Bash | - | fragile | - | - | Jes, Ass; not Durendil | 2.6 | 128 | shop: Drak Serat
+| Ball & Chain | Mace | Hammer&Mace | 2d6 | 1 | Bash | - | takes enchant | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 4.5 | 96 | The Armory
+| Fist Mace | Mace | Hammer&Mace | 2d6 | 2 | Bash/Melee | +8 | takes enchant | - | on hit: Knockout 1 | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 3.8 | 360 | Ruins of Gideon (10%)
+| Cudgel | Mace | Hammer&Mace | 2d4 | 1 | Bash/Melee | - | takes enchant | - | - | all but Wiz, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 4.1 | 74 | -
+| Truncheon | Mace | Hammer&Mace | 1d6 | 1 | Bash | +6 | fragile | - | - | all but Wiz, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 2.8 | 48 | Village of Crowl
+| Wooden Club | Mace | Hammer&Mace | 1d4 | 1 | Bash | - | - | - | - | all | 0.6 | 10 | -
+### {sling} Sling
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Nevermiss | Sling | Slings&Bolas | 6d6 | 5 | Shoot | +50 | two-handed | - | - | all but Thau, Nec; not Durendil, Giant | 1.1 | 7210 | Grand Refuge of the Ancients
+| Quicksilver | Sling | Slings&Bolas | 4d8 | 6 | Shoot | +12 | indestructible, bane Mythical +22 | - | on hit: Hold 6 | Cle, Nec, Tem, Sag; not Durendil | 0.6 | 5470 | Saltwyrm Caves
+| Necktwister | Sling | Slings&Bolas | 3d8 | 5 | Throw | +12 | indestructible, bane Mythical +22 | - | on hit: Hold 5 | Cle, Nec, Tem, Sag; not Durendil | 0.6 | 3450 | Loch Titan
+| Snapshot | Sling | Slings&Bolas | 3d6 | 6 | Shoot | +20 | indestructible | - | - | all | 0.6 | 2140 | Dark Warren
+| Headbuster | Sling | Slings&Bolas | 4d4 | 6 | Shoot | +20 | two-handed | - | - | Ran, Thief, Ber, Jes, Bard, Met, Pir, Ass; not Durendil, Giant | 1.2 | 1820 | -
+| Sling | Sling | Slings&Bolas | 1d6 | 6 | Shoot | - | indestructible, takes enchant | - | - | all | 0.6 | 90 | -
+| Slingshot | Sling | Slings&Bolas | 1d4 | 6 | Shoot | +20 | two-handed | - | - | all but Thau, Nec; not Durendil, Giant | 0.8 | 25 | Briarpatch Woods (40%)
+### {staff} Staff
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Necrostave | Staff | Staff&Rod | 6d6 | 1 | Bash/Jab | +20 | cursed 7, indestructible, bane Undead +50 | Death res +25 | use: Raise Dead 7; on hit: Finger of Death 3 | Wiz, Thau, Nec, Ran, Jes, Bard, Pir, Sag | 4.6 | 8900 | Moravia Level V
+| Bo | Staff | Staff&Rod | 2d4 | 2 | Bash/Jab/Swing | - | fragile | - | - | all | 2.1 | 170 | shop: Drak Serat
+| QuarterStaff | Staff | Staff&Rod | 1d4 | 2 | Bash/Jab/Swing | - | fragile | - | - | all | 2.5 | 15 | -
+| Walking Cane | Staff | Staff&Rod | - | - | - | - | indestructible, critical | - | - | all | 2.5 | 15 | Bowels of Samhain
+### {sword} Sword
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Excalibur | Sword | Swordsmanship | 9d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, bane Infernal +40, takes sharpen/enchant | Fire res +25, Swordsmanship +10 | use: Fireball 7; on hit: Decapitate 7; on bane hit: Cosmic Gate 5 | War, Ran, Tem, Met | 18.2 | 47700 | Ancients Level IV
+| Hellbinder | Sword | Swordsmanship | 8d8 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, indestructible, bane Infernal +20, takes sharpen/enchant | Death res +25, Swordsmanship +10 | use: Demon Ward 6; on hit: Disintegrate 2; on bane hit: Cosmic Gate 6 | War, Ran, Tem, Ber, Met, Pir | 16 | 64666 | Daemongate
+| Caliburnus | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, bane Infernal +40, takes sharpen/enchant | Fire res +25, Swordsmanship +10 | use: Fireball 7; on hit: Blister 7; on bane hit: Magic Drain 7 | War, Ran, Tem, Met | 18 | 58700 | Samhain Mausoleum
+| Thrice Forged | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, indestructible, takes sharpen/enchant | Agility +10, System res +10, Swordsmanship +25 | use: Blood Clutch 3; worn: Renew Mana 7 | War, Ran, Thief, Tem, Ber, Met, Pir, Ass | 12.1 | 38500 | Megalith Spire
+| Thunderbolt | Sword | Swordsmanship | 6d8 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, indestructible, takes sharpen/enchant | Galvanic res +25, Swordsmanship +10 | use: Lightning Bolt 3; on hit: Lightning Bolt 3; on bane hit: Magic Drain 3 | War, Ran, Tem, Ber, Jes, Met, Pir, Ass | 21.2 | 28900 | Orchestral Collonade
+| Daguerro | Sword | Swordsmanship | 5d8 | 1 | Jab/Swing | +30 | lethal, indestructible, takes sharpen/enchant | Agility +10, System res +10, Swordsmanship +25 | use: Blinding Flash 1 | all but Wiz, Cle, Thau, Nec, Sag | 2.6 | 29300 | drop: Ducat
+| Giant Killer | Sword | Swordsmanship | 5d8 | 2 | Jab/Swing/Melee | - | lethal, two-handed, indestructible, bane Giant +25, takes enchant | - | on bane hit: Decapitate 2 | War, Ran, Tem, Ber, Jes, Met, Pir; not Aeorb, Durendil, Feyfolk | 11.2 | 13640 | Domain of Grendel; Titan Mines
+| Widower | Sword | Swordsmanship | 5d8 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, indestructible, takes sharpen/poison/enchant | Toxin res +25, Swordsmanship +10 | use: Poison 7; on hit: Deadly Poison 2; on bane hit: Death Wish 1 | War, Ran, Tem, Ber, Jes, Met, Pir, Ass | 21.2 | 15250 | Shrine of the Psychopomp
+| DragonSlayer | Sword | Swordsmanship | 6d6 | 2 | Jab/Swing/Melee | +10 | lethal, two-handed, cursed 3, indestructible, bane Drake/Dragon +40 | Fire res +25, Swordsmanship +20 | on hit: Burning Oil 4; on bane hit: Disintegrate 2 | War, Ran, Tem, Ber, Jes, Met, Pir; not Aeorb, Feyfolk, Leonar, Vamphyr | 14.9 | 18900 | Astral Plane
+| Flamberge | Sword | Swordsmanship | 4d8 | 2 | Jab/Swing/Melee | +12 | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Bard, Sag; not Aeorb, Durendil, Feyfolk | 8.6 | 8200 | Kublai Axis
+| Vorpal Blade | Sword | Swordsmanship | 4d8 | 2 | Jab/Swing/Melee | +20 | lethal, two-handed, cursed 7, indestructible, bane Jabberwocky +50, takes sharpen/enchant | Willpower +10, Sorcery res +10, Swordsmanship +10, Magic +1/tick | use: Haste 2; on hit: Decapitate 1; on bane hit: Decapitate 7 | War, Ran, Tem, Ber, Jes, Met, Pir | 6.8 | 10600 | Halls of Reflekshun
+| Mandarin Pipe | Sword | Bladesmanship | 4d6 | 2 | Bash/Jab | +20 | indestructible, takes enchant | - | on hit: Deadly Poison 7 | Jes, Ass, Sag; not Aeorb, Durendil, Vamphyr | 0.9 | 3820 | -
+| No-Dachi | Sword | Swordsmanship | 4d6 | 2 | Jab/Swing/Melee | +10 | lethal, takes sharpen/poison/enchant | - | - | Ber, Jes, Ass; not Aeorb, Durendil | 3.8 | 860 | shop: Green Mandarin
+| Zweihander | Sword | Swordsmanship | 2d12 | 2 | Jab/Swing/Melee | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | War, Ran, Tem, Ber, Jes, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 9.2 | 2600 | Vault of the Exemplar
+| Ninjato | Sword | Swordsmanship | 3d6 | 1 | Jab/Swing | +10 | lethal, takes sharpen/poison/enchant | - | - | Ber, Jes, Ass; not Aeorb, Durendil | 4.6 | 740 | shop: Drak Serat; shop: Green Mandarin
+| Cutlass | Sword | Axe&Scimitar | 4d4 | 1 | Swing/Melee | +10 | lethal, takes sharpen/poison/enchant | - | - | War, Ran, Thief, Ber, Jes, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk, Giant | 3.1 | 7210 | Snark Mistress
+| Katana | Sword | Swordsmanship | 4d4 | 2 | Jab/Swing/Melee | +10 | lethal, takes sharpen/poison/enchant | - | - | War, Ran, Thief, Ber, Jes, Met, Pir, Ass; not Aeorb, Durendil | 8 | 720 | shop: Drak Serat
+| Jeweled Scimitar | Sword | Axe&Scimitar | 2d8 | 1 | Jab/Swing | - | lethal, indestructible, critical, takes sharpen/enchant | - | - | War, Ran, Thief, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 4.8 | 1450 | -
+| Wakizashi | Sword | Swordsmanship | 2d8 | 1 | Swing | +10 | lethal, takes sharpen/poison/enchant | - | - | War, Ran, Thief, Ber, Jes, Met, Pir, Ass; not Aeorb, Durendil | 7.8 | 550 | shop: Drak Serat
+| Claymore | Sword | Swordsmanship | 3d4 | 2 | Jab/Swing/Melee | - | lethal, two-handed, takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk, Giant | 9.4 | 260 | -
+| Broadsword | Sword | Swordsmanship | 2d6 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Bard, Sag; not Aeorb, Durendil, Feyfolk, Giant | 4.2 | 70 | shop: Smithers
+| Baselard | Sword | Swordsmanship | 1d12 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Sag; not Aeorb, Durendil, Feyfolk | 3.4 | 90 | The Armory
+| Sabre Cutlass | Sword | Axe&Scimitar | 1d12 | 1 | Jab/Swing/Melee | - | lethal, takes sharpen/poison/enchant | - | - | War, Ran, Thief, Ber, Jes, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 4.8 | 1550 | -
+| Longsword | Sword | Swordsmanship | 2d4 | 2 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | War, Ran, Thief, Tem, Ber, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk, Giant | 3.5 | 55 | Aquavia Causeway; shop: Smithers
+| Bastard Sword | Sword | Swordsmanship | 1d8 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Jes, Sag; not Aeorb, Durendil, Feyfolk, Giant | 4.5 | 48 | shop: Smithers
+| Shortsword | Sword | Swordsmanship | 1d6 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Jes, Sag; not Aeorb, Durendil, Feyfolk, Giant | 3.5 | 38 | shop: Smithers
+| Rusty Sword | Sword | Swordsmanship | 1d4 | 1 | Jab/Swing | - | takes sharpen/poison/enchant | - | - | all but Wiz, Cle, Thau, Nec, Bard, Sag; not Aeorb, Durendil, Feyfolk, Giant | 3.5 | 16 | Fortress of the Dead; Loch Titan
+### {wand} Wand
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Stun Rod | Wand | Staff&Rod | 1d6 | 2 | Bash | - | - | - | on hit: Knockout 1 | all but War, Thief, Tem, Ber, Met, Ass | 2.1 | 245 | -

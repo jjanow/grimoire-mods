@@ -1,0 +1,65 @@
+@title Endings
+@summary The game's endings: what each needs and where it happens, with every answer behind a spoiler. Five endings are in the data, numbered 1 to 4 and 6; no ending 5 exists.
+@part Reference
+Grimoire does not end when you rewind the Clock of Fate: that completes the clock's quest (9,000 experience), and the game goes on. Every ending saves your party in a special format for import into the next game. The end screens are numbered 1 to 4 and 6; no event or script in the data calls an ending 5, so there are five endings to find.
+Four of the five turn on one object, the Havoc Seed; the fifth steps outside time and needs nothing from the end of the game. The story behind the seed is told in [[regions/otherworld/index#how-the-game-ends|the Otherworld chapter]].
+[HINT]
+Everything starts with digging up the Havoc Seed in the Haunted Wastes. Then look for anything marked "Reality Hijinx" or "RH": a ship, a pad, a barrel, and two agents who will come looking for you. The fifth ending is far from all that, in a mountain village with an hourglass.
+[/HINT]
+## {before-any-of-them} Before any of them
+[SPOILER]
+- The Havoc Seed lies buried in the Haunted Wastes at (143, 166): LOOK at the ground there and dig. The White Owl marks the place on your map if you ask him where the seed is. The Haunted Wastes are reached by the first jump pad of the Cromlech of the Clock (Blackspike), one way; the way back runs through the Vault of Terror, where you say ZORB at the well for the key out.
+- The jump pads open only after the Cromlech's lockdown, chosen at its window while you wear the Chromatic Visor from the Alien Barracks.
+- Lord Ahriman wants the seed too: his talk asks you to bring it to him, and he attacks anyone who has rewound or destroyed the clock. Giving him the seed yourself starts a fight.
+[/SPOILER]
+## {ending-1-the-ship-on-the-plateau} Ending 1: the ship on the plateau
+[HINT]
+A ship from the seed's makers waits behind a corporate door in the Cromlech, and the door will not open while the clock still stands.
+[/HINT]
+[SPOILER]
+- Where: the Mountain Plateau (Blackspike), the beam of light under the ship at (64, 130).
+- What it needs: the clock destroyed with the seed, which takes three steps at the Cromlech: the lockdown, the clock rewound with the Pipes Majestyk (from the Tabernacle of Music, Ravenlands), and then the Havoc Seed used on the reset clock. The clock runs backwards and vanishes, and a repossession note flutters down; you keep the seed. Then the lever at (54, 132) raises the gate to the plateau.
+- On the plateau: Lord Ahriman appears at (58, 130), if he is still alive, and attacks. Without the seed the beam throws you back; with it you float up, the ship lifts off and heads into the stars for the home of Reality Hijinx.
+- Details: [[regions/blackspike/cromlech#mountain-plateau|Blackspike, the Cromlech]].
+[/SPOILER]
+## {ending-2-the-delivery-pad} Ending 2: the delivery pad
+[HINT]
+The Moon Abyss has a pad for cargo, and a sign says every transfer needs a cube. The instructions for it are posted beside the pad.
+[/HINT]
+[SPOILER]
+- Where: the Moon Abyss (Otherworld), the "Reality Hijinx Delivery Pad" at (176, 93), by the Cromlech's Moon Abyss jump pad.
+- What it needs: the Eldritch Puzzle Box from the wall at (173, 82) (click the switch on the south wall there, then the niche it opens), its combination, and the Havoc Seed.
+- The combination: use the box on the slot and enter ROTATE UP, TWIST LEFT, PRESS STAR, ROTATE DOWN, TWIST RIGHT, PRESS MOON. The RH crate appears; CRAWL INSIDE CRATE with the seed in the party, and it ships you to Reality Hijinx's headquarters. The slot keeps the box, but a wrong combination doesn't lose this ending: the lock can be tried again from the slot in the wall, without the box.
+- Details: [[regions/otherworld/realms#moon-abyss|the Otherworld realms]].
+[/SPOILER]
+## {ending-3-the-agent} Ending 3: the agent
+[HINT]
+Two salesmen of the seed's makers are looking for it, and each says the other is a fraud.
+[/HINT]
+[SPOILER]
+- Who: Mr. Zyrinx and Mr. Nebulon (levels 14 to 22), each claiming to be the only licensed agent sent to recover the "Black Seed".
+- What it needs: the Havoc Seed in the party when one of them meets you. He asks for it: say yes and you get 25,000 gold and 8,000 experience, and then he takes you along with the seed to a distant planet. Refuse and he calls his entourage and fights you for it. Kill one and the other pays a 5,000 gold bounty when you next meet.
+- Where: in the unmodded game, nowhere: both start in no area at all and their wandering can only step from an area to a neighbouring one, so neither ever turns up and this ending can't be reached. With the game-fixes mod (2.4.0 or later) both start on the Mountain Plateau in Blackspike and wander on from there, one area further roughly every 2,600 turns, by the Cromlech of the Clock and the Singularity into the rest of the world. Each meets you on the cells of his current area where wandering people are met; once he has met you he keeps away until his next move, which also takes him on to a neighbouring area. Tested: Mr. Nebulon met on the plateau, the seed handed over, 25,000 gold, 8,000 experience each and the "Xenozoid Diplomatic Ending".
+- Details: [[regions/otherworld/index#how-the-game-ends|the Otherworld chapter]].
+[/SPOILER]
+## {ending-4-the-lost-and-found-barrel} Ending 4: the lost-and-found barrel
+[HINT]
+The Spring of EverLife has a barrel for things that went astray, and it shocks anyone who does not belong in it.
+[/HINT]
+[SPOILER]
+- Where: the Spring of EverLife (Otherworld), the barrel at (167, 131), reached by the Cromlech's Spring of EverLife jump pad.
+- What it needs: the Havoc Seed in hand. Climb in, pull the lid shut, and the barrel bursts through spacetime to a planet in a far galaxy where Reality Hijinx has its headquarters, with no way back.
+- Details: [[regions/otherworld/realms#spring-of-everlife|the Otherworld realms]].
+[/SPOILER]
+## {ending-6-beyond-all-reckoning-of-time} Ending 6: beyond all reckoning of time
+[HINT]
+The Titans under Mount Periwinkle keep an hourglass, and the village hostel has a pedestal that fits it. Read the hostel walls before you turn it.
+[/HINT]
+[SPOILER]
+- Where: the Periwinkle Hostel (Great Dominion), then the Endworld Cabin in the far future.
+- What it needs: the Clepsydra, the hourglass from the Titan Mines, past the Titans of the underground lake. No Havoc Seed, and nothing from the end of the game.
+- How: use the Clepsydra on the hostel's pedestal at (177, 173) and turn it up: you sleep and wake in the Endworld Cabin. Turn it up again at the cabin's pedestal to sleep on beyond all reckoning of time: the game ends. Turning it down there instead takes you back to the hostel, in your own time.
+- Details: [[regions/great-dominion/periwinkle#the-hourglass-and-the-end-of-the-world|Great Dominion, Mount Periwinkle]].
+[/SPOILER]
+## {and-ending-5} And ending 5?
+There is none. The end screens are numbered, and the numbers used are 1, 2, 3, 4 and 6; no event, map record or script in the data was found that calls an ending 5.

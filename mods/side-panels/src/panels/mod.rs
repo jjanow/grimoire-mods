@@ -5,6 +5,7 @@
 //! Budget (backlog 2.46, s61): a repaint runs on the window thread, between the game's frames; keep `poll` to a
 //! few reads and a compare (no allocation when nothing changed) and `paint` to a few ms at 760 px wide.
 
+pub mod guide;
 pub mod info;
 pub mod log;
 pub mod map;
@@ -68,6 +69,7 @@ pub fn make(p: Panel) -> Box<dyn View> {
         Panel::Party => Box::new(party::Party::new()),
         Panel::Info => Box::new(info::Info::new()),
         Panel::Log => Box::new(log::LogView::new()),
+        Panel::Guide => Box::new(guide::GuidePane::new()),
     }
 }
 

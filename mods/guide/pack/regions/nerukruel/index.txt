@@ -1,0 +1,34 @@
+@title Nerukruel
+@summary The Nerukzan Woodlands, a crossroads of four regions; the Rhattu pyramid of Nerukruel with Grendel the Soul-Eater and the Nemesis tablet; the Tattletale Circus and its race fixer; and the Seat of the Prophetess. 11 areas, a route through them, and what each step needs.
+@part The journey
+Nerukruel is the land of the Rhattu, the rat people, around their great pyramid in the Nerukzan Woodlands. The region has 11 areas: nine that the game counts as Nerukruel and two more reached only from its forest (the Tattletale Circus and the Ratfink Hideaway). One of the nine, the Seat of the Prophetess, lies far away at the top of the Bahomet Megalith and is reached only from there. This chapter is in two parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/nerukruel/woodlands|The woodlands, the Circus and the Prophetess]] | Nerukzan Woodlands, Tattletale Circus, Ratfink Hideaway, Seat of the Prophetess | 2 to 8 | Rhattu rangers (4 to 7), Rhattu muggers (3 to 5)
+| [[regions/nerukruel/pyramid|The pyramid, the Path of the Elders and Grendel]] | Nerukruel Pyramid, Upper Pyramid, Ziggurat Nexus, Pyramid Apex, Chrytosphere Mount, Path of the Elders, Domain of Grendel | 1 to 8 | Grendel (8 to 12), the mystic priests (3 to 4)
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The woodlands are a crossroads.
+  - a climb up to the City of Waterport and down again (Waterport);
+  - a path to the Garden of the Oracle, both ways (Waterport);
+  - a path west to the Temple of Hathor-Sogg, both ways (Great Dominion);
+  - the moongate: in from the Gardens of MidKnight (Avian Mountains), out to the Zephyr Isles (Inland Lochs), both one way and only with the Moongate Crystal.
+- The pyramid opens off the woodlands, and its exit is guarded (see below).
+- The Circus is behind a door in the woodlands, the Hideaway behind the Circus.
+- The Seat of the Prophetess is reached only from the Megalith Spire at the top of the Bahomet tower.
+## {a-route-through-the-region} A route through the region
+1. Arrive by the climb down from Waterport, the path from the Garden of the Oracle, or the moongate from the Gardens of MidKnight. Meet [[reference/companions#the-companions|Greech]]; he joins if asked and identifies musical instruments.
+2. The Tattletale Circus, once [[reference/bestiary-named#cleric|Khan Raji]] (Kublai Axis) has given you its password: win once at each of the four games to be let into the High Rollers Club, and read what the back rooms say about the Farulosonoth Fissure. The trade with Don Whisketti needs King Cucaracha from the Fissure (Skulheim Plateau), so you will come back.
+3. The pyramid. Read [[regions/nerukruel/pyramid|its warning]] first: once inside you cannot leave alive until the eye at the apex is blinded. Find [[reference/companions#the-companions|Snivels]] in the barrel and take him along; he makes the climb and the path much easier. Get a pair of Vulcanic Gloves for the poisoned levers.
+4. Upper Pyramid: purification, then the password at the gate.
+5. Ziggurat Nexus and the apex: the Nexus Key, the two Rhattu Bones and the Zandrithar Totem.
+6. Path of the Elders (Snivels marks it) and the Key Of The Domain; Grendel's domain: stop the stone heads with the bones, open the gate, kill Grendel, take the Copper Damper Mesh and, with the Key Of The Exemplar, the Nemesis tablet.
+7. Back up to the Chrytosphere Mount: blind the eye with the mesh, take the Eye Of Nerukzan if you have the skill, and walk out.
+8. The Seat of the Prophetess, on the way up the Bahomet Megalith: the Master of Serpents.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| Out of the pyramid alive | Snivels, Vermint (hints) | your lives; the Eye Of Nerukzan and 3,000 experience | pyramid
+| Grendel the Soul-Eater | Snivels's fear of him | Grendel's hoard, the Copper Damper Mesh | pyramid
+| The Nemesis tablet | the White Owl's seal | one of the Owl's tablets | pyramid
+| The High Rollers Club | the door in the Hideaway | entry to Don Whisketti | woodlands
+| The Paragon Maximus | Khan Raji (Kublai Axis) | the Paragon Maximus, for the King Cucaracha | woodlands (roach in Skulheim)
+| The Prophecy | the Prophetess | the Master of Serpents | woodlands (used in Bahomet)

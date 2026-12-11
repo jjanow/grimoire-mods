@@ -1942,7 +1942,7 @@ fn panel_list(id: &str, key: &str) -> Option<&'static str> {
 }
 
 /// The side panels' names, in the order the picker offers them.
-const PANELS: [&str; 4] = ["party", "map", "log", "info"];
+const PANELS: [&str; 5] = ["party", "map", "log", "info", "guide"];
 
 /// The panel names in a stored list (a comma string or an array; unknown names are dropped).
 fn panel_names(v: &str) -> Vec<String> {

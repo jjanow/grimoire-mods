@@ -1,0 +1,42 @@
+@title Great Dominion: the Dominion Exemplar and Lord Ahriman
+@summary The forest crossroads of the Great Dominion: its climbs, its moongate and its bottomless well, and Lord Ahriman, the Vanguard's master, who walks there and reacts to everything you have done.
+@part The journey
+The Dominion Exemplar is a stretch of dark forest west of Kublai Axis, and the knot that ties four regions together. Little is fixed here, but [[reference/bestiary-named#berserker|Lord Ahriman]], the master of the Vanguard, belongs to this forest.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Dominion Exemplar | a forest crossroads | night lilies, glowmoths, banshees and dark rangers 1 to 3; wicker cultists, man-o'-woods and treants 3 to 6; mountain giants 8 to 12 | Kublai Axis, the Blackspike Mountains, Mount Periwinkle, a moongate
+## {dominion-exemplar} Dominion Exemplar
+Ways in and out.
+- The east edge at (178, 118) leads to Kublai Axis (you arrive in the city at (144, 32)); coming from the city you arrive at (177, 118).
+- At (163, 111) a cliff climbs to the Blackspike Mountains (98, 89); the way down from there arrives here.
+- At (160, 112) a harder climb leads up Mount Periwinkle (97, 166) ([[regions/great-dominion/periwinkle|the Periwinkle chapter]]).
+- A standing stone at (169, 119) is a moongate: with the Moongate Crystal it takes you to the Raven Wildes (10, 126), and the stone there brings you back. The stone of the Astral Plane also sends you here.
+Climbing. Both climbs test every character; one failure stops the climb. A character's score is a tenth of their Climbing skill plus a twentieth of their Agility, plus a random roll up to each of the two, plus any SpiderScale effect; it must reach six times the climb's difficulty. The Blackspike climb has difficulty 6 (so 36), the Periwinkle climb 9 (so 54). A fall costs 10d6 (Blackspike) or 16d6 (Periwinkle) damage.
+A fall hurts every member of the party, each rolled apart; a save (helped by Feather Fall) spares a member, and Feather Fall also cuts the damage. A Talisman Of SpiderClimb (sold by [[reference/bestiary-named#metalsmith|Chiang]] in Kublai Axis and by [[reference/companions#the-companions|Drak Serat]] in the Mandarin's Donjon) casts SpiderScale.
+The well. At (162, 116) a well runs so deep that your shout seems to have no bottom. Your journal notes that a long enough line might catch something.
+[HINT]
+The journal says it plainly: a long enough line.
+[/HINT]
+[SPOILER]
+Use a Fishing Hook (100 ft) on the well (a Fishing Line (100 ft) merged with a Fishing Hook): a heavy tug, and you haul up the Weircat, one of the three rare fish. It completes a mini-quest worth 1,000 experience for each party member, and Chiang in the Carnivale Bazaar pays 2,000 experience and 6,000 gold for it. The hook is not used up.
+[/SPOILER]
+## {lord-ahriman} Lord Ahriman
+Lord Ahriman (levels 16 to 24), Commander of the Imperial Vanguard, walks the Dominion Exemplar. You may also meet him once on the high plateau of the Blackspike Mountains. He never joins a party. His script reads the whole state of your game at every meeting: how he speaks depends on whether you have joined the Vanguard (and whether he still trusts you) and on how he feels about you.
+[HINT]
+Each time you meet him he reacts to one thing you have done since your last meeting, and some reactions are hostile. Think about what you carry when you go to meet him.
+[/HINT]
+[SPOILER]
+At each meeting he takes up the first item of this list that is new, in this order:
+|! You have... | He...
+| destroyed or rewound the Clock of Fate | fights you
+| freed Balderdash from the spirit jar | teleports the party to Oblivion
+| rescued Princess Dahlia | casts Curse at full power on the party
+| won the Seahorse Chariot, or recovered the Pipes Majestyk | remarks on it
+| killed the Kraken | sends an Astral Stalker after you
+| given the Havoc Seed to Mr. Zyrinx or Mr. Nebulon | fights you
+| the Havoc Seed with you | speaks of it
+| joined the Vanguard; signalled the king; spread the rumour of the Mandarin's death; been sent to the Axis Gaol | remarks on it
+| a tablet with you (any of the nine) | asks you to hand it over; if you refuse, he fights you
+| the Exemplar Codex with you; the White Owl's gift of an artifact; visited the Haunted Wastes; touched the Deathstone | remarks on it
+One row per meeting: the first that applies. Only one tablet goes per meeting, but he comes back for the next. Before he takes a tablet the game shows it and asks whether you give it up; a no counts as a refusal. Leaving the tablets somewhere safe before you meet him keeps them. Giving him the Havoc Seed yourself starts a fight. Most rows also shift his friendship or hostility towards you. His list also has a remark for [[reference/companions#the-companions|Elias Conachur]] jailed, once you have handed Elias over to Shrike. Without the game-fixes mod (2.3.1 or later) the hand-over records Elias as not jailed, so that remark never comes up.
+[/SPOILER]
+He knows his own story and talks about the [[reference/bestiary-named#mythical|White Owl]], [[reference/companions#the-companions|Balderdash]], Shrike, the [[reference/bestiary-named#assassin|Green Mandarin]], [[reference/bestiary-named#cleric|Khan Raji]], the princess, Shelach, the Havoc Seed and much else. Ask him to ENLIST and he sends you to [[reference/bestiary-named#warrior|Lieutenant Shrike]] in Kublai Axis.

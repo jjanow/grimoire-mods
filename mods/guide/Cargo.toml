@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-guide"
+description = "The guide inside the game: a page over the game (G while exploring) and the side panels' guide pane"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

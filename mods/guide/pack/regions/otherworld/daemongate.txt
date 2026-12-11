@@ -1,0 +1,71 @@
+@title Otherworld: the Daemongate and Oblivion
+@summary The demons' side of the N-Space Grid: three Cenobites, a kettle and a pearl, the faces of Oblivion and the Thanatos tablet, the window on the demon horde, and the Entity's room at the edge of the universe.
+@part The journey
+The N-Space Grid under Blackspike holds back a horde of demons from null space. The Daemongate is their side of it: a chamber of torches and bars at the edge of an endless dark full of floating demon heads. Below it lies Oblivion, a darkness that has no end. A party comes here from the grid's stones, and the only ordinary way back out is to give the demons what they asked for. It is a single visit: once you leave by the demons' window the stones no longer bring you back. So do everything here before you show the window the Thanatos: the kettle and the pearl, Oblivion, the coin and the horde (bring the Crown Of Gorgon with you), the Hellbinder and the Infernal Writ.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Daemongate | the demons' gate chamber | fire beetles, homunculi, salamanders; 3 to 9 | the N-Space Grid's stones; Oblivion; the window back to the grid
+| Oblivion | two dark places with no way between them | none | a fall from the Daemongate (west); teleports (east)
+The fixed fights are three Cenobites, each of levels 10 to 16.
+## {daemongate} Daemongate
+The touch of the grid's stones puts you in the middle of the chamber at (29, 132), beside a stone bull with a brazier in its lap. Four side rooms open off it: north, east, south and west.
+The horde. In the south room, at (29, 138), you look through an arch into the darkness: a million demons floating, staring with hunger, held back by something unseen. One floats forward and hisses its demand: bring us a tablet of our own, one that will teach us what we need to know, and we will spare you when we come into our kingdom.
+The three Cenobites. Each side room except the west one has a Cenobite (levels 10 to 16) that appears and shouts one word before it attacks, once:
+- north, (29, 127): "T I M E !"; it leaves a bloody Demon Tooth;
+- east, (34, 132): "E T E R N I T Y !"; it leaves a strand of Demon Hair;
+- south, (29, 137): "E N T R O P Y !"; it leaves Demon Ashes.
+Remember the three words.
+The kettle in the north room at (29, 126).
+[SPOILER]
+Drop the tooth, the hair and the ashes into the kettle, in any order. When all three are in, it fills with boiling blood and something floats up: the Pearl Of Evil.
+[/SPOILER]
+The orb and the west room. In the west room a gate of bars closes off the far end, and an orb stands at (24, 132).
+[SPOILER]
+Use the Pearl Of Evil on the orb at (24, 132): it sinks into the orb, an amber light plays over the bars and eats them away. The pearl is used up. Step through to (23, 132): you fall into Oblivion (22, 128).
+[/SPOILER]
+The bull's brazier. At (29, 132) an enchanted fire burns in the bowl in the bull's lap, too hot to reach into, and there is something in the bowl. A hollow voice asks the name of the demon who controls all fires, the master of the djinn.
+[HINT]
+A picture museum of the fire djinn in the Grand Refuge of the Ancients (Kublai Axis) has the name painted in runes; reading them takes Ancient History 90.
+[/HINT]
+[SPOILER]
+Answer AXASHAZZAR. The flames part and you can take the sword "[[reference/items-weapons#sword|Hellbinder]]": it wards off demons, tries to burn a mortal foe to ashes, and sends a visitor from the planes back where it came from. A wrong answer only makes the flames roar higher.
+[/SPOILER]
+The library in the east room, at (35, 132): crumbling books with titles such as "How to Serve Mortals (a la carte)", and a smoking black book with a red pentagram, the Infernal Writ, a book of demonic philosophy.
+### {the-window-the-demons-tablet} The window: the demons' tablet
+[HINT]
+The demons want a tablet of their own. It is down in Oblivion. Read it on the way back before you hand it over.
+[/HINT]
+[SPOILER]
+Show the Thanatos tablet (from Oblivion, below) at the window (29, 138). The demons pore over it, then cringe: you revealed it too early, the words are wrong, you have ruined their plot. They throw you out: after a moment of vertigo you stand in the N-Space Grid at (117, 104), on the far side of its gate, and the game records that you escaped the demon dimension. The way to the Singularity and the Cromlech is open from there. The tablet is used up in the window. The Crown Of Gorgon and the Demonhead Coin stop being quest items.
+[/SPOILER]
+### {the-window-the-demon-horde-optional} The window: the demon horde (optional)
+At (28, 137) someone has blocked up a portcullis so that nothing can look in or out. Beside it, at the window at (30, 137), you see only darkness and hear the whispering legion, which seems to exist mainly through its hungry eyes. Do this before the Thanatos window (above): afterwards there is no way back in.
+[HINT]
+Their weakness is their stare. Bait first, then something that turns a stare to stone.
+[/HINT]
+[SPOILER]
+1. Show the Demonhead Coin (from Oblivion) at the window: it glows, and every demon in the dark turns to stare at it.
+2. Then use the Crown Of Gorgon (from a Medusa, Bahomet) at the same window: you hold the Gorgon's head out to a billion staring demons.
+The horde is turned to stone: 10,000 experience for each member of the party. The coin and the crown are used up.
+[/SPOILER]
+## {oblivion} Oblivion
+Oblivion is two places that do not meet.
+### {the-west-the-faces} The west: the faces
+You land at (22, 128) in a darkness so complete that light seems not to exist, among whispering things. Three faces in the walls each speak a riddle line and wait for a word:
+- (26, 126): always onward, never stopping, each beat follows the next;
+- (20, 126): forever and forever, beyond the years and the eons;
+- (19, 135): all decays and winds down, the candle gutters and is gone.
+[HINT]
+The Cenobites shouted the answers before they died.
+[/HINT]
+[SPOILER]
+Say TIME at (26, 126), ETERNITY at (20, 126) and ENTROPY at (19, 135). Each face answers "It is agreed"; a wrong word is "meaningless". The chest at (23, 126) holds the "Daemongate Safekeep": the Thanatos tablet for certain (a twin of the White Owl's tablets, but of unearthly stone: an anti-tablet the demons need), with the robe, hood and cloak of a necromancer (NecroSkirt, NecroHood, NecroShroud), the shield "[[reference/items-armour#alter|Vault Defender]]", the flail "[[reference/items-weapons#flail|Hadesmonger]]", and by chance the ankh "[[reference/items-magic#talisman|Doom Chanter]]" and "Earthquake", "Firestorm" and "Crushing Hand" scrolls. The chest is the niche in the east wall of (23, 126): click it. Once all three words are given, any of the faces sends a party that holds the Thanatos back up to the Daemongate at (23, 132).
+[/SPOILER]
+LOOK in the refuse at (25, 136): a glittering Demonhead Coin, which may draw demons with its light.
+### {the-east-the-entitys-room} The east: the Entity's room
+A room at the edge of the universe at (31..37, 126..131), with no way to the west half. Two scripted events put you here, at (31, 127):
+- [[reference/bestiary-named#berserker|Lord Ahriman]], if he meets you after you freed [[reference/companions#the-companions|Balderdash]] from his crystal jar (Kublai Axis): he sends you here to be rid of you for a few thousand years.
+- The [[reference/bestiary-named#sage|Entity]], the golden infant from beyond who wanders Hyperborea to observe: try to read his mind and he answers with a contest of wills (Willpower, helped by Meditation); beat him and he gives you his Bling Ring; after he has greeted you eight times, ask him for HELP and he brings you here to choose one cosmic artifact: the "Brain Pinata", "The Krell Foozle" or "The Om". He does this once. Losing the contest leaves the talker unconscious or insane.
+In the room:
+- An Acme Premium Vendor at (37, 128).
+- An unmade bed at (33, 131): under the sheet, a "Baby Quilt Cover", taken from another dimension; finding it is a small quest of its own, 1,000 experience.
+- An orb at (35, 127) that sends you back to where you were when you were brought here.

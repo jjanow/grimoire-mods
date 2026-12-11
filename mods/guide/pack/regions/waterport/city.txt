@@ -1,0 +1,72 @@
+@title Waterport: the city, the harbour and the Hall of Commerce
+@summary The flooded port the Vanguard has sealed: the gate and its guard, the empty houses, Quiddick Harbor and its tidal pool, and the warehouse hall that joins everything below.
+@part The journey
+Waterport has been emptied by the sea and sealed by the Vanguard; signs at the gate name [[reference/bestiary-named#berserker|Lord Ahriman]] of the Imperial Vanguard as the one who closed it. The tide has left the houses full of seawater, sand and rubbish, and the streets belong to looters, Naga and pirates now. Three areas make the city proper: the streets, the deserted harbour, and the Hall of Commerce, the warehouse that ties the rest of the region together.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| City of Waterport | the flooded streets | 1 to 10 | climbs up to the Crescent Wilderness and down to the Nerukzan Woodlands; doors to the Hall of Commerce and the harbour
+| Quiddick Harbor | the empty docks | 2 to 10 | back to the city; a well shaft down to the Hall of Commerce
+| Hall of Commerce | the dockside warehouse | 1 to 9 | to the city, Loch Lalain, the Smuggler's Hideout and the Electrophoresis Works; a shaft up to the harbour
+The levels are those of the monsters the areas' tables can roll, not a recommended party level.
+## {city-of-waterport} City of Waterport
+Getting here. Two ways come in from outside, both on the city's west side: a climb down from the Crescent Wilderness arrives at (164, 27), and a climb up from the Nerukzan Woodlands arrives at (164, 40). Random monsters in the streets are Vanguard marines, mutineers, highwaymen, Naga scavengers and marshlights (levels 1 to 10).
+The gate. The chained city doors at (171, 36) are guarded. When you approach, a large guard (a Reaver) stops you and asks your business in Waterport.
+[HINT]
+The notice at the gate says the only people allowed back in are former inhabitants coming for what is theirs.
+[/HINT]
+[SPOILER]
+Answer that you have come for your POSSESSIONS (BELONGINGS works too). The guard warns you about the Naga and Troglodytes inside and lets you pass. Any other answer makes the guards shout you off, and the next step through the gate at (172, 36) brings Vanguard marines down on you (a fight, level 5).
+[/SPOILER]
+The gate itself is a locked door with a level 10 lock. The right answer opens it by itself and calls off the marines; after a wrong answer the guard leaves, the door stays locked (pick it), and the marines wait at (172, 36).
+Things to find.
+- In the house at (169, 28), a shelf of waterlogged children's books has one in good condition: the "Kelpy Lullabye". Its text says it must be given to [[reference/bestiary-named#mythical|Lysandra]], the living harp on the shore of Loch Lalain. See the [[regions/inland-lochs/lochs|Inland Lochs chapter]].
+- In the office at (172, 28), LOOK through the papers: the Engineer's Memo, about the generators that power the city and the Magneto Disks they need.
+- A pirate's filthy bed at (176, 31): LOOK under the pillow for an Eyepatch.
+- LOOK into the shallow pool at (163, 33): seven Vending Tokens.
+- A heap of sacks at (175, 34) holds a serviceable Canvas Sack, a carrier that holds items in one slot.
+- An alchemy bench at (169, 32).
+- Locked doors with level 6 locks at (179, 29) and (176, 40). A stone button at (176, 39) is near a secret room where someone hid a sea-chest as a nest egg: (174, 40), level 6 lock, random treasure.
+Ways on. The door at (178, 27) leads into the Hall of Commerce, and a floor exit at (179, 39) goes down to Quiddick Harbor.
+## {quiddick-harbor} Quiddick Harbor
+The harbour is empty of ships; you arrive from the city at (29, 173). Random monsters are sandfleas and marshlights on the docks, and coecanthes, mermaids, seawitches and hydras in the water (levels 2 to 10).
+To find.
+- A plaque at (33, 175) carries a map of the harbour; reading it puts the whole area on your automap.
+- Barrels at (38, 170) (a 25 ft. rope) and (31, 175) (a Bag Of Whispers), and a chest at (33, 176) holding a Baling Hook.
+- A hidden passage runs between (30, 176) and (31, 176), worked by stone buttons on both sides.
+The well shaft at (27, 175) goes down into the Hall of Commerce, but "You can't get down this wellshaft unless you can find something to crawl down it with".
+[HINT]
+The harbour itself has everything you need for the shaft.
+[/HINT]
+[SPOILER]
+MERGE the Baling Hook with the Rope (25 ft.) to make a [[reference/recipes#no-skill-needed|Rope & Hook]], and use it on the shaft at (27, 175). The rope stays hanging from the spindle, and the shaft then takes you down to (5, 54) in the Hall of Commerce, and back up.
+[/SPOILER]
+The tidal pool at (38, 176) is a small pool with minnows. It is the place for a small kindness worth doing; see the hermit crab in the Hall of Commerce below.
+## {hall-of-commerce} Hall of Commerce
+A long storehouse for goods taken off the ships, with cubicles down both sides. From the city you arrive at (3, 41). Random monsters are Vanguard marines, mutineers, troglodytes and Naga scavengers (levels 1 to 9).
+Exits.
+- (3, 41) back to the city; (12, 43) out to the shore of Loch Lalain; (0, 51) to the Smuggler's Hideout; (19, 50) into the Electrophoresis Works; and the shaft at (5, 54) up to Quiddick Harbor.
+The vending machine at (5, 42), the "Acme Deluxe Vendor", takes Vending Tokens. Its stock: food (Iron Rations, a Galen Apple, Baldercake, Garlic), potions ("Cure Lt. Wounds", "True Seeing"), the "Neutralize Poison" salve, scrolls ("Divination", "Locate Person", "True North"), a Lethe Liqeur, Nausea Powder, Chattery Teeth, an Undead Warder holy icon, a Silver Spoon and a Soothing Stone. Prices in tokens: Chattery Teeth 6, Undead Warder and "Neutralize Poison" 5, "Divination" 4, "Cure Lt. Wounds", "True Seeing" and "Locate Person" 3, Garlic and "True North" 2, the rest 1.
+Ducat's gang. In the western corridor at (0, 45) a gang of thieves, the "Tunnel Plumbers", surrounds you, and their leader Ducat (levels 6 to 9) introduces himself. He has met the Heralds before if you have met him elsewhere. He wants you to make it worth his while to leave the city to you.
+[HINT]
+Ducat can be bought off, and he pays back with information.
+[/HINT]
+[SPOILER]
+Ducat asks for "consideration": with 5,000 gold or more he wants 70 to 90 % of it; with less he demands 5,000, which you can't pay. If you pay, he tells you the combination of one of the Exemplar's chests in the flooded cave below, and his gang leaves. If you refuse or can't pay, the gang attacks, and you cannot flee that fight. Once Ducat is dead, the corridor shows only old footprints. The combination itself is in the [[regions/waterport/works#saltwyrm-caves|Saltwyrm Caves section]].
+[/SPOILER]
+Things to find. Several pirate and engineer leftovers are needed elsewhere in the region:
+- A barrel of rotten grain at (14, 47) holds a Stuffed Parrot.
+- The remains of some pirates at (4, 50), in an old sea cave, include a skull wearing a black Tricorne Hat.
+- An engineer's tool chest at (15, 48) and a utility box at (1, 53) each hold a Magneto Disk.
+- A chest hidden behind a secret wall at (4, 49) (level 7 lock) holds a Gear Band. The stone button at (5, 49) is next to it.
+- A stone button at (8, 49) opens a secret passage at (8, 50), close to the warehouse: smugglers' work.
+- In a barrel of shells at (9, 49), an intact, lustrous Crabshell.
+- LOOK in the corner at (7, 45): a 25 ft. Fishing Line.
+The homeless crab. The Crabshell is half of a small quest that runs over three areas.
+[HINT]
+A crab on the shore of Loch Lalain has lost its shell; the item texts say where it wants to go.
+[/HINT]
+[SPOILER]
+1. LOOK at the wreckage on the shore of Loch Lalain at (28, 35): a Homeless Crab tangled in junk.
+2. MERGE it with the Crabshell from (9, 49): you get a [[reference/recipes#no-skill-needed|Hermit Crab]].
+3. Use the Hermit Crab on the tidal pool at Quiddick Harbor (38, 176). The crab parades off in its new shell, and every party member gains 1,000 experience for the mini-quest "Restored crab to shell house".
+[[reference/bestiary-named#mythical|Neriad]] the mermaid of the lochs hears of this deed, and it is one of the two she wants before she gives you the ShellHorn; see Neriad in the [[regions/inland-lochs/lochs#neriad|Inland Lochs chapter]]. Without the game-fixes mod (2.3.1 or later) the pool records the wrong deed and Neriad never learns of the crab.
+[/SPOILER]

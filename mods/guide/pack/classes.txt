@@ -1,0 +1,102 @@
+@title The fifteen classes
+@summary What each class needs, what it gets at every level-up, which spells it learns and from when, and which classes it can change into.
+@part Your party
+The class (the game says "profession") decides the attributes a character must have, its hit points, which skills it learns and when, its spells, and what grows at each level-up.
+## {requirements-and-basics} Requirements and basics
+|! Class | Needs at least (highest first) | Hit points per level | Base armour | Patron
+| Warrior | STR 45, SPE 45 | 5d6 | 10 | Crom
+| Wizard | INT 45, DEV 40 | 2d4 | 0 | Merlin
+| Cleric | WIS 45, FEL 45, DEV 45 | 2d4 | 0 | Asclepius
+| Thaumaturge | WIS 50, INT 45, AGI 40, DEV 40 | 2d4 | 0 | Magnus
+| Necromancer | INT 60, WIL 60 | 1d6 | 0 | Lemures
+| Ranger | CON 45, DEV 45, INT 40, WIS 40, STR 40 | 4d6 | 10 | Artemis
+| Thief | SPE 45, AGI 45, INT 35 | 2d6 | 10 | Hermes
+| Templar | DEV 65, WIS 60, FEL 60, STR 50, WIL 40 | 4d6 | 10 | Martyrs
+| Berserker | STR 50, CON 45, SPE 45 | 5d6 | 10 | Odin
+| Jester | AGI 75, FEL 75, INT 70, SPE 65, STR 60, DEV 55, WIL 50 | 4d6 | 20 | Loki
+| Bard | INT 55, WIS 55, FEL 45, AGI 40 | 2d8 | 0 | Pan
+| Metalsmith | DEV 55, INT 50, AGI 45 | 4d4 | 10 | Vulcan
+| Pirate | AGI 60, WIL 55, SPE 55, STR 50, FEL 50 | 4d6 | 10 | Triton
+| Assassin | INT 65, STR 50, SPE 50, AGI 50, DEV 50, WIL 40 | 2d8 | 20 | Shiva
+| Sage | INT 60, WIS 45, DEV 35 | 1d6 | 0 | Veritas
+Base armour counts in the character's total armour. The patron is a name on the review screen and nothing more that we found. The demanding classes (Jester, Templar, Pirate) are out of reach for most new characters and are usually reached by a class change.
+## {spells} Spells
+|! Class | Spell list | Casting skill | Spells from level | New spells per level (at most)
+| Warrior | Thaumaturge | Sorcery | 9 | 1
+| Wizard | Wizard | Sorcery | 1 | 3
+| Cleric | Cleric | Litany | 1 | 3
+| Thaumaturge | Thaumaturge | Alchemistry | 1 | 3
+| Necromancer | Necromancer | Necromancy | 1 | 4
+| Ranger | Thaumaturge | Alchemistry | 4 | 2
+| Thief | Thaumaturge | Alchemistry | 6 | 1
+| Templar | Cleric | Litany | 3 | 2
+| Berserker | Thaumaturge | Alchemistry | 10 | 1
+| Jester | Wizard and Sage | Sorcery | 3 | 2
+| Bard | Wizard and Cleric | Sorcery | 3 | 2
+| Metalsmith | Sage | Alchemistry | 6 | 1
+| Pirate | Wizard and Thaumaturge | Sorcery | 6 | 2
+| Assassin | Necromancer and Thaumaturge | Alchemistry | 4 | 2
+| Sage | Sage | Sorcery | 1 | 4
+The spell lists are the game's five spell books: Sorcery (the Wizard's), Holy (the Cleric's), Unholy (the Necromancer's), Pagan (the Thaumaturge's) and Sage. The Warrior's list is the Thaumaturge's, whatever older guides say. How learning works: [[magic|Magic]].
+## {what-grows-at-a-level-up} What grows at a level-up
+At each level-up a character gains hit points from its class dice, and three raises to its attributes. Each raise picks one of three groups by chance and adds points to one attribute of that group: the body (Strength, Speed, Agility), the heart (Fellowship, Constitution, Willpower) or the mind (Intelligence, Wisdom, Devotion). The class sets the odds, and the same class figures (the skill point column below) set the size of a raise: the group with the largest figure gets 2 to 3 points, the middle one 1 to 2, the smallest 1. So a Jester's mind, chosen most often, grows a point at a time, while its rarer body raises bring 2 or 3. The same three class figures split the level's skill points between martial, physical and mental skills.
+|! Class | Body | Heart | Mind | Skill points: martial / physical / mental
+| Warrior | 50 % | 30 % | 20 % | 100 / 50 / 20
+| Wizard, Thaumaturge | 0 | 0 | 100 % | 10 / 40 / 100
+| Cleric | 0 | 0 | 100 % | 20 / 50 / 100
+| Necromancer, Sage | 0 | 0 | 100 % | 10 / 10 / 100
+| Ranger | 0 | 70 % | 30 % | 70 / 100 / 30
+| Thief | 0 | 60 % | 40 % | 50 / 100 / 40
+| Templar | 50 % | 20 % | 30 % | 100 / 50 / 30
+| Berserker | 30 % | 30 % | 40 % | 100 / 70 / 40
+| Jester | 30 % | 10 % | 60 % | 100 / 70 / 60
+| Bard | 0 | 70 % | 30 % | 40 / 100 / 30
+| Metalsmith | 50 % | 10 % | 40 % | 100 / 50 / 40
+| Pirate | 40 % | 20 % | 40 % | 100 / 60 / 40
+| Assassin | 20 % | 30 % | 50 % | 100 / 80 / 50
+The skill point figures are percentages of the level's skill points that each kind of skill gets. Metabolism and Destiny never grow this way. More on level-ups: [[levelling|Levelling and changing class]].
+## {skills-a-class-starts-with} Skills a class starts with
+A new character knows these skills from the start, at a value of 4 to 24 each, scaled by the race's percentage for the class:
+- Warrior: Hammer&Mace, Swordsmanship, Bladesmanship, Spear&Lance, Throwing, Shield.
+- Wizard, Cleric, Thaumaturge, Necromancer: Invocation, Incantation, Scribe, and the casting skill.
+- Ranger: Swordsmanship, Bladesmanship, Archery, Scout, Stealth, Nature Lore.
+- Thief: Bladesmanship, Stealth, Backstabbing, Lockpicking, Inspection.
+- Templar: Swordsmanship, Meditation, Shield.
+- Berserker: Berserking, Axe&Scimitar.
+- Jester: Hand-to-Hand, Stealth, Trickery, Bladesmanship, Backstabbing.
+- Bard: Assaying, Music, Invocation, Barter.
+- Metalsmith: Lash&Chain, Hammer&Mace, Swordsmanship, Bladesmanship, Spear&Lance, Metallurgy, Inspection.
+- Pirate: Swordsmanship, Axe&Scimitar, Assaying, Bladesmanship, Stealth, Backstabbing, Lockpicking, Barter.
+- Assassin: Hand-to-Hand, Bladesmanship, Ninjitsu, Lash&Chain, Stealth, Throwing, Backstabbing.
+- Sage: Barter, Assaying, Diplomacy, Scribe, Mythology, Ancient History, and the casting skill.
+All:. More skills open at later levels, for example Alchemistry for a Wizard at level 3, Diplomacy for a Cleric or Templar at 2, Lethal Blow for a Thief at 6, Lockpicking for a Sage at 6. No class ever learns Astral Vision, Deflection, Iajitsu, Meditation or Firearms by levelling: only a race, the Templar's start or a teacher gives them.
+## {experience} Experience
+Each class has its own experience table of eight steps. The first step is what a new level-1 character needs for its first level-up, shown as Next Level on its review screen; the Quick Start party shows it for seven of the classes (Sage 750, Thief 850, Ranger 900, Berserker 1,000, Wizard 1,200, Cleric and Bard 1,250). The first steps show how the classes compare:
+|! Class | First step | Class | First step
+| Sage | 750 | Berserker | 1,000
+| Thief | 850 | Cleric | 1,250
+| Metalsmith | 850 | Bard | 1,250
+| Ranger | 900 | Templar | 1,350
+| Warrior | 1,000 | Pirate | 1,400
+| Thaumaturge | 1,150 | Necromancer | 1,800
+| Wizard | 1,200 | Assassin | 2,100
+|  |  | Jester | 2,400
+Each later step is two to two and a half times the one before. The eighth step serves for every level from 9 on, raised by 5 % of itself for each level above 9. Experience from a fight is shared evenly among the party members still alive.
+## {changing-class} Changing class
+|! From | May change to
+| Warrior | Ranger, Berserker, Pirate
+| Wizard | Thaumaturge, Necromancer, Sage
+| Cleric | Templar, Bard, Sage
+| Thaumaturge | Wizard, Necromancer, Sage
+| Necromancer | Wizard, Thaumaturge, Sage
+| Ranger | Warrior, Thief, Assassin
+| Thief | Bard, Pirate, Assassin
+| Templar | Warrior, Cleric, Bard
+| Berserker | Warrior, Ranger, Pirate
+| Jester | Thief, Bard, Assassin
+| Bard | Cleric, Jester, Sage
+| Metalsmith | Warrior, Berserker, Pirate
+| Pirate | Thief, Berserker, Assassin
+| Assassin | Warrior, Thief, Berserker
+| Sage | Wizard, Cleric, Thaumaturge
+The rules and the price of a change: [[levelling#changing-class|Levelling and changing class]].

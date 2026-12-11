@@ -1,0 +1,433 @@
+@title Quests
+@summary Every quest of the game, region by region in the order of the route: who gives it, a link to the chapter, and behind a spoiler what to do and what it pays.
+@part Reference
+This page lists the quests of every region chapter, in the order of [[journey|the route]]. A quest that spans several regions appears once, where it is finished or paid, and the other regions point to it. The game counts some of these as "mini-quests" in its journal and pays every party member for them; others are simply a person's request or a locked prize. Each entry says who or what starts it and where; what to do and the reward are behind the spoiler.
+Puzzles that are not quests of their own (locks, riddles, combinations) are on [[reference/puzzles|the puzzles page]]; the endings on [[reference/endings|their own page]]. People who can join the party are described in [[reference/companions|the companions]], the items in [[reference/items|the items]], the monsters in [[reference/bestiary|the bestiary]]. All ten of the game's own journal mini-quests are among the entries below.
+## {avian-mountains} Avian Mountains
+Clara's fate. Raghilda, who keeps the tavern in [[regions/avian-mountains/crowl|Crowl]], asks after her sister.
+[SPOILER]
+Clara's Ruby Broach lies at the Seal of the Horror (Samhain), on a bloody robe at (147, 149). Bring it to Raghilda for 500 experience. If Raghilda is in the party when you find it, she recognises it, swears to stay with you, and the party gains 200 experience.
+[/SPOILER]
+The Tome of the Spider. Gorlo, in the [[regions/avian-mountains/crowl#crusader-temple-and-the-archives|Crowl Archives]].
+[SPOILER]
+Talk to him while friendly with a character of Diplomacy 12 or more (or charm him) and ask about the key; promise to bring back the Tome of the Spider from the Cenotaph of the Black Lich, and he lends you the Key of the Catacombs. Returning the tome gives 1,000 experience, and only then does he join.
+[/SPOILER]
+The lost expedition. Captain Krone, in [[regions/avian-mountains/crowl|Crowl]].
+[SPOILER]
+Show him the Seahorse Signet from the Pit of Hobknob: 500 gold, 250 experience, and he tells you where an artifact lies. Come back a second time without it and he fights.
+[/SPOILER]
+Proof of the Lich's death. Captain Krone.
+[SPOILER]
+Bring him the Necrostaff from the Black Lich in the Inner Sanctum of the Cenotaph: he gives you the Armoury Key. Once you have been inside the Armory and he is friendly, he also writes a letter of recommendation for the Vanguard in Kublai Axis.
+[/SPOILER]
+The Letter of Marque. Smithers, the smith in [[regions/avian-mountains/crowl|Crowl]].
+[SPOILER]
+Fetch the Letter of Marque from the engineers' office of the Ukluk Mining Company (Samhain): 400 experience and his Royal Seal. MERGE the King's Crest from Aquavia into it for the Royal Seal Of Loogmar, which opens the Great Hall of Samhain.
+[/SPOILER]
+The golden armour. Smithers.
+[SPOILER]
+Give him the Golden Lock from the Tabernacle of Music (Ravenlands); come back after 1,600 game turns and, for about 40,000 gold, he forges the Magnificent Golden Armor: a mini-quest worth 1,000 experience.
+[/SPOILER]
+Mistral's rest. Mistral's shrine, in the [[regions/avian-mountains/crowl#crypt-of-monks|Crypt of Monks]].
+[SPOILER]
+Lay Mistral's bones (Monk's Bones, from the Inner Sanctum of the Cenotaph) on the shelf at (99, 4): his spirit warns you against the false shepherd and leaves the Key Of Saints, which opens the Tomb of Saint George.
+[/SPOILER]
+Saint George's amulet. Sir Coffergus, at [[regions/avian-mountains/midknight#the-eyrie|the Eyrie]].
+[SPOILER]
+Dig up the Amulet Astrixus at (151, 6) on the Eyrie (LOOK at the clay under the old masonry) and bring it to him: 300 experience, and he joins.
+[/SPOILER]
+Dreamed into the Sky Barge. The Avian Helm, [[regions/avian-mountains/midknight#the-eyrie|the Eyrie]].
+[SPOILER]
+Rest at (150, 2) with a character wearing the Avian Helm: they dream of flying, and the party wakes on the Wizard's Sky Barge, a mini-quest worth 1,000 experience each.
+[/SPOILER]
+Alonzo's funeral. The Dirge, in the [[regions/avian-mountains/samhain#samhain-underworld|Samhain Underworld]].
+[SPOILER]
+Gather six things from the Bowels of Samhain: the Burial Mask, the Walking Cane, the Funeral Wreath, the Panegyric Tribute, the Prayer Shawl and the Pyre Starter. Lay cane and mask on Alonzo's remains at (104, 142), hang the wreath on the disk at (106, 143), give the Dirge the tribute, and with someone wearing the shawl light the bull's bowl at (105, 142) with the Pyre Starter. Take Alonzo's Remains and Charon's Toll from the shelf and show the remains to the Dirge: the key to the Chamber of the Waters. MERGE the coin with the remains, burn them on the pyre in the lake at (60, 20) below, and give the Dirge Alonzo's Ashes: 2,000 experience.
+[/SPOILER]
+The Lachesis tablet. The [[regions/avian-mountains/samhain#vault-of-the-exemplar|Vault of the Exemplar]].
+[SPOILER]
+The seal at (174, 8) opens to the Key Of The Exemplar; the box at (174, 3) holds the Lachesis tablet, the first of the White Owl's tablets, and opening it gives 4,000 experience.
+[/SPOILER]
+Little Daisy. Little Rosy, on the road in [[regions/avian-mountains/crowl|Crowl]].
+[SPOILER]
+Her sister Daisy, a fairy, is a prisoner in a barrel in the hold of the Snark Mistress (Inland Lochs). Strike the Tuning Fork from the Lower Berth on the front pane at (124, 47) and open the barrel: Daisy gives 3,000 experience and flies home. Rosy then pays 4,100 to 5,000 gold. If your party killed Daisy, Rosy fights you.
+[/SPOILER]
+## {fertile-crescent} Fertile Crescent
+The Green Way. Morgana LeFey, in the [[regions/fertile-crescent/wilderness#crescent-wilderness|Crescent Wilderness]].
+[SPOILER]
+Offer her one of the eight tablets on her list (any but Thanatos): she gives you her Druid Burnoose and marks the grove entrance at (107, 23). Wearing the burnoose you pass the druids' archmage in the barrows. She does not keep the tablet you showed her.
+[/SPOILER]
+Q'Orl's chains. Q'Orl the dragon, in the [[regions/fertile-crescent/wilderness#bestiary-underground|Bestiary Underground]].
+[SPOILER]
+Drink from the fountain at (175, 48) and find the Dragon Key in its basin; give it to Q'Orl: he unlocks his chains, the party earns 2,000 experience, and he goes home through a rainbow gate.
+[/SPOILER]
+The sphinx's riddle. The sphinx of the Bestiary Underground.
+[SPOILER]
+Answer RIVER and she flees instead of fighting; a wrong answer means a fight.
+[/SPOILER]
+The order of descent. The portrait plaques of the [[regions/fertile-crescent/wilderness#tomb-of-doom|Tomb of Doom]], Harradan Groves.
+[SPOILER]
+Press each family's portraits from the First to the Sixth, by the crypt signs (the order for each family is on [[reference/puzzles#fertile-crescent|the puzzles page]]). The reward is the crypts' treasure, the Unicorn Statue and the password "ATMA VIDYA" under its chest lid, both for the Theosophy Lodge in Gideon.
+[/SPOILER]
+The ATROPOS tablet. The Wicker Man, in the [[regions/fertile-crescent/barrows#barrow-arbor|Barrow Arbor]].
+[SPOILER]
+LOOK at the stump: the tablet lies under the kindling. Reach for it and the Wicker Man (levels 8 to 12) comes to life; kill it and the tablet is yours.
+[/SPOILER]
+The wasp plague. Knok-Knok, the walking oak of the [[regions/fertile-crescent/barrows#crescent-valley|Crescent Valley]].
+[SPOILER]
+Go through the Hive Labyrinth into the Empress Wasp Mound (Kublai Axis) and kill the Hive Empress (levels 12 to 16), then talk to Knok-Knok about the wasps again: 1,000 gold, 2,000 experience, and three of the secret fruits in his crown.
+[/SPOILER]
+The Deathstone's vision. The Deathstone, Crescent Valley.
+[SPOILER]
+Touching it tests Necromancy against 80. Pass: a vision of the Clock of Fate and 3d6 resistance to Death. Fail: the whole party dies. Leave it alone unless someone is a true master, and save first.
+[/SPOILER]
+The Nether Owl chest. Ducat, in the [[regions/fertile-crescent/barrows#nether-passage|Nether Passage]].
+[SPOILER]
+Pay Ducat's thieves for the combination or fight them; the chest opens to Fire, Fire, Moon, Star, Man, Bird and holds the Blood tunic, robes and shawl, a Horn Of Horror, a Composite Bow with Flame Arrows, the whip "Toxibarb", a Luck Stone and Megiddo Ivy.
+[/SPOILER]
+Elsewhere: the rare fish of the Crescent Valley's well is under [[reference/quests#kublai-axis|Kublai Axis]] (Chiang).
+## {waterport} Waterport
+Into the sealed city. The gate guard of the [[regions/waterport/city#city-of-waterport|City of Waterport]].
+[SPOILER]
+Say you have come for your POSSESSIONS (or BELONGINGS) and he lets you in. Any other answer brings Vanguard marines down on you at the gate.
+[/SPOILER]
+Ducat's bargain. Ducat, in the [[regions/waterport/city#hall-of-commerce|Hall of Commerce]].
+[SPOILER]
+He takes all the gold you carry and tells you the combination of the Owl Chest in the Saltwyrm Caves; his gang leaves. With no gold, the gang attacks and you cannot flee.
+[/SPOILER]
+Into the hideout. The pirates' gate, [[regions/waterport/smugglers#smugglers-hideout|Smuggler's Hideout]].
+[SPOILER]
+Equip a Tricorne Hat, an Eyepatch and a Stuffed Parrot somewhere in the party (all three are in Waterport) and the guard raises the gate.
+[/SPOILER]
+Nefarge's tribute. Jaqque Nefarge, Smuggler's Hideout.
+[SPOILER]
+Pay his 6,800 crowns, or only the real 3,200 if you have already been aboard the Snark Mistress: he becomes friendly. Show him the Deep One Totem and he describes the troglodytes' ritual, the order of the Saltwyrm Caves' mosaic.
+[/SPOILER]
+Restart the power plant. The Engineer's Memo, found in the city. [[regions/waterport/works#electrophoresis-works|Chapter]].
+[SPOILER]
+In the Generator Room, put the Gear Band on the generator and then the Y-Adaptor Plug; mount the two Magneto Disks in the Potentiator Lab; ride the Hydrolift down to the Tidal Pumps Station and throw the pump switch. That drains the well to the Saltwyrm Caves.
+[/SPOILER]
+Played with light switch. The switch in the Tidal Pumps Station. [[regions/waterport/works#tidal-pumps-station|Chapter]].
+[SPOILER]
+Keep flipping it: after 57 times on, every party member gains 1,000 experience. The count starts at 65 and the reward comes once.
+[/SPOILER]
+The homeless crab. A crab on the shore of Loch Lalain (Inland Lochs). [[regions/waterport/city#hall-of-commerce|Chapter]].
+[SPOILER]
+LOOK at the wreckage at (28, 35) on Loch Lalain for the Homeless Crab, MERGE it with the Crabshell from the Hall of Commerce, and use the Hermit Crab on the tidal pool of Quiddick Harbor at (38, 176): 1,000 experience each.
+[/SPOILER]
+Glib-Glub. The troglodyte ceremony in the [[regions/waterport/works#saltwyrm-caves|Saltwyrm Caves]].
+[SPOILER]
+Break up the ceremony at (64, 43) (a fight with a trog shaman's band); the terrified troglodyte left in the corner is Glib-Glub, who can join and knows the mosaic stone.
+[/SPOILER]
+The Owl Chest. A combination lock in the Saltwyrm Caves.
+[SPOILER]
+Enter Ducat's combination STAR, MAN, MOON, STAR, BIRD, FISH: nine weapons and items, among them the "Nocturne" cloak and the "Etherwarp" spellbook.
+[/SPOILER]
+The Scylla tablet. The mosaic stone and the magic gate, Saltwyrm Caves.
+[SPOILER]
+Press SEAHORSE, CRAB, TURTLE, FISH, MERMAID, DOLPHIN on the mosaic; the wall crumbles on a magic gate that the Key Of The Exemplar dissolves; the chest at (61, 49) holds the Scylla tablet.
+[/SPOILER]
+## {nerukruel} Nerukruel
+Out of the pyramid alive. Snivels and Vermint warn you; [[regions/nerukruel/pyramid#before-you-go-in|the pyramid]].
+[SPOILER]
+Once inside, the cell in front of the entrance kills the whole party until the eye at the apex is blinded. Use the Copper Damper Mesh from Grendel's domain on the orb of the Chrytosphere Mount at (161, 107). Touch the orb again with Inspection 75 for the Eye Of Nerukzan and 3,000 experience.
+[/SPOILER]
+Grendel the Soul-Eater. Snivels's fear of him; [[regions/nerukruel/pyramid#domain-of-grendel|Domain of Grendel]].
+[SPOILER]
+Stop both stone heads with the Rhattu Bones from the apex, open the gate, and kill Grendel (levels 8 to 12) for his hoard and the Copper Damper Mesh.
+[/SPOILER]
+The Nemesis tablet. The White Owl's seal in the Domain of Grendel.
+[SPOILER]
+The seal opens to the Key Of The Exemplar; the Nemesis tablet lies behind it at (169, 106).
+[/SPOILER]
+The High Rollers Club. The door in the [[regions/nerukruel/woodlands#ratfink-hideaway|Ratfink Hideaway]].
+[SPOILER]
+Win once at each of the four booths of the Tattletale Circus (dice, cards, a game of chance and the roach races): the club's door opens, and Don Whisketti is inside. The Circus itself needs the password CUCARACHA from Khan Raji.
+[/SPOILER]
+The prophecy. The Prophetess, at the [[regions/nerukruel/woodlands#seat-of-the-prophetess|Seat of the Prophetess]], reached from the top of the Bahomet Megalith.
+[SPOILER]
+Visit her and leave: she gives you the Master of Serpents, the key whose wall in the Megalith Spire is the only way into the Naga queen's hall.
+[/SPOILER]
+Elsewhere: the Paragon Maximus trade is under [[reference/quests#kublai-axis|Kublai Axis]] (the Paragons).
+## {inland-lochs} Inland Lochs
+The Kelpy Chariot. Lysandra, on [[regions/inland-lochs/lochs#loch-lalain|Loch Lalain]].
+[SPOILER]
+Give her the "Kelpy Lullabye" from the City of Waterport: she sings it, and the Kelpy Chariot surfaces at (22, 36). The chariot is a boat: step onto it from the shore to sail the loch.
+[/SPOILER]
+Into Pierre's crew. Black Pierre, on the [[regions/inland-lochs/ships#snark-mistress|Snark Mistress]].
+[SPOILER]
+Smoke him out of his cabin (the Cracker Soda in the vinegar barrel below), then win one of his three contests: 100 + 300 × the contest's level in experience for the talker, then gold for each contest level won, each once.
+[/SPOILER]
+Nick's wounds. Nick'O'The'Deep, on the [[regions/inland-lochs/lochs#zephyr-isles|Zephyr Isles]].
+[SPOILER]
+Heal him to nine tenths of his hit points, then ask about the pirates: he marks where they buried a chest, at (152, 67). Dig there; Pierre's chest key opens it.
+[/SPOILER]
+The ShellHorn. Neriad the mermaid, [[regions/inland-lochs/lochs#neriad|the lochs]].
+[SPOILER]
+She gives you the ShellHorn Salepsis when she is friendly and has heard of two kindnesses: Nick'O'The'Deep healed, and the homeless crab returned to its pool. Without the game-fixes mod (2.3.1 or later) the pool doesn't count for her; only the far gate of the Sacred Pools under Crowl does.
+[/SPOILER]
+Past the Kraken. The Mollusk Master, [[regions/inland-lochs/lochs#the-kraken|Sargasso of the Kraken]].
+[SPOILER]
+Wear the helm (Black Pierre carries it): the first time you meet the Kraken it slips away, the next two times only on a coin flip, after that it attacks.
+[/SPOILER]
+Elsewhere: the drowned bell is under [[reference/quests#kublai-axis|Kublai Axis]] (the cathedral bell); the singing fairy under [[reference/quests#avian-mountains|Avian Mountains]] (Little Daisy).
+## {gideon} Gideon
+The Key to The City. Krellspar, in the [[regions/gideon/ruins|Desolation of Gideon]].
+[SPOILER]
+The key hangs on a skeleton at (20, 161) in the Ruins; it opens the west gate at (21, 156).
+[/SPOILER]
+The drained pool. The [[regions/gideon/ruins#hedgemaze-of-gideon|Hedgemaze of Gideon]].
+[SPOILER]
+Pull the plug (a feat of strength), sort the four Lavalieres into the urns of their suits, and climb down the well to the Reservoir for the Mirror Of Reflekshun.
+[/SPOILER]
+The Patron Argent. The [[regions/gideon/ruins#theosophy-lodge|Theosophy Lodge]].
+[SPOILER]
+Say "ATMA VIDYA" at the lodge door and swap the Unicorn Statue from the Tomb of Doom for the silver one in the fountain: the Patron Argent lets you buy level-ups with gold at any crafting shrine that holds the unicorn.
+[/SPOILER]
+Three visions of Gideon. The blind gate of the [[regions/gideon/knossos#hecatombs-of-the-sphinx|Hecatombs of the Sphinx]].
+[SPOILER]
+Look into the three crystal orbs in the side chambers at (158, 16), (168, 20) and (154, 23); then the gate opens on the way to the Halls of Reflekshun.
+[/SPOILER]
+The sphinxes' riddles. The six alcoves of the Hecatombs.
+[SPOILER]
+Each sphinx you answer flees instead of fighting; the six answers are on [[reference/puzzles#gideon|the puzzles page]].
+[/SPOILER]
+The mirror. The [[regions/gideon/knossos#halls-of-reflekshun|Halls of Reflekshun]].
+[SPOILER]
+Fetch the Book Of Reflekshun from the Drink-Me Nook (a duck, rat or toad slips through the bars), open the gate with the Looking Glass Key and read the book at the mirror: the Jabberwocky (levels 6 to 9) smashes out.
+[/SPOILER]
+Knossos's cocoon and sprout. The [[regions/gideon/knossos#tower-of-knossos|Tower]] and the [[regions/gideon/knossos#hold-of-knossos|Hold]] of Knossos.
+[SPOILER]
+In the Tower, dream your way behind the bars and cut the cocoon with the dagger "Umbilica"; in the Hold, rest three times by the sprout and kill the Sprout From Hell. Each takes half of Knossos's hit points.
+[/SPOILER]
+The AURORA tablet. Knorlos Knossos, in the [[regions/gideon/knossos#observatory-of-knossos|Observatory]].
+[SPOILER]
+Light the ring of twelve globes and kill Knorlos Knossos (levels 10 to 12): he carries the Aurora tablet and his treasure.
+[/SPOILER]
+## {kublai-axis} Kublai Axis
+Join the Vanguard. Lieutenant Shrike, at the Academy door in the [[regions/kublai-axis/city#lieutenant-shrike-and-the-vanguard|city]].
+[SPOILER]
+Bring a letter of recommendation (Captain Krone's, or a 32,000-gold forgery from the bazaar). His three tasks come one at a time: the Wolf's Head ring of Elias Conachur (or Elias himself), a Large Bird Egg from the roc nests of the Blackspike Mountains (or 40 rocs killed), and the Green Mandarin's Moongate Crystal (or the rumour of his death; without the game-fixes mod, spread it only after this task is given, or the Pagoda Key never comes). Reward: 50,000 gold, 4,000 experience, the Academy Key and the recruits' shop. Whatever you hand him is gone.
+[/SPOILER]
+The Vanguard's vault. The locker at the back of the city's secure vault; Ducat, in the [[regions/kublai-axis/city#acme-vending-company|Acme Vending Company]].
+[SPOILER]
+Climb the ladder from the Acme Vending Company and open the locker at (162, 39) with 3, 6, 5, 2, 1, 4 (Ducat sells you the numbers for all your gold, or fights): the "Vanguard Vault" hoard.
+[/SPOILER]
+The token mint. The Acme founder's plaque, Acme Vending Company.
+[SPOILER]
+Pull the chain in the pool at (119, 168) so the mops clean the window; the plaque gives the password LOOMPANIZOO for the door at (120, 177), and the mint's chest holds 200 Vending Tokens.
+[/SPOILER]
+Rare fish. Chiang, in the [[regions/kublai-axis/city#carnivale-bazaar|Carnivale Bazaar]].
+[SPOILER]
+Three wells hold a rare fish, each caught with a "Fishing Hook (100 ft)" (two 25 ft lines make 50 ft, two of those 100 ft, and the 100 ft line merged with a Fishing Hook): the Ichysaurus in the Crescent Valley, the Mythacuda in the Skull Wilderness and the Weircat in the Dominion Exemplar. Each catch is worth 1,000 experience for every party member, and Chiang pays 1,000 to 3,000 experience and 3,000 to 9,000 gold per fish. The hook is not used up.
+[/SPOILER]
+The lifts. Biff Masterson, in the [[regions/kublai-axis/city#mass-gainers-spa|Mass Gainers Spa]].
+[SPOILER]
+Say SWOLE SUPREME to get in, pay the 50,100-gold membership, and lift all six kettles once each: 10,000 experience.
+[/SPOILER]
+Out of the gaol. The jailer, [[regions/kublai-axis/gaol#axis-gaol|Axis Gaol]].
+[SPOILER]
+Volunteer for the arena (VOLUNTEER, then ARENA or the like) and win there, or forge a pardon (MERGE the Royal Leaflet with the Ink Quill, Scribe 25) and show it to him. In the arena, resting at your end until Sumogorathra gives up counts as a win.
+[/SPOILER]
+The Moongate Crystal. The Green Mandarin, at the top of the [[regions/kublai-axis/mandarin|Parlour of the Mandarin]].
+[SPOILER]
+With the Pagoda Key from Shrike, pass the three trials (the Dragon Cauldron, the Many Sticks, the guardian fed a Hot Chili Sardine), wake the Mandarin with the Ashes of Reverie, and while he is friendly ask him about the TABERNACLE: he gives you the crystal.
+[/SPOILER]
+The cathedral bell. The Green Mandarin knows the story; Admiral Boondoggle on the H.M.S. Intrepid (Inland Lochs) has the gear. [[regions/kublai-axis/cathedral#the-bell-quest|Chapter]].
+[SPOILER]
+Promise the admiral a rescue, take his Dead Ringer Chart and Diving Bell, heal him and let him mark the four pieces. Dive for them wearing the Diving Bell: the Bell Clapper in Loch Lalain (34, 42), a fragment and the Bell Hasp in Loch Titan (82, 48) and (86, 45), a fragment in the Sargasso (103, 44). MERGE the two fragments, then the hasp, then the clapper into the Cathedral Bell. In the Bell Tower use it on the rope at (80, 103), turn the wheel at (80, 102), and ring it from the cathedral at (25, 69): the vault's wall collapses and Balderdash goes free.
+[/SPOILER]
+The Megaera tablet. The [[regions/kublai-axis/cathedral#cathedral-vault|Cathedral Vault]].
+[SPOILER]
+The door at (36, 69) opens to the Key Of The Exemplar; the tablet lies at (41, 69): 6,000 experience.
+[/SPOILER]
+Princess Dahlia. Khan Raji, in the [[regions/kublai-axis/palace#khan-rajis-quests|palace]].
+[SPOILER]
+Say yes and he hands you the Jeweled Scimitar that cuts Shelach's webs. Rescue Dahlia from the Shrine of the Psychopomp (Skulheim Plateau) and bring her back alive in your party: the Treasury Key, or 25,000 gold if you never accepted.
+[/SPOILER]
+The nine visions. The scrying mirrors of the [[regions/kublai-axis/palace#grand-refuge-of-the-ancients|Grand Refuge of the Ancients]].
+[SPOILER]
+Look into all nine mirrors on the first three levels, once each: 1,000 experience, and the visions are what the lower levels ask for.
+[/SPOILER]
+The Paragons. Khan Raji. [[regions/kublai-axis/palace#khan-rajis-quests|Chapter]].
+[SPOILER]
+The Paragon Minor lies at the bottom of the Grand Refuge (bring Firewalkers for the lava). The Paragon Maximus was pawned to Don Whisketti in the Ratfink Hideaway (Nerukruel): fish up King Cucaracha in the Farulosonoth Fissure (Skulheim Plateau) with a Honey Baited Wick, and the Don trades the Maximus for the roach. The Khan pays 12,000 gold and 5,000 experience for each.
+[/SPOILER]
+Elsewhere: the wasp plague is under [[reference/quests#fertile-crescent|Fertile Crescent]]; Shrike's roc egg is part of joining the Vanguard (above).
+## {skulheim-plateau} Skulheim Plateau
+The betrayer kings' skulls. Asmodeus, in [[regions/skulheim-plateau/wilderness#necropolix|Necropolix]].
+[SPOILER]
+Put each of the five skulls in the tomb into its own funeral urn: the gate out rises when all five are in. Leave his treasure behind unless you want to fight him (levels 14 to 16) on the way out.
+[/SPOILER]
+The Quantum Ichor. The fountains of the [[regions/skulheim-plateau/skulheim#sepulchre-of-shades|Sepulchre of Shades]].
+[SPOILER]
+Fill the two Arachne's Vials at the Fountain of Spirits and the Fountain of Night, MERGE them into Prematter Ectoplasm, and pour it into the vase at (65, 56): the Quantum Ichor cuts Shelach's webs, a charge per web.
+[/SPOILER]
+Orloch's cache. Count Orloch, in [[regions/skulheim-plateau/skulheim#orlochs-vault|Orloch's Vault]].
+[SPOILER]
+Walk Orloch, in your party, to (90, 56) (or use his Batwing Ring there): the wall dissolves on three chests of random treasure.
+[/SPOILER]
+The Queen's dinner. The kitchen of [[regions/skulheim-plateau/shelach#shelachs-website|Shelach's Website]].
+[SPOILER]
+Fetch the six ingredients of the recipe on the kitchen wall from the barrels of the level and put each into the cauldron at (144, 83): the guard lets you pass to the Shrine.
+[/SPOILER]
+Shelach's brood. The eggs in the [[regions/skulheim-plateau/shelach|Womb of Shelach]].
+[SPOILER]
+Stamp on all eighteen eggs: 1,000 experience.
+[/SPOILER]
+The ARACHNE tablet. The cache of the [[regions/skulheim-plateau/shelach|Shrine of the Psychopomp]].
+[SPOILER]
+Kill Shelach (levels 12 to 16), open Dahlia's cell with the Key Of Psychopomp, take the tablet from the cache and kill the Psychopomp.
+[/SPOILER]
+Elsewhere: the Mythacuda is under [[reference/quests#kublai-axis|Kublai Axis]] (rare fish), King Cucaracha under the Paragons, Princess Dahlia under Khan Raji.
+## {bahomet} Bahomet
+The end of the land. The coast of the [[regions/bahomet/wildes#white-cliffs|White Cliffs]].
+[SPOILER]
+Stand at (70, 78) and look out over the ocean at the end of the continent: 2,000 experience.
+[/SPOILER]
+The Roman pillar. The Roman expedition's marker, White Cliffs.
+[SPOILER]
+Put a Talenton from the "Roman Expedition" chest at (61, 68) in the socket at (75, 70): the pillar's script, lines ascribed to Pindar on the road to the Hyperboreans, becomes legible. Nothing else is recorded for it.
+[/SPOILER]
+The serpent thrones. The pictographs of the [[regions/bahomet/tower#2nd-coil|2nd Coil]].
+[SPOILER]
+Use a Cobra Statue on each of the three Serpent Thrones: each closes a trapdoor.
+[/SPOILER]
+The Medusa's lullaby. The Medusa, [[regions/bahomet/tower#6th-coil|6th Coil]].
+[SPOILER]
+Kill her for the Crown Of Gorgon, which the demon horde of the Daemongate needs. Someone with Music 25 copies the notes of her lullaby at (49, 109) into the journal; the notes do not depend on the fight.
+[/SPOILER]
+The queen's egg. The Methuselah's nest, [[regions/bahomet/tower#megalith-spire|Megalith Spire]].
+[SPOILER]
+Whistle the Medusa's lullaby (Music 75) so the snakes fall asleep, then reach in: the Methuselah Egg. Parasmus, the Naga prince, hatches from it and can join.
+[/SPOILER]
+The Gorgon tablet. The queen's hall, Megalith Spire.
+[SPOILER]
+Open the wall at (94, 86) with the Prophetess's Master of Serpents, kill the Methuselah (levels 12 to 16) and take the tablet.
+[/SPOILER]
+Elsewhere: the Prophetess is under [[reference/quests#nerukruel|Nerukruel]].
+## {ravenlands} Ravenlands
+The golden lock. The doors of the [[regions/ravenlands/tabernacle#tabernacle-of-music|Tabernacle of Music]].
+[SPOILER]
+Use the Braided Golden Cord from the Bestiary Underground (Fertile Crescent) on the lock: the doors open and you keep the Golden Lock, for Smithers's armour in Crowl.
+[/SPOILER]
+The library fine. The library rules, [[regions/ravenlands/tabernacle#lower-tabernacle|Lower Tabernacle]].
+[SPOILER]
+Drop the Bard's Coin in the urn, then swap the Encyclic Syllabus for The Mabinogion on the shelf; the Library Policeman (levels 8 to 12) comes after you.
+[/SPOILER]
+The harpsichord. Kroondergraf's harmonium, Lower Tabernacle.
+[SPOILER]
+Play the colours of the murals' fruits: BLUE, RED, PURPLE, YELLOW, BLACK, GREEN: the Maestro's Bell.
+[/SPOILER]
+The secret school. The north door of the Tabernacle.
+[SPOILER]
+Put the Maestro's Bell, the Conductor's Wand and The Mabinogion in the chest at (15, 85), wear the Dunce Cap and touch the doors: the way into the Orchestral Collonade.
+[/SPOILER]
+The balladeers' troves. Three chests, [[regions/ravenlands/tabernacle|Tabernacle]].
+[SPOILER]
+Open each with one of the three Bard Trove Keys (picking the locks calls up their guardians): Platinum armour, arrows and a Siege Arbalest, a Faerie Staff and more.
+[/SPOILER]
+The Pipes Majestyk. The Skald Maestro, [[regions/ravenlands/tabernacle#throne-of-the-skald-maestro|Throne of the Skald Maestro]].
+[SPOILER]
+At the end of the Throne lie the Pipes Majestyk, the only instrument that can tune the Clock of Fate. Some NPCs raid caches: if one got here first, they are gone.
+[/SPOILER]
+The Yuggoth. The [[regions/ravenlands/wildes|Dark Warren]].
+[SPOILER]
+Kill the Yuggoth (the Fungal Anodyne helps) and open its trove; the Entropy Sword is there too.
+[/SPOILER]
+The wyrm Zurggoth. The [[regions/ravenlands/wildes#the-evil-undercroft|Evil Undercroft]], under the Accursed Church.
+[SPOILER]
+Get in at midnight (answer ZURGGOTH at the knocker), answer VERMIS MYSTERIIS at the magic mouth for the cult's chest, then pull the chain and step onto the pit: Zurggoth (levels 12 to 16), once.
+[/SPOILER]
+Philchit. The [[regions/ravenlands/wildes|Raven Wildes]].
+[SPOILER]
+Meet him in the Wildes: he can join, and he is good company in the Tabernacle.
+[/SPOILER]
+## {great-dominion} Great Dominion
+The Titans' supper. The Ice, Stone and Elder Titans, [[regions/great-dominion/periwinkle#titan-underground-lake|Titan Underground Lake]].
+[SPOILER]
+Catch the three Titan Trout in the lake and give one to each Titan: two Ice Crystals and two Monster Baits, which get you past the Fire and Nether Titans of the mines.
+[/SPOILER]
+The Titans' hourglass. The [[regions/great-dominion/periwinkle#titan-mines|Titan Mines]].
+[SPOILER]
+The Clepsydra lies past the mines' Titans; on the hostel's pedestal it opens the way to the Endworld Cabin and one of the game's endings ([[reference/endings|the endings]]).
+[/SPOILER]
+The Exemplar Codex. The White Owl, in his [[regions/great-dominion/owl#the-white-owl|lair]].
+[SPOILER]
+Ask him about the TABLETS: he gives you the Codex, and on leaving his Final Notice.
+[/SPOILER]
+The Owl's gift. The White Owl.
+[SPOILER]
+Ask him for HELP and choose one of four arcane devices: the Cube Of Corgu, the Ziggurat Of Zinestes, the Orb Of Olisson or the Cone Of Krypkar. Only one, once.
+[/SPOILER]
+Milk and jelly beans. The White Owl.
+[SPOILER]
+Give him a Bottle Of Milk and a Pack Of Jelly Beans: 1,000 experience for each party member.
+[/SPOILER]
+The temple's shaft. The Pedestal of the Skull, [[regions/great-dominion/outposts#temple-of-hathor-sogg|Temple of Hathor-Sogg]].
+[SPOILER]
+Put the Skull of Hathor-Sogg (from the Eerie Wastes) on the pedestal: a platform rises over the shaft.
+[/SPOILER]
+The burning bowls. The bulls of Hathor-Sogg.
+[SPOILER]
+Reach into each bull's flames (Willpower against 50, once per bull) for a random spell of the Ancient Arcana.
+[/SPOILER]
+Training. Kroondergraf, in [[regions/great-dominion/outposts|Kroondergraf's Hollow]].
+[SPOILER]
+He teaches Ancient History, Arcanum, Meditation and Metallurgy, for gold.
+[/SPOILER]
+Elsewhere: the Weircat is under [[reference/quests#kublai-axis|Kublai Axis]] (rare fish); the Havoc Seed under [[reference/quests#otherworld|Otherworld]].
+## {blackspike} Blackspike
+The White Owl's seal. The [[regions/blackspike/mountains#pendulum-hall|Pendulum Hall]].
+[SPOILER]
+Open the first seal with the Key Of The Exemplar, set the eight tablets in their sockets and the Exemplar Codex in the clock face: the wall opens on the way under the mountain.
+[/SPOILER]
+The alien bridge. The burned controller, [[regions/blackspike/owlworks#alien-barracks|Alien Barracks]].
+[SPOILER]
+Fit the four parts from the river warehouses in order (Axio-Stabilizer, Propagator Belt, Threaded Rod, Power Jack), set the control room's dials, and lower the bridge; beat the alien hunters for the Chromatic Visor, which also works the combat simulator (the skill Firearms) and the gun shop.
+[/SPOILER]
+The time warp. The inscriptions of the [[regions/blackspike/owlworks#singularity|Singularity]].
+[SPOILER]
+Equip the Hourglass Of Relapse and walk backwards through (92, 100): the way to the Cromlech.
+[/SPOILER]
+The Clock of Fate. The White Owl's errand; [[regions/blackspike/cromlech#the-clock-of-fate|the Cromlech]].
+[SPOILER]
+Wear the Chromatic Visor and choose EMERGENCY LOCKDOWN at the window, then use the Pipes Majestyk on the clock: 9,000 experience. It does not end the game.
+[/SPOILER]
+The repossession. The Havoc Seed and the reset clock.
+[SPOILER]
+After the rewinding, use the Havoc Seed on the clock: it vanishes, and the gate to the ship on the plateau opens (ending 1, see [[reference/endings|the endings]]).
+[/SPOILER]
+The key down the well. The stone face of the [[regions/blackspike/cromlech#vault-of-terror|Vault of Terror]].
+[SPOILER]
+Say ZORB at the well: the bucket brings up the Zorb Key, which opens the gate back to the Cromlech.
+[/SPOILER]
+## {otherworld} Otherworld
+The Havoc Seed. The White Owl marks it; the [[regions/otherworld/realms#haunted-wastes|Haunted Wastes]].
+[SPOILER]
+Dig at (143, 166) in the Haunted Wastes: the seed decides how the game ends ([[reference/endings|the endings]]).
+[/SPOILER]
+The demons' tablet. The horde behind the window of the [[regions/otherworld/daemongate|Daemongate]].
+[SPOILER]
+Show them the Thanatos tablet from Oblivion: they throw you out into the N-Space Grid, on its far side.
+[/SPOILER]
+The demon horde. The same window.
+[SPOILER]
+Show the Demonhead Coin, then the Crown Of Gorgon: the horde turns to stone, 10,000 experience for each party member. Do it before you show the Thanatos.
+[/SPOILER]
+The Hellbinder. The bull's brazier in the Daemongate.
+[SPOILER]
+Answer AXASHAZZAR (the fire djinn's name from the Grand Refuge of the Ancients) and take the sword "Hellbinder".
+[/SPOILER]
+The Baby Quilt Cover. The Entity's bed, [[regions/otherworld/daemongate|Oblivion]].
+[SPOILER]
+Look under the sheet of the unmade bed at (33, 131): 1,000 experience.
+[/SPOILER]
+The Armageddon cages. The [[regions/otherworld/realms#outworld-realms|Outworld Realms]].
+[SPOILER]
+Each of the seven Armageddon Keys from the alcove opens one cage, and its prisoner attacks (up to level 22): seven fights, and the Hoard of Necrospawn.
+[/SPOILER]
+The Astral Plane hoard. Its earth titan, [[regions/otherworld/realms#astral-plane|Astral Plane]].
+[SPOILER]
+Beat the earth titan at (128, 169) (levels 6 to 8): the chest behind it holds "DragonSlayer", "Diamond Luna" and mithril armour.
+[/SPOILER]

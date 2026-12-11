@@ -1,0 +1,59 @@
+@title Nerukruel: the Nerukzan Woodlands, the Tattletale Circus and the Prophetess
+@summary The forest crossroads below the pyramid, the Rhattu gambling hall and its race fixer, and the seer of the Naga at the top of the Bahomet Megalith.
+@part The journey
+The Nerukzan Woodlands are a crossroads: four regions meet here, and the Nerukruel Pyramid towers over the trees. Behind a door in the forest the Rhattu run a gambling hall, the Tattletale Circus, where a stolen treasure of the Khan's is waiting. The Seat of the Prophetess belongs to this region in the game's own list, but it is reached only from the top of the Bahomet Megalith.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Nerukzan Woodlands | a forest under the pyramid | Rhattu, Rhattu rangers, banshees, glowmoths, fire beetles, blood leeches, monarch nettles; ramoras and hydras in the water; 2 to 8 | Waterport, the Garden of the Oracle, the Temple of Hathor-Sogg, two moongates, the pyramid, the Circus
+| Tattletale Circus | the Rhattu casino | none | a door in the woodlands; on to the Ratfink Hideaway
+| Ratfink Hideaway | the back rooms and the boss's office | none | from the Circus only
+| Seat of the Prophetess | a seer's chamber | none | from the Megalith Spire (Bahomet) only
+## {nerukzan-woodlands} Nerukzan Woodlands
+Ways in and out.
+- (143, 67): a climb up to the City of Waterport (164, 40); the way down from the city lands here.
+- (128, 68): a path west to the Temple of Hathor-Sogg (113, 176), and back.
+- (145, 79): to the Garden of the Oracle (87, 27); coming back you arrive at (145, 78).
+- (140, 72): the moongate. With the Moongate Crystal it sends you on to the Zephyr Isles (153, 61), one way. The moongate in the Gardens of MidKnight (Avian Mountains) also arrives on this cell.
+- (148, 73): the entrance of the Nerukruel Pyramid (you arrive at (60, 105)). Read [[regions/nerukruel/pyramid|the pyramid part]] before you step in.
+- (135, 73): a door to the Tattletale Circus (you arrive at (107, 128)).
+The first sight of the pyramid. The first time you reach (146, 73), just outside the pyramid's mouth, a young Rhattu runs out of the entrance screaming for help, and a beam of blue light from the apex burns him to bones in front of you. Take the warning seriously: this cell is where the pyramid's eye judges everyone who leaves.
+A tribe at the stream. At (140, 74) a band of Rhattu rangers (levels 4 to 7) looks up from drinking and charges across the water at you, once.
+### {greech-the-leech} Greech the Leech
+[[reference/companions#the-companions|Greech]] (levels 3 to 5) is a Wolfen ranger and bard whose home is the woodlands; he joins the party if asked. Ask him about himself or his work: he knows musical instruments and bardic artifacts, and if you show him one he tells you about it (your journal notes this). He sells a few instruments and odds and ends: a Swaying Lute, a Lyre Of Slumber, a Thistle Whistle, a Feathered Hat and "[[reference/items-magic#tool|Wonder Adhesive]]". In the pyramid he speaks up twice if he is with you, at (61, 105) and (64, 105), to warn that the archway ahead is a point of no return.
+## {tattletale-circus} Tattletale Circus
+You come in at (107, 128); the same cell takes you back to the woodlands. At (107, 134) a floating sign of light welcomes you to the Tattletale Circus.
+The members' door. A door at (107, 132) is marked for club members only, and the doorman wants a password.
+[HINT]
+Khan Raji knows the Circus well, and the Circus remembers him: look at the plaque in the back rooms. He can tell you the word if you ask him about the Paragon.
+[/HINT]
+[SPOILER]
+The password is CUCARACHA. [[reference/bestiary-named#cleric|Khan Raji]] gives it when you ask him about the PARAGON while the Maximus is still missing, and your journal keeps it.
+[/SPOILER]
+The games. Four booths stand along the row y = 133, each a sheet of light that works when you face north: dice at (101, 133), cards at (105, 133), a game of chance at (109, 133) and the roach races at (114, 133). Each takes bets and pays winnings. The first win at each booth is counted, and once all four have been won the door of the High Rollers Club in the Ratfink Hideaway opens.
+Muggers. Two gangs of Rhattu (levels 3 to 5) wait for winners: at (98, 134) and at (111, 136), one fight each.
+Meister Giggles. In a hidden alley at (98, 129) a crate sneezes. A harlequin jumps out and offers a mystery dip for 10,000 crowns: pay, and you get one item from his novelty bag (the music boxes "[[reference/items-magic#instrument|Orchestrion]]" and Phantasmal Harmonia, the teeth "Chomping Death", a Puppet of Doom, and two playing cards, the Jack Of Diamonds and the Ace Of Hearts). He sells once; afterwards he crouches in his box and waits for you to go.
+The chili sardine imp. At (117, 132), facing north, an imp sells red hot chili sardines at 20 crowns. The one who eats it is hit by a mild curse (Irritation, power 7). Then the imp runs off to the card tables with his takings and leaves the barrel open: click it again for a free Hot Chili Sardine. The sardine is for giving certain guardians a bellyache (the Parlour of the Mandarin in Kublai Axis needs one).
+Other things to see.
+- A fountain at (99, 135) that restores 5d6 hit points, vitality and magic to the one who drinks, and a hidden wall switch at (100, 135) that removes its wall into the fountain's nook.
+- A shrine at (112, 134) to King Cucharacha, the greatest racing roach of all time, sealed in amber.
+- In the Bongo Room a juggler performs badly at (107, 137); the books at (113, 138) and (115, 138) tell of "The Fissure", a chasm the Dark Wizard Farulosonoth tore into the caverns, where the best racing roaches live.
+- The Hipster Lounge at (114, 138).
+- (109, 138): the way on to the Ratfink Hideaway (you arrive at (120, 141)).
+## {ratfink-hideaway} Ratfink Hideaway
+The back rooms of the Circus. Things to read:
+- (114, 140): through a window you overhear the gang. Their star roach has died, the house is losing, and they need a new roach from the Fissure; the last team sent there was eaten by a Shoggoth. The trick, they say, is to dip a wick in something sweet and lower it into the ravine.
+- (114, 143): years of race results. Most winners came from the Farulosonoth Fissure, a ravine in the caverns under the Skull Wilderness, home of a rare glowing blue roach.
+- (116, 143): a map of the Skull Wilderness with the Fissure's entrance; it is marked on your map.
+- (117, 146): a plaque to the Khan and the royal family. The Circus lent the Khan money, and when it ran out he pawned palace treasures here.
+- (115, 146), (119, 145): Don Whisketti's plaque and his ghost-written biography.
+The High Rollers Club. Knock at (118, 141): until you have won all four games upstairs, the voice behind the door turns you away. Once you have, you are welcome and the door opens.
+Don Whisketti. Inside, at (119, 144), his henchmen stop anyone who comes without a gift. Without the gift they march you back out to (118, 144).
+[HINT]
+The Don collects pawn tickets and racing roaches. What would the greatest race fixer of all want more than money? The books upstairs and the overheard talk say where to look.
+[/HINT]
+[SPOILER]
+Bring "King Cucaracha", the racing roach from the [[regions/skulheim-plateau/wilderness#farulosonoth-fissure|Farulosonoth Fissure]] (Skulheim Plateau). The henchmen let you through, and at (121, 145) Don Whisketti offers a straight trade: the roach for the Paragon Maximus the Khan pawned to him. Answer YES. He takes the roach and hands over the Paragon Maximus; take it back to Khan Raji in the Imperial Palace (Kublai Axis), who pays for it. After the deal the Don only counts his money.
+[/SPOILER]
+The way back to the Circus is at (120, 141).
+## {seat-of-the-prophetess} Seat of the Prophetess
+A small chamber at the top of the Bahomet Megalith: (93, 93) in the Megalith Spire brings you in at (83, 91), and (83, 90) takes you back to (93, 92). See [[regions/bahomet/tower|the Bahomet chapter]] for the climb. Four spots in the room, (81, 93), (85, 93), (81, 95) and (85, 95), hold random treasure.
+The [[reference/bestiary-named#sage|Prophetess]] (levels 10 to 12) appears at (83, 97). She is the seer of the Naga and has foretold that strangers would climb the spire and kill their queen, the Methuselah Gorgon'Ra. She knows you seek the Owl's tablets. When you leave her the first time she gives you the Master of Serpents, since the fight between you and the queen cannot be avoided. The key is used in the Megalith Spire. Once the queen is dead, she speaks of it when you meet her again.

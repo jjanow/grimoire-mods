@@ -1,0 +1,209 @@
+1	Briarpatch Woods	regions/avian-mountains/briarpatch	briarpatch-woods	map
+2	Aquavia	regions/avian-mountains/briarpatch	aquavia	map
+3	Aquavia Causeway	regions/avian-mountains/briarpatch	aquavia-causeway	map
+4	Spirit Caves	regions/avian-mountains/midknight	spirit-caves	map
+5	Shrine of the Raptor	regions/avian-mountains/briarpatch	shrine-of-the-raptor	map
+6	Village of Crowl	regions/avian-mountains/crowl	village-of-crowl	map
+7	Crusader Temple	regions/avian-mountains/crowl	crusader-temple-and-the-archives	map
+8	Mantor Garrison	regions/avian-mountains/crowl	mantor-garrison	map
+9	Bronze Cauldron	regions/avian-mountains/crowl	bronze-cauldron-and-the-museum-of-magic	map
+10	Museum of Magic	regions/avian-mountains/crowl	bronze-cauldron-and-the-museum-of-magic	map
+11	Crowl Supply Store	regions/avian-mountains/crowl	crowl-supply-store	map
+12	Catacombs	regions/avian-mountains/crowl	catacombs	map
+13	Tomb of Saint George	regions/avian-mountains/midknight	tomb-of-saint-george	map
+14	Cenotaph of the Black Lich	regions/avian-mountains/midknight	cenotaph-of-the-black-lich	map
+15	Cenotaph Vault	regions/avian-mountains/midknight	cenotaph-vault	map
+16	Pit of Hobknob	regions/avian-mountains/midknight	pit-of-hobknob	map
+17	The Eyrie	regions/avian-mountains/midknight	the-eyrie	map
+18	The Wizard's Sky Barge	regions/avian-mountains/midknight	the-wizards-sky-barge	map
+19	Gardens of MidKnight	regions/avian-mountains/midknight	gardens-of-midknight	map
+20	Raptor Grotto	regions/avian-mountains/midknight	raptor-grotto	map
+21	Samhain Gorge	regions/avian-mountains/samhain	samhain-gorge	map
+22	Deepsink Project	regions/avian-mountains/samhain	deepsink-project	map
+23	Ukluk Mining Company	regions/avian-mountains/samhain	ukluk-mining-company	map
+24	Chamber of the Waters	regions/avian-mountains/samhain	chamber-of-the-waters	map
+25	Inner Sanctum	regions/avian-mountains/midknight	inner-sanctum	map
+26	Vault of the Exemplar	regions/avian-mountains/samhain	vault-of-the-exemplar	map
+27	Crescent Wilderness	regions/fertile-crescent/wilderness	crescent-wilderness	map
+28	Royal Bestiary	regions/fertile-crescent/wilderness	royal-bestiary	map
+29	Barrow Caverns	regions/fertile-crescent/barrows	barrow-caverns	map
+30	Barrow Arbor	regions/fertile-crescent/barrows	barrow-arbor	map
+31	Barrow Pits	regions/fertile-crescent/barrows	barrow-pits	map
+32	Fortress of the Dead	regions/skulheim-plateau/wilderness	fortress-of-the-dead	map
+33	Necropolix	regions/skulheim-plateau/wilderness	necropolix	map
+34	Garden of the Oracle	regions/waterport/oracle	garden-of-the-oracle	map
+35	Prophesy Pitfall	regions/waterport/oracle	prophesy-pitfall	map
+36	Judgement Seat	regions/waterport/oracle	judgement-seat	map
+37	Chasm of the Oracle	regions/waterport/oracle	chasm-of-the-oracle	map
+38	City of Waterport	regions/waterport/city	city-of-waterport	map
+39	Hall of Commerce	regions/waterport/city	hall-of-commerce	map
+40	Loch Lalain	regions/inland-lochs/lochs	loch-lalain	map
+41	Electrophoresis Works	regions/waterport/works	electrophoresis-works	map
+42	Smuggler's Hideout	regions/waterport/smugglers	smugglers-hideout	map
+43	Saltwyrm Caves	regions/waterport/works	saltwyrm-caves	map
+44	Loch Titan	regions/inland-lochs/lochs	loch-titan	map
+45	Sargasso of the Kraken	regions/inland-lochs/lochs	sargasso-of-the-kraken	map
+46	Snark Mistress	regions/inland-lochs/ships	snark-mistress	map
+47	Lower Berth of the Snark	regions/inland-lochs/ships	lower-berth-of-the-snark	map
+48	H.M.S. Intrepid	regions/inland-lochs/ships	hms-intrepid	map
+49	Intrepid Upper Deck	regions/inland-lochs/ships	hms-intrepid	map
+50	Zephyr Isles	regions/inland-lochs/lochs	zephyr-isles	map
+51	White Cliffs	regions/bahomet/wildes	white-cliffs	map
+52	Wildes of Bahomet	regions/bahomet/wildes	wildes-of-bahomet	map
+53	Tabernacle of Music	regions/ravenlands/tabernacle	tabernacle-of-music	map
+54	Lower Tabernacle	regions/ravenlands/tabernacle	lower-tabernacle	map
+55	Orchestral Collonade	regions/ravenlands/tabernacle	orchestral-collonade	map
+56	Throne of the Skald Maestro	regions/ravenlands/tabernacle	throne-of-the-skald-maestro	map
+57	4th Coil	regions/bahomet/tower	4th-coil	map
+58	5th Coil	regions/bahomet/tower	5th-coil	map
+59	6th Coil	regions/bahomet/tower	6th-coil	map
+60	Megalith Spire	regions/bahomet/tower	megalith-spire	map
+61	Kublai Axis	regions/kublai-axis/city	kublai-axis	map
+62	Parlour of the Mandarin	regions/kublai-axis/mandarin	parlour-of-the-mandarin	map
+63	Imperial Palace	regions/kublai-axis/palace	imperial-palace	map
+64	Imperial Treasure Keep	regions/kublai-axis/palace	imperial-treasure-keep	map
+65	Carnivale Bazaar	regions/kublai-axis/city	carnivale-bazaar	map
+66	Kublai Cathedral	regions/kublai-axis/cathedral	kublai-cathedral	map
+67	Cathedral Vault	regions/kublai-axis/cathedral	cathedral-vault	map
+68	Axis Gaol	regions/kublai-axis/gaol	axis-gaol	map
+69	Gaol Sewers	regions/kublai-axis/gaol	gaol-sewers	map
+70	Skull Wilderness	regions/skulheim-plateau/wilderness	skull-wilderness	map
+71	Skulheim	regions/skulheim-plateau/skulheim	skulheim	map
+72	Pits of Skulheim	regions/skulheim-plateau/skulheim	pits-of-skulheim	map
+73	Skull Belfry	regions/skulheim-plateau/skulheim	belfry-tower-and-the-skull-belfry	map
+74	Sepulchre of Shades	regions/skulheim-plateau/skulheim	sepulchre-of-shades	map
+75	Orloch's Vault	regions/skulheim-plateau/skulheim	orlochs-vault	map
+76	Antechamber of Orloch	regions/skulheim-plateau/skulheim	antechamber-of-orloch	map
+77	Loom of Shelach	regions/skulheim-plateau/shelach	loom-of-shelach	map
+78	Womb of Shelach	regions/skulheim-plateau/shelach	womb-of-shelach	map
+79	Shelach's Website	regions/skulheim-plateau/shelach	shelachs-website	map
+80	Shrine of the Psychopomp	regions/skulheim-plateau/shelach	shrine-of-the-psychopomp	map
+81	Nerukzan Woodlands	regions/nerukruel/woodlands	nerukzan-woodlands	map
+82	Nerukruel Pyramid	regions/nerukruel/pyramid	nerukruel-pyramid	map
+83	Upper Pyramid	regions/nerukruel/pyramid	upper-pyramid	map
+84	Path of the Elders	regions/nerukruel/pyramid	path-of-the-elders	map
+85	Ziggurat Nexus	regions/nerukruel/pyramid	ziggurat-nexus	map
+86	Pyramid Apex	regions/nerukruel/pyramid	pyramid-apex	map
+87	Domain of Grendel	regions/nerukruel/pyramid	domain-of-grendel	map
+88	Desolation of Gideon	regions/gideon/ruins	desolation-of-gideon	map
+89	Green Quandary	regions/gideon/ruins	green-quandary	map
+90	Hecatombs of the Sphinx	regions/gideon/knossos	hecatombs-of-the-sphinx	map
+91	Halls of Reflekshun	regions/gideon/knossos	halls-of-reflekshun	map
+92	Well of Reflekshun	regions/gideon/knossos	well-of-reflekshun	map
+93	Tower of Knossos	regions/gideon/knossos	tower-of-knossos	map
+94	Hold of Knossos	regions/gideon/knossos	hold-of-knossos	map
+95	Observatory of Knossos	regions/gideon/knossos	observatory-of-knossos	map
+96	Dominion Crevasse	regions/great-dominion/owl	dominion-crevasse	map
+97	Dominion Caverns	regions/great-dominion/owl	dominion-caverns	map
+98	Dominion Exemplar	regions/great-dominion/exemplar	dominion-exemplar	map
+99	Blackspike Mountains	regions/blackspike/mountains	blackspike-mountains	map
+100	Blackspike Summit	regions/blackspike/mountains	blackspike-summit	map
+101	Blackspike Crag	regions/blackspike/mountains	blackspike-crag	map
+102	Lair of the White Owl	regions/great-dominion/owl	lair-of-the-white-owl	map
+103	Raven Wildes	regions/ravenlands/wildes	raven-wildes	map
+104	Dark Warren	regions/ravenlands/wildes	dark-warren	map
+105	Bahomet Megalith	regions/bahomet/tower	bahomet-megalith	map
+106	Pit of Bahomet	regions/bahomet/index		region
+107	2nd Coil	regions/bahomet/tower	2nd-coil	map
+108	3rd Coil	regions/bahomet/tower	3rd-coil	map
+109	Moon Abyss	regions/otherworld/realms	moon-abyss	map
+110	Haunted Wastes	regions/otherworld/realms	haunted-wastes	map
+111	Astral Plane	regions/otherworld/realms	astral-plane	map
+112	Outworld Realms	regions/otherworld/realms	outworld-realms	map
+113	Daemongate	regions/otherworld/daemongate	daemongate	map
+114	Pendulum Hall	regions/blackspike/mountains	pendulum-hall	map
+115	Pillars of the Owl	regions/great-dominion/outposts	pillars-of-the-owl	map
+116	Alien Barracks	regions/blackspike/owlworks	alien-barracks	map
+117	N-Space Grid	regions/blackspike/owlworks	n-space-grid	map
+118	Singularity	regions/blackspike/owlworks	singularity	map
+119	River of Time	regions/blackspike/owlworks	river-of-time	map
+120	Cromlech of the Clock	regions/blackspike/cromlech	cromlech-of-the-clock	map
+121	Mountain Plateau	regions/blackspike/cromlech	mountain-plateau	map
+122	Spring of EverLife	regions/otherworld/realms	spring-of-everlife	map
+123	Hedgemaze of Gideon	regions/gideon/ruins	hedgemaze-of-gideon	map
+124	Crescent Valley	regions/fertile-crescent/barrows	crescent-valley	map
+125	Harradan Groves	regions/fertile-crescent/wilderness	harradan-groves	map
+126	Temple of Hathor-Sogg	regions/great-dominion/outposts	temple-of-hathor-sogg	map
+127	Caverns of Zandrithar	regions/great-dominion/outposts	caverns-of-zandrithar	map
+128	Abode of the Horror	regions/avian-mountains/samhain	abode-of-the-horror	map
+129	Bestiary Underground	regions/fertile-crescent/wilderness	bestiary-underground	map
+130	Cistern Zero	regions/avian-mountains/samhain	cistern-zero	map
+131	Spiral Deathtrap	regions/gideon/knossos	spiral-deathtrap	map
+132	Belfry Tower L1	regions/skulheim-plateau/skulheim	belfry-tower-and-the-skull-belfry	map
+133	Belfry Tower L2	regions/skulheim-plateau/skulheim	belfry-tower-and-the-skull-belfry	map
+134	Belfry Tower L3	regions/skulheim-plateau/skulheim	belfry-tower-and-the-skull-belfry	map
+135	Acme Vending Company	regions/kublai-axis/city	acme-vending-company	map
+136	Kroondergraf's Hollow	regions/great-dominion/outposts	kroondergrafs-hollow	map
+137	Bell Tower	regions/kublai-axis/cathedral	bell-tower	map
+138	Samhain Underworld	regions/avian-mountains/samhain	samhain-underworld	map
+139	Great Hall of Samhain	regions/avian-mountains/samhain	great-hall-of-samhain	map
+140	Samhain Mausoleum	regions/avian-mountains/samhain	samhain-mausoleum	map
+141	Lalain Falls	regions/avian-mountains/samhain	lalain-falls	map
+142	The Armory	regions/avian-mountains/crowl	the-armory	map
+143	Sacred Pools	regions/avian-mountains/crowl	sacred-pools	map
+144	Generator Room	regions/waterport/works	generator-room	map
+145	Potentiator Lab	regions/waterport/works	potentiator-lab	map
+146	Royal Aviary Park	regions/kublai-axis/palace	royal-aviary-park	map
+147	Nether Passage	regions/fertile-crescent/barrows	nether-passage	map
+148	Grand Refuge of the Ancients	regions/kublai-axis/palace	grand-refuge-of-the-ancients	map
+149	Ancients Level II	regions/kublai-axis/palace	ancients-level-ii	map
+150	Ancients Level III	regions/kublai-axis/palace	ancients-level-iii	map
+151	Ancients Level IV	regions/kublai-axis/palace	ancients-level-iv	map
+152	Hyperborean Archives	regions/blackspike/owlworks	hyperborean-archives	map
+153	Seal of the Horror	regions/avian-mountains/samhain	seal-of-the-horror	map
+154	Ruins of Gideon	regions/gideon/ruins	ruins-of-gideon	map
+155	Donjon of the Mandarin	regions/kublai-axis/mandarin	donjon-of-the-mandarin	map
+156	Celestial Watchtower	regions/kublai-axis/mandarin	celestial-watchtower	map
+157	Crypt of Monks	regions/avian-mountains/crowl	crypt-of-monks	map
+158	Vault of Terror	regions/blackspike/cromlech	vault-of-terror	map
+159	Bowels of Samhain	regions/avian-mountains/samhain	bowels-of-samhain	map
+160	Tidal Pumps Station	regions/waterport/works	tidal-pumps-station	map
+161	Seat of the Prophetess	regions/nerukruel/woodlands	seat-of-the-prophetess	map
+162	Castle Moravia	regions/ravenlands/moravia	castle-moravia	map
+163	Ramparts of Moravia	regions/ravenlands/moravia	ramparts-of-moravia	map
+164	Moravia Level II	regions/ravenlands/moravia	the-levels-below	map
+165	Moravia Level III	regions/ravenlands/moravia	the-levels-below	map
+166	Moravia Level IV	regions/ravenlands/moravia	the-levels-below	map
+167	Moravia Level V	regions/ravenlands/moravia	the-levels-below	map
+168	Moravia Level VI	regions/ravenlands/moravia	the-levels-below	map
+169	Moravia Level VII	regions/ravenlands/moravia	the-levels-below	map
+170	Royal Throneroom	regions/kublai-axis/palace	royal-throneroom	map
+171	Axis Coliseum	regions/kublai-axis/gaol	axis-coliseum	map
+172	Enigma Well	regions/avian-mountains/index		region
+173	Chrytosphere Mount	regions/nerukruel/pyramid	chrytosphere-mount	map
+174	Guard Barracks	regions/kublai-axis/gaol	guard-barracks	map
+175	Mystic Forge of the Owl	regions/blackspike/owlworks	mystic-forge-of-the-owl	map
+176	Eerie Wastes	regions/otherworld/realms	eerie-wastes	map
+177	Hive Labyrinth	regions/fertile-crescent/barrows	hive-labyrinth	map
+178	Crowl Prison	regions/avian-mountains/crowl	crowl-prison	map
+179	Crowl Archives	regions/avian-mountains/crowl	crusader-temple-and-the-archives	map
+180	Empress Wasp Mound	regions/kublai-axis/city	empress-wasp-mound	map
+181	Sanctuary	regions/avian-mountains/crowl	sanctuary	map
+182	Crow's Nest Level One	regions/waterport/smugglers	the-crows-nest	map
+183	Crow's Nest Level Two	regions/waterport/smugglers	the-crows-nest	map
+184	Crow's Nest Tower	regions/waterport/smugglers	the-crows-nest	map
+185	Quiddick Harbor	regions/waterport/city	quiddick-harbor	map
+186	Gideon Reservoir	regions/gideon/ruins	gideon-reservoir	map
+187	Conachur's Cabin	regions/fertile-crescent/wilderness	conachurs-cabin	map
+188	Shrine Subterranea	regions/avian-mountains/briarpatch	shrine-subterranea	map
+189	Oblivion	regions/otherworld/daemongate	oblivion	map
+190	Tattletale Circus	regions/nerukruel/woodlands	tattletale-circus	map
+191	Ratfink Hideaway	regions/nerukruel/woodlands	ratfink-hideaway	map
+192	Tomb of Doom	regions/fertile-crescent/wilderness	tomb-of-doom	map
+193	Theosophy Lodge	regions/gideon/ruins	theosophy-lodge	map
+194	Farulosonoth Fissure	regions/skulheim-plateau/wilderness	farulosonoth-fissure	map
+195	Titan Mines	regions/great-dominion/periwinkle	titan-mines	map
+196	Titan Underground Lake	regions/great-dominion/periwinkle	titan-underground-lake	map
+197	Mount Periwinkle	regions/great-dominion/periwinkle	mount-periwinkle	map
+198	Periwinkle Village	regions/great-dominion/periwinkle	periwinkle-village	map
+199	Mass Gainers Spa	regions/kublai-axis/city	mass-gainers-spa	map
+200	Cataclysm	regions/great-dominion/periwinkle	maps-of-the-far-future	map
+201	Endworld Cabin	regions/great-dominion/periwinkle	maps-of-the-far-future	map
+202	Periwinkle Blacksmith	regions/great-dominion/periwinkle	periwinkle-village	map
+203	Periwinkle Kitchen	regions/great-dominion/periwinkle	periwinkle-village	map
+204	Periwinkle Hostel	regions/great-dominion/periwinkle	periwinkle-village	map
+205	Periwinkle Chapel	regions/great-dominion/periwinkle	periwinkle-village	map
+206	Periwinkle Library	regions/great-dominion/periwinkle	periwinkle-village	map
+207	Swamp Shack	regions/bahomet/wildes	swamp-shack	map
+208	Accursed Church	regions/ravenlands/wildes	the-accursed-church	map
+209	Evil Undercroft	regions/ravenlands/wildes	the-evil-undercroft	map

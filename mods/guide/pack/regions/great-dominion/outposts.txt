@@ -1,0 +1,60 @@
+@title Great Dominion: the outlying places
+@summary Four places the game counts as Great Dominion but reaches from other regions: the Pillars of the Owl, the Temple of Hathor-Sogg, the Caverns of Zandrithar and Kroondergraf's Hollow.
+@part The journey
+Four areas of the Great Dominion have no link to the rest of the region: each is entered from a neighbouring region, and each is visited on that region's errands.
+|! Area | What it is | Random monsters (levels) | Way in
+| Pillars of the Owl | a hall of pictographs | ghost bards 2 to 3, myconorids 2 to 5, wraiths 4 to 8, nightfiends 6 to 8, alien hunters 12 to 16 | between the Pendulum Hall and the River of Time (Blackspike)
+| Temple of Hathor-Sogg | a sorcerer's temple | mystagogues 2 to 6, warlocks 6 to 8, chimera-sphinxes 6 to 8, medusas 8 to 10 | from the Nerukzan Woodlands (Nerukruel)
+| Caverns of Zandrithar | caves with a floating axe | blinkcats 5 to 6, draco-sphinxes 6 to 8, salamanders and bandersnatches 7 to 9 | from the Harradan Groves (Fertile Crescent)
+| Kroondergraf's Hollow | a tinkerer's cave | tarantulas 3 to 6, wrokwyrms 3 to 7 | a climb down from the Blackspike Mountains
+## {pillars-of-the-owl} Pillars of the Owl
+A hall between two places of the Blackspike Mountains: (41, 76) leads to the Pendulum Hall (134, 98) and (45, 84) to the River of Time (108, 66); coming back you arrive at (42, 76) and (44, 84). Five pictographs on its walls go into your journal:
+- (38, 73): an owl carrying an hourglass from the moon;
+- (40, 80): an owl with a stone tablet in his beak;
+- (37, 81): a turtle floating on water;
+- (32, 78): a man walking backwards with a glowing hourglass;
+- (29, 82): a clock face with its hands at midnight.
+They belong to the puzzles of the Blackspike Mountains (see that chapter).
+## {temple-of-hathor-sogg} Temple of Hathor-Sogg
+The passage from the Nerukzan Woodlands at (128, 68) brings you in at (113, 176). The temple is old, dusty and silent.
+The shaft. West of the entrance a shaft at (111, 175) cuts the temple in two. A pedestal at (112, 175), the "Pedestal of the Skull", has a notch on top.
+[HINT]
+The pedestal's name says what it takes; the sorcerer's head is not in this region.
+[/HINT]
+[SPOILER]
+The pedestal takes the Skull of Hathor-Sogg, found in the Eerie Wastes of the Otherworld: a hidden switch clicks, a platform rises and bridges the shaft, and the skull crumbles to dust.
+[/SPOILER]
+The Fountains of Wisdom (sign at (113, 170)). Three fountains each teach a skill to the character you pick, adding 2d6 to it, up to 20:
+- (109, 167): Astral Vision;
+- (111, 167): Nature Lore;
+- (113, 167): Meditation.
+The monuments. Placing a hand on the monument at (106, 176) adds 1d6 to that character's Wisdom; the one at (108, 176) adds 1d6 to Willpower. Each works once.
+The sorcerer's bones lie on a shelf at (111, 171), with his "[[reference/items-magic#staff|Astrynomic Sceptre]]", a rod a magic user can fight with, favoured against creatures from other planes.
+The five bulls. Stone bulls hold braziers of enchanted fire at (96, 168), (103, 170), (107, 173), (95, 178) and (111, 178); something lies in each bowl. A voice dares the master of these flames to reach in.
+[HINT]
+Only someone strong of will should reach into the flames.
+[/HINT]
+[SPOILER]
+Reaching in is a Willpower test against 50, made once per bull. Pass and you pull out one random spell of the "Ancient Arcana" from the bowl: Astral Travel, Dimension Door, Hermetic Gag, Illusion, Invisibility, Matter Clone, Mirror Mirage, Power Nimbus, Protect VS Plants, Rainbow Rays, Recharge or Teleport. Fail and the flames singe your face and hands. The test is made by the character you pick: a roll from 1 up to their Willpower must reach 50. On a failure that character loses 6d6 hit points unless a Fire save (a roll up to their Fire resistance reaching 60) spares them. A failed bull can be tried again; a won bull is spent.
+[/SPOILER]
+Chests. (100, 167), lock level 14: the "Hathor Sogg Cache", with the music box "[[reference/items-magic#instrument|Crankletin]]", the lyre "[[reference/items-magic#lyre|Banishing Chords]]", the spellbook "Summoning I", and half the time the mask "[[reference/items-armour#head|Arlecchino]]". (99, 175) (level 15) and (103, 175) (level 13) hold random treasure of a high level, and there are random finds at (94, 169), (97, 171), (98, 173) and (101, 179).
+## {caverns-of-zandrithar} Caverns of Zandrithar
+The way from the Harradan Groves at (57, 147) brings you in at (78, 144); the same cell leads back. A forge stands at (63, 140).
+The flaming axe. At (63, 138), facing east, an axe of flame floats above a pillar. Click it to take the Entropy Axe. The axe holds the ego of a great ranger, who can be freed to join the party (see the companions reference).
+The second pedestal. A "Pedestal of the Skull" like the one in the Temple of Hathor-Sogg stands at (71, 149).
+[HINT]
+A head belongs on this pedestal too, and it lies in a statue's bowl in a pyramid of Nerukruel.
+[/HINT]
+[SPOILER]
+Use the Zandrithar Totem on it (the totem lies in a statue's bowl in the Pyramid Apex, in Nerukruel): a platform rises over the shaft at (70, 149) and the totem crumbles. Stand on the pedestal's cell facing the shaft, hold the totem and click the pedestal: the head sits on top, the platform fills the gap, and the party walks across to (69, 149). Its item text promises a wonderful hidden treasure inside the caves. Without the platform the eastern caves hold only the Magic Keepsafe (78, 138) and the finds at (69, 139), reached through the hidden switch at (75, 150). Everything in the western half needs the platform: the chests at (67, 138), (72, 140) and (61, 151), the flaming Entropy Axe, the forge, the Burning Oil and the other two hidden switches. Expect a fight on the far side: three crossings each met monsters on (69, 149).
+[/SPOILER]
+Chests. (78, 138), lock level 10: the "Zandrithar Magic Keepsafe", with the shield "[[reference/items-armour#alter|Diamond Luna]]", the spellbook "Destroyer Vortex" and 50 to 200 Acme Slugs. (67, 138) (level 6), (72, 140) (level 9) and (61, 151) (level 8) hold random treasure, and there are random finds at (69, 139). A "Burning Oil" potion lies at (67, 148). Hidden wall switches sit at (68, 141), (62, 147) and (75, 150); each removes the wall it is on, opening a hidden passage (west, north and east).
+## {kroondergrafs-hollow} Kroondergraf's Hollow
+A climb down from the Blackspike Mountains at (101, 81) brings you in at (82, 139); the climb back up starts there. At (89, 146) the mouth of a junk-filled cave smells of smoke. The crates and barrels at (94, 144) and (93, 148) hold nothing but scrap. A chest at (93, 143) (lock level 10) holds random treasure; there is an alchemy bench at (91, 144) and a forge at (95, 145).
+[[reference/companions#the-companions|Kroondergraf]]. At (94, 147), facing south, a hooded mystic meditates before a campfire; he snuffs it out with a wave and looks up at you. Kroondergraf (levels 10 to 16), a builder of toys and inventions, joins the party if asked. Ask him about TRAINING: for gold he teaches the speaker a skill, if their class and level allow it.
+|! Skill | From level | Base price | Trains up to
+| Metallurgy | 1 | 4,400 | 70
+| Ancient History | 6 | 2,400 | 70
+| Arcanum | 6 | 6,200 | 70
+| Meditation | 8 | 3,800 | 80
+The price is bargained from the base. Ancient History, Arcanum and Meditation need levels 9, 9 and 12 for a character who does not have the skill yet. He teaches at skill 60, [[reference/companions#the-companions|Drak Serat]] at 25. A lesson teaches a new skill at 2d6; it then improves further when a roll from 1 up to the pupil's attribute for that skill group (Devotion, Agility or Intelligence) plus the teacher's skill reaches 50, so Kroondergraf's 60 always clears it and Drak Serat's 25 needs an attribute of 25 or more to have a chance. The [[reference/bestiary-named#mythical|White Owl]] and [[reference/companions#the-companions|Balderdash]] both know of him.

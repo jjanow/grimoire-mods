@@ -1,0 +1,59 @@
+@title Moving and exploring
+@summary Keys and screen, searching, locks and traps, climbing and swimming, resting and wandering monsters, saving, and the settings worth knowing.
+@part How the game plays
+## {keys} Keys
+The game's own keys, as its help screen (F1) shows them:
+|! Key | Does
+| W or Up | step forward
+| S or Down | step back
+| A or Left, D or Right | turn left, turn right
+| Z or End, X or Page Down | slide left, slide right
+| Keypad 8 2 4 6, 1 and 3, 5 | the same, with NumLock off; 5 activates
+| F1 | help
+| F2 | rest
+| F3 | the map
+| F4 | the quest notes (journal)
+| F5 | the game menu
+| F6 | quick save
+| F7, F8 | quick mark, quick walk
+| F9 | settings
+| backquote | the console
+With the key-map mod you can choose your own keys for all of these, and it adds Q and E to slide, M for the map, J for the journal, R to rest and I for the inventory. See [[the-mods|The Grimoire mods]].
+## {the-exploring-screen} The exploring screen
+Under the 3D view sit the icons for resting (the moon), the map, the quest notes, the game menu (the dice) and the inventory workshop (the backpack), and the party's gold. Clicking the gold opens a table of everyone's combat orders.
+The item bar below the view shows nine of the party's hundred shared item cells; its arrows scroll it. The square button at its right end is the floor of the cell you stand on: click it empty-handed to pick up the top item lying there, or holding an item to drop it.
+Each character panel has a round action icon. Click it to do the action shown; the small arrows under it, or a right-click, choose another: AUTOHEAL, LOOK, ASSAY, SPELL, USE, PICK LOCK, EQUIP.
+- AUTOHEAL casts the strongest healing spell the character can afford on whoever has the lowest share of hit points. One click, one spell.
+- LOOK with an item in hand describes it; empty-handed it searches the cell you stand on.
+- ASSAY tries to identify an item (see [[skills#knowledge-and-identifying|Skills]]).
+- USE, SPELL, EQUIP and PICK LOCK do what they say; EQUIP empty-handed opens the equipment screen.
+The two hand slots on a panel open the equipment screen; the portrait opens the review screen, and a right-click on it offers CHANGE NAME, CHANGE PORTRAIT, CHANGE PROFESSION, INVENTORY WORKSHOP, MOVE TO and DISMISS FOREVER.
+## {searching-secrets-and-safe-havens} Searching, secrets and safe havens
+At every step, each conscious member may spot a secret in the cell: the chance is Scout in 200. The same check finds safe havens, spots where the party is safe and where Spirit comes back. LOOK with empty hands searches the cell by hand; what you find that way doesn't train Scout.
+## {locks-and-traps} Locks and traps
+Use PICK LOCK facing a locked door or chest. The lock is a puzzle of 2 to 8 pairs of pins: pair them up and open it. Each wrong pairing may cause a strike, likelier the more often that pin was tried; a roll of Lockpicking plus a quarter of Agility holds it off. "Inspect" on a pin may show its partner, using Inspection plus a quarter of Intelligence. After a third of the lock's level in strikes (at least one), the lock's trap spell goes off on the party, and the lock opens anyway. A party member with Scout may name the trap spell before you start. Locks of level 0 can't be picked at all ("LOCK CANNOT BE PICKED!").
+Trapped doors and chests. A few locks carry a trap of their own that goes off the moment anyone tries PICK LOCK: a guard who catches you, or guardians who attack. The next try reaches the lock. In the unmodded game no skill disarms these; with the game-fixes option trap_disarm (on unless you turn it off) the picker first rolls 1..(Inspection + INT/4) and disarms the trap above five times the lock's level. None of these traps guards anything the story needs.
+Forcing doors. A stuck door can be forced: up to two chosen characters push, three tries, with Strength times Vitality / 100 against the door's strength, and each try costs them some Vitality.
+## {climbing-and-swimming} Climbing and swimming
+A climb tests every member: each rolls Climbing and Agility against the climb's difficulty, and one failure fails the climb for all. Deep water costs every conscious member a share of their Vitality at each step, less the better they swim; at 0 Vitality, or asleep, a character drowns. Water Walking avoids both the loss and the danger.
+## {resting} Resting
+Click the moon or press F2. The party lies down for up to 21 hours and 20 minutes of game time, which takes about 19 seconds or more of real time. The rest ends early on Escape, Space, Enter or a click, when a timed event fires, or when wandering monsters arrive; it does not stop by itself once everyone is healed. Resting uses no food.
+While resting, hit points and magic come back as game time passes, and vitality rises instead of falling. Spirit comes back only on a safe haven. On waking, a character with some Sleep left must pass a Mesmeric save or stay asleep a while longer. The party can't rest in water or in some places: "PARTY CANNOT SLEEP HERE!".
+When nobody in the party is awake with Vitality left, the game makes the party sleep four hours by itself.
+## {wandering-monsters} Wandering monsters
+The setting WANDERING MONSTERS decides how often random monsters turn up, while walking and while resting:
+|! Setting | One roll every | Chance of a fight per roll | While resting, one roll about every
+| NEVER? | 102 checks | 20 % | 17 hours
+| RARE | 22 checks | 20 % | 3 hours 40 minutes
+| FREQUENT | 12 checks | 30 % | 2 hours
+| ONSLAUGHT | 5 checks | 50 % | 50 minutes
+A check comes with each step, and every ten game minutes of a rest. Despite its name, NEVER? still lets a few through. Each area has its own table of monsters, one by day and one by night, and some first visits to a cell roll at once. Region chapters list each area's monsters.
+## {saving} Saving
+The game has twelve save slots, kept as the files 001.SVG to 012.SVG in the game folder. Quick save (F6) saves over the last slot you used, with the comment "QUICKSAVE"; with none yet, it opens the save screen.
+## {settings-worth-knowing} Settings worth knowing
+The game menu's SETTINGS (also on the main menu) change these at any time; they are kept for all your games, not in the save.
+- DIFFICULTY LEVEL (NOVICE to SUPERHERO): bigger monster groups and better rolls for them. In the unmodded game fights hardly follow it (see [[bugs-fixed#combat|Bugs and fixes]]).
+- WANDERING MONSTERS: above.
+- GAME START (THE SHRINE, WILDERNESS, EERIE WASTES, IMPRISONED, SANCTUARY): where a new party from the Library wakes up; see [[regions/avian-mountains/crowl|Crowl]] for the five places.
+- CRITICAL ITEM LOCK (ALWAYS, NONE, ADAPTIVE): whether quest items may be dropped on the floor. ALWAYS and ADAPTIVE both refuse; NONE lets you. No setting lets you sell them.
+- HIGHLIGHT KEYWORDS: marks words people react to in their speech; it works backwards without the game-fixes mod.

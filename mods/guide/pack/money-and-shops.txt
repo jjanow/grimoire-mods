@@ -1,0 +1,29 @@
+@title Money and shops
+@summary Where gold comes from, how shops price what they buy and sell, identifying in shops, vending machines, and what Barter really does.
+@part How the game plays
+The party shares one purse, shown beside the gold coins under the 3D view. Gold comes from won fights, treasure, quest rewards and selling. The Quick Start party begins with none. Companions draw no wages.
+## {buying-and-selling} Buying and selling
+Shops are people: meet the shopkeeper and use BUY or SELL in the meeting. Each shopkeeper's stock is drawn from one of the game's treasure tables.
+- Buying costs the item's value times the shopkeeper's mark-up.
+- Selling pays by the shopkeeper's own rate, with extra for the kinds of goods that shop deals in. The kinds that fetch more, as a share of the item's value:
+|! Shopkeeper | Pays extra for
+| Gorlo (Crowl Archives) | Books +50 %
+| Raghilda (Crowl) | Reagents, Potions, Plants, Organics +10 % each
+| Philchit | Lutes, Lyres, Horns +25 % each
+| Elias Conachur | Plants +16 %, Reagents +12 %, Organics +8 %
+| Morgana LeFey | Reagents +16 %, Plants and Horns +10 %, Organics +5 %
+| Lieutenant Shrike | Artifacts +120 %
+| The Green Mandarin | Reagents +120 %
+| Diabla | Jewelry +30 %, Reagents and Potions +25 %, Plants +20 %
+Smithers lists Armor, Shields, Swords and Helms as his trade but adds nothing for them; the other shopkeepers add nothing for any kind. Each shopkeeper's own rates then apply on top.
+- Some shopkeepers pay more than they charge. Chiang (Carnivale Bazaar) sells at 120 % of an item's value and offers 132 % for anything sold to him: a Soothing Stone cost 168 gold and fetched 184, a Vivogenesis spell book cost 18,840 and fetched 20,724. Diabla, two stalls along, sells at 32 % of value and buys back at 132 % (plus her trade bonus): a stack of six Rations cost 614 and she offered 2,534; a stack of six Herbs cost 1,040 and she offered 5,102, the extra 25 % for reagents included. An item sold back does not return to the shopkeeper's stock, and meeting them again did not refill it, so each item can be turned over once.
+- Quest items can't be sold, whatever the CRITICAL ITEM LOCK setting says.
+- Barter does not change shop prices. It only lowers the price some people ask for services: herbal potions, forging golden armour, and training in skills.
+A shop pays for each item as a whole, so a wand with a few charges left sells for as much as a full one.
+## {identifying-in-shops} Identifying in shops
+A shop's IDENTIFY names an item without any roll: every shopkeeper in the game does it. In the unmodded game it marks only that copy as known, which breaks spellbooks bought this way (see [[magic#learning-spells|Magic]]). Loot from fights is also tried by every member who can identify, as it is handed out.
+## {vending-machines} Vending machines
+Some machines take tokens. Use a stack of Vending Tokens on the machine and the whole stack is taken; each token is one credit, up to 126, and anything above that is lost. REFUND hands the whole credit back as a stack of Vending Tokens, offered at once to take, as from the ground: click the Vending Token row, then TAKE ITEM, and the stack goes back on the item bar. Clicking an item in the list shows its price in tokens beside your credit, such as "6 TOKENS/CREDIT = 20" for a Luck Stone at the Crowl machine.
+Acme Slugs work too, but each time a stack of them is fed in there is an even chance the machine rejects it, and the slugs are gone either way. What each item costs in credits is not checked yet. [?] The Crowl chapter describes the machines there: [[regions/avian-mountains/crowl|Crowl]].
+## {stealing} Stealing
+STEAL in a meeting takes an item from the person's goods or stock (see [[talking#stealing|Meetings and talking]]). Getting caught sours the person's mood.

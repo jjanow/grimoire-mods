@@ -1,0 +1,67 @@
+@title Gideon: the ruined city and the Hedgemaze
+@summary The Desolation of Gideon and the ruins of the glass city, the Green Quandary, the Hedgemaze with its drained pool and the reservoir below it, and the hidden Theosophy Lodge with the Patron Argent.
+@part The journey
+Gideon was a city of glass towers, drained in its sleep by the dream-sorcerer [[reference/bestiary-named#noncorporeal|Knorlos Knossos]]. Six areas lie around the ruins: the graveyard road in, the ruins themselves, the Green Quandary beyond them, the Hedgemaze with the city's reservoir under it, and a lodge hidden behind a door in the maze. Knossos's own halls are in the [[regions/gideon/knossos|next part]].
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Desolation of Gideon | the road in, past a graveyard | 1 to 8 | south to the Nether Passage; a passage into the Ruins
+| Ruins of Gideon | the shattered city | 3 to 9 | passages to the Desolation, the Green Quandary and the Hedgemaze
+| Green Quandary | an overgrown park | 2 to 10 | passages to the Ruins and to the Hecatombs of the Sphinx
+| Hedgemaze of Gideon | a hedge maze round a pool | 1 to 8 | passage to the Ruins; the well down to the Reservoir; the lodge door
+| Gideon Reservoir | the flooded excavation | 2 to 9 | up the well to the Hedgemaze
+| Theosophy Lodge | a hidden lodge | none | its door back into the Hedgemaze
+The game puts the Theosophy Lodge in no region; it is here because its only door opens into the Hedgemaze.
+## {desolation-of-gideon} Desolation of Gideon
+You arrive from the Nether Passage at (10, 121), on the south edge. Random monsters are phangshrubs, glowmoths, phantoms, flesh grubs, dragonflies, wraiths and blinkcats (levels 1 to 8).
+- A graveyard opens at (5, 117); the headstones at (4, 119) are all for children and the young.
+- LOOK at the overgrown monument at (0, 110): someone left a Dreamcatcher on it.
+- Bars at (19, 109) give a view of the shattered glass towers; the passage at (18, 109) leads into the Ruins.
+[[reference/companions#the-companions|Krellspar]], a Leonar and the last survivor of Gideon, wanders here and in the Green Quandary. He cries that Gideon is lost and that he lost the Key To The City; ask him about the key and he tells how the governor gave it to him and madmen took it into the ruins. Ask about the aquifer and he tells of the deep cistern under the Hedgemaze, flooded and closed. He will join you if the character who asks has a FEL of at least 50.
+## {ruins-of-gideon} Ruins of Gideon
+From the Desolation you come in at (22, 164), in the south-west. The Green Quandary is out at (38, 164) (south- east) and the Hedgemaze at (32, 151) (north). Random monsters are mad monks, insane leonar and psyclops (levels 3 to 9).
+Spinners. Six cells turn the party round: (21, 154), (28, 155), (34, 155), (26, 158), (34, 162) and (32, 164). Watch your compass.
+Things to find.
+- The Key to The City hangs round the neck of a skeleton at (20, 161). It opens the gate at (21, 156) on the west side and is used up.
+- A bard's bones at (34, 152), with a Barding Kit: empty, but a very nice box.
+- Behind a wall at (31, 158) someone sealed himself in with a chest: the "Gideon Treasure Cache" at (31, 159) (lock level 8): always a Platemail, a "Magic Missile" scroll and a "Stone-To-Flesh" potion, often a Target Buckler and Greaves, sometimes weapons (axe, lance, sling, mace), a Spiked Bracer, a Battle Gauntlet, more scrolls and a Rod Of Nightmares.
+- A random treasure at (25, 151).
+- A crafting shrine at (30, 162), where the "Patron Argent" works.
+- Three fountains, none worth drinking: (24, 158) "TOXIC!" gives disease (1d6), (23, 161) "BIZARRE!" drains 4d6 vitality while calming the mind, (27, 162) "BAD WATERS!" gives disease (6d6).
+## {green-quandary} Green Quandary
+An overgrown park, in from the Ruins at (166, 78). Random monsters are banshees, glowmoths, stinkbugs, jackalopes, insane leonar, monarch nettles and marshlights (levels 2 to 10).
+- At (173, 74) the ground shakes and a Minotaur (levels 10 to 16) charges out of the bushes. It is the hardest fight on the way and happens once.
+- A locked chest at (171, 68) (level 7) with random treasure.
+- The passage at (172, 70) leads to the Hecatombs of the Sphinx.
+## {hedgemaze-of-gideon} Hedgemaze of Gideon
+You enter from the Ruins at (0, 138). Random monsters are night lilies, glowmoths, chlorazoids, stinkbugs, blood leeches, treants and monarch nettles, with ramoras and hydras in the water (levels 1 to 8).
+The pool. At the centre of the maze, (6, 144), is a tiled pool with a porcelain urn at each corner. A big balsa plug on a steel chain sits in its drain at (6, 145). At (6, 148) there is a well, full to the brim.
+[HINT]
+The urns are painted with the four suits of the tarot. Something with the same pictures lies at the bottom of the pool.
+[/HINT]
+[SPOILER]
+1. Pull the plug at (6, 145): it takes a feat of strength (difficulty 10 of 15). The pool drains and you find four golden medallions on its bottom: the Lavalieres of Swords, Cups, Pentacles and Batons.
+2. Drop each into the urn with its picture: Swords at (4, 144), Cups at (8, 144), Batons at (4, 147), Pentacles at (8, 147). Each urn fills with water.
+3. With all four in, the pool floods again from the urns, and the well at (6, 148) is empty. Climb down it to the Gideon Reservoir.
+The pull is a feat of strength: you pick up to two party members, whose Strength and Vitality count, and each push costs them vitality. A failed pull can be tried again.
+[/SPOILER]
+The lodge door at (16, 144): a wooden knocker shaped like a face opens its eyes and asks for a password.
+[HINT]
+The words are written in the Tomb of Doom, in the Harradan Groves, under the lid of a chest that holds a white figurine.
+[/HINT]
+[SPOILER]
+Answer "ATMA VIDYA". The latch clicks and you are let into the Theosophy Lodge.
+[/SPOILER]
+## {gideon-reservoir} Gideon Reservoir
+The well comes down at (21, 168). Random monsters are banshees, ghosts, wraiths, water elementals and psyclops, with men-o'-war, mermaids and dragon carp in the water (levels 2 to 9).
+- A plaque at (24, 166) announces the city's proud new water project, dug down into the ancient city layer, and a sign at (26, 168) says the reservoir is under construction.
+- At (34, 168) a seal of the Duroch'Mal warns that they walled up a parasite of the night world here, the warlock who walks the path of dreams, and that breaking the seal will set it free. At (36, 168) you find the skull of the thing they buried, placed facing a mirror: take the Mirror Of Reflekshun. The excavation breached the tomb, the text says, and perhaps let the spirit out.
+- The four Lavalieres lie on the floor here at (21, 166), (26, 166), (21, 170) and (26, 170).
+- A fountain at (23, 166) ("UNUSUAL!").
+- Between the well and the seal lie four cells of water, (27..30, 168). Wading costs vitality each step (Swimming softens it), and anyone asleep or out of vitality there drowns; Water Walking crosses safely.
+## {theosophy-lodge} Theosophy Lodge
+A small hall that has stood empty for centuries, hidden in darkness by an enchantment. You come in at (138, 144); the same spot takes you back out to the Hedgemaze. The lodge's prize, a journal at (137, 145) explains, is the "Patron Argent", a figurine that lets its bearer advance in their profession at any shrine for a fee. A hearth at (138, 147) is a crafting fire.
+[HINT]
+The figurine stands in the fountain in the middle of the hall, and it won't come loose. Bring a look-alike.
+[/HINT]
+[SPOILER]
+Use the Unicorn Statue from the Tomb of Doom (Harradan Groves) on the fountain at (138, 146): you swap it for the silver unicorn and take the "Patron Argent". From then on, at any crafting shrine that holds the unicorn (there are such shrines in many dungeons, in the Avian Mountains too), you can raise any party member a level by paying the experience still missing in gold instead.
+[/SPOILER]

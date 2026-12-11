@@ -1,0 +1,61 @@
+@title Ravenlands: the Raven Wildes, the Dark Warren and the Accursed Church
+@summary The haunted forest at the heart of the Ravenlands, a fungus cave with the Yuggoth and a flaming sword, and a church whose cult feeds a giant wyrm, open only at midnight.
+@part The journey
+The Raven Wildes are a dark forest, the hub of the Ravenlands: from them you reach the Tabernacle of Music, Castle Moravia, a fungus cave and a church with an evil congregation. The church and its undercroft are later additions to the game that the game's own region list leaves out; they open only off the Wildes, so this guide puts them here.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Raven Wildes | the haunted forest | werewolves, blinkcats, werelions, warlocks, 4 to 8 | a moongate to the Dominion Exemplar; to the Tabernacle, Castle Moravia, the Dark Warren and the Accursed Church
+| Dark Warren | a fungus cave | myconorids, shriekers, acid jellies, toxic amoebas, 2 to 6 | back to the Wildes
+| Accursed Church | the cult's chapel | none | the door back to the Wildes; a well down to the Undercroft
+| Evil Undercroft | the wyrm's pit | none | the rope back up to the church
+The levels are those of the monsters the areas' tables can roll, not a recommended party level.
+## {raven-wildes} Raven Wildes
+Getting here. A moongate stone at (10, 126) joins the Wildes with the Dominion Exemplar, both ways, for a party carrying the Moongate Crystal. The other way into the Ravenlands is the moongate on the Ramparts of Moravia (see [[regions/ravenlands/moravia|Castle Moravia]]).
+Exits. (19, 132) east to the Tabernacle of Music, (19, 123) to Castle Moravia, (7, 131) into the Dark Warren, and the church door at (5, 132).
+Things here.
+- Someone has been roasting boar over a fire at (0, 125).
+- At (13, 129) something moans and cries in the bushes, coming closer.
+[[reference/companions#the-companions|Philchit]]. A cowled thief in silk who was hiding in plain sight steps out to meet you; his record places him in the Wildes. He calls himself a man of leisure, and may admit that he relieves careless people of their possessions. He can join the party, and hints that he would like to. He knows about the golden lock on the Tabernacle and what a wise person would do with so much gold, and in the Tabernacle he comments on what you find.
+## {the-accursed-church} The Accursed Church
+The church door at (5, 132) in the Wildes has a wooden knocker shaped like a face. At any other time the door only tells you that "This evil place can only be entered at midnight."
+[HINT]
+Come back at midnight and be ready for the knocker's question. The answer is the name of what the cult worships; runes on a skull in the [[regions/skulheim-plateau/wilderness#necropolix|Necropolix]], on the Skulheim Plateau, tell it.
+[/HINT]
+[SPOILER]
+At midnight the knocker opens its eyes and asks whom you have come to worship. Answer ZURGGOTH and the latch clicks open; you arrive inside at (89, 161).
+[/SPOILER]
+At (89, 162) a ring of mad zealots in robes surrounds you and offers you up to their master: a fight with a druid archmage's cult (levels 4 to 7), once. The shelves at (90, 163) and (88, 164) are a library of occult books; the stone cross at (89, 164) has blood at its base.
+[HINT]
+One of the books on the west shelf is not a book.
+[/HINT]
+[SPOILER]
+Face west at (88, 164) and LOOK: behind one of the books is a metal lever; pushing it crumbles the wall there.
+[/SPOILER]
+A well at (83, 164) whistles, as if a large chamber lies below; a rope hangs from its spindle. Climb down to the Evil Undercroft.
+## {the-evil-undercroft} The Evil Undercroft
+You arrive at (71, 153); the same spot climbs back up. Chanting comes from behind the door at (80, 154), marked "DE VERMIS MYSTERIIS".
+The cult. Past the door, at (80, 155), it slams behind you, and a second ring of cultists attacks (a druid archmage's band, levels 4 to 7). A dying cultist cries out the name of the wyrm they worship.
+The tombs of the Catriak clan. Pictographs at (80, 157) and (80, 160) tell how the clan found the underworld below the church hollowed out by a monstrous wyrm, and how they fed it innocents lured into the church. Old bones rest in a tomb at (76, 155): face east and LOOK closer for a tube of "[[reference/items-magic#reagent|Telepathic Toothpaste]]", which lets you Mindread any NPC you are speaking to. A fleshy egg with a coiled worm inside lies in a nest at (83, 158).
+The magic mouth at (81, 160) wakes and asks a question: "Tell me the name of the wyrm, ye who would enter herein."
+[SPOILER]
+Answer VERMIS MYSTERIIS (the dying cultist said it). The gate behind the mouth rises; the chest beyond, at (81, 161), holds the loot of the wyrm's victims (random treasure; level 10 lock, opened by the Locksmith's Key).
+[/SPOILER]
+Zurggoth. A chain dangles from the ceiling at (80, 159).
+[HINT]
+Pulling the chain rings a bell somewhere above, and the ground answers. Be ready before you go near the pit.
+[/HINT]
+[SPOILER]
+Pull the chain: a bell tolls and a tremor shakes the ground. Then step onto the pit's mouth at (81, 156): the floor heaves and the wyrm Zurggoth (levels 12 to 16) bursts out. Beaten, it slides back into its hole mortally wounded, not to return for a thousand years, and a few bad wyrm jokes follow. The fight happens once.
+[/SPOILER]
+A [[reference/fountains|fountain]] on the north wall at (83, 154) is "ENERGIZING!". By the game's list of water effects its flags read as: more hit points, vitality and magic, and cures light conditions and poison (amount 12). The game's fountain code confirms it (12 dice each, for the one who drinks).
+## {dark-warren} Dark Warren
+A cave rotten with slime, mould and fungus, reached from the Wildes at (7, 131); you arrive at (83, 112). Myconorids, shriekers, acid jellies and toxic amoebas roam it (levels 2 to 6).
+Hazards.
+- Puff balls at (90, 111), (87, 119), (80, 124) and (87, 124) burst when you step on them and call for a saving throw. Everyone in the party saves against Toxin; each who fails becomes nauseous (3d6). Each puff ball bursts once.
+- Spinners at (93, 120), (88, 121), (81, 122), (91, 122) and (83, 123); the cave's own text warns that you will lose track of which way you are facing.
+The Yuggoth. At (81, 119) a mound of shuddering protoplasm rises, the father of the cave's rot: the Yuggoth (levels 5 to 7), once. A vase at (85, 120) still holds one bottle of Fungal Anodyne, a powder that is particularly effective against the Yuggoth.
+Yuggoth's Trove at (79, 119) (level 11 lock) holds the "[[reference/items-weapons#hammer|Super Monster Maul]]", the "[[reference/items-weapons#gauntlet|Doom Fists]]", a Mithril Cuirass, Mithril Greaves and a Mithril Armet, the "[[reference/items-armour#alter|Odysseus]]" shield, the "[[reference/items-magic#staff|Apocalypse Stave]]", the "[[reference/items-weapons#sling|Snapshot]]" sling, the "[[reference/items-weapons#lashchain|Scourge]]" lash, a Coronet Of Chaos, the "[[reference/items-magic#instrument|Terrortunes]]" music box and the "Time Stop" spellbook.
+The Entropy Sword. Facing west at (79, 122), a flaming sword floats above a pillar; take it. Its text says it holds the ego of a great warrior who could join the party if freed. It is a summoning item: using it calls up the [[reference/companions#the-companions|Sword Ego]] (levels 9 to 12), who can join. USE the sword: the Ego appears on the spot and the meeting opens; the sword is not used up (its one charge never runs down), so it can call him again whenever he is free to come.
+Other finds.
+- Bones at (95, 117): LOOK for Spoiled Rations, a "Neutralize Poison" salve and a Swamp Leech.
+- Bones at (95, 124): LOOK for the Martel de Fer axe and Locksmith's Glue.
+- Secret walls with stone buttons at (81, 121) (something foul behind it), (92, 121) and (94, 121).

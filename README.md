@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.3.0 released** (dismissed NPCs keep what they learned) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v2.4.0 released** (a complete guide to the game inside the game, 14 game fixes) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-one mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -414,7 +414,9 @@ running.
   LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows
   it, with the party's place and facing, the area's name and explored %; the mouse wheel zooms, a click opens the
   game's map), **messages** (a scrollable history of the message area, fights included) and **info** (the info
-  mod's description of what's under the pointer, otherwise your Quest Notes for the area). Choose which panels go
+  mod's description of what's under the pointer, otherwise your Quest Notes for the area) and **guide** (the
+  guide's page for the area the party is in, following it from area to area; the wheel scrolls, a click opens a
+  spoiler or follows a link, a right click goes back to your area; not in the default bars). Choose which panels go
   in which bar, and their order, on the manager's side-panels page (`left`, `right`; e.g. `left = "party, map"`).
   The panels are drawn in the game's own style, with its stone wall, framed boxes, name plates, parchment, stat
   bars and fonts, read from your copy of the game when it starts. The bars are 760 px wide at 3440×1440, 480 px at 3840×2160 and 240 px at 1920×1080, and the panels scale with
@@ -435,6 +437,13 @@ running.
   other way), only Western European letters can be typed (é, ö, ñ, ó and the like, dead keys included), and
   `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`; with Russian or another layout without
   Latin letters as your only layout, N then doesn't open the notebook: set `key` to an F-key or a digit.
+- **guide** (on, new): a complete guide to the game inside it. Press **G** while exploring and the guide opens over
+  the screen on the page and section for the area your party is in. Type to search the whole guide (Up and Down
+  pick a result, Enter opens it), **Tab** and **Enter** follow links and open spoilers (they stay folded until
+  you do; search results never show spoiler text), **Backspace** or **Left** goes back, **F1** or **Ctrl+T** shows the
+  contents, **F2** or **Ctrl+H** your area's page, the wheel, arrows and Page Up/Down scroll, **Escape** closes. Not in a fight. The text
+  is built into the loader (no download, works offline). `key` picks another key (a letter, a digit or
+  F1..F12); don't also list that key in key-map. On a wide screen side-panels can show the guide too (below).
 - **portraits** (on, since v2.0.0): your own character portraits. Put PNG or BMP pictures (any size; they are
   scaled to the game's 70×70 and its colours) in `mods\portraits\` next to the game, then right-click a portrait,
   choose CHANGE PORTRAIT and press **More** (it takes Suggest's place while the folder holds pictures) to pick

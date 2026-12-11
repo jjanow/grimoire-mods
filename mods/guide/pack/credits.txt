@@ -1,0 +1,24 @@
+@title Credits
+@summary The guides and the wiki that showed us where to look, and what in this guide is ours.
+@part Credits
+## {thanks} Thanks
+Players have been mapping Hyperborea since the game first came out. Their guides and the old community wiki showed us where to look: which corners hide something, which riddles stump people, which questions come up again and again. Thank you to all of them.
+### {steam-guides} Steam guides
+- Get Grimoire running on other OS through WINE by Epsilon
+- Cooper Blakemore's Grimoire Basics Guide by COOPer
+- Grimoire Walkthrough and Beginner Guide by Dexter
+- Uploading Screenshots by VorpalMace
+- Ultimate Party Creation & Reference Guide(with max rolls, skills, attributes and more): NO SPOILERS by Tegga21
+- (SPOILERS) Guide to some of the hardest puzzles in the first half of the game by Lady Error
+- Grimoire World Map by Felipepepe
+- Hyperborea Maps and Notes by The Weak
+- Некоторые неочевидные вещи для начинающих. by ukdouble1
+- Grimoire Character Editor / Inventory Editor by Zepo1a
+- Most Powerful Weapons And Their Locations by Lady Error
+- Официальное руководство на русском языке by Mostcus
+- Traducción de Grimoire - Heralds of the Winged Exemplar by sagueso
+### {the-old-community-wiki} The old community wiki
+- grimoire.wiki (2017 to 2021), and everyone who wrote for it
+## {what-is-ours} What is ours
+This guide's text, its maps and its screenshots are our own. The text was written fresh from the game's own data (its tables, maps and scripts, read from the files of the current Steam version) and from our own play on a test machine; nothing in it is copied or reworded from the guides above. The maps are drawn from the game's map file, and the screenshots were taken in our own games.
+The game, its names and every line of game text quoted in this guide (dialogue, item names, riddles, signs) belong to the game's developer, and are quoted only where a player needs the exact words.

@@ -1,0 +1,180 @@
+@title Avian Mountains: Samhain
+@summary Under the mountains: the Samhain Gorge, the old mine of the Ukluk Mining Company, the halls and tombs of Samhain, the lake of the Chamber of the Waters, the Horror, the Vault of the Exemplar and Lalain Falls.
+@part The journey
+Samhain is the old underground realm beneath the Avian Mountains, sealed off long ago after the miners of the Ukluk Mining Company dug into something terrible. Thirteen areas make up this part of the region; it ends at Lalain Falls, the way down to the Fertile Crescent.
+|! Area | What it is | Random monsters (levels) | Way in
+| Samhain Gorge | a chasm with a broken bridge | 2 to 8 | stairs down from the Pit of Hobknob
+| Ukluk Mining Company | the old mine offices | 1 to 7 | from the gorge at (77, 13) and (79, 13)
+| Cistern Zero | a flooded cistern | 1 to 6 | from the mine at (152, 13); stairs from the gorge at (71, 15)
+| Deepsink Project | dark mine tunnels and the crusher | 1 to 5 | from the mine at (168, 12)
+| Great Hall of Samhain | the entrance halls | 3 to 8 | across the gorge at (90, 19), behind the Royal Seal gate
+| Samhain Mausoleum | tombs of the knights | 1 to 6 | from the Great Hall at (123, 152)
+| Samhain Underworld | crypts and the Dirge | 3 to 8 | from the Great Hall at (131, 153)
+| Bowels of Samhain | a sub-cellar | 2 to 8 | from the Underworld at (109, 140)
+| Chamber of the Waters | an underground lake | 2 to 8 | from the Underworld, behind a keyed door
+| Seal of the Horror | where the Horror was sealed | 2 to 6 | from the lake at (69, 20); stairs from the Sacred Pools
+| Abode of the Horror | the Horror's lair | water only, 5 to 6 | from the Seal at (149, 145)
+| Vault of the Exemplar | the Lachesis vault | none | from the Abode at (177, 5)
+| Lalain Falls | a cliff above the jungle | 1 to 10 | from the Vault at (177, 9)
+The levels are those of the monsters the area's tables can roll, not a party level.
+## {the-way-in} The way in
+Two ways lead into Samhain from the rest of the region. The usual one is the stairs at (131, 9) at the bottom of the Pit of Hobknob, which come out in the Samhain Gorge at (78, 25). The other is the stairs at the back of the Crowl temple baths, which come out deep inside, in the Seal of the Horror at (138, 151).
+## {samhain-gorge} Samhain Gorge
+A huge ravine whose wooden bridge has long since collapsed. Giant bats, AtterCobs (up to level 8), tarantulas and oreworms.
+- At (80, 19) you stand at the brink of the old bridge. The Great Hall of Samhain lies on the far side at (90, 19).
+[HINT]
+The miners' crusher in the Deepsink Project can turn a strange ore into something you can walk on.
+[/HINT]
+[SPOILER]
+Use the Stepping Stones at (80, 19): a path of stones appears across the ravine, cells (81..86, 19), and the stones are used up. Making them: LOOK at the vein in the wall at (29, 12) in the Deepsink Project, facing north, for the Deepsink Ore; crush it in the Geodetic Crusher at (34, 16).
+[/SPOILER]
+- The Fluoroscopy Chamber at (76..78, 22) holds a crystal sphere; depending on a setting nearby it is dark, or it casts FluoroScope (power 7) on you, or it brings on Nausea or Blindness. From the start, turn the dial on the west wall of (77, 22) twice (the first turn lights the sphere), then touch the sphere at (78, 22): FluoroScope. One turn gives Nausea, three Blindness.
+- A sign at (78, 14) marks the Royal Ukluk Mining Company; its entrances are at (77, 13) and (79, 13).
+- Stairs at (71, 15) lead to Cistern Zero, past a gate at (71, 16).
+- The stairs at (78, 25) go back up to the Pit of Hobknob.
+## {ukluk-mining-company} Ukluk Mining Company
+You enter at (158, 12) or (160, 12). Mudwasps, Skinkasaurs, fire beetles, Mad Miners, leeches, Wrokwyrms (up to level 7) and oreworms. Three fountains along the south wall, at (153, 13), (155, 13) and (159, 12), are "REFRESHING!". A forge at (157, 6) and an alchemy bench at (161, 6).
+The gated tunnel. At (152, 3) a gate is barred with mithril stamped with the crest of Loogmar.
+[SPOILER]
+Use the King's Crest (from Aquavia) on it; the gate rises and you keep the crest.
+[/SPOILER]
+The engineers' office. At (162, 2) a magic lantern plays the message of Leraus Stonecutter, the company's chief driller, telling of the disaster that killed its two owners and of the evacuation. After the message, the Letter of Marque can be found there; [[reference/bestiary-named#metalsmith|Smithers]] in Crowl wants it. Click the lantern on the south wall to play the message; it opens a niche in the west wall, and clicking the niche gives the letter. The company's cache at (162, 3) (lock level 3) always holds "Pride of The Mines", a Blood Ruby and some rations, and sometimes a Scrying Crystal or Leather Armor.
+- LOOK at the filthy bedsheets at (165, 2): a Cobalt Sapphire.
+- LOOK at the stacked timber at (162, 4), facing north: it collapses into a nest of Terrormites (levels 2 to 3).
+- Crates of random goods at (160, 5), (165, 5) and (164, 9).
+The cable across the chasm. Steel cables run over the gorge between (153, 0) and (158, 0).
+[HINT]
+LOOK under the rubbish at (163, 5), but don't trust what you find there with your life. Check your gear.
+[/HINT]
+[SPOILER]
+The harness at (163, 5) is a Broken Harness: ride the cable with it and the linchpin snaps halfway, and the rider falls to his death. The crate in the alcove at (163, 8) (lock level 3) holds a new Linchpin; MERGE it with the Broken Harness to make the Outrigger Harness. Use the Outrigger Harness at (153, 0) facing east, or at (158, 0) facing west, and you ride safely across.
+[/SPOILER]
+Exits. (168, 12) to the Deepsink Project, (158, 13) and (160, 13) back to the gorge. The switches on the east walls of (152, 13), (154, 13) and (156, 13) click when thrown; the one at (152, 13) also drops the party into Cistern Zero at (139, 11) (first throw, and every second throw after).
+## {cistern-zero} Cistern Zero
+A small flooded cistern with slimes, toadstools, grubs, festerboils, leeches and toxic amoebas (up to level 6). Stairs at (135, 10) lead up to the Samhain Gorge.
+## {deepsink-project} Deepsink Project
+The miners' deepest dig, entered from the mine at (35, 16). Most of it is pitch dark; a sign at (31, 18) says "Infravision Enabled Only Beyond This Point". Slimes, toadstools, giant bats and Mad Miners (up to level 5).
+- Poison gas leaks at (20, 11) and (26, 16): each member must save or be poisoned.
+- At (20, 14) something screeches underfoot and runs off.
+- A fountain at (27, 19) is "PURIFYING!".
+- The vein of Deepsink Ore at (29, 12) (LOOK, facing north).
+The crusher room. Kroondergraf's Geodetic Crusher (Patent Pending) stands at (34, 16), behind the gate at (32, 16). A notice at (27, 19) tells new staff the combination to the crusher room: "three bolts".
+[SPOILER]
+The lever at (20, 21) checks three dials on the cell (19, 21); all three must show the same setting, data value 1.
+Each click on a dial moves it one picture on, four pictures round: click the south dial three times and the west dial once, and leave the north dial as it is; then the lever raises the gate at (32, 16).
+[/SPOILER]
+The crusher crushes two things: the Cosmic Egg (from the Raptor Grotto) into the Cosmic Egg Yolk, and the Deepsink Ore into the Stepping Stones. Anything else, and a voice objects that it's a precision machine.
+## {great-hall-of-samhain} Great Hall of Samhain
+The Stepping Stones lead to (90, 19), which brings you to (118, 143). The gate at (121, 143) is sealed.
+[SPOILER]
+Use the Royal Seal Of Loogmar at (120, 143): the gate rises. Make the seal by putting the King's Crest from Aquavia into the Royal Seal that Smithers in Crowl gives you for the Letter of Marque (MERGE).
+[/SPOILER]
+Inside, a sense of great evil. Mad Miners, tarantulas, Wrokwyrms and Miner '49ers (up to level 8). A sign at (133, 141) warns against sleeping in Samhain.
+- At (135, 142) a Xombi (levels 3 to 6) is sipping a vial; kill it for the empty Glass Vial.
+- At (130, 140) a black stewpot bubbles. Fill the vial there for a Rotgut Tincture.
+- At (135, 149) a rusted chain won't move. Splash it with the Rotgut Tincture and the rust dissolves: pull it to raise the gate at (135, 150).
+- A hidden tomb at (127, 150) holds the "Secret Samhain Hoard": a Fizzlestick, a Torpedo Rod, an Ice Wand, a Clutcher Talon and a Muting Lyre, all certain.
+- The Samhain Oracle at (131, 151) identifies items placed in its bowl, 25 times.
+- A vending machine, the "Acme Excelsior Vendor", at (120, 146): Luck Stones, "Divination", "Magic Moth", "Locate Item" and "True North" scrolls, "Remove Curse", "Stink Bomb", "True Seeing" and "Invisibility" potions, "Evil-Off" lotion, Wonder Adhesive and food.
+The menhir. At (125, 143) a standing stone keeps watch.
+[SPOILER]
+It is a moongate. With the Moongate Crystal it sends you to the Ramparts of Moravia, but only when the five glass globes around it, at (124, 142), (126, 142), (124, 144), (126, 144) and (120, 147), are all in the same state (data value 1). Touching a globe toggles its fire. Value 1 is the lit globe (the same sphere picture as the Fluoroscopy Chamber's, whose texts call value 0 dark and value 1 glowing), and every globe starts dark: light all five, then use the crystal.
+[/SPOILER]
+Exits: (123, 152) down to the Samhain Mausoleum, (131, 153) to the Samhain Underworld, (117, 143) back to the gorge.
+## {samhain-mausoleum} Samhain Mausoleum
+The tombs of the Knights Errant, full of joke epitaphs. Cophrophages, Crypt Cleaners, Mad Miners and Bronze Crusaders (up to level 6).
+The Baron's tomb. At (142, 135) lies Baron von Zhular, patron of the Knights Errant. Show him the Encoded Catechism and he tells you it is in the knights' code: find a knight to read it. The Encoded Catechism itself lies at (142, 137).
+[HINT]
+A knight lives at the top of the mountains.
+[/HINT]
+[SPOILER]
+Take the Encoded Catechism to [[reference/companions#the-companions|Sir Coffergus]] at the Eyrie: if he likes you, he deciphers it into the Knightly Catechism.
+[/SPOILER]
+Four switches at (137..140, 137) open the gate at (140, 136) when all four markers kept on the cell (141, 136) are set. Each switch flips some of them, and the markers are shown on the switches themselves: each marker is the picture of one switch, which changes when flipped.
+[SPOILER]
+The switch at (137, 137) flips markers 1 and 3, (138, 137) markers 2 and 4, (139, 137) markers 1, 2 and 3, (140, 137) markers 3 and 4. All four start clear. Click the south walls of (137, 137) and (138, 137) once each.
+[/SPOILER]
+The sword Caliburnus. A shrine at (141, 141) keeps Caliburn, the holy sword of the Knights Errant: "None but those baptised in the heart, the body and the mind shall pass". A sign at (138, 142) says that to earn the sword one must know the Knightly Catechism.
+[SPOILER]
+1. Step into the baptismal pool at (148, 131).
+2. Face the shrine wall at (141, 141) from the east (looking west): the wall crumbles.
+3. At the stone mouth at (153, 143), the "Reliquary of the Catechism", name the seven virtues of a knight in this order: COURAGE, HUMILITY, DEVOTION, SOBRIETY, HONESTY, LOYALTY, DUTY.
+4. Take the sword floating at (137, 141): "[[reference/items-weapons#sword|Caliburnus]]". Without the virtues a voice cries "Unworthy!".
+[/SPOILER]
+The Mausoleum Key is in a funeral chest at (141, 144), behind a hidden wall at (142, 144) (lock level 8); it opens the gate at (145, 134). Two more chests behind hidden walls, at (140, 132) and (143, 138) (lock level 8), hold random treasure. A fountain at (141, 137) is "CURATIVE!".
+The perk tombs. Eight chests at (143..146, 141..142) carry the names of the game's crowdfunding backers. They can't be picked; only the Perk Key opens them (a rare drop, 2 % from most monsters). Inside: Farulosonoth's Staff, the Lute of Nirvana, the Moon Singer polearm, Gnorff's Cloak of Bafflement, the Wulven Dash Boots, the Glorious Orb of Codexia, the Ring of Joy, and one empty chest with a joke note.
+## {samhain-underworld} Samhain Underworld
+You arrive from the Great Hall at (113, 139). Mad Miners, tarantulas, Wrokwyrms and Miner '49ers (up to level 8).
+- At (98, 140), in a chamber of bones with long trails in the dust, a Colossus Adder (levels 8 to 10).
+- At (102, 147), in the Chamber of the Dreamless, the Legionaires (levels 1 to 2) shamble out. Their crate at (101, 144) (lock level 6) holds a Bone Dagger, a Death Mask, Coffin Orchids, Gold Leaf, a Ring Of Power and a "True Seeing" potion.
+- A Wizard Bag lies under bones at (112, 138).
+- Fountains: (99, 145), under a sign "A Taste of Eternity", greets you with "BAD WATERS!"; (101, 148) is weak old beer but "HEALING!".
+- Locked: a door at (109, 139) (level 8) and chests at (108, 140) and (109, 150) (level 6). The Locksmith's Key fits several of these locks.
+The Phoenix cage. At (106, 149) a gate has buttons with six runes: star, bird, moon, man, fire, fish.
+[HINT]
+A plaque in the room at (114, 150) gives the combination, if the character reading it passes an Ancient History check (against 50).
+[/HINT]
+[SPOILER]
+Press MOON, MOON, FIRE, FISH, FIRE, FISH, MAN. Inside, LOOK at the floor of the cage at (106, 148): a Phoenix Feather. Writing a dead person's name with it in blood raises them.
+[/SPOILER]
+The Dirge. At (105, 143), near the sound of singing, a stone head called the Dirge asks for help: its master Alonzo Sagursu, a patron of the arts, wanted his wake and eulogy held here. It holds the key to the stairs down to the Chamber of the Waters.
+[SPOILER]
+Six things are needed, all in the Bowels of Samhain (below): the Burial Mask, the Walking Cane, the Funeral Wreath, the Panegyric Tribute, the Prayer Shawl and the Pyre Starter.
+1. Lay the Walking Cane and the Burial Mask on Alonzo's remains on the shelf at (104, 142).
+2. Hang the Funeral Wreath on the disk at (106, 143).
+3. Give the Panegyric Tribute to the Dirge.
+4. Have a member wear the Prayer Shawl, then light the fire in the bull's bowl at (105, 142) with the Pyre Starter. The Dirge reads the eulogy.
+5. Take Alonzo's Remains and Charon's Toll, the coin in the skull's teeth, from the shelf at (104, 142). Show the remains to the Dirge: it gives you the key to the Chamber of the Waters.
+6. MERGE Charon's Toll with Alonzo's Remains (the coin goes between his teeth). In the lake chamber below, let the turtle carry you to the pyre in the lake at (60, 20) and use the bones there: they burn, and you gather Alonzo's Ashes.
+7. Give the ashes to the Dirge: 2,000 experience, and it falls silent for good.
+[/SPOILER]
+The stairs to the Chamber of the Waters are behind the door at (100, 150), which only the Chamber of the Waters key opens. Stairs at (109, 140) lead down to the Bowels of Samhain.
+## {bowels-of-samhain} Bowels of Samhain
+A sub-cellar of ash and guano, entered at (54, 168). AtterCobs, festerboils, leeches, toxic amoebas, Miner '49ers, and Ramoras and Hydras (up to level 8) in the water.
+Alonzo's funeral things are hidden here, several behind secret walls:
+- the Pyre Starter, glowing coals in a cauldron at (73, 168);
+- the Panegyric Tribute in a chest at (56, 171) (lock level 6);
+- the Burial Mask on a skeleton at (65, 171);
+- the Walking Cane among bones at (73, 174);
+- the Prayer Shawl in a wall chest at (56, 175) (lock level 6);
+- the Funeral Wreath in a chest at (60, 179) (lock level 5).
+A wall chest at (70, 177) holds iron rations.
+## {chamber-of-the-waters} Chamber of the Waters
+A still underground lake, reached by the stairs from the Underworld; you arrive at (51, 20). Terrormites, leeches, toxic amoebas, and piranhas, Ramoras and Hydras (up to level 8) in the water.
+- The turtle. At (51, 23) a huge old turtle paddles by the "Water Shuttle" sign; it carries you across the lake. Warps at (63, 16), (67, 16), (50, 21), (65, 27) and (69, 27) link the shores.
+- The funeral pyre on a slab in the middle of the lake at (60, 20) (see the Dirge, above).
+- The hungry mouth. At (68, 21) a magic mouth guards a gate and asks for "a tiny taste of quicksilver".
+[SPOILER]
+At (64, 16) a cauldron swarms with tiny silver fish: the character who reaches in makes a Speed test (against 50) and, if it passes, grabs a Mercury Fish; otherwise the fish slip away and you can try again. Feed it to the mouth and the gate at (67, 21) opens.
+[/SPOILER]
+- The bars. At (55, 26) a lever is out of reach behind bars.
+[SPOILER]
+A character turned into a duck, a rat or a toad can hop through the bars and pull it: the gate at (56, 25) rises.
+[/SPOILER]
+- A chest at (50, 25) (lock level 7) and three more at (57, 14), (69, 14) and (64, 21) (levels 5 and 6) hold random treasure. The "Chamber of Waters" hoard at (53, 16) always holds a Lethe Harp, a Scrying Crystal and several scrolls.
+- An "Acme Soda Break!" machine at (56, 25) sells Zephyr Cola.
+- LOOK at the rubbish at (69, 15): a pale flagstone clicks something open.
+- Vending Tokens in the pool at (60, 27); a fountain at (64, 25) is "UNUSUAL!".
+- The way on, at (69, 20), leads to the Seal of the Horror.
+## {seal-of-the-horror} Seal of the Horror
+Where Saint George sealed the Samhain Horror. Black bats, Mad Monks and Barghests (up to level 6). Stepping in at (142, 149) uncovers the Horror's secret; from then on [[reference/bestiary-named#cleric|Argosyre]] in Crowl is your enemy.
+- At (147, 149) a bloody robe lies at the foot of chains on the wall. LOOK: Clara's Ruby Broach. If [[reference/companions#the-companions|Raghilda]] is in the party, she recognises it, swears to stay with you, and the party gains 200 experience. Otherwise take the broach to her in Crowl.
+- A vending machine at (141, 151) sells cures: "Cure Paralysis", "Stone-To-Flesh", "Cure Heavy Wounds", "Cure Disease", "Remove Curse", "Invisibility" and "Blink" potions, "Armorplate", "Magic Screen", "Locate Item" and "Cosmic Gate" scrolls, flame arrows and more.
+- An alchemy bench at (139, 151). A fountain at (149, 149) is "BAD WATERS!".
+- Stairs at (138, 151) lead up to the Sacred Pools under the Crusader Temple.
+## {abode-of-the-horror} Abode of the Horror
+Entered at (169, 10); a sign at (169, 7) says "B E W A R E". Only piranhas and Ramoras roam here, in the water.
+- At (169, 8), a short time after you arrive, the Samhain Horror (levels 6 to 8) comes out of the dark. Killing it is one of the game's story flags (and turns Argosyre against you).
+- The "Hoard of Horror" at (168, 0) (lock level 6): the mace "[[reference/items-weapons#mace|SkullBuster]]", "Lightning", "Magic Screen" and "Armorplate" scrolls, a Composite Bow and 24 to 64 Flame Arrows, all certain.
+- A chest at (178, 6) (lock level 3), random.
+- (177, 5) leads to the Vault of the Exemplar.
+## {vault-of-the-exemplar} Vault of the Exemplar
+A vault sealed for a thousand years, entered at (174, 12). No monsters. Two fountains, at (172, 5) and (176, 5), are "REFRESHING!".
+[SPOILER]
+At (174, 8) a seal of glowing lights bars the way: use the Key Of The Exemplar there (the Mechano Owl's gift at the Eyrie). The key is not used up here or at any of its other seals. The box at (174, 3) holds the Lachesis tablet, and opening it gives 4,000 experience. Two hoards at (173, 4) and (175, 4) hold weapons and armour: a Zweihander, a Stiletto, a Guisarme, Copper Plate, a Heraldic Shield, a Ring Of Swordsmen, Ringmail, an Avenger Talisman, a Hoodoo Tunic and more.
+[/SPOILER]
+If the dust shows footprints, a treasure-hunting NPC has been here first and the tablet is gone. Mordecai, the assassin of Crowl, also wants this tablet from you.
+Exits. (171, 9), under the sign "Shrine of the Raptor", is a one-way trip back to the Shrine of the Raptor near the start. (177, 9), under the sign "Lalain Falls", leads on.
+## {lalain-falls} Lalain Falls
+The southern edge of the Avian Mountains, above a sea of jungle. The monsters here are tougher: besides insects and bats, AtterCobs, salamanders (levels 7 to 9), marshlights (7 to 10), and mermaids and seawitches in the water. Three chests at (152, 145), (153, 146) and (164, 147) (locks 6, 8 and 6) hold random treasure.
+At (166, 143) you can climb down the cliff to the Crescent Wilderness in the Fertile Crescent (difficulty 1; a fall costs 2d6). That is the way on to the next region. The stairs at (151, 154) lead back to the Vault.

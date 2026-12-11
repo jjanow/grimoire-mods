@@ -98,6 +98,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     // After key-map (its key is taken before key-map's translation) and fast-blit / fit-screen (its page is laid
     // on the frame before they cut and scale it); before info, so the page lies over an info panel.
     &grim_mod_notebook::MOD,
+    // As notebook (its key, its own loop, its page laid on the frame before fast-blit and fit-screen cut and scale
+    // it; before info).
+    &grim_mod_guide::MOD,
     &grim_mod_portraits::MOD,
     // After fast-blit and fit-screen: it hooks SetDIBitsToDevice too and must see the frame first (the panel is
     // drawn onto a copy that the others then cut and scale).

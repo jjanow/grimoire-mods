@@ -1,0 +1,78 @@
+@title Items: ranged weapons
+@summary Bows, slings, darts, throwing weapons, firearms and ammunition: damage, range, traits, who may use them and where they are found.
+@part Reference
+Weapons whose item type is Missile, grouped by class and ordered by damage. A launcher's own dice add to those of the ammunition it shoots. How to read the columns: [[reference/items|Items]].
+### {arrow} Arrow
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Demon Killer | Arrow | Archery | 4d8 | 6 | Shoot | +10 | fragile, bane Infernal +20, takes sharpen/poison | - | on hit: Cosmic Gate 2 | all | 0.1 | 140 | Moravia Level IV
+| Drain Arrow | Arrow | Archery | 4d6 | 6 | Shoot | +10 | fragile, takes sharpen | - | on hit: Life Drain 1 | all but Cle, Tem | 0.2 | 84 | The Armory; Grand Refuge of the Ancients
+| Dralkar's Fury | Arrow | Archery | 4d4 | 6 | Shoot | +12 | fragile, takes sharpen | - | on hit: Burning Oil 5 | all | 0.3 | 48 | Shrine of the Psychopomp
+| Medusa Barb | Arrow | Archery | 3d4 | 6 | Shoot | +10 | fragile, takes sharpen | - | on hit: Flesh to Stone 5 | all | 0.2 | 160 | Necropolix
+| Flame Arrow | Arrow | Archery | 2d4 | 6 | Shoot | +10 | fragile, takes sharpen | - | on hit: Burning Oil 3 | all | 0.3 | 34 | Abode of the Horror; Kublai Axis; Throne of the Skald Maestro; Nether Passage; +1 more
+| Piercer Arrow | Arrow | Archery | 2d4 | 6 | Shoot | +25 | fragile, takes sharpen | - | - | all | 0.4 | 10 | Imperial Treasure Keep
+| Stun Arrow | Arrow | Archery | 1d8 | 6 | Shoot | +10 | fragile, takes sharpen | - | on hit: Knockout 1 | all | 0.2 | 24 | -
+| Barbed Arrows | Arrow | Archery | 1d6 | 6 | Shoot | +10 | fragile, takes sharpen/poison | - | - | all | 0.1 | 8 | Village of Crowl (20%); Raptor Grotto; The Armory; shop: Smithers
+| Humming Arrow | Arrow | Archery | 1d6 | 6 | Shoot | - | fragile, takes sharpen/poison | - | on hit: Shrill Sound 1 | all | 0.1 | 18 | shop: Green Mandarin
+| Poison Arrow | Arrow | Archery | 1d6 | 6 | Shoot | +10 | fragile | - | on hit: Poison 3 | all but Cle, Tem | 0.4 | 22 | Imperial Treasure Keep; Throne of the Skald Maestro
+| Cupid's Arrow | Arrow | Archery | 1d4 | 6 | Shoot | +6 | fragile, takes sharpen | - | on hit: Charm 4 | all | 0.2 | 12 | Chamber of the Waters (30%); Hecatombs of the Sphinx (75%)
+| Sleeper Arrow | Arrow | Archery | 1d4 | 6 | Shoot | +10 | fragile, takes sharpen | - | on hit: Sleep 1 | all | 0.2 | 16 | Halls of Reflekshun (70%); The Armory
+### {bullet} Bullet
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Texas Persuaders | Bullet | Firearms | 4d8 | 6 | Shoot | +40 | indestructible | - | - | all but Wiz, Cle, Thau, Nec | 0.2 | 80 | -
+| Graveyard Tickets | Bullet | Firearms | 3d8 | 6 | Shoot | +20 | indestructible | - | - | all but Wiz, Cle, Thau, Nec | 0.2 | 60 | -
+| Leadjackets | Bullet | Firearms | 3d6 | 6 | Shoot | - | indestructible | - | - | all but Wiz, Cle, Thau, Nec | 0.2 | 50 | -
+| Wadcutters | Bullet | Firearms | 3d4 | 6 | Shoot | - | indestructible | - | - | all but Wiz, Cle, Thau, Nec | 0.2 | 40 | -
+| Hollowpoints | Bullet | Firearms | 1d6 | 6 | Shoot | - | indestructible | - | - | all but Wiz, Cle, Thau, Nec | 0.2 | 20 | -
+### {dart} Dart
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Cosmic Dart | Dart | Throwing | 1d12 | 5 | Throw | +10 | - | - | on hit: Cosmic Gate 4 | all but Cle, Tem; not Giant | 0.1 | 64 | -
+| Shuriken | Dart | Throwing | 2d4 | 5 | Throw | - | indestructible, takes sharpen/enchant | - | - | War, Ran, Thief, Jes, Bard, Met, Pir, Ass; not Durendil | 0.1 | 12 | The Armory; shop: Drak Serat
+| Fiery Dart | Dart | Throwing | 1d8 | 5 | Throw | +10 | - | - | on hit: FireStorm 1 | all but Cle, Tem; not Giant | 0.1 | 22 | 3rd Coil
+| Blowdarts | Dart | Throwing | 1d6 | 6 | Throw | - | indestructible | - | on hit: Paralysis 1 | all but Cle, Tem; not Giant | 0.1 | 14 | The Armory
+| Dizzy Dart | Dart | Throwing | 1d6 | 5 | Throw | +10 | - | - | on hit: Brain Rot 1 | all but Cle, Tem; not Giant | 0.1 | 18 | -
+| Needle Darts | Dart | Throwing | 1d6 | 5 | Throw | +10 | - | - | - | all but Cle, Tem; not Giant | 0.1 | 6 | Ukluk Mining Company (60%); Aquavia (60%); shop: Smithers
+| Plague Needle | Dart | Throwing | 1d6 | 5 | Throw | +10 | - | - | on hit: Black Plague 4 | all but Cle, Tem; not Giant | 1.8 | 36 | -
+| Poison Dart | Dart | Throwing | 1d6 | 5 | Throw | +10 | - | - | on hit: Poison 3 | all but Cle, Tem; not Aeorb, Durendil | 0.3 | 16 | Briarpatch Woods
+| Feather Dart | Dart | Throwing | 1d4 | 4 | Throw | +10 | takes poison/enchant | - | - | all but Cle, Tem; not Aeorb, Durendil | 0.3 | 2 | Briarpatch Woods (50%)
+### {potion} Potion
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Super Burning Oil | Potion | Alchemistry | 4d8 | 5 | Throw | - | fragile | - | on hit: Burning Oil 7 | none | 1.6 | 1470 | -
+| Burning Oil | Potion | Alchemistry | 2d8 | 5 | Throw | - | fragile | - | on hit: Burning Oil 2 | none | 1.4 | 270 | Village of Crowl; Kublai Axis; Zephyr Isles; Caverns of Zandrithar
+| Acid Splash | Potion | Alchemistry | - | 5 | Throw | - | fragile | - | on hit: Acid Splash 4 | none | 1.2 | 400 | Aquavia (40%); Spiral Deathtrap (25%); Loom of Shelach; Nerukruel Pyramid (75%)
+| MegaBrew II | Potion | Alchemistry | - | 5 | Throw | - | fragile | - | on hit: Acid Cloud 7 | none | 1.2 | 13000 | -
+| Stink Bomb | Potion | Alchemistry | - | 5 | Throw | - | fragile | - | on hit: Stinking Cloud 3 | none | 1.2 | 60 | Briarpatch Woods (40%); Aquavia (80%); The Armory; shop: Chuckles
+### {projectile} Projectile
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Krakklers | Projectile | Slings&Bolas | 2d4 | 5 | Throw | +10 | indestructible | - | on hit: Leaping Sparks 2 | all | 0.1 | 44 | Orchestral Collonade; Grand Refuge of the Ancients
+| Lead Ball | Projectile | Throwing | 1d4 | 5 | Throw | +10 | - | - | on hit: Knockout 1 | all | 0.2 | 6 | Village of Crowl (60%)
+| Stone Bullets | Projectile | Slings&Bolas | 1d4 | 6 | - | - | indestructible | - | - | all | 0.2 | 3 | Inner Sanctum; Spiral Deathtrap; The Armory
+### {reagent} Reagent
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Agrimony | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Sleep 1; worn: Sleep 1 | all; not Giant | 0.2 | 56 | shop: Diabla
+| Arsenic | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Poison 2 | none | 0.2 | 68 | drop: Library Policeman
+| Bag Of Chuckles | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Insanity 3 | none | 0.8 | 344 | The Armory (60%); shop: Magus Trimestes
+| Bag Of Slumber | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Sleep 1 | none | 0.2 | 68 | Aquavia (50%); shop: Magus Trimestes
+| Bag Of Sparkles | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Leaping Sparks 2 | none | 0.9 | 280 | Aquavia (40%); Loch Titan (40%); The Armory (40%); shop: Magus Trimestes
+| Bag Of Terrors | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Dread 4 | none | 0.2 | 62 | Briarpatch Woods (60%); Aquavia (50%); Loch Titan (50%); shop: Magus Trimestes
+| Bag Of Whispers | Reagent | Alchemistry | - | 5 | Throw | - | bane Parasite +25 | - | on hit: Silence 2 | none | 0.1 | 22 | Briarpatch Woods (20%); Quiddick Harbor
+| Dazzler Dust | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Rainbow Rays 3 | none | 1.2 | 186 | Shrine of the Raptor (50%); Vault of the Exemplar; Saltwyrm Caves; Tabernacle of Music; +2 more
+| Halomancic Salts | Reagent | Alchemistry | - | 5 | Throw | - | - | Sorcery res +20 | on hit: Fizzle Field 2 | none | 0.7 | 160 | Vault of the Exemplar; Loch Titan (30%); shop: Magus Trimestes; shop: Diabla
+| Hemlock | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Poison 1 | none | 0.2 | 80 | -
+| Medusa Dust | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Flesh to Stone 7 | none | 2.1 | 4350 | Kublai Axis; 3rd Coil (78%); shop: Chiang
+| Nausea Powder | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Nausea 2 | none | 0.4 | 28 | -
+| Nematic Dust | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Blinding Flash 3 | none | 0.3 | 160 | Ukluk Mining Company (60%); Aquavia (40%); shop: Magus Trimestes; shop: Drak Serat; +2 more
+| Paralysis Dust | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Paralysis 4 | none | 0.4 | 140 | The Armory; shop: Drak Serat; shop: Green Mandarin
+| Poison Dust | Reagent | Mephistics | - | 5 | Throw | - | - | - | on hit: Poison 3 | none | 0.4 | 120 | Pit of Hobknob; The Armory; shop: Diabla
+| Red Pepper | Reagent | Alchemistry | - | 5 | Throw | - | - | - | on hit: Irritation 2 | none | 0.4 | 32 | -
+| Rock Salts | Reagent | Alchemistry | - | 5 | Throw | - | bane Parasite | - | on hit: Irritation 1; on bane hit: Poison 2 | none | 0.2 | 72 | Raptor Grotto; The Armory (40%); shop: Raghilda
+| Sleep Sand | Reagent | Alchemistry | - | 5 | Throw | - | - | - | use: Sleep 3; on hit: Sleep 3 | none | 0.4 | 26 | -
+| Viper Ashes | Reagent | Mephistics | - | 5 | Throw | - | - | - | on hit: Deadly Poison 7 | none | 1.1 | 2890 | Fortress of the Dead; Kublai Axis
+### {sling} Sling
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Bolas | Sling | Slings&Bolas | 2d6 | 5 | Throw | +6 | takes enchant | - | on hit: Hold 1 | all | 1.4 | 750 | Lower Berth of the Snark; Ruins of Gideon (30%)
+### {stone} Stone
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| K.O. Rock | Stone | Throwing | 1d8 | 5 | Throw | - | - | - | on hit: Knockout 3 | none | 50 | 270 | Necropolix
+### {tool} Tool
+|! Item | Class | Skill | Damage | Range | Attacks | To hit | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Cargo Net | Tool | Throwing | 1d4 | 5 | Throw | - | - | - | on hit: Web 3 | all but Wiz, Cle, Thau, Nec, Sag | 12.5 | 75 | Axis Coliseum

@@ -1,0 +1,21 @@
+@title Meetings and talking
+@summary How people are met, the actions of a meeting, typing your questions, moods and negotiation, stealing, and recruiting.
+@part How the game plays
+## {meeting-people} Meeting people
+People are met in two ways: at fixed spots of the map, where an event brings them out, and on certain cells of their home area, where the game checks for them as you walk. Some keep to day or night. When a meeting ends without them joining, they go away for a while and come back later.
+In a meeting, each character's action icon offers the meeting's actions: TALK, BUY, SELL, USE, SPELL, HEAL NPC, STEAL and RECRUIT. A second set, NEGOTIATE, ASSESS, USE, SPELL, FORCE and STEAL, takes its place when the person is angry: when their enmity toward the party has reached their own limit, at the start of the meeting or after any action. The message pane then reads "LOOKS ANGRY!" and the person waits a few rounds (each has a set number); unless NEGOTIATE brings the enmity back under the limit by then, a fight starts. Seen on the rig with Raghilda in Crowl, whose limit is 5: at enmity 10 the meeting opened this way.
+The character whose icon you click is the one who speaks, buys or steals, so pick the one whose skills fit.
+## {talking} Talking
+TALK lets you type what you want to ask about. Each person's script answers its own list of subjects, mostly names of people, places and things, and some subjects answer differently to "who", "what", "where", "why" and "how" questions. A word the person doesn't know gets a stock reply, such as:
+- "I don't understand what you are saying."
+- "I don't know anything about" (your subject), or a pointer to someone else who might.
+- "Silence is golden." when you say nothing.
+So when a name comes up in someone's speech, ask the next person about it too. The HIGHLIGHT KEYWORDS setting marks such words in the text; it works backwards without the game-fixes mod (UNDERLINE marks nothing, NONE marks the words). The marking shows in what people say in meetings: the word is underlined in the speech, such as "sister" in Raghilda's greeting.
+A silenced character can't talk. Some people react when you show or hand them an item: that is how most quest items change hands. To offer one, pick it up from the item bar so it rides on the pointer, and click the person's picture: their script answers at once (Raghilda took a Ruby Broach this way and told her story). A few people also react to the MindRead spell.
+## {moods-and-negotiation} Moods and negotiation
+Each person has two moods toward the party, which the scripts call amity and enmity, each from 0 to 10. Theft, quests, talk and negotiation move them.
+NEGOTIATE rolls 1..(Diplomacy + Fellowship) of the character who tries. A good roll eases the person's anger by a step; the messages ("IS UNIMPRESSED", "REFUSES TO LISTEN") can sound worse than the result, and the last step reads "LISTENS TO REASON", which also trains Diplomacy. A poor roll may make things worse, silently. The two moods show on the bar above the meeting's BATTLE, BRIBE and EXIT buttons: green marks to the left of the masks count amity, red marks to the right count enmity, one mark a point. When the talk is over, the message pane names the person and sums the mood up in one word, such as "FRIENDLY" for Raghilda at amity 3 and "AMBIVALENT" at amity 6 and enmity 4. The game's words for it are friendly, neutral, ambivalent and hostile.
+## {stealing} Stealing
+STEAL takes a random item from the person's goods (or shop stock) when a roll of 1..(Robbery + Agility/10) beats that person's guard, which is 10 or more. Fail, and you may slip away; otherwise "CAUGHT YOU!" and the person likes you less. Robbery almost never learns from being caught, only from success. A free item slot in the party is needed.
+## {recruiting} Recruiting
+RECRUIT asks the person to join. It works only if the person is willing at all and the character asking has at least the Fellowship that person wants; a few want a lot (Krellspar 50). A refusal often says "NO ROOM IN PARTY" even with room to spare. More on companions: [[building-a-party#companions|Building a party]].

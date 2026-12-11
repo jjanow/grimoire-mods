@@ -166,11 +166,16 @@ pub fn bar(c: &mut Canvas, x: i32, y: i32, w: i32, h: i32, j: usize, fill: i32, 
 /// and creases calmed a third towards its mean colour so the map's cells and the text stand out.
 fn parchment(src: &Img, w: i32, h: i32) -> Img {
     const MEAN: u32 = 0xDA_C8A1;
-    let k = (f64::from(w) / f64::from(src.w))
-        .max(f64::from(h) / f64::from(src.h))
-        .max(1.0);
-    let (sw, sh) = (f64::from(src.w) * k, f64::from(src.h) * k);
-    let (ox, oy) = ((sw - f64::from(w)) / 2.0 / k, (sh - f64::from(h)) / 2.0 / k);
+    // Only the sheet inside its torn, darkened edges (GUI072: about 52 px at the sides, 48 at top and bottom,
+    // measured by brightness). A body close to the picture's shape (bars 448 px wide with `scale = "integer"` at
+    // 1920x1080, s70 rig) otherwise showed the dark top edge, and the notes' first line sat on it unreadable.
+    let (mx, my) = (52.min(src.w / 4), 48.min(src.h / 4));
+    let (mw, mh) = (f64::from(src.w - 2 * mx), f64::from(src.h - 2 * my));
+    let k = (f64::from(w) / mw).max(f64::from(h) / mh).max(1.0);
+    let (ox, oy) = (
+        f64::from(mx) + (mw * k - f64::from(w)) / 2.0 / k,
+        f64::from(my) + (mh * k - f64::from(h)) / 2.0 / k,
+    );
     let mut p = draw::scale(src, k, ox, oy, w.max(1), h.max(1), false);
     for c in &mut p.px {
         *c = draw::mix(*c, MEAN, 85);

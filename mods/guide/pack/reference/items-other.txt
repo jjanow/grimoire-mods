@@ -1,0 +1,313 @@
+@title Items: keys, quest items and the rest
+@summary Keys, artifacts, containers, tools, figurines, treasures and the other things the party carries: where each is found and where it is asked for.
+@part Reference
+Everything else, grouped by class and ordered by name: keys and the locks that want them, quest items, containers (with how many items they hold), tools and treasures. How to read the columns: [[reference/items|Items]].
+### {ancient-bones} Ancient Bones
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Bones Of Medea | Ancient Bones | - | bane Medea | - | 18.9 | 29000 | Barrow Arbor
+| Bones Of Paladar | Ancient Bones | - | bane Paladar | - | 14.5 | 36000 | Skull Belfry
+| Bones Of Xerxes | Ancient Bones | - | indestructible, bane Xerxes | - | 16.8 | 44000 | Haunted Wastes
+| Codexian | Ancient Bones | - | bane Codex Troll | - | 22.4 | 42000 | Dominion Caverns
+| Monk's Bones | Ancient Bones | - | critical, bane Mistral | Crypt of Monks | 12.4 | 1250 | Inner Sanctum
+### {artifact} Artifact
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Alonzo Sangursu | Artifact | - | indestructible | Chamber of the Waters; Samhain Underworld | 4 | 1000 | -
+| Alonzo's Remains | Artifact | - | indestructible | Chamber of the Waters; Samhain Underworld | 4 | 1000 | Samhain Underworld
+| Ashes of Reverie | Artifact | - | indestructible, critical | Celestial Watchtower | 0.1 | 1 | Celestial Watchtower
+| Bane Of Hobnob | Artifact | on bane hit: Dread 7 | critical, bane Hobknob | Cenotaph Vault; Skulheim | 3.5 | 800 | Cenotaph Vault
+| Burial Mask | Artifact | - | indestructible, critical | Samhain Underworld | 4 | 1000 | Bowels of Samhain
+| Cone Of Krypkar | Artifact | use: Destroyer Vortex 7 | indestructible | - | 4 | 10000 | -
+| Cosmic Egg | Artifact | - | critical | Deepsink Project | 8.8 | 22000 | Raptor Grotto
+| Cosmic Egg Yolk | Artifact | - | critical | - | 3.8 | 44000 | Deepsink Project
+| Cryonic Coffer | Artifact | use: Freezing Sphere 7 | fragile | - | 2.3 | 16240 | Titan Mines
+| Cube Of Corgu | Artifact | use: Disintegrate 7 | indestructible | - | 4 | 10000 | -
+| Death Mask | Artifact | use: Shivers 2 | cursed 7 | - | 4.1 | 900 | Aquavia Causeway; Inner Sanctum; Titan Mines; Samhain Underworld
+| Demon Ashes | Artifact | - | critical | Daemongate | 0.1 | 1 | Daemongate
+| Demon Hair | Artifact | - | critical | Daemongate | 0.1 | 1 | Daemongate
+| Demon Tooth | Artifact | - | critical | Daemongate | 0.1 | 1 | Daemongate
+| Demonhead Coin | Artifact | - | indestructible, critical | Daemongate | 0.1 | 1 | Oblivion
+| Dreamcatcher | Artifact | use: Cosmic Gate 7 | fragile, bane Knorlos Knossos | - | 2.8 | 320 | Desolation of Gideon; shop: Chiang
+| Eldritch Puzzle Box | Artifact | - | indestructible, critical | Moon Abyss | 3.6 | 52000 | Moon Abyss
+| Exemplar Codex | Artifact | - | indestructible, critical | Pendulum Hall | 3.7 | 35000 | -
+| Hand Of Glory | Artifact | use: Armor Rot 1; on hit: Life Drain 2 | indestructible, critical, takes poison | Cenotaph of the Black Lich | 4.4 | 140 | Crypt of Monks
+| Hand Of Ha-Ka-Tuten | Artifact | - | indestructible, critical | - | 7.7 | 1400 | -
+| Havoc Seed | Artifact | use: Insanity 7; on hit: Confusion 1 | cursed 7, indestructible, critical | Moon Abyss; Mountain Plateau; Spring of EverLife | 8 | 9999 | Haunted Wastes
+| Hourglass Of Relapse | Artifact | use: Time Stop 7 | indestructible, critical | Singularity | 8.2 | 9999 | Singularity
+| Ichysaurus | Artifact | - | indestructible | - | 0.2 | 2870 | Crescent Valley
+| Jeweled Egg | Artifact | - | indestructible, critical | Museum of Magic | 3.5 | 36710 | Museum of Magic
+| Mechano Egg | Artifact | - | critical | Museum of Magic | 3.1 | 44500 | -
+| Mechano Owl | Artifact | - | critical | The Eyrie | 7.7 | 56340 | Museum of Magic
+| Mercury Fish | Artifact | - | indestructible, critical | Chamber of the Waters | 0.2 | 175 | Chamber of the Waters
+| Mr. Lobotomy | Artifact | on hit: Decapitate 7 | indestructible | - | 6.2 | 28000 | -
+| Mythacuda | Artifact | - | indestructible | - | 0.2 | 2350 | Skull Wilderness
+| Orb Of Olisson | Artifact | use: Equinox 7 | indestructible | - | 4 | 10000 | -
+| Periapt Of Accursed Wind | Artifact | use: Devil Wind 3 | cursed 4, fragile | - | 1.3 | 1480 | Shelach's Website
+| Pipes Majestyk | Artifact | - | indestructible, critical | Cromlech of the Clock | 2.3 | 46200 | -
+| Prayer Shawl | Artifact | - | indestructible, critical | Samhain Underworld | 4 | 1000 | Bowels of Samhain
+| Rug Of Smothering | Artifact | use: Suffocate 7 | - | - | 14.4 | 1000 | Carnivale Bazaar
+| Sack Of Elementals | Artifact | use: Summon Elemental 3 | indestructible | - | 3 | 9000 | -
+| Sack Of Evil | Artifact | use: Summon Hellspawn 3 | indestructible | - | 3 | 9000 | -
+| Sack Of Winds | Artifact | use: Devil Wind 3 | indestructible | - | 3 | 7000 | shop: Chiang
+| Skull of Hathor-Sogg | Artifact | - | - | Temple of Hathor-Sogg | 5.8 | 8000 | Eerie Wastes
+| Spirit Goblet | Artifact | on hit: Cure Heavy Wounds 7 | critical | Cenotaph Vault | 4.6 | 2500 | -
+| The Om | Artifact | use: Death Ray 7 | indestructible | - | 4 | 39200 | -
+| Weircat | Artifact | - | indestructible | - | 0.2 | 2620 | Dominion Exemplar
+| Zandrithar Totem | Artifact | - | - | Caverns of Zandrithar | 5.6 | 8000 | Pyramid Apex
+| Ziggurat Of Zinestes | Artifact | use: Death Cloud 7 | indestructible | - | 4 | 10000 | -
+### {boots} Boots
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Barracks Boots | Boots | - | indestructible | - | 3.2 | 180 | -
+| Firewalkers | Boots | use: Fire Walking 7; worn: Fire Walking 7 | - | - | 8.8 | 9200 | Necropolix; Nerukruel Pyramid (10%); Moravia Level IV; shop: Chuckles; +1 more
+| Gauss Boots | Boots | - | indestructible | - | 9.2 | 4360 | shop: Chiang
+| Grand Champs | Boots | - | indestructible | - | 5.2 | 6670 | -
+| Hiking Boots | Boots | - | indestructible | - | 1.9 | 90 | -
+| Ranger Footgear | Boots | - | indestructible | - | 1.2 | 210 | -
+| Seven Leagues | Boots | - | indestructible | - | 7.6 | 34400 | Ancients Level IV
+| Trail Boots | Boots | - | - | - | 2.8 | 22 | -
+| Waterwalkers | Boots | use: Water Walking 7; worn: Water Walking 7 | - | - | 8.8 | 8650 | Spiral Deathtrap; Zephyr Isles; Megalith Spire; shop: Chiang
+| Wulven Dash Boots | Boots | - | indestructible | - | 2.8 | 2900 | Samhain Mausoleum
+### {carrier} Carrier
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| All Purpose Barrel | Carrier | - | indestructible, holds 16 | - | 65 | 4200 | Lower Berth of the Snark
+| Barding Kit | Carrier | - | indestructible, holds 12 | - | 34.2 | 6200 | Ruins of Gideon
+| Bookcase | Carrier | - | indestructible, holds 16 | - | 42 | 1960 | Imperial Palace
+| Canvas Sack | Carrier | - | indestructible, holds 16 | - | 2 | 1800 | City of Waterport
+| Huntsman Quarrel | Carrier | - | indestructible, holds 16 | - | 1.8 | 900 | Gaol Sewers
+| Jewelry Box | Carrier | - | indestructible, holds 12 | - | 82 | 18400 | Chasm of the Oracle
+| Magic Sack | Carrier | - | indestructible, holds 16 | - | 16 | 32000 | The Wizard's Sky Barge
+| Pantry | Carrier | - | indestructible, holds 12 | - | 32 | 3100 | H.M.S. Intrepid
+| Potion Rack | Carrier | - | indestructible, holds 9 | - | 6.6 | 15250 | Kublai Axis
+| Quest Locker | Carrier | - | indestructible, holds 16 | - | 48 | 19420 | Kublai Axis
+| Quest Pouch | Carrier | - | indestructible, holds 8 | - | 2.3 | 9880 | Sargasso of the Kraken
+| Ring Pouch | Carrier | - | indestructible, holds 9 | - | 1.4 | 5610 | Path of the Elders
+| Snakeskin Pouch | Carrier | - | indestructible, holds 16 | - | 1.4 | 1520 | 3rd Coil
+| Wizard Bag | Carrier | - | indestructible, holds 16 | - | 1 | 1600 | Samhain Underworld
+### {cloak} Cloak
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Leather Vestment | Cloak | - | - | - | 5.8 | 66 | -
+| NecroSkirt | Cloak | - | cursed 7, indestructible | - | 17.4 | 28000 | Oblivion; Moravia Level V
+| Nocturne | Cloak | worn: Invisibility 7 | indestructible | - | 3.8 | 48600 | Saltwyrm Caves
+### {clothing} Clothing
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Cotton Cloak | Clothing | - | - | - | 3.7 | 32 | -
+| Flannel Pants | Clothing | - | - | - | 1.8 | 12 | -
+| Flannel Shirt | Clothing | - | - | - | 0.8 | 6 | -
+| Hunting Shirt | Clothing | - | - | - | 1.5 | 12 | -
+| Leather Hood | Clothing | - | - | - | 3.9 | 38 | -
+| Moccasins | Clothing | - | - | - | 1.7 | 20 | -
+| NecroHood | Clothing | - | cursed 7, indestructible | - | 9.8 | 25070 | Oblivion; Moravia Level V
+| Night Hood | Clothing | - | - | - | 3.7 | 9900 | Ziggurat Nexus; Moravia Level II; shop: Drak Serat
+| Night Leggings | Clothing | - | - | - | 4.8 | 6300 | Ziggurat Nexus; Moravia Level II; shop: Drak Serat
+| Night Robe | Clothing | - | - | - | 5.2 | 8120 | Ziggurat Nexus; Moravia Level II; shop: Drak Serat
+| Sandals | Clothing | - | - | - | 2 | 12 | -
+| Silk Robe | Clothing | - | - | - | 4.1 | 88 | -
+### {device} Device
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Brain Pinata | Device | use: Brain Rot 7 | indestructible | - | 45 | 52600 | Cataclysm
+| Chattery Teeth | Device | use: Ventriloquism 7 | indestructible | - | 3.3 | 6100 | shop: Chuckles; shop: Chiang
+| Chomping Death | Device | use: Crush 6 | - | - | 3.3 | 26580 | Saltwyrm Caves; Tattletale Circus
+| Conductor's Wand | Device | - | indestructible, critical | Tabernacle of Music | 0.6 | 12 | Orchestral Collonade
+| Copper Damper Mesh | Device | - | critical | Chrytosphere Mount | 4.5 | 1400 | Domain of Grendel
+| Donut Of Destruction | Device | use: Death Cloud 7 | indestructible | - | 32 | 47100 | -
+| Exploding Cigar | Device | use: Fireball 4 | - | - | 1.5 | 3000 | shop: Chuckles
+| Magneto Disk | Device | - | indestructible, critical | Potentiator Lab | 0.4 | 18000 | Hall of Commerce
+| Memory Disk | Device | - | indestructible, critical | - | 0.3 | 23000 | -
+| Punch Puppet | Device | use: Crushing Hand 3 | indestructible | - | 8.2 | 7450 | shop: Chuckles; shop: Chiang
+| Puppet of Doom | Device | use: Create Golem 7 | indestructible | - | 8.2 | 13240 | Tattletale Circus; shop: Chuckles
+| The Krell Foozle | Device | use: Summon Elemental 7 | indestructible | - | 32 | 44500 | -
+### {figurine} Figurine
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Cobra Statue | Figurine | - | critical | 2nd Coil | 19 | 1000 | 2nd Coil
+| Deep One Totem | Figurine | - | indestructible, critical | Saltwyrm Caves | 14 | 1000 | Saltwyrm Caves
+| Owl Figurine | Figurine | - | indestructible, critical | Shrine of the Raptor | 14 | 1000 | Briarpatch Woods
+| Paragon Maximus | Figurine | - | indestructible, critical | - | 14 | 10000 | Ratfink Hideaway
+| Paragon Minor | Figurine | - | indestructible, critical | Ancients Level IV | 14 | 10000 | Ancients Level IV
+| Patron Argent | Figurine | - | critical | Catacombs; Shrine of the Raptor; Cenotaph Vault | 21 | 1000 | Theosophy Lodge
+| Raptor Statue | Figurine | - | indestructible, critical | - | 14 | 1000 | -
+| Stuffed Parrot | Figurine | - | indestructible, critical | Smuggler's Hideout | 1.8 | 1000 | Hall of Commerce
+| Unicorn Statue | Figurine | - | critical | Theosophy Lodge | 21 | 1000 | Tomb of Doom
+### {fixture} Fixture
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Axio-Stabilizer | Fixture | - | indestructible, critical | Alien Barracks | 0.2 | 120 | River of Time
+| Bell Casing | Fixture | - | indestructible, critical | - | 46.9 | 180 | -
+| Bell Clapper | Fixture | - | indestructible, critical | - | 6.5 | 110 | Loch Lalain
+| Bell Fragment | Fixture | - | indestructible, critical | - | 12.2 | 54 | Sargasso of the Kraken
+| Bell Fragment | Fixture | - | indestructible, critical | - | 18.6 | 60 | Loch Titan
+| Bell Hasp | Fixture | - | indestructible, critical | - | 16.1 | 30 | Loch Titan
+| Bell Jacket | Fixture | - | indestructible, critical | - | 30.8 | 120 | -
+| Cathedral Bell | Fixture | - | indestructible, critical | Bell Tower | 53.4 | 460 | -
+| Gear Band | Fixture | - | indestructible, critical | Generator Room | 0.6 | 120 | Hall of Commerce
+| Golden Lock | Fixture | - | indestructible | - | 142.2 | 9120 | Tabernacle of Music
+| Linchpin | Fixture | - | critical | - | 0.2 | 10 | Ukluk Mining Company
+| Mirror Of Reflekshun | Fixture | use: Blood Clutch 7; on hit: Sound Mind 7 | critical, bane Knorlos Knossos | - | 5.1 | 7880 | Gideon Reservoir
+| Power Jack | Fixture | - | indestructible, critical | Alien Barracks | 0.2 | 120 | River of Time
+| Propagator Belt | Fixture | - | indestructible, critical | Alien Barracks | 1.2 | 180 | River of Time
+| Threaded Rod | Fixture | - | indestructible, critical | Alien Barracks | 0.2 | 120 | River of Time
+| Y-Adaptor Plug | Fixture | - | indestructible, critical | Generator Room | 0.2 | 20 | Smuggler's Hideout
+### {gloves} Gloves
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Fingers | Gloves | - | - | - | 2.6 | 2670 | Loom of Shelach
+| Leather Gloves | Gloves | - | - | - | 1.4 | 12 | Raptor Grotto; The Armory; shop: Smithers
+| Rawhide Gloves | Gloves | - | - | - | 1.6 | 18 | -
+| Scribers | Gloves | - | - | - | 3.2 | 4240 | Imperial Treasure Keep
+| Vulcanic Gloves | Gloves | - | indestructible | Nerukzan Woodlands; Ziggurat Nexus; Upper Pyramid | 6 | 5800 | Nerukruel Pyramid
+### {hat} Hat
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Cap O'Rushes | Hat | - | indestructible | - | 2.6 | 4250 | Moravia Level VI
+| Cap Of Perseus | Hat | worn: Invisibility 7 | cursed 3 | - | 3.1 | 8880 | Moravia Level VII; Grand Refuge of the Ancients
+| Dunce Cap | Hat | - | cursed 7, indestructible, critical | Tabernacle of Music | 5.2 | 640 | Lower Tabernacle
+| Feathered Hat | Hat | - | - | - | 2.6 | 12 | shop: Greech
+| Hennin | Hat | - | indestructible | - | 3.1 | 1730 | -
+| Phrygian Cone | Hat | - | - | - | 2.8 | 260 | Raptor Grotto; Loch Titan
+| Phyrgian Cap | Hat | - | - | - | 2.1 | 860 | Zephyr Isles; drop: Wizard Worrfair
+| Red Cone | Hat | - | - | - | 2.8 | 260 | -
+| Sorcerian | Hat | - | indestructible | - | 2.8 | 3850 | Orchestral Collonade
+| Tricorne Hat | Hat | - | indestructible, critical | Smuggler's Hideout | 1.2 | 175 | Hall of Commerce
+| Whistler | Hat | - | cursed 3 | - | 2.6 | 6420 | Snark Mistress
+| Wizard Cap | Hat | - | - | - | 2.8 | 124 | Chamber of the Waters
+| Woodsman | Hat | worn: Haste 3 | cursed 3 | - | 2.8 | 5120 | Throne of the Skald Maestro
+### {helm} Helm
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Chromatic Visor | Helm | - | indestructible, critical | Alien Barracks; Cromlech of the Clock | 3.7 | 1700 | Alien Barracks
+### {insignia} Insignia
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| King's Crest | Insignia | - | indestructible, critical | Ukluk Mining Company | 0.4 | 360 | Aquavia
+| Museum Ticket | Insignia | - | indestructible, critical | lock in Bronze Cauldron | 0.1 | 100 | -
+| Royal Seal | Insignia | - | indestructible, critical | - | 0.4 | 280 | -
+| Royal Seal Of Loogmar | Insignia | - | indestructible, critical | Great Hall of Samhain | 0.8 | 840 | -
+| Xenoform Passcard | Insignia | - | indestructible | lock in Alien Barracks | 0.2 | 80 | Sanctuary; drop: Alien Hunter (10%)
+### {instrument} Instrument
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Ink Quill | Instrument | - | indestructible, critical | Axis Gaol | 0.1 | 2 | Axis Gaol
+| Maestro's Bell | Instrument | - | indestructible, critical | Tabernacle of Music | 8.7 | 3400 | Lower Tabernacle
+### {jewelry} Jewelry
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Amulet Astrixus | Jewelry | use: Etherwarp 3 | indestructible, critical | - | 1.1 | 850 | The Eyrie
+| Amulet Of Might | Jewelry | use: Strength 7; worn: Strength 7 | indestructible | - | 0.9 | 3200 | -
+| Amulet vs. Death | Jewelry | - | indestructible | - | 0.3 | 7620 | Moravia Level VII; Necropolix; Shelach's Website (25%)
+| Amulet vs. Hypno | Jewelry | - | indestructible | - | 0.3 | 5170 | Spiral Deathtrap (20%)
+| Amulet vs. Sorcery | Jewelry | - | indestructible | - | 0.3 | 6300 | Zephyr Isles; Moravia Level VI; Ziggurat Nexus
+| Batwing Necklace | Jewelry | use: Blood Clutch 5 | cursed 2, indestructible | - | 0.3 | 8420 | -
+| Eyepatch | Jewelry | - | critical | Smuggler's Hideout | 0.1 | 16 | City of Waterport
+| Haven Seeker | Jewelry | use: Safe Haven 7; worn: Sound Mind 7 | indestructible | - | 0.9 | 5740 | -
+| Pride of The Mines | Jewelry | - | indestructible | - | 1.2 | 22670 | Ukluk Mining Company
+| Ruby Broach | Jewelry | - | - | - | 0.7 | 145 | Seal of the Horror
+### {key} Key
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Academy Key | Key | - | indestructible | lock in Kublai Axis | 0.1 | 1000 | -
+| Armageddon Key | Key | - | indestructible | Outworld Realms | 0.1 | 1000 | Outworld Realms
+| Armoury Key | Key | - | indestructible, critical | lock in Mantor Garrison | 0.1 | 1000 | -
+| Bard Trove Key | Key | - | indestructible | lock in Throne of the Skald Maestro; lock in Orchestral Collonade | 0.1 | 1000 | Throne of the Skald Maestro; Tabernacle of Music
+| Chamber of the Waters | Key | - | indestructible, critical | lock in Samhain Underworld | 0.1 | 1000 | Samhain Underworld
+| Common Gate Key | Key | - | indestructible | - | 0.1 | 10 | -
+| Dragon Key | Key | - | indestructible, critical | - | 0.1 | 1000 | Bestiary Underground
+| Gaol Key | Key | - | critical | Axis Gaol | 0.1 | 1000 | Axis Gaol
+| Keeper's Key | Key | - | critical | Bestiary Underground | 0.1 | 1000 | Bestiary Underground
+| Key Of Psychopomp | Key | - | indestructible, critical | Shrine of the Psychopomp | 0.1 | 1000 | Shrine of the Psychopomp
+| Key Of Saints | Key | - | indestructible, critical | Tomb of Saint George | 0.1 | 1000 | Crypt of Monks
+| Key Of The Domain | Key | - | indestructible, critical | Domain of Grendel | 0.1 | 1000 | Path of the Elders
+| Key Of The Exemplar | Key | - | indestructible, critical | Vault of the Exemplar; Saltwyrm Caves; Cathedral Vault | 0.1 | 1000 | The Eyrie
+| Key Of The Mystery | Key | - | indestructible, critical | Catacombs | 0.1 | 1000 | Catacombs
+| Key Of The Owl | Key | - | indestructible, critical | - | 0.1 | 1000 | -
+| Key Of The Vault | Key | - | indestructible, critical | lock in Vault of Terror | 0.1 | 1000 | Vault of Terror
+| Key of the Ancients | Key | - | indestructible | Imperial Treasure Keep | 0.1 | 1000 | Gardens of MidKnight
+| Key of the Catacombs | Key | - | indestructible, critical | lock in Crusader Temple | 0.1 | 1000 | -
+| Key to The City | Key | - | indestructible, critical | Ruins of Gideon | 0.1 | 1000 | Ruins of Gideon
+| Locksmith's Key | Key | - | indestructible | lock in Titan Underground Lake; lock in Cataclysm; lock in Samhain Underworld | 0.1 | 10 | -
+| Looking Glass Key | Key | - | indestructible, critical | Halls of Reflekshun | 0.1 | 1000 | Halls of Reflekshun
+| Master of Serpents | Key | - | indestructible, critical | Megalith Spire | 0.1 | 1000 | -
+| Mausoleum Key | Key | - | indestructible, critical | Samhain Mausoleum | 0.1 | 1000 | Samhain Mausoleum
+| Moravia Key | Key | - | indestructible | Castle Moravia | 0.1 | 1000 | Crowl Prison
+| Nexus Key | Key | - | indestructible, critical | Ziggurat Nexus | 0.1 | 1000 | Ziggurat Nexus
+| Orchestral Key | Key | - | indestructible, critical | Tabernacle of Music | 0.1 | 1000 | Tabernacle of Music
+| Pagoda Key | Key | - | indestructible | lock in Parlour of the Mandarin | 0.1 | 1000 | -
+| Perk Key | Key | - | indestructible | lock in Samhain Mausoleum | 0.1 | 10 | -
+| Pierre's Chest Key | Key | - | indestructible, critical | lock in Snark Mistress; lock in Zephyr Isles | 0.1 | 1000 | -
+| Rusty Gate Key | Key | - | indestructible, critical | Aquavia | 0.1 | 1000 | Aquavia
+| Serpentine Key | Key | - | indestructible, critical | Bahomet Megalith | 0.1 | 1000 | Bahomet Megalith
+| Shades Key North | Key | - | indestructible, critical | Sepulchre of Shades | 0.1 | 1000 | Sepulchre of Shades
+| Shades Key South | Key | - | indestructible, critical | Sepulchre of Shades | 0.1 | 1000 | Sepulchre of Shades
+| Spire Key | Key | - | indestructible, critical | 6th Coil | 0.1 | 1000 | 6th Coil
+| Treasury Key | Key | - | indestructible, critical | Imperial Palace | 0.1 | 1000 | -
+| V.G. Vault Key | Key | - | indestructible | lock in Kublai Axis | 0.1 | 1000 | -
+| Zorb Key | Key | - | indestructible, critical | Vault of Terror | 0.1 | 1000 | Vault of Terror
+### {map-fragment} Map Fragment
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Dead Ringer Chart | Map Fragment | - | indestructible, critical | - | 0.4 | 1700 | -
+| Elder Map | Map Fragment | - | indestructible | - | 0.4 | 250 | -
+| Raptor Map | Map Fragment | - | indestructible | - | 0.4 | 250 | Shrine of the Raptor
+### {mascot} Mascot
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Djinn Bottle | Mascot | - | indestructible, bane Bottle Djinn | - | 2.9 | 8200 | Lower Berth of the Snark
+| Entropy Axe | Mascot | - | indestructible, bane Axe Ego | - | 12.2 | 42500 | Caverns of Zandrithar
+| Entropy Sword | Mascot | - | indestructible, bane Sword Ego | - | 12.2 | 47100 | Dark Warren
+| Methuselah Egg | Mascot | - | fragile, bane Parasmus | - | 115.8 | 18600 | Megalith Spire
+### {orb} Orb
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Safety Glass | Orb | use: Safe Haven 7 | fragile | - | 3.4 | 6950 | Vault of the Exemplar
+| Water Glass | Orb | use: Divination 7 | fragile | - | 3.4 | 6950 | Moravia Level IV; shop: Chiang
+### {parchment} Parchment
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Engineer's Memo | Parchment | - | - | - | 0.1 | 1 | City of Waterport
+| Final Notice | Parchment | - | critical | - | 0.1 | 1 | -
+| Forged Pardon Letter | Parchment | - | indestructible, critical | Axis Gaol | 0.1 | 1 | -
+| Forged Recommendation | Parchment | - | indestructible | - | 0.1 | 620 | Carnivale Bazaar
+| Krone's Commendation | Parchment | - | indestructible | - | 0.1 | 620 | -
+| Letter Of Marque | Parchment | - | indestructible, critical | - | 0.1 | 320 | Ukluk Mining Company
+| Mistral's Letter | Parchment | - | critical | - | 0.1 | 140 | Inner Sanctum
+| Morraha's Password | Parchment | - | indestructible, critical | - | 0.1 | 1 | -
+| Royal Leaflet | Parchment | - | indestructible, critical | Axis Gaol | 0.1 | 1 | Axis Gaol
+### {staff} Staff
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Farulosonoth's Staff | Staff | use: Create Light 7; on hit: Etherwarp 4; on bane hit: Cosmic Gate 4 | indestructible, bane Infernal | - | 2.7 | 18400 | Samhain Mausoleum
+### {tablet} Tablet
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| ARACHNE | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| ATROPOS | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| AURORA | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| GORGON | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| LACHESIS | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| MEGAERA | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| NEMESIS | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| SCYLLA | Tablet | - | indestructible, critical | Pendulum Hall | 7.5 | 10000 | -
+| THANATOS | Tablet | - | indestructible, critical | Oblivion; Daemongate | 7.5 | 25000 | Oblivion
+### {talisman} Talisman
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Accursed Skull Of Amon | Talisman | - | cursed 7, critical | Necropolix | 3 | 5000 | Necropolix
+### {tool} Tool
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Baling Hook | Tool | - | indestructible, critical | - | 0.6 | 15 | Quiddick Harbor
+| Broken Harness | Tool | - | critical | Ukluk Mining Company | 25.8 | 250 | Ukluk Mining Company
+| Fishing Hook | Tool | - | indestructible | - | 0.6 | 7 | Sargasso of the Kraken
+| Fishing Hook (100 ft) | Tool | - | indestructible | Skull Wilderness; Dominion Exemplar; Crescent Valley | 8.5 | 112 | -
+| Fishing Line (100 ft) | Tool | - | indestructible | - | 7.9 | 10 | -
+| Fishing Line (25 ft) | Tool | - | indestructible | - | 7.9 | 10 | Crow's Nest Level Two; Hall of Commerce; Sargasso of the Kraken; Loch Titan
+| Fishing Line (50 ft) | Tool | - | indestructible | - | 7.9 | 10 | -
+| Fishing Line (75 ft) | Tool | - | indestructible | - | 7.9 | 10 | -
+| Honey Baited Wick | Tool | - | indestructible, critical | Farulosonoth Fissure | 1.8 | 10 | -
+| Oil Wick | Tool | - | indestructible, critical | - | 0.1 | 10 | Farulosonoth Fissure
+| Outrigger Harness | Tool | - | critical | Ukluk Mining Company | 26 | 2250 | -
+| Rope & Hook | Tool | - | indestructible, critical | Quiddick Harbor | 8.5 | 24 | -
+| Rope (25 ft.) | Tool | - | indestructible, critical | - | 7.9 | 10 | Quiddick Harbor
+### {treasure} Treasure
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Amphorae | Treasure | on hit: Restore Youth 3 | fragile | - | 0.6 | 240 | Shrine of the Psychopomp; White Cliffs; Spring of EverLife; Titan Mines
+| Baby Quilt Cover | Treasure | use: Feather Fall 7 | indestructible | - | 0.1 | 64500 | Oblivion
+| Bard's Coin | Treasure | - | critical | Lower Tabernacle | 0.1 | 14 | Lower Tabernacle
+| Braided Golden Cord | Treasure | - | indestructible, critical | Tabernacle of Music | 6 | 825 | Bestiary Underground
+| Carpet Of Levitation | Treasure | use: Feather Fall 7 | - | - | 0.1 | 11200 | Carnivale Bazaar
+| Charon's Toll | Treasure | - | indestructible | Chamber of the Waters | 0.2 | 1000 | Samhain Underworld
+| Gold Leaf | Treasure | - | - | - | 0.6 | 580 | Aquavia Causeway; Ukluk Mining Company (40%); Megalith Spire; 3rd Coil; +2 more
+| Silver Spoon | Treasure | on hit: Remove Curse 3 | - | - | 0.3 | 190 | Shrine of the Raptor; Shrine of the Psychopomp; Zephyr Isles; Titan Mines
+| Talenton | Treasure | - | indestructible | White Cliffs | 0.2 | 60 | White Cliffs; Titan Mines
+### {vending-token} Vending Token
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Acme Slugs | Vending Token | - | fragile | - | 0.1 | 6 | Shelach's Website; Caverns of Zandrithar; Acme Vending Company
+| Vending Token | Vending Token | - | - | - | 0.1 | 6 | Pit of Hobknob; Catacombs; Tomb of Saint George; Village of Crowl; +14 more
+### {viewable} Viewable
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Page 59 | Viewable | - | indestructible, critical | - | 0.1 | 10 | Lair of the White Owl
+| Page 72 | Viewable | - | indestructible, critical | - | 0.1 | 10 | Lair of the White Owl
+### {wand} Wand
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Wand of Webs | Wand | use: Web 3 | - | - | 1.9 | 5600 | Shelach's Website (75%)

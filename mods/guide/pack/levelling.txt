@@ -1,0 +1,39 @@
+@title Levelling and changing class
+@summary What a level-up gives, where to spend the points, and the rules and real price of a class change.
+@part Your party
+## {a-level-up} A level-up
+A character goes up a level when its experience reaches the Next Level figure on its review screen; after a fight the game checks each member. Each level-up gives:
+- Hit points, vitality and magic added to their maximums (see [[attributes#the-four-bars|Attributes]]).
+- Three attribute raises, chosen by chance from the groups the class favours (see [[classes#what-grows-at-a-level-up|Classes]]). Any attribute below the race's starting value is lifted to it.
+- Bonus points: one die (1 to 6) of points to put on any attributes you like.
+- Skill points: three six-sided dice times the race's percentage for the class, split between martial, physical and mental skills; mental skills get INT/10 more once INT is 25 or more.
+- New skills that the class gains at this level.
+- Crafts that the class gains at this level ("GAINS NEW CRAFT ABILITIES"); Drow and Durendil get them one level early.
+- New spells for casting classes, chosen in the Scribe Spell window.
+All:. The bonus points, skill points and spells to choose wait until you spend them. The small icon at the bottom of a character panel opens the review screen while anything is left to spend. On the review screen, the four icons above the skill list show the points left: all three kinds together, then martial (the axe), physical (the arm) and mental (the crown). Click a skill to add a point. Each bonus point adds one to an attribute, up to 100.
+[HINT]
+In the unmodded game, spend every skill point before the next level-up.
+[/HINT]
+[SPOILER]
+The unmodded game writes the new level's skill points over any you had left, so the old ones are lost, and points you spend while the level-up is still running can be charged twice. With the game-fixes setting skill_points_kept the points add up and can be spent on any later visit to the review screen.
+[/SPOILER]
+## {changing-class} Changing class
+From level 4 on, a character can take up a new class: CHANGE PROFESSION on the review screen, or right-click the portrait. The rules:
+- The new class must be one the old class may change into (see [[classes#changing-class|Classes]]).
+- The character's attributes must already meet the new class's needs.
+- A class held before can't be taken again; the review screen lists them under Prev Voc.
+- NPCs who joined you can't change class.
+What happens:
+- The character starts again at level 1 of the new class.
+- Attributes fall back. Every attribute above the race's starting value drops to it, then rises to the new class's need where that is higher. The gains of the old career are gone.
+- Skills stay. Skills already known keep their values. The new class's skills, up to the level the character had reached, become known, at 0.
+- Experience carries over: what was still owed for the old class's next level is added to the new class's first step.
+- Resistances stay as they were set at creation.
+- Spells stay known, and the SPELL window still lists them; they are now cast with the new class's casting skill, so a Cleric turned Wizard casts her holy spells with her Sorcery skill, not Litany. New spells come only from the new class's books.
+All:. On the rig a Wizard turned Necromancer kept Energy Bolt and Identify in the SPELL window, the window named Necromancy as the casting skill for every school, and Identify went off ("ZOLTAN CASTS IDENTIFY", 4 points of Magic).
+[HINT]
+In the unmodded game, Destiny takes a beating from class changes, and level-ups can quietly reset it too.
+[/HINT]
+[SPOILER]
+The unmodded game runs its attribute loops over eleven values where its tables hold ten, so Destiny gets caught in them. A class change cuts Destiny to a figure from the race table and then sets it to the new class's number of hit dice: a Drow, Feyfolk or Aeorb ends up with 1 to 5 Destiny. Each level-up lifts Destiny to that race figure: 50 for a Giant, 30 for a Drake, 20 for a Saurian. The game-fixes mod (2.3.1 or later) leaves Destiny alone in both cases.
+[/SPOILER]

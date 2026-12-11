@@ -1,0 +1,48 @@
+@title Kublai Axis
+@summary The capital of the Vanguard and of the old Khans: the city and its bazaar, the Green Mandarin's pagoda, the cathedral and its lost bell, the palace and the Grand Refuge beneath it, and the gaol. 23 areas, a route through them, and what each step needs.
+@part The journey
+Kublai Axis is the old capital of Hyperborea, ruled in name by [[reference/bestiary-named#cleric|Khan Raji]] and in fact by Lord Ahriman's Vanguard. The region has 23 areas: 18 that the game counts as Kublai Axis and five more that are reached only from inside it (the four levels of the Grand Refuge of the Ancients and the Mass Gainers Spa). This chapter is in five parts, one for each group of areas that hang together:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/kublai-axis/city|The city, its bazaar and the vending works]] | Kublai Axis, Carnivale Bazaar, Mass Gainers Spa, Acme Vending Company, Empress Wasp Mound | 1 to 10 | Iron Warg (14 to 22), Ducat's thieves (6 to 9), Hive Empress (12 to 16)
+| [[regions/kublai-axis/mandarin|The Parlour of the Green Mandarin]] | Parlour of the Mandarin, Donjon of the Mandarin, Celestial Watchtower | 3 to 12 | Ki-Rin (9 to 12), Silver Dragon (6 to 9), two Fire Elementals (6 to 8)
+| [[regions/kublai-axis/cathedral|The cathedral, its bell and its vault]] | Kublai Cathedral, Bell Tower, Cathedral Vault | 2 to 8 | none
+| [[regions/kublai-axis/palace|The park, the palace and the Grand Refuge]] | Royal Aviary Park, Imperial Palace, Royal Throneroom, Imperial Treasure Keep, Grand Refuge of the Ancients, Ancients Levels II to IV | 2 to 16 | Celestian watchmen (6 to 8)
+| [[regions/kublai-axis/gaol|The gaol, the arena and the sewers]] | Axis Gaol, Axis Coliseum, Gaol Sewers, Guard Barracks | 1 to 6 | Sumogorathra (3 to 5)
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The city is the hub. Doors from its streets lead into the bazaar, the Mandarin's Parlour, the Acme Vending Company and the Guard Barracks; its north-east corner opens on the Royal Aviary Park, and the park leads on to the cathedral, the palace and the gaol.
+- Ways in and out of the region:
+  - the Ethergate at (154, 28), the end of the long passage from the Armory under Crowl (Avian Mountains), both ways;
+  - the west edge at (143, 32), to and from the Dominion Exemplar (Great Dominion);
+  - the south-west corner at (147, 41), to and from the Harradan Groves (Fertile Crescent);
+  - the moongate in the Royal Aviary Park: in from the Zephyr Isles (Inland Lochs), out to the Gardens of MidKnight (Avian Mountains), both one way and only with the Moongate Crystal;
+  - the Empress Wasp Mound, entered only from the Hive Labyrinth (Fertile Crescent).
+- One-way drops. Diabla's shop in the bazaar drops you into the Axis Gaol, and the data has a drop from the palace gate in the park to the same cell; the arena's exit drops you into the Gaol Sewers.
+## {a-route-through-the-region} A route through the region
+The region asks for more items from elsewhere than levels. Several of its quests can only be finished after trips to other regions (the Inland Lochs, Skulheim, the Fertile Crescent, the Blackspike Mountains), so it is visited more than once. This order meets each need before it comes up:
+1. Arrive by the Ethergate from the Armory under Crowl, with Captain Krone's letter of recommendation if you have it. Shop the city's vending machines and search the streets.
+2. [[reference/bestiary-named#warrior|Lieutenant Shrike]] at the Academy door: give him the letter (or a forged one from the bazaar, 32,000 gold) to start the Vanguard's three tasks. The first two lead to the Fertile Crescent and the Blackspike Mountains.
+3. The Acme Vending Company. Meet Ducat's thieves and learn the combination of the Vanguard's vault; solve the mops' window for the password to the token mint (200 tokens). Then climb the ladder into the secure vault and open the locker.
+4. The Carnivale Bazaar. Buy a chili sardine and take the spare from the barrel; you need it in the Parlour. [[reference/bestiary-named#metalsmith|Chiang]] pays for rare fish whenever you bring one.
+5. The cathedral. Feed [[reference/companions#the-companions|Morraha]] and get the palace password. If you want to spare the Moongate Crystal, tell her the Mandarin is dead; without the game-fixes mod, only once Shrike has given you his third task and the Pagoda Key.
+6. The palace. Read the library's mosaic, meet Khan Raji, and accept his request to rescue [[reference/companions#the-companions|Princess Dahlia]] (Skulheim): he gives you the Jeweled Scimitar you need there.
+7. The Parlour of the Mandarin, once Shrike has given you the Pagoda Key: pass the two trials in the Donjon, feed the guardian the sardine, wake the Mandarin with the Ashes of Reverie, and take his Moongate Crystal and his counsel on the bell.
+8. The bell, after a trip to the Inland Lochs for Admiral Boondoggle's diving gear and the four pieces: mend it, hang it in the Bell Tower and ring it. [[reference/companions#the-companions|Balderdash]] goes free, and with the Key Of The Exemplar the vault gives up the Megaera tablet.
+9. Back to the Khan with Dahlia: the Treasury Key. Through the treasury and the Key of the Ancients into the Grand Refuge: the nine visions, the runes, the lava (bring Firewalkers) and the Paragon Minor. The Paragon Maximus is in the Tattletale Circus (Nerukzan Woodlands); the Khan pays for each.
+10. Shrike again, with all three tasks done: induction into the Vanguard.
+The gaol can come at any point, by accident (Diabla's curtains) or by choice. The Mass Gainers Spa waits until you have 50,100 gold to spare.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| Join the Vanguard (three tasks) | Lieutenant Shrike | 50,000 gold, 4,000 experience, the Academy Key, the recruits' shop | city (tasks elsewhere)
+| The Vanguard's vault | Ducat / the locker | the "Vanguard Vault" hoard | city
+| The token mint | the Acme founder's plaque | 200 Vending Tokens | city
+| Rare fish | Chiang | 1,000 to 3,000 experience and 3,000 to 9,000 gold per fish | city (fish elsewhere)
+| The lifts | Biff Masterson | 10,000 experience (for 50,100 gold) | city
+| The wasp plague | Knok-Knok, Crescent Valley | 1,000 gold, 2,000 experience | city (Hive Empress)
+| Out of the gaol | the jailer | freedom: a forged pardon or the arena | gaol
+| The Moongate Crystal | the Green Mandarin | the crystal | Mandarin
+| The cathedral bell | the Green Mandarin's counsel | Balderdash freed, the way into the vault | cathedral (pieces in the Inland Lochs)
+| The Megaera tablet | the Cathedral Vault | 6,000 experience; one of the nine tablets | cathedral
+| Princess Dahlia | Khan Raji | the Treasury Key (or 25,000 gold if you never accepted) | palace (rescue in Skulheim)
+| The nine visions | the scrying mirrors | 1,000 experience; the scrying chest's combination | palace
+| The Paragons | Khan Raji | 12,000 gold and 5,000 experience for each of two | palace (Maximus in the Nerukzan Woodlands)

@@ -1,0 +1,202 @@
+@title Items: magic items
+@summary Rings, wands, staves of power, amulets, instruments and scrolls: the spells they cast and at what power, charges, bonuses while worn, and where they are found.
+@part Reference
+Items whose type is Magic Item, Musical or Scroll, grouped by class and ordered by name. How to read the columns: [[reference/items|Items]].
+### {artifact} Artifact
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Canopic Jar | Artifact | - | use: Blood Clutch 7 | - | - | fragile, bane Shiva-Han-Goromu | 2.8 | 320 | Aquavia Causeway
+| Clutcher Talon | Artifact | - | use: Crushing Hand 3 | 1-6 | - | indestructible | 12 | 17250 | Necropolix; Imperial Treasure Keep; Zephyr Isles; Great Hall of Samhain
+| Pandora's Box | Artifact | - | use: Summoning II 7 | 4-8 | - | indestructible | 34 | 23670 | shop: Chiang
+| Phoenix Feather | Artifact | - | use: Raise Dead 7 | 7-21 | - | indestructible | 0.2 | 18820 | Titan Mines; Samhain Underworld
+### {cloak} Cloak
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Curtain Of Concealment | Cloak | Lower | worn: Invisibility 3 | 3-12 | - | - | 14.4 | 16480 | Carnivale Bazaar
+### {gem} Gem
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Sentry Vision | Gem | - | use: Danger Sense 7 | 6-12 | - | indestructible | 0.5 | 4780 | Titan Mines
+### {horn} Horn
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Coronet Of Chaos | Horn | Prime | use: Destroyer Vortex 7 | 6-18 | - | bane Naga | 4.4 | 13100 | Dark Warren
+| Cosmic Cryer | Horn | Prime | use: Cosmic Gate 7 | 3-3 | - | indestructible | 12.1 | 9160 | -
+| Crypt Clarion | Horn | Prime | use: Crypt Clarion 7 | 6-18 | - | indestructible | 6.3 | 810 | -
+| Horn Of Horror | Horn | Prime | use: Phantasm 7 | 6-12 | - | indestructible, critical, bane Naga | 4.6 | 14400 | Nether Passage
+| Horn of Winter | Horn | Prime | use: Fog of Frost 7 | 5-15 (never run out) | - | indestructible | 4.9 | 5850 | Lower Berth of the Snark; Tabernacle of Music (20%)
+| ShellHorn Salepsis | Horn | Prime | use: Aquagenesis 7 | 2-16 (never run out) | - | indestructible | 12.6 | 16300 | -
+| Sonic Shock | Horn | Prime | use: Shrill Sound 7 | 6-24 | - | bane Naga | 4.2 | 10040 | Imperial Treasure Keep
+### {instrument} Instrument
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Clepsydra Of The Titans | Instrument | - | - | - | - | indestructible, critical | 1.1 | 44000 | Titan Mines
+| Crankletin | Instrument | - | use: Earthquake 7 | 1-3 (never run out) | - | - | 23.5 | 42750 | Ancients Level IV; Temple of Hathor-Sogg
+| Orchestrion | Instrument | - | use: Rainbow Rays 7 | 1-3 (never run out) | - | - | 23 | 38960 | Tattletale Circus; Moravia Level IV
+| Phantasmal Harmonia | Instrument | - | use: Phantasm 7 | 1-3 (never run out) | - | - | 23.5 | 11500 | Moravia Level VII; Spiral Deathtrap (10%); Tabernacle of Music; Tattletale Circus
+| Screecher | Instrument | - | use: Shrill Sound 7 | 3-9 (never run out) | - | - | 23.5 | 2640 | Royal Bestiary
+| Soul Harvester | Instrument | - | use: Banish Undead 7 | 1-6 (never run out) | - | - | 23.5 | 31300 | -
+| Terrortunes | Instrument | - | use: Dread 7 | 1-6 (never run out) | - | - | 23.5 | 9400 | Dark Warren
+| Tuning Fork | Instrument | - | - | - | - | indestructible, critical | 1.8 | 35 | Lower Berth of the Snark
+### {jewelry} Jewelry
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Brisingamen | Jewelry | Adorn | - | - | Fellowship +25, Mesmeric res +20, Diplomacy +20, Magic -1/tick | cursed 7, takes poison | 0.6 | 31200 | Cathedral Vault
+| Lavaliere Of Batons | Jewelry | Adorn | use: Identify 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
+| Lavaliere Of Cups | Jewelry | Adorn | use: Cure Light Cond 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
+| Lavaliere Of Pentacles | Jewelry | Adorn | use: Cure Light Wounds 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
+| Lavaliere Of Swords | Jewelry | Adorn | use: Bless 2 | 4-12 | - | indestructible, critical | 0.2 | 1400 | Hedgemaze of Gideon; Gideon Reservoir
+### {lute} Lute
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Dulcet Courage | Lute | Prime | use: Refresh 7 | 6-24 | - | - | 3.5 | 7100 | Moravia Level II
+| Flute of Chaos | Lute | Prime | use: Confusion 7 | 4-12 | - | - | 2.4 | 300 | -
+| Flute of Oblivion | Lute | Prime | use: Disintegrate 7 | 6-18 | - | - | 2.4 | 17820 | -
+| Lute of Nirvana | Lute | Prime | use: Healing Cloud 7 | 2-8 | - | indestructible | 2.4 | 13200 | Samhain Mausoleum
+| Sheolic Pipes | Lute | Prime | use: Nightmare 7 | 6-18 | - | two-handed | 5.1 | 32450 | Necropolix; Tabernacle of Music (20%); Ziggurat Nexus
+| Swaying Lute | Lute | Prime | use: Charm 7; on bane hit: Paralysis 4 | - | - | bane Naga | 3.5 | 4230 | shop: Greech
+| Thistle Whistle | Lute | Alter | use: Shrill Sound 7; on hit: Shrill Sound 7 | - | - | - | 0.7 | 560 | Village of Crowl (40%); shop: Greech
+### {lyre} Lyre
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Banishing Chords | Lyre | Prime | use: Banish Undead 7 | 4-12 | - | - | 5.2 | 10020 | Ancients Level IV; Temple of Hathor-Sogg
+| Cacaphony Harp | Lyre | Prime | use: Confusion 7 | - | - | - | 6.1 | 1780 | Spiral Deathtrap (20%)
+| Halcyonic Lyre | Lyre | Prime | use: Cone of Cold 7 | - | - | - | 4.5 | 6140 | Nerukruel Pyramid (20%)
+| Hotfoot Banjo | Lyre | Prime | use: Tarantella 7 | - | - | two-handed | 7.1 | 980 | -
+| Lethe Harp | Lyre | Prime | use: Paralysis 7 | - | - | - | 5.1 | 2160 | Chamber of the Waters
+| Lyre Of Slumber | Lyre | Prime | use: Sleep 7 | - | - | - | 5.3 | 250 | shop: Greech
+| Muting Lyre | Lyre | Prime | use: Silence 7 | - | - | - | 3.5 | 110 | Tabernacle of Music (10%); Great Hall of Samhain
+| Strings of Agony | Lyre | Prime | use: Shrill Sound 7 | 6-18 | - | - | 5.3 | 4480 | Moravia Level III
+### {mascot} Mascot
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Bling Ring | Mascot | - | - | - | - | indestructible, bane Entity | 0.2 | 64000 | -
+### {orb} Orb
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Eye Of Nerukzan | Orb | - | use: Laser Beam 3 | - | - | indestructible, critical | 5.5 | 3400 | Chrytosphere Mount
+| Glorious Orb of Codexia | Orb | - | use: Wizard Eye 7 | 3-9 | - | indestructible | 2.8 | 4750 | Samhain Mausoleum
+| Psychopompic Orb | Orb | - | use: Death Gaze 7 | 5-10 | - | fragile | 3 | 12900 | Shrine of the Psychopomp
+| Scrying Crystal | Orb | - | use: Locate Item 7 | 9-18 | - | fragile | 2.8 | 2020 | Ukluk Mining Company (40%); Chamber of the Waters; Moravia Level III
+### {plant} Plant
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Garland Of Thorns | Plant | Head | worn: Insanity 3 | - | Mental res -25, HP -1/tick | cursed 7, indestructible | 1.6 | 680 | White Cliffs
+### {potion} Potion
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Cure Disease | Potion | - | use: Cure Disease 4 | 2-6 | - | fragile | 1.4 | 890 | Hecatombs of the Sphinx (60%); shop: Argosyre
+| Dragon Control | Potion | - | use: Dragon Control 7 | 1-3 | - | fragile | 1.2 | 870 | -
+| Dragonic Bile | Potion | - | - | - | - | fragile | 1.4 | 7550 | Royal Bestiary
+| Faery Water | Potion | - | on hit: Renew Mana 7 | 6-24 | - | indestructible | 1.2 | 970 | Hecatombs of the Sphinx (80%); Necropolix; Tabernacle of Music; shop: Argosyre
+| Jar O'Bugs | Potion | - | use: Insect Swarm 6 | 3-7 | - | fragile | 1.2 | 680 | shop: Chuckles; shop: Chiang
+| MegaBrew III | Potion | - | use: Nightmare 7 | 3-12 | - | fragile | 1.2 | 14000 | -
+| MegaBrew IV | Potion | - | use: FireStorm 7 | 3-12 | - | fragile | 1.2 | 15000 | -
+| MegaBrew Ultra | Potion | - | use: Time Stop 7 | 3-12 | - | fragile | 1.2 | 16000 | Titan Mines
+| Read Magic | Potion | - | use: Read Magic 5; on hit: Read Magic 5 | 1-3 | - | fragile | 1.4 | 890 | Titan Mines
+| Repel Undead | Potion | - | on hit: Undead Ward 7 | 3-7 | - | fragile | 1.2 | 40 | Necropolix; Zephyr Isles
+| Zephyr Cola | Potion | - | on hit: Haste 7 | - | - | fragile | 1.2 | 10 | Chamber of the Waters; Snark Mistress; Loom of Shelach; Zephyr Isles
+### {power-cell} Power Cell
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Muon Power Cell | Power Cell | Quill | - | 99-99 | - | - | 0.4 | 3000 | Cataclysm; Sanctuary; shop: Qix
+| Neutrino Power Cell | Power Cell | Quill | - | 99-99 | - | - | 0.4 | 9000 | River of Time; Cataclysm; shop: Qix
+| Positron Power Cell | Power Cell | Quill | on hit: Paralysis 7 | 99-99 | - | - | 0.4 | 12000 | Cataclysm; Titan Mines; shop: Qix
+| Quark Power Cell | Power Cell | Quill | - | 99-99 | - | - | 0.4 | 6000 | River of Time; Cataclysm; shop: Qix; drop: Mythcreant
+### {reagent} Reagent
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Centaur Bane | Reagent | Adorn | on hit: Protect Vs Beasts 3 | 6-9 | - | - | 4.4 | 3250 | Kublai Axis; shop: Diabla
+| Gris-Gris Bag | Reagent | - | use: Death Wish 2; on hit: Death Wish 2 | 1-3 | - | - | 2.3 | 1820 | Kublai Axis; Nerukruel Pyramid (50%); Domain of Grendel
+| Serapias Anurbis | Reagent | - | use: Miracle 3 | 4-8 | - | - | 3.2 | 7400 | Titan Mines
+| Telepathic Toothpaste | Reagent | - | use: MindRead 7 | - | - | - | 0.4 | 575 | Evil Undercroft; shop: Qix
+### {ring} Ring
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Acme Service | Ring | Ring | worn: Read Languages 4 | 3-9 | - | indestructible | 0.1 | 16590 | Acme Vending Company
+| Batwing Ring | Ring | Ring | - | - | Luma res +16, Spirit +1/tick, Vitality +1/tick | cursed 7, indestructible | 0.3 | 8500 | -
+| Restoration | Ring | Ring | use: Miracle 3 | 3-12 | - | indestructible | 0.1 | 12480 | 3rd Coil (67%)
+| Ring Of Deflection | Ring | Ring | use: Deflection Screen 4; worn: Deflection Screen 4 | 3-9 | - | indestructible | 0.1 | 4100 | Royal Bestiary; The Armory
+| Ring Of Featherfall | Ring | Ring | use: Feather Fall 4; worn: Feather Fall 4 | 7-10 | Air res +20 | indestructible | 0.1 | 9200 | Shelach's Website (50%); 3rd Coil
+| Ring Of Polymorph | Ring | Ring | worn: Polymorph 7 | 3-3 | - | - | 0.2 | 4700 | Briarpatch Woods (10%)
+| Ring Of Power | Ring | Ring | worn: Strength 5 | 6-8 | Vitality +1/tick | indestructible | 0.2 | 2400 | Samhain Underworld
+| Ring Of Protection | Ring | Ring | worn: Missile Shield 3 | 3-9 | - | indestructible | 0.1 | 320 | Ukluk Mining Company (20%); Shelach's Website
+| Ring Of Smiting | Ring | Ring | use: Crushing Hand 7 | 3-3 | Strength +6, System res +10 | indestructible | 0.1 | 7600 | Inner Sanctum; Domain of Grendel; The Armory
+| Ring Of Swordsmen | Ring | Ring | - | - | Agility +12, Swordsmanship +12 | cursed 1 | 0.1 | 260 | Vault of the Exemplar; Raptor Grotto; Axis Coliseum; drop: Ducat
+| Ring Pro Fire | Ring | Ring | - | - | Fire res +20 | - | 0.1 | 150 | Ziggurat Nexus
+| Ring Pro Frost | Ring | Ring | - | - | Cold res +20 | - | 0.1 | 140 | Fortress of the Dead
+| Ring Pro Magic | Ring | Ring | - | - | Sorcery res +20, Invocation +20, Magic +1/tick | - | 0.1 | 6300 | 3rd Coil
+| Ring of Joy | Ring | Ring | use: Magic Screen 3; worn: Missile Shield 6 | 3-9 | Devotion +20, Mental res +20 | indestructible | 0.1 | 1980 | Samhain Mausoleum
+| Ring of Sages | Ring | Ring | - | - | Intelligence +20 | - | 0.1 | 120 | shop: Chiang
+| Sanctuary | Ring | Ring | use: Safe Haven 7 | 3-27 | - | indestructible | 0.1 | 10250 | Orchestral Collonade; Tomb of Doom
+| Seahorse Signet | Ring | Ring | - | - | - | indestructible, critical | 0.1 | 160 | Pit of Hobknob
+| The One Ring | Ring | Ring | worn: Invisibility 7 | - | Magic +1/tick | cursed 7, indestructible | 0.1 | 65240 | Ancients Level IV
+| Wolf's Head | Ring | Ring | worn: Mark of The Beast 7 | - | - | cursed 2, indestructible, critical | 0.1 | 430 | -
+### {scroll} Scroll
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| AntiMagic | Scroll | - | use: AntiMagic 6 | - | - | - | 0.4 | 1150 | Halls of Reflekshun (10%); Shelach's Website (20%); The Armory
+| Armorplate | Scroll | - | use: Armorplate 6 | - | - | - | 0.4 | 1150 | Shrine of the Raptor (25%); Abode of the Horror; Halls of Reflekshun (50%); The Armory; +1 more
+| Charm | Scroll | - | use: Charm 3 | - | - | - | 0.4 | 2290 | -
+| Cosmic Gate | Scroll | - | use: Cosmic Gate 7 | - | - | - | 0.4 | 6400 | Shelach's Website (50%)
+| Crushing Hand | Scroll | - | use: Crushing Hand 6 | - | - | - | 0.4 | 1850 | Aquavia (40%); Kublai Axis; Necropolix; Snark Mistress; +1 more
+| Deep Freeze | Scroll | - | use: Deep Freeze 6 | - | - | - | 0.4 | 2600 | Shelach's Website (20%); Ruins of Gideon (20%); Grand Refuge of the Ancients
+| Detect Magic | Scroll | - | use: Detect Magic 7 | - | - | - | 0.4 | 42 | Briarpatch Woods; Fortress of the Dead; Imperial Treasure Keep
+| Detect Secret | Scroll | - | use: Detect Secret 7 | - | - | - | 0.4 | 60 | Briarpatch Woods (60%); Imperial Treasure Keep; shop: Magus Trimestes
+| Dimension Door | Scroll | - | use: Dimension Door 7 | - | - | - | 0.4 | 2200 | Sanctuary
+| Divination | Scroll | - | use: Divination 3 | - | - | - | 0.4 | 810 | Shrine of the Raptor (50%); Chamber of the Waters; shop: Argosyre
+| Earthquake | Scroll | - | use: Earthquake 7 | - | - | - | 0.4 | 8840 | Aquavia (25%); Zephyr Isles; Domain of Grendel; Oblivion (50%)
+| Enchanted Blade | Scroll | - | use: Enchanted Blade 6 | - | - | - | 0.4 | 1150 | Briarpatch Woods (20%); Shrine of the Raptor (50%); Briarpatch Woods (40%); Aquavia (75%); +1 more
+| Fireball | Scroll | - | use: Fireball 4 | - | - | - | 0.4 | 710 | Shrine of the Raptor (25%); Ruins of Gideon (25%); shop: Magus Trimestes
+| Firestorm | Scroll | - | use: FireStorm 6 | - | - | - | 0.4 | 7400 | Aquavia (25%); Fortress of the Dead; Kublai Axis; Zephyr Isles; +1 more
+| Hold Monsters | Scroll | - | use: Hold Monsters 6 | - | - | - | 0.4 | 32 | Shrine of the Raptor (50%); Aquavia (90%); Kublai Axis; Necropolix; +3 more
+| Hold Undead | Scroll | - | use: Hold Undead 4 | - | - | - | 0.4 | 3150 | Aquavia; Fortress of the Dead; drop: Library Policeman
+| Identify | Scroll | - | use: Identify 3 | - | - | - | 0.4 | 810 | Briarpatch Woods (60%); shop: Magus Trimestes
+| Knock-Knock | Scroll | - | use: Knock Knock 4 | - | - | - | 0.4 | 875 | Shrine of the Raptor; Imperial Treasure Keep; shop: Magus Trimestes
+| Lightning | Scroll | - | use: Lightning Bolt 4 | - | - | - | 0.4 | 4200 | Abode of the Horror; Aquavia (80%); Chamber of the Waters; Hecatombs of the Sphinx (50%); +3 more
+| Locate Item | Scroll | - | use: Locate Item 7 | - | - | - | 0.4 | 36 | Briarpatch Woods (40%); Shrine of the Raptor (50%); Briarpatch Woods; Spiral Deathtrap (90%); +2 more
+| Locate Person | Scroll | - | use: Locate Person 7 | - | - | - | 0.4 | 2100 | Chamber of the Waters; The Armory; shop: Magus Trimestes
+| Magic Missile | Scroll | - | use: Magic Missile 4 | - | - | - | 0.4 | 620 | Aquavia (50%); Village of Crowl (60%); Ruins of Gideon; shop: Magus Trimestes
+| Magic Moth | Scroll | - | use: Magic Moth 7 | - | - | indestructible | 0.4 | 12360 | Hecatombs of the Sphinx (10%); Shrine of the Psychopomp; Royal Bestiary; Imperial Treasure Keep; +2 more
+| Magic Screen | Scroll | - | use: Magic Screen 6 | - | - | - | 0.4 | 1650 | Briarpatch Woods (10%); Abode of the Horror; Aquavia (75%); Inner Sanctum; +3 more
+| Mindread | Scroll | - | use: MindRead 7 | - | - | - | 0.4 | 1800 | Shrine of the Raptor (50%); Chamber of the Waters; Ruins of Gideon (10%); shop: Magus Trimestes
+| Raise Dead | Scroll | - | use: Raise Dead 7 | - | - | - | 0.4 | 3840 | Shrine of the Raptor; Hecatombs of the Sphinx (25%); The Armory; Ancients Level IV; +2 more
+| Recharge | Scroll | - | use: Recharge 6 | - | - | - | 0.4 | 7200 | Megalith Spire; The Armory; Moravia Level II
+| Reflection | Scroll | - | use: Gaze Reflection 6 | - | - | - | 0.4 | 8400 | Orchestral Collonade
+| Remove Curse | Scroll | - | use: Remove Curse 7 | - | - | - | 0.4 | 3200 | Titan Mines; Moravia Level II
+| Teleport | Scroll | - | use: Teleport 7 | - | - | - | 0.4 | 2200 | Sanctuary
+| True North | Scroll | - | use: Direction 4 | - | - | - | 0.4 | 22 | Shrine of the Raptor; Briarpatch Woods (20%); Ukluk Mining Company; Pit of Hobknob; +3 more
+| Wither | Scroll | - | use: Wither 6 | - | - | - | 0.4 | 180 | Necropolix
+### {staff} Staff
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Apocalypse Stave | Staff | Prime | use: Black Plague 3; on hit: Armor Rot 3 | 6-9 | - | indestructible | 14.6 | 11200 | Dark Warren; Moravia Level III
+| Astrynomic Sceptre | Staff | Prime | use: Create Light 7; on hit: Etherwarp 4; on bane hit: Cosmic Gate 4 | 8-16 | Mesmeric res +10 | two-handed, indestructible, bane Infernal | 2.7 | 23200 | Temple of Hathor-Sogg
+| Caduceus Of Life | Staff | - | use: Resurrection 7 | 7-27 | - | indestructible | 0.6 | 730 | Shrine of the Raptor; Aquavia Causeway; Kublai Axis; Shrine of the Psychopomp; +4 more
+| Caduceus of Healing | Staff | Alter | use: Cure Heavy Wounds 2 | 6-18 | HP +1/tick | - | 0.7 | 600 | Lower Berth of the Snark; Bestiary Underground; Shelach's Website (20%)
+| Faerie Staff | Staff | Prime | use: Dancing Lights 4 | 8-32 | Luma res +10 | indestructible, bane Mythical +10 | 1.1 | 8090 | Saltwyrm Caves; Orchestral Collonade; drop: Wizard Worrfair
+| Necrostaff | Staff | Prime | on hit: Life Drain 2 | 3-12 | Death res +20 | indestructible | 16.5 | 2900 | -
+### {stone} Stone
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Brimstone | Stone | Prime | on hit: Demon Ward 2 | 5-10 | Fire res +15 | - | 60 | 1600 | -
+| Coal Ember | Stone | - | - | - | - | critical | 30 | 2720 | Pits of Skulheim
+| Fireseed | Stone | Prime | use: FireStorm 2 | 5-10 | Fire res +15 | - | 40 | 3860 | Imperial Treasure Keep; shop: Smithers
+| Pyre Starter | Stone | - | - | - | - | indestructible, critical | 30 | 1000 | Bowels of Samhain
+### {talisman} Talisman
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Accursed Skull Of Hoth | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
+| Accursed Skull Of Lir | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
+| Accursed Skull Of Ra | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
+| Accursed Skull Of Uzuk | Talisman | Prime | - | - | HP -1/tick | cursed 7, critical | 3 | 5000 | Necropolix
+| Avenger Talisman | Talisman | Prime | use: Banish Undead 2 | 4-4 | - | indestructible | 3.2 | 2200 | Vault of the Exemplar
+| Doom Chanter | Talisman | - | use: Glory Trumpet 7 | - | - | - | 3.1 | 25600 | Cathedral Vault; Oblivion (20%)
+| Holy Symbol | Talisman | Prime | use: Bless 3 | 1-4 | Devotion +5 | indestructible | 1.2 | 86 | -
+| Scarab of Ra | Talisman | - | use: Scarab of Ra 7 | 3-3 | - | indestructible | 0 | 42000 | Ancients Level IV
+| Talisman Of SpiderClimb | Talisman | - | use: SpiderScale 7 | 3-12 | - | - | 0.4 | 780 | Halls of Reflekshun; Zephyr Isles; Blackspike Summit; Shelach's Website; +3 more
+| Undead Warder | Talisman | Prime | use: Undead Ward 4 | 6-12 | - | indestructible | 3 | 3200 | Inner Sanctum
+| Unholy Symbol | Talisman | Alter | use: Curse 1 | 1-4 | - | indestructible | 1.2 | 770 | Shelach's Website (60%)
+### {tool} Tool
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Wonder Adhesive | Tool | - | use: Ultraglue 7 | 8-16 | - | - | 2.2 | 6320 | shop: Smithers; shop: Greech
+### {treasure} Treasure
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Ace Of Hearts | Treasure | - | use: Rainbow Rays 7 | - | - | indestructible | 0.1 | 3500 | Tattletale Circus; Ancients Level IV; shop: Chuckles
+| Jack Of Diamonds | Treasure | - | use: Time Stop 7 | 4-8 | - | indestructible | 0.1 | 42200 | Zephyr Isles; Tattletale Circus; Grand Refuge of the Ancients; shop: Chuckles
+### {wand} Wand
+|! Item | Class | Slot | Spells (power) | Charges | Bonuses | Traits | lbs | Value | Found
+| Beholder stave | Wand | Alter | use: Beholden 3 | 6-10 | - | - | 1.8 | 340 | Spiral Deathtrap (60%)
+| Fizzlestick | Wand | Alter | use: Fizzle Field 3 | 6-12 | - | - | 1.2 | 475 | Pit of Hobknob; Chamber of the Waters (50%); Hecatombs of the Sphinx (90%); Ziggurat Nexus; +1 more
+| Freezer Rod | Wand | Alter | use: Chilling Touch 2 | 6-9 | - | - | 1.2 | 240 | -
+| Ice Wand | Wand | Alter | use: Cone of Cold 2 | 8-12 | - | indestructible | 14 | 4900 | Great Hall of Samhain; Moravia Level IV
+| Rod Of Nightmares | Wand | Alter | use: Nightmare 4 | 3-9 | - | - | 1.1 | 1860 | Ruins of Gideon (10%)
+| Sparkler Rod | Wand | Alter | use: Leaping Sparks 1 | 8-16 | - | - | 1.2 | 90 | Fortress of the Dead; Shelach's Website (40%)
+| Stave Of Missiles | Wand | Alter | use: Magic Missile 6 | 2-7 | - | - | 1.4 | 580 | -
+| Terror Stave | Wand | Alter | use: Dread 1 | 12-24 | - | - | 1.2 | 75 | Shelach's Website (50%)
+| Torpedo Rod | Wand | Alter | use: Iceball 2 | 3-6 | - | - | 1.4 | 280 | Chamber of the Waters (20%); Great Hall of Samhain
+| Wand Of Fireballs | Wand | Alter | use: Fireball 2 | 2-7 | - | - | 2.1 | 2010 | Briarpatch Woods (40%); Mystic Forge of the Owl
+| Wand Of Rainbows | Wand | Alter | use: Rainbow Rays 2 | 6-10 | - | - | 1.6 | 610 | -
+| Warwind Wand | Wand | Alter | use: Devil Wind 5 | 7-21 | - | indestructible | 23 | 9200 | Moravia Level V; Grand Refuge of the Ancients
+| Zapper Rod | Wand | Alter | use: Energy Bolt 1 | 3-6 | - | - | 1.2 | 180 | Chamber of the Waters; Hecatombs of the Sphinx (60%)

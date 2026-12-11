@@ -1,0 +1,37 @@
+@title Bestiary
+@summary Every monster in the game's monster table: how to read the bestiary pages, what the figures mean, and the special cases.
+@part Reference
+The game's monster table describes 255 creatures. 63 of them are people with a story of their own: the 32 who can join are in [[reference/companions|Companions]]; the other 31 (shopkeepers, quest givers and named foes such as the Black Lich and the Kraken) have a page of their own. The remaining 192 are spread over three pages by the game's own monster types:
+|! Page | Types | Monsters
+| [[reference/bestiary-people|People and fighters]] | the fifteen character classes, from Warrior to Sage | 49
+| [[reference/bestiary-beasts|Beasts]] | Animal, Plant, Insect, Reptile, Parasite | 66
+| [[reference/bestiary-uncanny|Uncanny things]] | Undead, NonCorporeal, Mythical, Elemental, Dragon, Golem, Astral, Infernal | 77
+| [[reference/bestiary-named|Named people and bosses]] | people with a record of their own who never join | 31
+## {reading-the-tables} Reading the tables
+- Monster. The name the game shows once the party knows the creature; in brackets, the vaguer name it shows before that ("Squirrel" for a PackRat). Telling monsters apart is the Mythology skill's job.
+- Sub. The game's subtype (fire, ghosts, flyers, marine ...), which several spells and weapons test: fire kinds are healed by Fireball, banes name subtypes, Chilling Touch cracks crystal kinds. On the people page this column also gives the race.
+- Level, HP, Group. Each is a range. When a fight starts, every figure is rolled from its range, and the fight's level decides how much of the range can come up: at level 0 every monster has its minimum, and each level lets the roll reach another fifth of the span. The fight's level is the difficulty setting (NOVICE 0 to MASTER 3) unless the encounter sets one of its own, so at the usual settings the top of a range is not reached. "Group" is how many of the creature come in one group.
+- Attacks. Blows per round, and in brackets the extra blows it may add and the chance of each round that it does.
+- Weapons. The monster's natural weapons (bites, claws, stings) or the gear it carries, with damage dice.
+- Armour. Its natural armour: the sum over its body parts, the same figure the game shows as NAC for a character. A blow strikes one body part, so a hit may meet less than this.
+- Resists 50+ and 5-. Its resistances (the sixteen the game uses: System, Death, Sorcery, Sonic, Mental, Mesmeric, Luma, Toxin, Fire, Cold, Air, Aqua, Earth, Caustic, Galvanic, Paralytic) that are 50 or more, and those of 5 or less. Most monsters sit between 10 and 40 in the rest. A resistance above 100 is not a misprint: a few creatures have 200 or more in one kind.
+- Abilities, from the data:
+  - "X: spell on hit": the natural weapon casts that spell on whatever it hits (Blight is disease, Crush, Knockout, Poison and so on).
+  - "is lethal": the weapon can kill outright with a critical blow; "Lethal Blow skill": the monster has the skill that lets it land such blows.
+  - "casts": the spells in its own spell list that its turn orders can call on.
+  - "hit only by magic weapons": blows from a weapon that is not magic (or not enchanted) always miss.
+  - "advances" and "falls back": its group moves one place toward the front or the rear at the end of the round; "uses items": it uses an item it carries that casts a spell; "counters spells": it answers the party's recent spells (a Detect Invisible against Invisibility, a cure against Silence).
+  - "calls for help": its turn list has an order that brings in its companion groups (up to two, named in its record) as new groups, as long as the fight has fewer than four groups and fewer monsters than the fight's limit; with four groups on the field the call does nothing. Seen on the rig: two PackRat groups became four in one round, each new group one more PackRat.
+  - "water only": it turns up only while the party is in water.
+- Drops. A fight's loot comes from the monster's treasure table. Most monsters share one common table ("-" in the column), whose only entries are three magic keys at 2 % each; "none" means no table at all. Monsters with a table of their own list it: each item with its chance and, where more than one, how many.
+- Met in. The regions whose wandering-monster tables or fixed fights hold the creature, or whose monsters may bring it along: a monster's record names up to two companion groups, each joining the fight with a chance that rises with the fight's level. "Other areas" are map areas the data assigns to no region. "No table" means it is in none of these: such creatures come from scripted events, summons or a person's own meeting. Seven have no source at all except one: the Behemoth carries the game's mark for creatures that summoning magic may call up, while the Crusher Brothers, Evilspeak, the Magic Statue, Megalon, the Moonbeast and the Mythcreant are never met in this build.
+## {odd-cases-worth-knowing} Odd cases worth knowing
+- Ghosts and spirits (Ghost, Wraith, Spectre, Phantom, Banshee and the other ghostly kinds), the fire, water and air elementals, the Earth Golem and the Magic Statue, the Samhain Horror and several others can be hit only by magic weapons. Bring an enchanted or magic weapon, or cast Enchanted Blade, before going after them.
+- The Samhain Horror has 402 to 514 hit points, three tentacle and bite attacks a round with a chance of two more, a bite that drains life, 76 to 90 in every resistance, and it can call for help.
+- Hobknob (levels 8 to 12) attacks six times a round, its bite drains life, and it answers the party's spells.
+- The wizard Worrfair (Avian Mountains) casts thirteen spells from Magic Missile to Deadly Blades, throws powder bags (insanity, dread, blinding, stink bombs) and drops his robes, cap and shawl, three spell items and a Faerie Staff.
+- The Green Hand gang are brigands of levels 3 to 4 in groups of three to six, armed with bastard swords; they resist Mesmeric spells (80) and have nothing else special.
+- The Black Lich (levels 6 to 8) casts Magic Missile, Fireball, Chilling Touch, Paralysis and Tarantella, strikes with a life-draining Necrostaff, falls back, calls for help and answers the party's spells; it always drops the Necrostaff, a Ring Pro Magic and a Blood Tamarinde.
+- The Displacer has 242 to 290 hit points and a tail barb that paralyses.
+- Dragonflies sting with Deadly Poison. Colossus Adders bite with Deadly Poison and crush with the tail.
+- A fight's experience is the sum of what each beaten monster is worth, shared among the survivors: PackRats are worth 82 each, and a party of eight got 10 points for one, 20 for two, 30 for three and 41 for four. What the remaining monster flags do (five bits copied into the fighting character) is not decoded. [?]

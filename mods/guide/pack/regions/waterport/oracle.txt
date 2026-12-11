@@ -1,0 +1,49 @@
+@title Waterport: the Garden of the Oracle
+@summary A walled garden full of holes, the maze of pits beneath it, a chasm crossed on hidden bridges and the oracle's bowl at the Judgement Seat.
+@part The journey
+Four areas form a cluster of their own, apart from the city: the Garden of the Oracle, the Prophesy Pitfall under it, the Chasm of the Oracle and the Judgement Seat at its far end. No link joins them to the City of Waterport; the only way in from outside is through the Nerukzan Woodlands. The game counts them as part of Waterport all the same.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Garden of the Oracle | a garden full of holes | 2 to 10 | an edge to the Nerukzan Woodlands; holes and ladders down to the Pitfall; a way to the Chasm
+| Prophesy Pitfall | the pits under the garden | 1 to 12 | ladders up to the garden
+| Chasm of the Oracle | a gorge crossed by hidden bridges | 1 to 12 | a way back to the garden; a way on to the Judgement Seat
+| Judgement Seat | the oracle's hall | 1 to 12 | a way back to the Chasm
+The levels are those of the monsters the areas' tables can roll, not a recommended party level.
+## {garden-of-the-oracle} Garden of the Oracle
+You come in from the Nerukzan Woodlands at (87, 27); the edge at (87, 26) takes you back. The garden's random monsters are fire beetles, highwaymen, Man'O'Woods, displacers and marshlights on land, and coecanthes, mermaids and seawitches in the water (levels 2 to 10).
+Watch your step. Five cells of the garden, at (73, 34), (77, 38), (86, 36), (89, 33) and (89, 35), drop you into the Prophesy Pitfall below. Six ladders, at (78, 31), (80, 31), (79, 33), (79, 34), (86, 34) and (82, 38), go down to the Pitfall and come back up the same way. The cell at (72, 34) leads on to the Chasm of the Oracle. Each drop is a hole drawn on the floor, so you see it before you step in; falling costs every member 2d6.
+To find. LOOK at the pool at (72, 26): a Black Lotus floats on the water.
+## {prophesy-pitfall} Prophesy Pitfall
+A maze of pits under the garden, with no exit of its own: the way out is a ladder back up. Its random monsters are crypt cleaners, phantoms, displacers and phase spiders (levels 1 to 12).
+Many cells here have no floor, and switches on the walls lay floor across them, one piece each:
+|! Switch | Lays floor at
+| (105, 30), south wall | (104, 32)
+| (102, 32), north wall | (101, 32)
+| (103, 33), east wall | (103, 38)
+| (95, 36), west wall | (95, 33)
+| (98, 36), north wall | (99, 34)
+Two stone buttons, at (93, 33) and (96, 36), change the wall of the cell beside them, (94, 33) and (97, 36). Each removes its wall and puts a door in its place: a way east opens. The switch on the south wall of (94, 34) covers the hole at (73, 34) up in the garden, one of the five drops, for good.
+## {chasm-of-the-oracle} Chasm of the Oracle
+The garden's cell (72, 34) brings you to (141, 38), on the edge of a deep gorge; (142, 38) takes you back. Random monsters are crypt cleaners, displacers and phase spiders (levels 1 to 12).
+[HINT]
+Much of the chasm has no floor at all. Look for spots on the solid ground that do something when you use them.
+[/HINT]
+[SPOILER]
+Eight spots on solid ground each lay one piece of floor across the chasm:
+1. (131, 30) lays floor at (127, 30).
+2. (125, 36) lays floor at (128, 31).
+3. (128, 37) lays floor at (127, 32).
+4. (134, 39) lays floor at (131, 32).
+5. (138, 28) lays floor at (141, 30).
+6. (142, 34) lays floor at (140, 33).
+7. (132, 28) lays floor at (136, 34).
+8. (134, 27) lays floor at (139, 34).
+Each works once, by a click on the wall at that spot.
+[/SPOILER]
+To find.
+- Two locked chests of random treasure: (142, 31) with a level 6 lock and (125, 37) with a level 10 lock.
+- At (138, 39) a skeleton cradles an ornate jewellery box; the Jewelry Box is a carrier that holds items in one inventory slot.
+The way on to the Judgement Seat is at (126, 26).
+## {judgement-seat} Judgement Seat
+You arrive at (117, 38); (117, 39) takes you back to the Chasm. Random monsters are as in the Chasm (levels 1 to 12).
+Two more gaps. A switch on the west wall of (121, 34) lays floor at (117, 30), and a spot at (113, 34) lays floor at (118, 35). Stepping onto (117, 30) raises the gate at (117, 29) into the oracle's room.
+The oracle. At (117, 28) stands a bowl that asks for an item: "Place an item in my bowl". It identifies items in full (a "super assay" at level 125), up to 254 times. Reaching it sets the game's "visited the Oracle" flag. Two locked chests of random treasure (level 6 locks) stand to either side, at (115, 28) and (119, 28).

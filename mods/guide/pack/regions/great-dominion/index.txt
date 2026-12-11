@@ -1,0 +1,34 @@
+@title Great Dominion
+@summary The forests and mountains west of Kublai Axis: the Dominion Exemplar and Lord Ahriman, Mount Periwinkle and the Titans, the Lair of the White Owl, and four outlying places reached from other regions. 19 areas, a route through them, and what each step needs.
+@part The journey
+The Great Dominion is a scattered region. Its heart is the forest of the Dominion Exemplar west of Kublai Axis, with Mount Periwinkle above it; its far end, under the Blackspike Mountains, is the home of the White Owl himself; and four more of its places lie inside other regions' lands, each entered from there. Of its 19 areas, the game counts eight as Great Dominion; the other eleven, all on and under Mount Periwinkle, are reached only from here.
+|! Part | Areas | Monster levels | The big fights
+| [[regions/great-dominion/exemplar|The Dominion Exemplar and Lord Ahriman]] | Dominion Exemplar | 1 to 12 | Lord Ahriman (16 to 24), on his terms
+| [[regions/great-dominion/periwinkle|Mount Periwinkle and the Titans]] | Mount Periwinkle, Periwinkle Village and its five houses, Titan Underground Lake, Titan Mines, Endworld Cabin, Cataclysm | 1 to 6 | none; the Titans are puzzles, not fights
+| [[regions/great-dominion/owl|The Crevasse, the Caverns and the Lair of the White Owl]] | Dominion Crevasse, Dominion Caverns, Lair of the White Owl | 3 to 12 | two mountain giants (8 to 12)
+| [[regions/great-dominion/outposts|The outlying places]] | Pillars of the Owl, Temple of Hathor-Sogg, Caverns of Zandrithar, Kroondergraf's Hollow | 2 to 16 | none fixed
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The Dominion Exemplar joins four regions: Kublai Axis to the east (both ways), the Blackspike Mountains by a climb (both ways), the Raven Wildes by a moongate (both ways, with the Moongate Crystal), and the Astral Plane, whose moongate sends you here one way.
+- Mount Periwinkle is a hard climb up from the Dominion Exemplar; everything on and under it hangs off the village. The Endworld Cabin and Cataclysm are reached only through the hourglass in the village hostel.
+- The Crevasse, the Caverns and the Lair hang off Blackspike Summit, not off the Exemplar.
+- The outlying places: the Pillars of the Owl lie between two places of the Blackspike Mountains; the Temple of Hathor-Sogg opens off the Nerukzan Woodlands; the Caverns of Zandrithar off the Harradan Groves; and Kroondergraf's Hollow is a climb down from the Blackspike Mountains.
+## {a-route-through-the-region} A route through the region
+Most of the region belongs to the second half of the game. The White Owl's Codex is needed to pass his seal in the Blackspike Mountains, and several places need an item from far away. This order meets each need before it comes up:
+1. The Dominion Exemplar, from Kublai Axis. Bring a Fishing Hook (100 ft) for the well (the Weircat), and a Moongate Crystal if you want the gate to the Raven Wildes. Before you meet Lord Ahriman here, read his section: he reacts to what you have done, and he takes tablets.
+2. Mount Periwinkle, if your party can make the climb: the village, the three Titans at the lake (a trout for each), then the mines with two baits and two ice crystals. Take the hourglass, and use it only if you mean to see the end of the world.
+3. Kroondergraf's Hollow, on the way into the Blackspike Mountains: training in Ancient History, Arcanum, Meditation and Metallurgy.
+4. The Lair of the White Owl, from Blackspike Summit through the Crevasse and the Caverns: the Exemplar Codex, one of his four artifacts, and the place of the Havoc Seed.
+5. The outlying places, on your visits to their regions: the Temple of Hathor-Sogg with the Skull of Hathor-Sogg (from the Eerie Wastes); the Caverns of Zandrithar for the Entropy Axe, with the Zandrithar Totem (from the Pyramid Apex); the Pillars of the Owl between the Pendulum Hall and the River of Time.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| The bottomless well | the well, Dominion Exemplar | the Weircat; 1,000 experience for each party member (and Chiang's bounty) | Exemplar
+| The Titans' supper | the Ice, Stone and Elder Titans | two Ice Crystals and two Monster Baits, the way through the mines | Periwinkle
+| The Titans' hourglass | the Titan Mines | the Clepsydra; the Endworld Cabin, and one of the game's endings | Periwinkle
+| The Exemplar Codex | the White Owl | the Codex (and his Final Notice) | Lair
+| The Owl's gift | the White Owl | one of four arcane devices | Lair
+| Milk and jelly beans | the White Owl | 1,000 experience for each party member | Lair
+| The Havoc Seed | the White Owl | the Haunted Wastes marked on your map | Lair
+| The temple's shaft | the Pedestal of the Skull | a platform across the temple's shaft | outlying places
+| The burning bowls | the bulls of Hathor-Sogg | a random Ancient Arcana spell per bull | outlying places
+| Training | Kroondergraf | four skills, for gold | outlying places

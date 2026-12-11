@@ -1,0 +1,62 @@
+@title Companions
+@summary The people who can join the party: where each is met, what it takes to recruit them, what they bring, and what happens when they leave.
+@part Reference
+Thirty of the game's people can join the party: the data marks them as recruitable. Two more, Admiral Boondoggle and Jaqque Nefarge, are meant to join but lack the mark; the game-fixes mod lets them. The region chapters tell where and how each is met; this page gathers what they are and what they bring.
+## {recruiting} Recruiting
+- Talk to the person and choose RECRUIT. The talk menu always offers it; someone who can't join answers as if the party were full ("NO ROOM IN PARTY").
+- The character who asks must have enough Fellowship (FEL) for the few who ask for it: Krellspar 50, Philchit 33, Morraha 30.
+- Several people set conditions of their own before they agree:
+  - Gorlo joins only when friendly and once his Tome is back.
+  - Sir Coffergus wants his Amulet first.
+  - Raghilda keeps asking a question until her sister's fate is known.
+  - Philchit joins only when friendly; Morraha only after being given food or drink.
+  - Renfeeld and Lilith join only after Shelach is defeated.
+  - Princess Dahlia joins only in the Shrine of the Psychopomp.
+  - The Sword Ego and the Axe Ego refuse while another Ego-bound companion (either Ego or Sir Coffergus) is in the party.
+- With a full party the game asks whom to dismiss to make room.
+- Some are met in unusual ways: Xerxes, Paladar, Mistral and Medea start dead and are met through their remains; Parasmus comes from the Methuselah Egg in the Megalith Spire; the Sword and Axe Egos come from the Entropy Sword and Entropy Axe. The ones marked "dormant until woken" are met only after an event in the map wakes them.
+## {what-a-companion-is-like} What a companion is like
+- Each person's level, IQ, hit points, magic and vitality are rolled from the ranges of its own record when a new game begins, at the difficulty setting of that moment, and kept with the saved game. On joining, the companion takes those, and its other attributes are rolled evenly between the minimum and maximum of its record. The table gives the level, HP and magic ranges. With the game-fixes option for NPC difficulty, the figures follow the current setting instead.
+- A companion knows the spells of its own spell list (the "Spells" column), which may include spells no class can learn.
+- What it carries comes along into the party (the "Brings" column: its weapons, armour and stock).
+- A companion cannot change class, name or portrait.
+## {when-a-companion-leaves} When a companion leaves
+- Dismissed, a companion walks back to its home and can be met there again later.
+- In the unmodded game Mistral, Medea and Kroondergraf never come back once they leave, and the Codex Troll has no home to go to; game-fixes brings them back (the Codex Troll from 2.3.1, to the Dominion Caverns; the table shows the game's own data, where his home is empty).
+- In the unmodded game a companion who rejoins has lost what it learnt in the party (new spells, skills, experience); game-fixes keeps it.
+## {the-companions} The companions
+|! Companion | Class | Race | Level | HP | Magic | FEL needed | Met in | Home | Region | Brings | Spells | Notes
+| Admiral Boondoggle | Ranger | Drow | 4-6 | 100-140 | 200-400 | - | H.M.S. Intrepid | H.M.S. Intrepid | [[regions/inland-lochs/index|Inland Lochs]] | Sabre Halberd 5d8; Dead Ringer Chart; Diving Bell | Hurricane, Iceball, Magic Screen, Web, Magic Missile, Strength, Nausea | dormant until woken; game-fixes boondoggle_joins
+| Axe Ego | Ranger | Human | 9-12 | 400-540 | 700-999 | - | - | Astral Plane | Otherworld | - | Cure Disease, Cure Light Cond | dormant until woken
+| Balderdash | Wizard | Drow | 9-12 | 234-270 | 585-780 | - | Kublai Cathedral | Kublai Axis | [[regions/kublai-axis/index|Kublai Axis]] | QuarterStaff 1d4; Sandals; Wizard Robe; Phrygian Cone | Polymorph, Destroyer Vortex, Disintegrate, Flesh to Stone, Earthquake, Equinox, Hurricane, FireStorm, Freezing Sphere, Deflection Screen, Deep Freeze, Fog of Frost, Fire Shield, Dancing Lights, Armorplate, Magic Missile | dormant until woken
+| Chuckles | Jester | Drow | 7-8 | 126-144 | 630-720 | - | Axis Gaol | Axis Gaol | [[regions/kublai-axis/index|Kublai Axis]] | Pointy Stick 2d4 | Detect Invisible, Crushing Hand, Enchanted Stones, Leaping Sparks, Dancing Lights, Magic Missile, Blinding Flash, Magic Bells, Charm | dormant until woken
+| Codex Troll | Bard | Drake | 9-12 | 396-528 | 945-1260 | - | - | - | - | Halcyonic Lyre | Cure Heavy Wounds, Cure Light Wounds | dormant until woken
+| Count Orloch | Sage | Vamphyr | 8-12 | 240-264 | 320-480 | - | Orloch's Vault | Orloch's Vault | [[regions/skulheim-plateau/index|Skulheim Plateau]] | Poison Dart 1d6; Poison Lash 1d12; Anti-Magic; Batwing Ring; Ring Pro Magic; Dazzler Dust; Repel Undead | Black Plague, Deflection Screen, Midnight Sphere, Hold Monsters, Missile Shield, Shadow Phase, Brain Rot, WitchHex | dormant until woken
+| Drak Serat | Assassin | Human | 3-6 | 432-588 | 244-390 | - | Donjon of the Mandarin | Donjon of the Mandarin | [[regions/kublai-axis/index|Kublai Axis]] | Punch 4d8 | Fizzle Field, Stinking Cloud, Deflection Screen, Enchanted Blade, Ventriloquism, Blur, Blood Clutch, Haste, Cerebral Shield, Armorplate, Sleep, Slow, Blinding Flash, Strength, Irritation, Spiking Earth | -
+| Elias Conachur | Ranger | Human | 7-9 | 105-135 | 175-225 | - | Conachur's Cabin | Harradan Groves | [[regions/fertile-crescent/index|Fertile Crescent]] | Bite 2d6; Claw 1d6; Wolf's Head | - | dormant until woken
+| GlibGlub | Warrior | Saurian | 3-4 | 36-48 | 12-16 | - | Saltwyrm Caves | Loch Titan | [[regions/waterport/index|Waterport]] | Harpoon 3d4 | Purify Air, Cure Light Cond | dormant until woken
+| Gorlo | Cleric | Human | 4-6 | 100-120 | 260-420 | - | Crowl Archives | Crowl Archives | [[regions/avian-mountains/index|Avian Mountains]] | Throwing Knive 1d4; Wand Of Rainbows; Key of the Catacombs | Paralysis, Magic Screen, Cure Disease, Chilling Touch, Curse | dormant until woken
+| Greech | Ranger | Wolfin | 3-5 | 180-204 | 90-150 | - | Nerukzan Woodlands | Nerukzan Woodlands | Nerukruel | Dirk 1d6; Sleep Sand; Red Pepper; Nausea Powder; Moccasins; Flannel Shirt; Flannel Pants; Shortbow 1d4; Barbed Arrows 1d6 | Cerebral Shield | -
+| Jaqque Nefarge | Pirate | Human | 6-7 | 300-372 | 60-90 | - | Smuggler's Hideout | Smuggler's Hideout | [[regions/waterport/index|Waterport]] | Hook 3d6; Throwing Knive 1d4; Black Lotus; Blacky's Diary; bags of Terrors, Whispers | AntiMagic, Armor Rot, Wither, Missile Shield, Armorplate, Strength | dormant until woken; game-fixes nefarge_joins
+| Junga Din | Thief | Human | 2-3 | 26-38 | 60-90 | - | Cenotaph Vault | Village of Crowl | [[regions/avian-mountains/index|Avian Mountains]] | Bastard Sword 1d8; Bag Of Terrors; Spirit Goblet | - | dormant until woken
+| Krellspar | Ranger | Leonar | 6-8 | 140-170 | 90-120 | 50 | Desolation of Gideon | Green Quandary | [[regions/gideon/index|Gideon]] | Claw 2d8; Bite 3d4 | Fizzle Field, Finger of Death, Crushing Hand, Magic Screen, Hold Monsters, Comet of Doom, Silence, Cure Heavy Wounds, Cold Shield, Dancing Lights, Armorplate, Magic Missile, Cure Light Cond, Strength, Charm | -
+| Kroondergraf | Sage | Human | 10-16 | 300-360 | 999-999 | - | Kroondergraf's Hollow | Kroondergraf's Hollow | [[regions/great-dominion/index|Great Dominion]] | QuarterStaff 1d4; Red Tunic; Red Hood; Red Robes; Sandals; Ring Pro Magic | Flesh to Stone, Deadly Blades, FireStorm, Rainbow Rays, Cone of Cold, Fireball, Crushing Hand | dormant until woken
+| Lilith | Necromancer | Vamphyr | 7-9 | 260-310 | 425-510 | - | Skulheim | Skulheim | [[regions/skulheim-plateau/index|Skulheim Plateau]] | Dirk 1d6 | Black Plague, Midnight Sphere, Cone of Cold, Crushing Hand, Shadow Phase, Brain Rot, Chilling Touch, WitchHex, Curse | -
+| Little Daisy | Thaumaturge | Feyfolk | 2-4 | 46-64 | 300-600 | - | Snark Mistress | Village of Crowl | [[regions/inland-lochs/index|Inland Lochs]] | Stiletto 2d4 | Magic Screen, Dancing Lights, Confusion, Cure Light Cond, Blinding Flash | dormant until woken
+| Little Rosy | Thaumaturge | Feyfolk | 2-4 | 46-64 | 300-600 | - | Briarpatch Woods | Village of Crowl | [[regions/avian-mountains/index|Avian Mountains]] | Stiletto 2d4; Poison Dagger 2d4 | Magic Screen, Leaping Sparks, Confusion, Magic Missile, Blinding Flash, Charm | -
+| Medea | Necromancer | Human | 4-6 | 160-240 | 240-360 | - | Hecatombs of the Sphinx | Hecatombs of the Sphinx | [[regions/gideon/index|Gideon]] | Poison Dagger 2d4; Stave Of Missiles; bags of Chuckles, Slumber | Cure Paralysis, Magic Screen, Cure Heavy Wounds, Cure Disease, Confusion, Cerebral Shield, Energy Bolt, Cure Light Cond, Charm, Curse | dormant until woken
+| Mistral | Cleric | Human | 2-3 | 60-80 | 260-420 | - | Inner Sanctum | Crypt of Monks | [[regions/avian-mountains/index|Avian Mountains]] | Throwing Knive 1d4; Stave Of Missiles; Key Of Saints | Stone To Flesh, Cure Paralysis, Paralysis, Magic Screen, Cure Heavy Wounds, Cure Disease, Cure Light Cond, Chilling Touch, Cure Light Wounds, Bless | dormant until woken
+| Morraha | Sage | Human | 1-3 | 9-27 | 120-210 | 30 | Kublai Cathedral | Kublai Axis | [[regions/kublai-axis/index|Kublai Axis]] | Poison Dagger 2d4; Morraha's Password | - | dormant until woken
+| Olaf Gigunda | Berserker | Giant | 8-12 | 476-580 | 220-320 | - | Dominion Crevasse | Dominion Caverns | [[regions/great-dominion/index|Great Dominion]] | Boulder 6d4; War Maul 4d6 | - | -
+| Paladar | Templar | Human | 7-9 | 450-550 | 200-400 | - | - | Kublai Axis | [[regions/kublai-axis/index|Kublai Axis]] | Longsword 2d4; Kite Shield | Enchanted Blade, Fireball, Missile Shield, Leaping Sparks, Armorplate, Magic Missile, Magic Bells | dormant until woken
+| Parasmus | Warrior | Naga | 6-7 | 150-180 | 250-300 | - | Megalith Spire | Megalith Spire | Bahomet | Sabre Cutlass 1d12 | Dispel Magic | dormant until woken
+| Philchit | Thief | Human | 3-4 | 16-24 | 60-90 | 33 | Raven Wildes | Raven Wildes | [[regions/ravenlands/index|Ravenlands]] | Shortsword 1d6; bags of Chuckles, Slumber, Sparkles, Terrors, Whispers | - | -
+| Princess Dahlia | Bard | Drow | 4-7 | 34-45 | 120-210 | - | Shrine of the Psychopomp | Imperial Palace | [[regions/skulheim-plateau/index|Skulheim Plateau]] | Poison Dagger 2d4; Key of the Ancients | Fizzle Field, Cold Shield, Charm | dormant until woken
+| Raghilda | Cleric | Human | 1-3 | 26-38 | 120-210 | - | Village of Crowl | Village of Crowl | [[regions/avian-mountains/index|Avian Mountains]] | Poison Dagger 2d4; Stone-To-Flesh | Blur, Dancing Lights, Confusion, Armorplate, Sleep, Magic Missile, Cure Light Cond, Cure Light Wounds, Charm | dormant until woken
+| Renfeeld | Thaumaturge | Vamphyr | 6-8 | 200-320 | 240-320 | - | Sepulchre of Shades | Sepulchre of Shades | [[regions/skulheim-plateau/index|Skulheim Plateau]] | Bite 2d6; Touch 1d6 | Fizzle Field, Fire Shield | -
+| Sir Coffergus | Templar | Human | 4-6 | 100-140 | 200-400 | - | The Eyrie | The Eyrie | [[regions/avian-mountains/index|Avian Mountains]] | Longsword 2d4; Kite Shield; Knightly Catechism | Mirror Mirage, Enchanted Blade, Missile Shield, Leaping Sparks, Armorplate, Magic Missile, Magic Bells | -
+| Snivels | Ranger | Rhattu | 2-4 | 30-48 | 90-150 | - | Nerukruel Pyramid | Nerukzan Woodlands | Nerukruel | Shortsword 1d6; Nausea Powder; Red Pepper; Poison Dust; Sleep Sand | Sleep, Slow, Poison, Irritation | dormant until woken
+| Sword Ego | Pirate | Human | 9-12 | 396-528 | 945-1260 | - | - | Astral Plane | Otherworld | - | Fizzle Field, Dispel Magic, Haste | dormant until woken
+| Xerxes | Berserker | Giant | 8-12 | 550-650 | 135-180 | - | - | Haunted Wastes | Otherworld | War Hammer 3d4; Kite Shield; Maximilian Plate; Mail Coif; Greaves; Spur Sollerets | Miracle, Weapon Rot, Midnight Sphere, Enchanted Blade, Armor Rot, Magic Screen, Magic Drain, Armorplate, Magic Missile, Magic Bells | dormant until woken
+"Met in" is where the data first places the person, "Home" where it returns after a dismissal.
+Shrike, the Green Mandarin, the White Owl and the Djinn have recruit scripts that always refuse. Elias Conachur can be recruited only until he is handed over to Shrike: that task takes him out of reach for good.

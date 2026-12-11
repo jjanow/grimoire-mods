@@ -1,0 +1,126 @@
+@title Kublai Axis: the city, its bazaar and the vending works
+@summary The capital of the Vanguard: its streets, warehouses and secure vault, the Carnivale Bazaar with its forger and its gym, the old Acme Vending Company below the streets, and the wasp queen's mound.
+@part The journey
+Kublai Axis is the old capital of Hyperborea and the seat of the Vanguard, the soldiers you met in Crowl. The streets are a crossroads: four ways lead out of the city to other regions, and doors lead down into the bazaar, the vending works and the barracks.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Kublai Axis | the streets, warehouses and the Vanguard Academy | Vanguard soldiers and marines 1 to 4, highwaymen 4 to 5, buccaneers 4 to 7 | the Ethergate from the Armory under Crowl; edges to the Dominion Exemplar, the Harradan Groves and the Royal Aviary Park
+| Carnivale Bazaar | the market | Vanguard soldiers and marines 1 to 4, jesters 5 to 7, executioners 7 to 9 | from the street at (146, 38)
+| Mass Gainers Spa | a gym behind the bazaar | none | from the bazaar at (15, 77), with a password
+| Acme Vending Company | an abandoned factory under the streets | 2 to 10, some in the water | three passages from the street
+| Empress Wasp Mound | the wasp queen's lair | none (one fixed fight) | only from the Hive Labyrinth, in the Fertile Crescent
+Monster levels are those of the monsters the area's tables can roll, not a recommended party level.
+## {kublai-axis} Kublai Axis
+Arriving. The long passage from the Armory under Crowl ends at the Ethergate at (154, 28), signed as the way back to Crowl. The west edge at (143, 32) leads to the Dominion Exemplar, the south-west corner at (147, 41) to the Harradan Groves of the Fertile Crescent, and the north-east corner at (162, 28) to the Royal Aviary Park. Walking in at (147, 37) shows the city: clean, ordered and nearly empty, a military state.
+Doors off the street.
+- The bazaar: (146, 38).
+- The Parlour of the Green Mandarin: (155, 35) and (158, 41); a warning from the Mandarin to the Vanguard marines hangs at the first. See [[regions/kublai-axis/mandarin|the Mandarin's chapter]].
+- The Acme Vending Company: passages at (149, 40) and (152, 41), and a ladder at (161, 40) inside the secure vault.
+- The Guard Barracks: (158, 30), the way down to the gaol's sewers ([[regions/kublai-axis/gaol|the gaol chapter]]).
+Places to rest and work. Hearths burn in many of the houses: (143, 30), (150, 30), (147, 31), (161, 31), (148, 33), (158, 36), (157, 39) and (160, 41). There is a forge at (143, 28) and an alchemy bench at (159, 40).
+Things to find in the streets and houses.
+- LOOK in the wine bottles at (162, 31): one is full of "Burning Oil".
+- LOOK at the pool at (145, 35): a Black Lotus floats there.
+- Vending Tokens: 9 in the pool at (159, 38), and a stack of 42 in a nook at (155, 41).
+- A hidden book behind the others on the shelf at (161, 35), found by LOOK while facing the shelf: the craft book "Poisoncraft", which teaches how to poison blades at the hearth.
+- Locked doors at (148, 37) and (158, 37) (level 5), (160, 37) (level 4), (162, 33) (level 6) and (156, 36) (level 8) close off houses. A chest at (158, 40) (level 8) holds random treasure.
+- Three vending machines: the "Acme Crossroads Merchanter" at (153, 35), the same machine as in Crowl; an ammunition machine at (154, 30) with sling stones, lead balls and Krakklers; and an archery machine at (155, 31) with nine kinds of arrows, from plain barbed ones to flame, drain, sleeper and stun arrows.
+The Vanguard Academy. The Academy (officers only, by the sign at (155, 34)) fills the north of the city.
+- At (156, 33), at the Academy door, you meet [[reference/bestiary-named#warrior|Lieutenant Shrike]], the officer who recruits for the Vanguard (below). The door itself needs the Academy Key, which Shrike hands over once you have joined.
+- Two chests of "Vanguard Recruit Issue", at (154, 32) (lock level 9) and (149, 33) (lock level 12), always hold the same kit: a Sabre Halberd, a Halberd Pike, a Flamberge, a Crossbow and a Siege Arbalest, Flame Arrows, Pauldrons and a Conch Helmet, the scrolls "Crushing Hand", "Hold Monsters" and "Firestorm", a "Cure Heavy Wounds" and a "Stone-To-Flesh" potion, a "Neutralize Poison" salve, a Caduceus Of Life and Iron Rations.
+- At (157, 33) an empty chest turns out to be worth taking itself: it is a Quest Locker, a carrier that holds items for you.
+- The Shock Troops Induction Center (sign at (145, 30)) is by invitation only. Peering through a window at (149, 29) you see the Vanguard force a potion on a prisoner; your journal notes that they turn their own soldiers into zombie slaves. Inside the billet at (146, 28) the officers set a row of Armored Zombies on you (levels 6 to 8), and a Potion Rack, another carrier, stands on a crate at (148, 28).
+- In the anteroom at (152, 29) a crew of pirates is playing cards; they take you for a spy and attack (buccaneers, levels 4 to 7).
+[HINT]
+Picking the locks of the Vanguard's buildings is noticed.
+[/HINT]
+[SPOILER]
+The locked doors at (146, 29) (level 12), (156, 33) (level 15), (148, 35) (level 10) and (155, 39) (level 15) carry a trap: setting it off brings Lieutenant Shrike, furious, and raises his hostility by 6. While it is above 5 he refuses to talk about the Vanguard at all, until you have talked it down.
+[/SPOILER]
+The warehouse. Signs at (147, 34) and (148, 36) forbid entry to a Vanguard warehouse; its door at (148, 35) has a level 10 lock. Inside, a pit lies before a door at (150, 34); the button panel at (151, 34) closes the bridge over it, the same trick as the warehouse in Crowl. At (149, 34) the Vanguard's guard steps out of the shadows: an Iron Warg, a colossal automaton of levels 14 to 22, by far the hardest fight in the city.
+The secure vault. South of the Academy stands the Vanguard's secure storage, signed at (156, 39) and (161, 39). Its door at (155, 39) takes the V.G. Vault Key, which Lieutenant Shrike carries; its item text says you stole it from him. That is the way: STEAL in a meeting with him. A thief with a good Assaying reaches the keys he carries, and the vault key comes with the rest. Papers on the floor at (158, 39) are shipping manifests to Waterport, naming the ship "Snark Mistress" and a dealer called [[reference/bestiary-named#pirate|Black Pierre]].
+[HINT]
+The vault locker at the back has no lock to pick: it wants a six-number combination. Someone else is after the same loot, and they came in from below.
+[/HINT]
+[SPOILER]
+The ladder at (161, 40) comes up from the Acme Vending Company, so you can reach the locker without the key. Down there Ducat, the leader of a band of thieves, offers you the combination for a "finder's fee" (see the Acme Vending Company below). The locker at (162, 39) opens to the numbers 3, 6, 5, 2, 1, 4, entered in that order. It holds the "Vanguard Vault" hoard: the "[[reference/items-weapons#lance|Elite Corps Pike]]", the hammer "[[reference/items-weapons#hammer|Hammer of the Apocalypse]]", the mace "[[reference/items-weapons#mace|SkullBuster]]", the axe "[[reference/items-weapons#axe|Senor Brainchopper]]", a Siege Arbalest and a Flamberge, a Gris-Gris Bag, Centaur Bane, Viper Ashes and Medusa Dust, all certain.
+[/SPOILER]
+### {lieutenant-shrike-and-the-vanguard} Lieutenant Shrike and the Vanguard
+Shrike (levels 6 to 10) runs the Vanguard's recruiting. He will not even talk until you bring a letter of recommendation: Captain Krone's letter from Crowl works, and so does a forgery from the bazaar (below). Handing him the fugitive [[reference/companions#the-companions|Elias Conachur]] (his first task, below) counts as a recommendation too. Until then he will not sell to you either. His shop sells the Elite Corps armour: scale, leggings, boots, helm, vambraces and the pike.
+Once he has the letter, he asks whether you want to join, and then gives you three tasks, one at a time; each marks the place on your map.
+|! Task | What he wants | The other way to finish it
+| 1 | the Wolf's Head ring of Elias Conachur, a fugitive in the Harradan Groves (Fertile Crescent) | bring Elias himself in your party and hand him over; he goes to the Axis Gaol for good
+| 2 | a Large Bird Egg from the Blackspike Mountains (marked at (115, 81)) | kill 40 Rocs after visiting the Blackspike Mountains
+| 3 | the Moongate Crystal of the Green Mandarin | the rumour of the Mandarin's death (from Morraha, see the cathedral chapter), or the Mandarin killed by someone else
+He gives the tasks in this order and names the next only when the one before is done. When he gives the third he also hands you the Pagoda Key, which opens the front door of the Mandarin's Parlour; if the third task is already done before he gives it, he hands the key over at the end of your next talk.
+[HINT]
+Think about what Shrike takes from you before you hand it over.
+[/HINT]
+[SPOILER]
+Handing an item to Shrike for a task takes it from you: the script takes the item off the pointer. The Moongate Crystal is the key to every moongate in the game, so giving it to him would cost you those journeys; the rumour of the Mandarin's death finishes the task without it. Without the game-fixes mod (2.3.1 or later), spread that rumour only after he has given you the third task: if it is out before, he skips the task and never hands you the Pagoda Key. Whether the game hands the crystal back later is not traced. [?] If Elias Conachur is in your party when you meet Shrike and you refuse to give him up, Shrike brands you a traitor and attacks.
+[/SPOILER]
+With all three tasks done you are inducted into the Vanguard: 50,000 gold, 4,000 experience, the Academy Key, and his shop changes to the Vanguard Recruit Issue. Being a Vanguard marine changes how a few people of the city treat you (the forger, Ducat, [[reference/bestiary-named#berserker|Lord Ahriman]]).
+[[reference/bestiary-named#assassin|Mordecai]], the assassin met in Crowl, has his home here too.
+## {carnivale-bazaar} Carnivale Bazaar
+The bazaar's gate from the street brings you in at (2, 75), into a plaza smelling of spiced food. It is a market with a criminal back end.
+The stalls.
+- Pyewacket's chili sardine barbecue (4, 72). An imp sells red hot chili sardines for 20 crowns each. One character eats it on the spot, with a fiery result (the spell "Irritation" at power 7 lands on them). After the imp has run off, the barrel still has one sardine in it, which you can take. A Hot Chili Sardine is the kind of thing a guardian can be fed to give it a bellyache.
+- The clairvoyant (8, 73). A gypsy looks into her crystal for 50 crowns.
+- Carpets of Distinction (8, 78). A cloaked dealer sells magic carpets for 5,000 crowns: you pick one of the Rug Of Smothering, the Curtain Of Concealment and the Carpet Of Levitation; the hoard he opens gives at most one. The three are laid out and you take the one you want.
+- Chiang's Emporium (sign at (5, 76); [[reference/bestiary-named#metalsmith|Chiang]] at (6, 77)). Chiang (levels 4 to 6) sells odd and arcane goods: boots that walk on fire and on water, Gauss Boots, a Ring of Sages, Pandora's Box, a Sack Of Winds, a Dreamcatcher, a Talisman Of SpiderClimb, dusts, and joke items. He collects rare fish (his aquarium is at (6, 78)).
+- Diabolic Haberdashery (sign at (17, 76); [[reference/bestiary-named#necromancer|Diabla]] at (16, 75)). Diabla, a witch (levels 8 to 12), sells herbs, reagents and dusts, twenty of them in all.
+- Vending Tokens: 17 under the cobwebs at (13, 73). An alchemy bench stands at (15, 73).
+Chiang's rare fish. Three legendary fish can be caught in the world: the Mythacuda (Skull Wilderness), the Weircat (Dominion Exemplar) and the Ichysaurus (Crescent Valley). Give one to Chiang for a bounty, once per kind:
+|! Fish | Experience | Gold
+| Mythacuda | 1,000 | 3,000
+| Weircat | 2,000 | 6,000
+| Ichysaurus | 3,000 | 9,000
+The rewards are 1,000 and 3,000 times one plus the fish's place in the list.
+[HINT]
+Diabla asks you to keep away from the back of her shop.
+[/HINT]
+[SPOILER]
+Going past the curtains into the back of her shop at (14, 74) and touching the shelf there gets you gassed: you wake up in a cell of the Axis Gaol. That is one way into the gaol and the arena ([[regions/kublai-axis/gaol|the gaol chapter]]). Later, Diabla remarks on your stay. Only if Diabla is dead does the shelf do nothing.
+[/SPOILER]
+The forger. Behind the sign at (0, 80), "OFFICIAL DOCUMENTS FORGED HERE", a man sells convincing letters of recommendation for the Vanguard Marines for 32,000 gold. Pay him and he hides the letter in the crate at (3, 76) by the entrance: the Forged Recommendation. Its item text admits it is badly forged, but Shrike accepts it as Krone's letter. If you are already a marine, the forger has nothing to sell you.
+The spa. A business card lies on the floor at (3, 79); LOOK at it, and its back gives a password for the Mass Gainers Spa. The spa's door is at (15, 77).
+## {mass-gainers-spa} Mass Gainers Spa
+A gym for the elite, entered from the bazaar at (15, 77); you come in at (38, 163). The door at (38, 160) asks whether you are one of the elite.
+[HINT]
+Someone in the bazaar dropped a card with the answer on its back.
+[/HINT]
+[SPOILER]
+The answer is the password on the business card in the bazaar: SWOLE SUPREME.
+[/SPOILER]
+The owner, Biff Masterson, appears in the mirror at (38, 154). Membership costs a one-off 50,100 gold. Until you have paid, the kettlebells can't be used. Once you have, lift all six kettles, each once:
+|! Kettle | Cell | Difficulty (1 to 15)
+| 50 stone | (35, 156) | 2
+| 100 stone | (40, 156) | 4
+| 500 stone | (40, 158) | 6
+| 1,000 stone | (39, 159) | 10
+| 2,000 stone | (37, 159) | 12
+| 3,000 stone | (37, 157) | 15
+Each number is a feat of strength of that difficulty. You pick up to two characters for each lift; their Strength and Vitality count, and each heave costs them vitality. A failed lift can be tried again. With all six lifted, Biff welcomes you to the team and the party gains 10,000 experience. After that he only shouts gym mottos.
+## {acme-vending-company} Acme Vending Company
+The ruins of the company that built the token machines seen all over Hyperborea. Three ways lead down from the street: (149, 40) comes out at (119, 164), (152, 41) at (122, 163), and the ladder from the secure vault at (161, 40) at (129, 163). Random monsters are insects and worms on land (electromaggots, tarantulas, wrokwyrms, electrapedes, marshlights) and mermaids, sea witches and coecanthes in the water, levels 2 to 10. A gate at (121, 166) is raised from (122, 164).
+Ducat's thieves. At (125, 164), the first time you pass, a horde of thieves surrounds you. Their leader, Ducat, and his "Tunnel Plumbers" found the tunnel under the Vanguard's secure vault and do not mean to share. He knows you as the Heralds of the Winged Exemplar, and if you have joined the Vanguard he says so.
+[HINT]
+Ducat wants to be paid, and he is not modest.
+[/HINT]
+[SPOILER]
+Ducat asks for a "finder's fee": accepting takes all the gold the party carries. He then leaves and tells you the combination of the vault locker upstairs. Refuse and he and his band (levels 6 to 9) attack. Either way the locker's combination is the same: see the secure vault above.
+[/SPOILER]
+The company's history. Plaques at (114, 166), (114, 167) and (114, 168) and at (116, 172) tell the company's story, from its founder Jebleau Fontaine to the forged slugs that plagued its machines. The founder's body lies in a nook at (124, 167); LOOK, and you can take his "[[reference/items-magic#ring|Acme Service]]" ring, which casts "Read Languages" at power 4 while worn.
+[HINT]
+The plaque behind the glass at (115, 166) is too dirty to read. The enchanted mops beside it would clean it, if they had water.
+[/HINT]
+[SPOILER]
+Pull the chain in the middle of the pool at (119, 168): water runs to the mops, they sing and scrub the window clean, and the plaque behind it gives the name Fontaine wanted for his token, LOOMPANIZOO. It is the password for the door at (120, 177), which bars the way for anyone but staff. Behind it lies the token mint, where a chest at (116, 176) (lock level 12) holds 200 Vending Tokens in four rolls of 50.
+[/SPOILER]
+Tokens and slugs. More Vending Tokens lie about: 7 at (123, 166), 23 in the water at (119, 167), 5 at (115, 168) and 15 in the pool at (120, 169). Acme Slugs, the forgeries, lie on a pedestal at (117, 172) (32) and by a vintage machine at (122, 176) (7). Every machine takes slugs once identified, but only half the time: a refused stack of slugs is lost.
+Three working machines stand in the showroom at (122, 171..173). All three sell food, Silver Spoons, "Divination" and "True North" scrolls and "True Seeing" potions. Beyond that:
+- the Deluxe at (122, 171): "Cure Lt. Wounds" potions, "Neutralize Poison" salves, Undead Warder icons, "Locate Person" scrolls, Lethe Liqueur, garlic, Soothing Stones and nausea powder;
+- the Aristocrat at (122, 172): "Invisibility" potions, "Locate Person" scrolls, playing cards (Ace Of Hearts, Jack Of Diamonds), Crimson Ambrosia, garlic, Soothing Stones and nausea powder;
+- the Excelsior at (122, 173): Luck Stones, "Remove Curse", "Invisibility" and "Stink Bomb" potions, "Evil-Off", Wonder Adhesive, Crimson Ambrosia, and "Magic Moth" and "Locate Item" scrolls.
+An alchemy bench is at (119, 172). The Aristocrat machine also stands in the Gaol Sewers.
+## {empress-wasp-mound} Empress Wasp Mound
+The game counts this small mound as part of Kublai Axis, but the only way in is from the Hive Labyrinth in the Fertile Crescent (from (6, 175) to (0, 87)). At (2, 86) the Hive Empress waits, a single fight of levels 12 to 16. Killing her is the end of the wasp plague that [[reference/bestiary-named#plant|Knok-Knok]] of the Crescent Valley asks about: tell him, and he pays 1,000 gold and 2,000 experience.

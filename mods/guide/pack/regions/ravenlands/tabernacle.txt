@@ -1,0 +1,90 @@
+@title Ravenlands: the Tabernacle of Music
+@summary The abandoned school of the bards: the electrified golden lock, the library and its policeman, the harpsichord, the dunce's door, the three balladeers' troves and the dead king's Pipes Majestyk.
+@part The journey
+Off the Raven Wildes stands a temple of music, the Tabernacle, a school for bards abandoned centuries ago. Its four areas hold three keys to its secrets, three treasure chests of famous bards and, at the very end, the instrument the whole game turns on: the Pipes Majestyk, the only instrument in Hyperborea that can tune the Metronome Mysterium.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Tabernacle of Music | the entrance halls | ghost bards, chimerasphinxes, dark fairies, cockatrices, 2 to 12 | to the Raven Wildes; two ways down to the Lower Tabernacle; two doors to the Orchestral Collonade
+| Lower Tabernacle | dormitories, classroom and library | ghost bards, dark fairies, cockatrices, air elementals, 2 to 12 | back up to the Tabernacle
+| Orchestral Collonade | the concert halls | the same, with water monsters, 2 to 12 | to the Tabernacle; five ways to the Throne
+| Throne of the Skald Maestro | the dead king's hall | as the Collonade, 2 to 12 | five ways back to the Collonade
+The levels are those of the monsters the areas' tables can roll, not a recommended party level.
+## {tabernacle-of-music} Tabernacle of Music
+From the Raven Wildes you arrive at (2, 90); (1, 90) leads back.
+The golden lock. The temple doors at (9, 90) are sealed by a lock of gold the size of a head. Touching it discharges a shock of golden sparks. If [[reference/companions#the-companions|Philchit]] the thief is with you, he explains that the lock has to be grounded first.
+[HINT]
+Something that once tethered a lightning-charged beast would short the lock's charge. Look in the cells of the Royal Bestiary, far away in the Fertile Crescent.
+[/HINT]
+[SPOILER]
+Use the Braided Golden Cord (from the Bestiary Underground, (168, 43)) on the lock. The cord is insulated: you saw the lock off, the doors open and you keep the Golden Lock. The cord is used up. The Golden Lock is the raw material of the Magnificent Golden Armor: [[reference/bestiary-named#metalsmith|Smithers]] the smith in Crowl forges it. Philchit hints at this too.
+[/SPOILER]
+The first breath inside is foul; then the halls are silent and empty.
+Things to find.
+- The Orchestra Trunk at (20, 86) (level 10 lock) always holds the Orchestral Key, a Phantasmal Harmonia music box, Dazzler Dust and Faery Water, and may hold the "[[reference/items-magic#lute|Sheolic Pipes]]", a Horn of Winter, a Muting Lyre and the "Charm", "Bless" and "Magic Bells" spellbooks.
+- A silver key on a chain at (20, 94): a Bard Trove Key.
+- Secret walls with stone buttons at (11, 86), (18, 87), (18, 93), (11, 94) and (13, 95).
+Ways on. Two ways down to the Lower Tabernacle, at (6, 88) and (6, 92). Two doors lead east to the Orchestral Collonade, and both are locked in their own way:
+- The south door. Use the Orchestral Key at (15, 96): the way opens and (20, 96) leads into the Collonade. The key is used up.
+- The north door at (15, 84) and (16, 84), "ENTRANCE TO THE SECRET SCHOOL FOR INITIATES OF THE INNER EAR ONLY". Beside it, a chest at (15, 85) says what it wants: "PLACE THE MASTER'S BELL, WAND AND BOOK WITHIN THIS CHEST TO PASS THROUGH THESE DOORS". And above the threshold: "NONE CAN STEP OVER THIS THRESHOLD LEST THEY ENTER AS A FOOL, KNOWING NOTHING".
+[HINT]
+The bell, the wand and the book are all in the Tabernacle. The fool's part is literal: there is a cap for it in the classroom.
+[/HINT]
+[SPOILER]
+1. Put the Maestro's Bell (the harpsichord, Lower Tabernacle), the Conductor's Wand (a chest in the Orchestral Collonade) and The Mabinogion (the library, Lower Tabernacle) into the chest at (15, 85). A voice says "Well Done!" when all three are in.
+2. Equip the Dunce Cap (in a stool in the classroom, Lower Tabernacle (28, 89)) and touch the doors at (16, 84): they open.
+3. The corridor beyond leads to (20, 84) and into the Collonade.
+[/SPOILER]
+## {lower-tabernacle} Lower Tabernacle
+Dormitories, a classroom and the library, reached from the ways down at (6, 88) and (6, 92); (25, 88) and (25, 93) lead back up.
+Dormitories. Filthy beds, and two useful finds: under a mattress at (22, 86) a Bard's Coin, a school coin showing a bard with a fife; and under a pillow at (24, 94) the "Encyclic Syllabus", a library book two hundred years overdue, checked out by a student called "Filcher Fivefingers". Philchit, if he is with you, wonders whether the student was family. The "Anti-Magic" spellbook lies on a bunk at (34, 91).
+The classroom. A stool for the class clown at (28, 89) holds the Dunce Cap. Chalkboards at (28, 90), (28, 92) and (29, 92) tell of the great [[reference/companions#the-companions|Kroondergraf]], who tied the colours of a harpsichord's keys to everyday things, and an easel shows an owl among chords and pictures of fruit and vegetables.
+The library. A sign at (36, 87) states the rules: "Leave a Book To Retrieve A Book. Fines will apply to lazy readers." The Mabinogion, the book of a graduating master bard, sits on the shelf at (37, 88), and a skull on the shelf lisps at you about fines owed.
+[HINT]
+Pay the fine first, then swap a book for a book. The school had its own money, and one of its students never returned a book.
+[/HINT]
+[SPOILER]
+1. Drop the Bard's Coin into the urn at (36, 87).
+2. Use the Encyclic Syllabus on the shelf at (37, 88): it slides in and The Mabinogion pops out.
+Afterwards, the old bones at (36, 84) are not just bones: the Library Policeman (levels 8 to 12) comes after you, and the fight is on. He comes when you click the bones, not as you pass.
+[/SPOILER]
+The harpsichord. In the hall at (38, 95), "Kroondergraf's Harpsichordium Harmonium", a harpsichord with six coloured keys: BLUE, RED, GREEN, BLACK, PURPLE and YELLOW. Six murals in the hall pair fruit and vegetables with instruments: a lemon tree, eggplants, cucumbers, blueberries, tomatoes and grapes.
+[HINT]
+Read the murals as the chalkboard says Kroondergraf did: each fruit is a colour.
+[/HINT]
+[SPOILER]
+Play the keys in this order:
+1. BLUE
+2. RED
+3. PURPLE
+4. YELLOW
+5. BLACK
+6. GREEN
+A hymn sounds, and a panel slides aside on a nook with the Maestro's Bell. A wrong tune only blasts a discord.
+[/SPOILER]
+## {orchestral-collonade} Orchestral Collonade
+You arrive from the Tabernacle at (41, 84) or (41, 97). The chamber at (54, 85) shows a concert of faceless listeners that vanishes when you cough. Monsters: those of the Lower Tabernacle (ghost bards, dark fairies, cockatrices and air elementals), plus Man'O'Wars, hydras, dragon carp and dragon turtles in the water (levels 2 to 12).
+The Conductor's Wand is in a chest at (50, 91) (level 11 lock).
+Two balladeers' troves. The school's three best students, the bards Juneval, Darian and Leon, brought three chests of treasure back from the great battle on the plain that became the Haunted Wastes; the library has their chronicle. Two of the chests are here; the third is in the Throne.
+|! Chest (sign) | Cell | What it holds
+| "Balladeer Trove of Juneval" | (54, 88) | Platinum Armor, a Platinum Helmet, a RuneShield and the "Thunderbolt" sword
+| "Balladeer Trove of Darian" | (57, 89) | a Faerie Staff, the "Sorcerian" hat, the "Sanctuary" ring, a Luck Stone, a White Bryon, 6 to 18 Krakklers and the "Reflection" scroll
+| "Balladeer Trove of Leon" (in the Throne) | (68, 85) | a Siege Arbalest, 16 to 32 Flame Arrows, 12 to 24 Poison Arrows and the "Woodsman" cap
+The hoards named in the data do not match the signs: the chest signed Juneval holds the table named Leon, and the other way round; the table follows the signs and cells.
+Each trove has a level 15 lock that a Bard Trove Key opens. Picking the lock instead calls up its guardians: apparitions appear in front of the chest, warlocks (levels 6 to 8) attack, and only after you win can you pick it. There are three Bard Trove Keys, one per chest: (20, 94) in the Tabernacle, (72, 91) and (73, 97) in the Throne. Stand on the key's cell and click the floor to take it.
+Other things here.
+- Locked chests with random treasure at (48, 90) (level 9), (42, 93) (level 8) and (41, 94) (level 9).
+- Four [[reference/fountains|magic pools]] that act when you step in: (55, 90), (59, 90), (57, 95) and (59, 96), each with 8d6 power. By the game's list of water effects their flags read as: (55, 90) less magic, (59, 90) cures light conditions, (57, 95) cures poison, (59, 96) causes a change of shape. The game's pool code confirms it, for everyone who steps in.
+- At (56, 97) a mirror labelled "Remote Viewing Glass" shows a far-off chamber where a field of energy turns slowly, probably the Metronome Mysterium; the sign on the opposite wall reads "Clock of Fate".
+- Secret walls with stone buttons at (44, 86), (53, 88), (57, 88), (47, 89), (52, 90), (47, 91) and (46, 97).
+Ways to the Throne. (58, 85), (46, 88), (55, 91), (52, 96) and (44, 95).
+## {throne-of-the-skald-maestro} Throne of the Skald Maestro
+The largest of the four areas, reached from the Collonade. Metal plates on the floor at (63, 87) ring with faint tones as you walk on them.
+- The "Balladeer Trove of Leon" at (68, 85) (see the table above).
+- Bard Trove Keys at (72, 91) and (73, 97).
+- A locked chest at (69, 90) (level 9 lock), random treasure.
+- A forge at (76, 85) and an alchemy bench at (62, 90).
+- LOOK into the shallow pool at (64, 96): six Vending Tokens.
+- Secret walls with stone buttons at (70, 84), (76, 87) and (63, 96).
+The Skald Maestro. At (68, 96) something waits in the dark at the end of the passage: a figure on a dais. At (68, 97) you find the ancient bardic king dead on his throne, rats at his feet; as you listen, his withered hand opens and an artifact falls at your feet.
+[SPOILER]
+It is the Pipes Majestyk, the only instrument that can tune the Metronome Mysterium. The game records it as recovered. The pipes are the area's cache, which some NPCs can raid: if one got here first, they are not there.
+[/SPOILER]

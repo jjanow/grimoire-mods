@@ -1,0 +1,56 @@
+@title Skulheim Plateau: the lair of Shelach
+@summary The Loom and Womb of Shelach, her web-choked kitchens and chapel, and the Shrine of the Psychopomp where the Spider Queen keeps the princess.
+@part The journey
+Below Skulheim the Spider Queen Shelach has spun her nest: the Loom, the Womb where her eggs lie, the maze of kitchens and crypts called Shelach's Website, and at the bottom the Shrine of the Psychopomp, where she keeps [[reference/companions#the-companions|Princess Dahlia]] for a sacrifice to her master. Her webs block the way in many places.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Loom of Shelach | the upper nest | 4 to 12 | stairs up to Skulheim; a passage and a drop to the Womb
+| Womb of Shelach | the egg chambers | 2 to 12 | passage to the Loom; passage on to the Website
+| Shelach's Website | kitchens, crypts and a chapel | 2 to 12 | passage to the Womb; passage down to the Shrine
+| Shrine of the Psychopomp | the marriage chamber | 2 to 12 | passage to the Website
+## {the-webs} The webs
+Shelach's webs hang across passages in Skulheim (16, 59) and (16, 65), the Loom (110, 59) and the Website (141, 82), (146, 86), (150, 87), (138, 89) and (156, 92). They look fragile but are as hard as diamond cable. Two things cut them: the Quantum Ichor (one charge per web) and the Jeweled Scimitar (not used up). How to make the Ichor is in the [[regions/skulheim-plateau/skulheim#sepulchre-of-shades|Sepulchre of Shades]]; the Scimitar is Khan Raji's, in the Kublai Axis, given when you agree to rescue his daughter. Both stay locked to your party until you reach the Shrine of the Psychopomp.
+## {loom-of-shelach} Loom of Shelach
+The stairs from Skulheim come down at (99, 60), under the sign "Loom of Shelach"; a black archway at (102, 60) looks like a mouth waiting to swallow you. Random monsters are ghosts, gargoyle mages, spectres and phase spiders (levels 4 to 12).
+The four waters. Four inscriptions at (109..110, 58..60) name the waters of the all-seeing eye: the Water of Night, the Water of Spirits, the plasm before time, and the quantum ichor. They are the recipe for the Ichor (the spoiler in the Sepulchre of Shades).
+The Loom Lounge (sign at (102, 64)): a lumpy, bug-ridden bed at (101, 63), a fountain at (101, 62) ("BIZARRE!"), and a vending machine at (102, 62), the "Arachnoid Novelty Machine". It stocks wands (Terror Stave, Warwind Wand, Wand of Webs), Cosmic Darts, Talismans Of SpiderClimb, Acid Splash potions, a Water Glass, "Evil-Off" lotion, Dazzler Dust, and herbs and drinks (Black Pearls, Blood Tamarinde, Psi Garland, Viper Ashes, Faery Water). Prices in tokens: Cosmic Dart 12, Warwind Wand 10, Water Glass 7, Psi Garland, Talisman Of SpiderClimb, "Evil-Off" and Wand of Webs 6, Faery Water 5, Viper Ashes and Terror Stave 4, Black Pearls, Dazzler Dust and Acid Splash 3, Blood Tamarinde 2. The machine in the Antechamber (84, 52) sells Crimson Ambrosia at 1 token and already holds 7 tokens of credit.
+Chests.
+- "Shelach's Loom Hoard" at (110, 55) (lock level 9, trapped: setting off the trap brings Spawn of Shelach, levels 8 to 12): the gloves "Fingers", "Invisibility" potions (3 to 9), an Acid Splash, a "Zephyr Cola" and a "Neutralize Poison" salve.
+- Locked chests at (104, 59) (level 12) and (110, 65) (level 10) with random treasure.
+Ways down. A passage at (112, 53) leads into the Womb (at (87, 68)); behind the web at (110, 59), the opening at (112, 59) drops you into the Womb at (87, 76).
+## {womb-of-shelach} Womb of Shelach
+The egg chambers. Random monsters are mystagogues, grues, Spawn and phase spiders (levels 2 to 12).
+Shelach's welcome. At (93, 66) an old woman's voice screams down from the dark that she smells her children's blood on you, and a flaming cocoon comes down the shaft: a Fireball (power 6). At (94, 72) she throws a second one. Both happen once.
+The eggs. Eighteen spider eggs lie about the chambers. Click one to stamp on it; each gets its own comic line. When the last one is gone, a scream echoes round you and the party earns 1,000 experience for wiping out this year's brood.
+The shaft at (95, 76) drops for miles, opening into chambers below; the text says you could use it to get around if you could walk on walls. No event or exit is tied to it: nothing, a Talisman Of SpiderClimb included, takes you down it.
+The passage on to the Website is at (98, 72).
+## {shelachs-website} Shelach's Website
+You come in at (146, 87) from the Womb. Random monsters are those of the Womb (levels 2 to 12). A relief map of the level at (149, 84) goes into your automap when you find it.
+The catering service. The way to the Shrine is barred at (137, 93) by a portcullis, and the creature behind it lets only the Queen's caterers through with her dinner.
+[HINT]
+There is a kitchen on this level, a recipe on its wall, and barrels all over the place.
+[/HINT]
+[SPOILER]
+The kitchen of the "Skulheim Catering Service" is at (143..144, 82..83); the recipe for the Queen's dinner hangs at (144, 82). Fetch the six ingredients from barrels around the level and put each into the boiling cauldron at (144, 83):
+|! Ingredient | Barrel
+| "Cheddar Cheese" | (154, 84)
+| "Cinnamon" | (155, 94)
+| "Cooking Wine" | (146, 94)
+| "Cream De Menthe" | (155, 81)
+| "Lamb Cutlet" | (144, 88)
+| "Sprig of Parsley" | (143, 83)
+When the sixth is in, you pour the stew into a barrel: the "Catering Meal". Use it on the portcullis at (137, 93); the guard grumbles that he doesn't know you, but lets you through rather than be blamed for a cold dinner.
+[/SPOILER]
+The caterers. At (137, 90) the real caterers, pale men in red jackets, catch you and attack (Coffin Caterers, levels 8 to 12).
+Other finds.
+- "Webslinger Supply" at (147, 83) (lock level 6): always a Talisman Of SpiderClimb and Acme Slugs (5 to 25); often a RuneShield, a Wand of Webs, a Terror Stave, the "Featherfall" spellbook, sometimes an Amulet vs. Death.
+- A gilded box behind a false panel in the alcove at (141, 84), the "Gilded Hidden Box": always a Periapt Of Accursed Wind and Crimson Ambrosia, and chances of a Ring Of Featherfall, an Unholy Symbol, the scrolls "Cosmic Gate", "Deep Freeze" and "AntiMagic", a Sparkler Rod, a Caduceus of Healing, a Luck Stone and an "Invisibility" potion. Click the switch on the north wall of (141, 84): the east wall turns into a panel, and a click on it opens the box.
+- A cold breeze blows through the walls at (156, 84) and (147, 89): hidden passages, most likely.
+The Chamber of Regrets (sign at (141, 93)) holds those who resisted the Queen Mother. Kneel and pray at the broken pew at (143, 94): if the Devotion test (against 60) succeeds, the character gains 2d6 in the resistance to Death and spots a ring set into the stained glass, a Ring Of Protection. The game asks which character prays; the test passes when a roll from 1 up to their Devotion reaches 60, and a failure can be tried again.
+The passage down to the Shrine of the Psychopomp is at (140, 92).
+## {shrine-of-the-psychopomp} Shrine of the Psychopomp
+You come in at (98, 55). Random monsters are mystagogues, grues, Spawn and phase spiders, with ramoras and piranhas in the water (levels 2 to 12). A line at (93, 53) praises "the eye that sees all", and an inscription at (99, 53) names these the nuptial chambers of the marriage on the day the star-stone fell before the maiden. Stepping on (98, 53) frees the Quantum Ichor and the Jeweled Scimitar from your party's item lock.
+Shelach. In the marriage chamber, at (98, 49), the Spider Queen drops from the ceiling (Shelach, levels 12 to 16). When she dies, the game marks her defeated and you find the Key Of Psychopomp. Her treasure chest at (103, 49), "Shelach's Treasure Hoard", holds every one of: the sword "[[reference/items-weapons#sword|Widower]]", the crossbow "[[reference/items-weapons#bow|Winged Justice]]", the axe "[[reference/items-weapons#axe|Massacre]]", "[[reference/items-ranged#arrow|Dralkar's Fury]]" arrows, the shield "[[reference/items-armour#alter|Necromantle]]", Mithril Cuirass, Greaves and Armet, a Battle Gauntlet, a Caduceus Of Life, a "Magic Moth" scroll, an "Invisibility" potion, an Amphorae and a Silver Spoon.
+Princess Dahlia is locked in a cell at (103, 51). Use the Key Of Psychopomp on the bars, step in, and she comes to you: the game marks her rescued. She is Khan Raji's daughter and wants to go home to her father; she can join you. She carries a Key of the Ancients.
+The Psychopomp. The cache at (98, 47) holds the "ARACHNE" tablet, one of the nine. Taking it brings the Psychopomp himself through the walls (levels 7 to 9), furious that you killed his handmaiden. When he falls you find the Psychopompic Orb.
+The cold orb. At (94, 50) a glass orb gives a vision of the maiden and the star-stone, says that only the carrier's death can end the plague, and raises a character's Wisdom by 1d6. A touch sets it off (no item is needed), once; the game asks which character gains the Wisdom.
+After Shelach. [[reference/companions#the-companions|Lilith]] and [[reference/companions#the-companions|Renfeeld]] won't speak to you again. Take Dahlia home to [[reference/bestiary-named#cleric|Khan Raji]] in the Kublai Axis.

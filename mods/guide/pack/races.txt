@@ -1,0 +1,75 @@
+@title The fourteen races
+@summary What each race starts with: attributes, natural armour, resistances, racial powers, lifespan, and which classes it is good or bad at.
+@part Your party
+A character's race sets the attributes it starts with, its natural armour, its sixteen resistances, how long it lives, and a percentage for each class that makes the race better or worse at it. Five races also have a racial power.
+## {starting-attributes} Starting attributes
+These are the values a new character starts with before the bonus roll, and the floor the race never drops below at a level-up. A female character starts with a quarter less Strength and a fifth more Fellowship (the game's own description says a fifth less Strength; the code takes a quarter).
+|! Race | INT | WIS | WIL | STR | CON | SPE | AGI | FEL | DEV | MET | DES
+| Human | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 10
+| Drow | 45 | 40 | 40 | 35 | 35 | 40 | 40 | 40 | 45 | 40 | 10
+| Barrower | 40 | 45 | 40 | 45 | 45 | 35 | 35 | 40 | 40 | 30 | 10
+| Wolfin | 40 | 40 | 30 | 40 | 40 | 45 | 45 | 45 | 45 | 30 | 10
+| Feyfolk | 45 | 50 | 40 | 20 | 20 | 45 | 50 | 40 | 40 | 50 | 20
+| Saurian | 20 | 20 | 30 | 50 | 50 | 45 | 45 | 30 | 30 | 30 | 10
+| Naga | 40 | 40 | 40 | 35 | 35 | 55 | 50 | 35 | 40 | 60 | 10
+| Drake | 40 | 45 | 45 | 50 | 35 | 40 | 35 | 35 | 30 | 45 | 20
+| Rhattu | 40 | 35 | 30 | 35 | 40 | 45 | 45 | 35 | 35 | 50 | 10
+| Leonar | 35 | 40 | 45 | 45 | 40 | 40 | 40 | 45 | 35 | 30 | 10
+| Aeorb | 50 | 50 | 50 | 20 | 20 | 25 | 25 | 30 | 50 | 25 | 10
+| Durendil | 50 | 50 | 40 | 35 | 30 | 40 | 50 | 45 | 45 | 35 | 20
+| Vamphyr | 40 | 45 | 45 | 40 | 30 | 45 | 40 | 40 | 30 | 60 | 10
+| Giant | 35 | 40 | 35 | 60 | 50 | 30 | 35 | 40 | 35 | 40 | 10
+Destiny is set apart at creation: 10, or 20 for Feyfolk, Drakes and Durendil. What each attribute does: [[attributes|Attributes]].
+## {armour-powers-and-lifespan} Armour, powers and lifespan
+|! Race | Natural armour | Racial power (power range) | Old age | Starts knowing
+| Human | 10 | none | 70 | nothing extra
+| Drow | 10 | none | 180 | nothing extra
+| Barrower | 10 | none | 500 | Assaying
+| Wolfin | 10 | none | 60 | nothing extra
+| Feyfolk | 20 | none | 800 | Stealth, Evasion
+| Saurian | 16 | Stinking Bile (1 to 4) | 50 | Swimming
+| Naga | 20 | none; its bite poisons | 1,200 | Swimming
+| Drake | 22 | Firebreath (1 to 7) | 2,000 | nothing extra
+| Rhattu | 12 | none; its bite carries plague | 40 | nothing extra
+| Leonar | 10 | Dread (1 to 3) | 80 | nothing extra
+| Aeorb | 0 | Mind Flay (1 to 7) | 9,000 | Mythology, Ancient History, Meditation, Astral Vision
+| Durendil | 5 | none | 10,000 | Mythology, Climbing
+| Vamphyr | 12 | Charm (1 to 3) | 16,000 | Stealth
+| Giant | 10 | none | 900 | Climbing
+Natural armour counts in the character's total armour all game. Each race fights bare-handed with its own natural attack; the Naga's carries Poison, the Rhattu's Black Plague and the Vamphyr's a Life Drain.
+Racial powers are used in combat with USE POWER and cost Vitality, not Magic. In the unmodded game a created character's power is always cast at the lowest power of its range and its racial skill never improves, so the powers that allow a save (all but the Drake's Firebreath) rarely work. The game-fixes mod picks the best power the character's skill can handle and lets the skill train with use. NPCs who join you get their race's full power either way.
+Old age. Every new character starts at 18 to 24 years old and gains a year with each game year. From the race's old age on, Strength, Constitution, Speed, Agility and Metabolism lose a tenth of their value every year. In the unmodded game every race but the Giant grows old at 90 (Giants at 900); the game-fixes mod uses the table above.
+## {resistances} Resistances
+Every race starts with sixteen resistances. Humans have 10 in each. The others, at a glance (values of 20 or more, and the ones at 0):
+|! Race | Strong (20 or more) | None at all (0)
+| Drow | Mesmeric 60, Sorcery 20, Toxin 20 | System, Death, Fire, Cold, Earth, Caustic, Galvanic, Paralytic
+| Barrower | Earth 25, Toxin 20 | Galvanic
+| Wolfin | Cold 25 | Sonic, Mental, Mesmeric
+| Feyfolk | Death 50, Sorcery 50, Earth 30, Mesmeric 20 | System, Toxin, Fire, Cold, Air, Aqua, Caustic, Galvanic, Paralytic
+| Saurian | Caustic 40, Toxin 25; System, Sorcery, Luma, Fire, Galvanic, Paralytic 20 | Mental, Mesmeric, Cold, Air
+| Naga | Toxin 50, Caustic 40 | Mesmeric, Cold, Galvanic, Paralytic
+| Drake | Fire 50, System 30, Caustic 30, Sorcery 20 | Cold, Earth, Paralytic
+| Rhattu | Cold 20 | Sonic, Mental, Mesmeric, Paralytic
+| Leonar | Cold 40, Mental 20, Mesmeric 20 | Sonic, Air, Galvanic, Paralytic
+| Aeorb | Mental 40, Mesmeric 40, Sorcery 20, Sonic 20 | all twelve others
+| Durendil | Earth 70 | Galvanic
+| Vamphyr | Sorcery 25, Earth 25, Mesmeric 20 | Luma
+| Giant | System 50, Earth 20 | Mental, Mesmeric, Fire, Air, Paralytic
+Resistances not named are 10, or 5 to 15 for the Feyfolk, Naga, Rhattu and Vamphyr. At creation each resistance is raised or lowered by the race's percentage for the chosen class (below), and that first class fixes them for good: a later class change keeps them. After that a resistance grows by one now and then when its owner resists something, up to 60. What each resistance guards against: [[combat|Combat]].
+## {race-and-class} Race and class
+Each race has a percentage for each class. It multiplies the bonus roll at creation (which decides the classes you may pick), the starting resistances, the starting skill values and the skill points of every level-up. Humans have none; the others:
+|! Race | Better at | Worse at
+| Drow | Assassin +80 | Metalsmith −40
+| Barrower | Metalsmith +40, Thaumaturge +30, Berserker +25 | Sage −20
+| Wolfin | Ranger +60, Cleric +20 | Bard −20
+| Feyfolk | Assassin +90, Necromancer +60 | Metalsmith −60
+| Saurian | Berserker +30 | Sage −50
+| Naga | Assassin +50 | none
+| Drake | Metalsmith +55, Berserker +10 | Cleric, Thief, Sage −20
+| Rhattu | Assassin +80, Pirate +70, Thief +10 | Warrior −30, Berserker −20
+| Leonar | Berserker +20 | none
+| Aeorb | Sage +100 | Metalsmith −50
+| Durendil | Templar +100 | Thief −50, Ranger −40, Necromancer −30
+| Vamphyr | Assassin +80, Necromancer +50 | Cleric −90, Templar −80
+| Giant | Warrior +50, Metalsmith +50 | Wizard −50, Thief −40, Cleric −30, Assassin −20
+A class not named is plain (0) for that race. Which race and sex can take which class at all: [[creating-characters|Creating a character]].

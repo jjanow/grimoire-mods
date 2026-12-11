@@ -1,0 +1,79 @@
+@title Items: books and tomes
+@summary Spellbooks and craft books: the spell each teaches, and where it is found.
+@part Reference
+Spell tomes and books, grouped by class and ordered by name. A tome's "scribe" entry is the spell it teaches and the power its Scribe roll must reach (see [[reference/spells|Spells]]). How to read the columns: [[reference/items|Items]].
+### {book} Book
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Anvilcraft | Book | - | indestructible | - | 4 | 32400 | Hyperborean Archives
+| Blacky's Diary | Book | - | indestructible, critical | - | 0.1 | 10 | -
+| Bladecraft | Book | - | indestructible | - | 4 | 18200 | Cenotaph of the Black Lich
+| Book Of Reflekshun | Book | - | critical | Halls of Reflekshun | 4 | 1200 | Halls of Reflekshun
+| Bridge Operations | Book | - | indestructible | - | 5.2 | 1000 | Alien Barracks
+| Encoded Catechism | Book | - | indestructible, critical | Samhain Mausoleum | 0.1 | 1000 | Samhain Mausoleum
+| Encyclic Syllabus | Book | use: Identify 7 | indestructible, critical | Lower Tabernacle | 4 | 650 | Lower Tabernacle
+| Hearthcraft | Book | - | indestructible | - | 4 | 24700 | Hyperborean Archives; shop: Gorlo; shop: Argosyre
+| Infernal Writ | Book | - | indestructible, critical | - | 5.4 | 12500 | Daemongate
+| Kelpy Lullabye | Book | - | indestructible, critical | - | 3.6 | 2400 | City of Waterport
+| Knightly Catechism | Book | - | indestructible, critical | Samhain Mausoleum | 0.1 | 2000 | -
+| Panegyric Tribute | Book | - | indestructible, critical | Samhain Underworld | 5.2 | 1000 | Bowels of Samhain
+| Poisoncraft | Book | - | indestructible | - | 4 | 42800 | Kublai Axis
+| Shrinecraft | Book | - | indestructible | - | 4 | 52300 | Periwinkle Library
+| The Mabinogion | Book | use: Magic Bells 7 | indestructible, critical | Tabernacle of Music | 4.6 | 16200 | Lower Tabernacle
+| Tome Of The Spider | Book | - | critical | - | 4.7 | 325 | Cenotaph of the Black Lich
+| World Mgr. Monthly | Book | - | indestructible, critical | - | 0.3 | 100 | Lair of the White Owl
+### {spell-tome} Spell Tome
+|! Item | Class | Spells (power) | Traits | Asked for at | lbs | Value | Found
+| Anti-Magic | Spell Tome | scribe: AntiMagic 56 | - | - | 2 | 12150 | Fortress of the Dead; Lower Tabernacle
+| Armor Shield | Spell Tome | scribe: Armorplate 25 | - | - | 2 | 410 | Spiral Deathtrap
+| Astral Travel | Spell Tome | scribe: Astral Travel 95 | - | - | 2 | 42000 | Hyperborean Archives; Temple of Hathor-Sogg; Outworld Realms
+| Bless | Spell Tome | scribe: Bless 6 | - | - | 2 | 25 | Tabernacle of Music (60%); shop: Gorlo
+| Charm | Spell Tome | scribe: Charm 14 | - | - | 2 | 40 | Tabernacle of Music (40%); shop: Gorlo
+| Chilling Touch | Spell Tome | scribe: Chilling Touch 15 | - | - | 2 | 12150 | -
+| Cosmic Gate | Spell Tome | scribe: Cosmic Gate 42 | - | - | 2 | 11900 | Zephyr Isles
+| Crushing Hand | Spell Tome | scribe: Crushing Hand 48 | - | - | 2 | 12150 | Sargasso of the Kraken
+| Danger Sense | Spell Tome | scribe: Danger Sense 16 | - | - | 2 | 12150 | Sargasso of the Kraken
+| Deadly Blades | Spell Tome | scribe: Deadly Blades 48 | - | - | 2 | 42000 | Lower Berth of the Snark; 3rd Coil; Moravia Level II
+| Death Cloud | Spell Tome | scribe: Death Cloud 82 | - | - | 2 | 12150 | -
+| Deep Freeze | Spell Tome | scribe: Deep Freeze 90 | - | - | 2 | 12150 | -
+| Destroyer Vortex | Spell Tome | scribe: Destroyer Vortex 80 | - | - | 2 | 42000 | Caverns of Zandrithar; Moravia Level III
+| Detect Invisible | Spell Tome | scribe: Detect Invisible 64 | - | - | 2 | 42000 | Moravia Level IV
+| Detect Secret | Spell Tome | scribe: Detect Secret 10 | - | - | 2 | 50 | shop: Gorlo
+| Devil Wind | Spell Tome | scribe: Devil Wind 56 | - | - | 2 | 12150 | Outworld Realms
+| Dimension Door | Spell Tome | scribe: Dimension Door 62 | - | - | 2 | 38600 | Hyperborean Archives; Temple of Hathor-Sogg
+| Direction | Spell Tome | scribe: Direction 16 | - | - | 2 | 60 | shop: Gorlo
+| Disintegrate | Spell Tome | scribe: Disintegrate 92 | - | - | 2 | 16400 | -
+| Divination | Spell Tome | scribe: Divination 24 | - | - | 2 | 12150 | Sargasso of the Kraken; drop: Wizard Worrfair
+| Etherwarp | Spell Tome | scribe: Etherwarp 88 | - | - | 2 | 42000 | Saltwyrm Caves; Moravia Level V
+| Featherfall | Spell Tome | scribe: Feather Fall 46 | - | - | 2 | 14100 | Shelach's Website (40%); shop: Chuckles
+| Fire Shield | Spell Tome | scribe: Fire Shield 28 | - | - | 2 | 180 | Inner Sanctum; Fortress of the Dead; Nerukruel Pyramid (30%)
+| Fireball | Spell Tome | scribe: Fireball 22 | - | - | 2 | 12150 | Loch Titan; drop: Druid Archmage
+| Firestorm | Spell Tome | scribe: FireStorm 40 | - | - | 2 | 13700 | Halls of Reflekshun (10%); drop: Wizard Worrfair
+| Healing | Spell Tome | scribe: Cure Light Wounds 12 | - | - | 2 | 90 | Briarpatch Woods; shop: Magus Trimestes
+| Hermetic Gag | Spell Tome | scribe: Hermetic Gag 40 | - | - | 2 | 20800 | Hyperborean Archives; Temple of Hathor-Sogg; drop: Druid Archmage
+| Iceball | Spell Tome | scribe: Iceball 37 | - | - | 2 | 12150 | -
+| Identify | Spell Tome | scribe: Identify 8 | - | - | 2 | 150 | Chamber of the Waters; shop: Gorlo
+| Illusion | Spell Tome | scribe: Illusion 92 | - | - | 2 | 25700 | Hyperborean Archives; Temple of Hathor-Sogg; Outworld Realms
+| Invisibility | Spell Tome | scribe: Invisibility 82 | - | - | 2 | 44000 | Hyperborean Archives; Temple of Hathor-Sogg; Outworld Realms
+| Knock Knock | Spell Tome | scribe: Knock Knock 22 | - | - | 2 | 310 | Fortress of the Dead; Spiral Deathtrap (50%); shop: Gorlo
+| Leaping Sparks | Spell Tome | scribe: Leaping Sparks 12 | - | - | 2 | 12150 | Raptor Grotto; drop: Druid Archmage
+| Lightning | Spell Tome | scribe: Lightning Bolt 44 | - | - | 2 | 12150 | Outworld Realms; drop: Druid Archmage
+| Locate Item | Spell Tome | scribe: Locate Item 25 | - | - | 2 | 12150 | Sargasso of the Kraken
+| Locate Person | Spell Tome | scribe: Locate Person 27 | - | - | 2 | 12150 | -
+| Magic Bells | Spell Tome | scribe: Magic Bells 20 | - | - | 2 | 220 | Raptor Grotto; Tabernacle of Music (50%); shop: Gorlo
+| Magic Missile | Spell Tome | scribe: Magic Missile 18 | - | - | 2 | 12150 | drop: Druid Archmage; drop: Wizard Worrfair
+| Matter Clone | Spell Tome | scribe: Matter Clone 75 | - | - | 2 | 36800 | Hyperborean Archives; Temple of Hathor-Sogg
+| Mirror Mirage | Spell Tome | scribe: Mirror Mirage 56 | - | - | 2 | 19300 | Hyperborean Archives; Temple of Hathor-Sogg
+| Missile Shield | Spell Tome | scribe: Missile Shield 24 | - | - | 2 | 1230 | shop: Gorlo
+| Moonbeam | Spell Tome | scribe: Moonbeam 75 | - | - | 2 | 42000 | Moravia Level V
+| Power Nimbus | Spell Tome | scribe: Power Nimbus 88 | - | - | 2 | 23400 | Hyperborean Archives; Temple of Hathor-Sogg
+| Protect VS Plants | Spell Tome | scribe: Protect Vs Plants 34 | - | - | 2 | 22100 | Hyperborean Archives; Temple of Hathor-Sogg; Outworld Realms
+| Rainbow Rays | Spell Tome | scribe: Rainbow Rays 60 | - | - | 2 | 35200 | 3rd Coil; Hyperborean Archives; Temple of Hathor-Sogg; shop: Chuckles
+| Raise Dead | Spell Tome | scribe: Raise Dead 36 | - | - | 2 | 690 | Hecatombs of the Sphinx (40%); shop: Argosyre
+| Recharge | Spell Tome | scribe: Recharge 72 | - | - | 2 | 33400 | Hyperborean Archives; Temple of Hathor-Sogg
+| Remove Curse | Spell Tome | scribe: Remove Curse 18 | - | - | 2 | 1860 | Inner Sanctum; shop: Gorlo
+| Summoning I | Spell Tome | scribe: Summoning I 80 | - | - | 2 | 42000 | Grand Refuge of the Ancients; Temple of Hathor-Sogg; Mystic Forge of the Owl
+| Summoning II | Spell Tome | scribe: Summoning II 84 | - | - | 2 | 42000 | Moravia Level VI
+| Teleport | Spell Tome | scribe: Teleport 62 | - | - | 2 | 38900 | Hyperborean Archives; Temple of Hathor-Sogg
+| Time Stop | Spell Tome | scribe: Time Stop 98 | - | - | 2 | 42000 | Dark Warren
+| Vivogenesis | Spell Tome | scribe: VivoGenesis 50 | - | - | 2 | 15700 | shop: Chiang
+| Wizard's Eye | Spell Tome | scribe: Wizard Eye 26 | - | - | 2 | 340 | Loch Titan; Ziggurat Nexus; shop: Gorlo

@@ -1,0 +1,47 @@
+@title Otherworld
+@summary The places outside ordinary Hyperborea: the realms beyond the Cromlech's jump pads, the Daemongate and Oblivion, the Astral Plane and the Eerie Wastes; and how the game ends, with what each ending needs. 8 areas.
+@part The journey
+The Otherworld is the game's name for the places that lie outside ordinary Hyperborea. Its eight areas are scattered: four are reached by the jump pads of the Cromlech of the Clock (Blackspike), two lie on the demons' side of the N-Space Grid, one is reached only by magic, and one is where a party may wake at the start of the game. This chapter is in two parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/otherworld/realms|The realms beyond the jump pads]] | Haunted Wastes, Moon Abyss, Spring of EverLife, Outworld Realms, Astral Plane, Eerie Wastes | 1 to 22 | the seven prisoners of the Outworld Realms (up to 22), an earth titan (6 to 8)
+| [[regions/otherworld/daemongate|The Daemongate and Oblivion]] | Daemongate, Oblivion | 3 to 16 | three Cenobites (10 to 16)
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The Cromlech's jump pads (Blackspike): to the Haunted Wastes (one way; back through the Vault of Terror), the Outworld Realms, the Moon Abyss and the Spring of EverLife (both ways).
+- The N-Space Grid's stones (Blackspike) take you into the Daemongate; a fall leads on into Oblivion's west half, and the Daemongate's window sends you back to the grid. Oblivion's east half is reached only by two scripted teleports, and its orb sends you back.
+- The Astral Plane is reached by the spell Astral Travel or a wish of the Bottle Djinn; its moongate goes to the Dominion Exemplar (Great Dominion), one way.
+- The Eerie Wastes are a start of the game, and lead to the Village of Crowl (Avian Mountains), one way.
+## {how-the-game-ends} How the game ends
+The [[reference/bestiary-named#mythical|White Owl]] brought a device to Hyperborea, the Metronome Mysterium or Clock of Fate, from a firm called Reality Hijinx, and never finished paying for it. With it came the Havoc Seed (the "Black Seed"), a defective product that Reality Hijinx has recalled. The Owl says the seed cannot be destroyed by normal means and must go back to where it was made. The endings in the data are the different ways of getting it there, plus one that steps outside time.
+Rewinding the Clock of Fate with the Pipes Majestyk completes the clock's quest (9,000 experience) but does not end the game. Every ending saves your party in a special format for import into the next game.
+[HINT]
+Everything starts with digging up the Havoc Seed in the Haunted Wastes. Then look for anything marked "Reality Hijinx" or "RH": a ship, a pad, a barrel, and two agents who will come looking for you.
+[/HINT]
+[SPOILER]
+|! # | Where | What it needs | What happens
+| 1 | Mountain Plateau (Blackspike), the ship's beam (64, 130) | the Havoc Seed; the plateau gate opens only after the clock has been destroyed with the seed | the ship flies you and the seed to Reality Hijinx's home, through the stars
+| 2 | Moon Abyss, the delivery pad (176, 93) | the Eldritch Puzzle Box and its combination, then the Havoc Seed | you crawl into the RH crate and are shipped through the dimensions to their headquarters
+| 3 | wherever Mr. Zyrinx or Mr. Nebulon meets you (only with the game-fixes mod, see below) | the Havoc Seed, handed over when asked | 25,000 gold and 8,000 experience, then the agent takes you along with the seed to a distant planet
+| 4 | Spring of EverLife, the lost-and-found barrel (167, 131) | the Havoc Seed | the barrel sends you through spacetime to a planet in a far galaxy, with no way back
+| 6 | Endworld Cabin (Great Dominion), the hourglass | the Clepsydra, turned up twice | you sleep beyond all reckoning of time
+Endings 1 to 4 all end with the party on its way to Reality Hijinx with the seed, hoping its makers will be grateful. Ending 6 is in [[regions/great-dominion/periwinkle|the Great Dominion chapter]]. The game's end screens are numbered, and no event or script was found that calls an ending 5.
+The two agents. [[reference/bestiary-named#mythical|Mr. Zyrinx]] and [[reference/bestiary-named#mythical|Mr. Nebulon]] (levels 14 to 22) both claim to be the only licensed Reality Hijinx agent sent to recover the "Black Seed", and each warns you against the other. Each says his ship waits on the highest mountain. If either meets you while the party carries the seed, he asks for it: say yes for ending 3; refuse and he calls his entourage and fights you for it. Kill one of them and the other pays a 5,000 gold bounty when you next meet. In the unmodded game, though, neither agent ever turns up: both start in no area at all, their wandering can only step from an area to its neighbours, and no map event, script or summoning item places them anywhere. On the rig both stayed nowhere in two sessions, one of them after the seed was taken. So without the mods ending 3 can't be reached. The game-fixes mod (2.4.0 or later) starts both on the Mountain Plateau, their home in the game's data, and from there they wander as the data has them: one area further roughly every 2,600 turns, out through the Cromlech of the Clock and the Singularity and on across the world. One already lost in a saved game is put on the plateau too. Each is met on the cells of his current area where wandering people turn up; after a meeting he keeps away until his next move, which also takes him on to a neighbouring area. Where they are at any moment is down to chance, so meeting one takes luck. On the rig Mr. Nebulon met the party on the plateau, saw the seed and asked for it; yes gave 25,000 gold and 8,000 experience to each character, and he took the party away: "The Xenozoid Diplomatic Ending", and the game was over.
+[[reference/bestiary-named#berserker|Lord Ahriman]] wants the seed too: his talk asks you to bring it to him, and he attacks anyone who has rewound or destroyed the clock.
+[/SPOILER]
+## {a-route-through-the-region} A route through the region
+The Otherworld is the end of the game, and its parts are entered from Blackspike.
+1. The Daemongate, from the N-Space Grid, a single visit: bring the Crown Of Gorgon from Bahomet. The three Cenobites, the kettle and the Pearl Of Evil, the faces of Oblivion, the Thanatos tablet and the Demonhead Coin; back in the Daemongate, petrify the horde with the coin and the crown (10,000 experience each) and take the Hellbinder; only then the Thanatos window back to the grid.
+2. The Cromlech (Blackspike): lockdown, and rewind the clock if you wish.
+3. The Haunted Wastes, through the first pad: the Havoc Seed and the bones of [[reference/companions#the-companions|Xerxes]]; out through the Vault of Terror.
+4. The Moon Abyss, the Spring of EverLife and the Outworld Realms, through the other pads: the Eldritch Puzzle Box, the Spring's pools and the Armageddon cages if you want the fights and the Necrospawn's hoard.
+5. Choose an ending (above).
+The Astral Plane can be visited whenever the party casts Astral Travel successfully or uses the Djinn's wish; the Eerie Wastes only at the start. The Entity's room in Oblivion comes when Lord Ahriman or the [[reference/bestiary-named#sage|Entity]] sends you there.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| The Havoc Seed | the White Owl | the seed; the endings | realms
+| The demons' tablet | the horde behind the window | the way out of the Daemongate | Daemongate
+| The demon horde | the window | 10,000 experience each | Daemongate
+| The Hellbinder | the bull's brazier | the sword "Hellbinder" | Daemongate
+| The Baby Quilt Cover | the Entity's bed | 1,000 experience | Daemongate
+| The Armageddon cages | the Outworld Realms | seven fights; the Hoard of Necrospawn | realms
+| The Astral Plane hoard | its earth titan | "DragonSlayer", "Diamond Luna", mithril armour | realms

@@ -1,0 +1,69 @@
+@title Great Dominion: Mount Periwinkle and the Titans
+@summary The deserted mining village on Mount Periwinkle, the sleeping Titans under the mountain and their lake, the Titan Mines and the hourglass that leads to the end of the world.
+@part The journey
+High above the Dominion Exemplar lies a mining village whose people all vanished at once. They had dug into the sleeping place of the Titans, giants who sleep for ages under the mountain, and found something there that made them leave everything behind. The way to the Titans runs through the village blacksmith's.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Mount Periwinkle | the mountain path | night lilies, glowmoths, chlorazoids, dragonflies, 1 to 6 | the climb from the Dominion Exemplar; the village
+| Periwinkle Village | the deserted village | the same, 1 to 6 | the mountain path; five houses
+| Periwinkle Blacksmith, Kitchen, Hostel, Chapel, Library | the village's houses | none | from the village
+| Titan Underground Lake | the Titans' lake | toadstools, spore fungi, shriekers, oreworms, 2 to 6 | from the blacksmith's; on to the mines
+| Titan Mines | the shafts of the Nether and Fire Titans | the same, 2 to 6 | from the lake
+| Endworld Cabin | a cabin at the end of time | none | only through the hourglass
+| Cataclysm | the ruined world outside the cabin | none | from the cabin
+## {mount-periwinkle} Mount Periwinkle
+The climb from the Dominion Exemplar ends at (97, 166) (difficulty 9: see [[regions/great-dominion/exemplar|the Exemplar chapter]]); the way back down from there is a climb too (difficulty 8, 9d6 on a fall). The path leads to the village at (85, 176). Fires burn at (86, 167) and (86, 178).
+## {periwinkle-village} Periwinkle Village
+You come in at (147, 152): a deserted village behind fallen garden arches. Five doors lead into the houses: the kitchen (141, 145), the hostel (144, 145), the blacksmith (148, 146), the chapel (140, 147) and the library (142, 148).
+Periwinkle Kitchen. A last feast's stew has dried in the cauldron. An old food machine, the Miners Automat, still works at (176, 177): ham, biscuits, berries, apples, cake, juice and Iron Rations. A hearth stands at (177, 176).
+Periwinkle Chapel. Two blessed fountains, each for one character once: (107, 164) adds 1d6 Wisdom, (107, 166) 1d6 Constitution. A shrine at (107, 165) takes the "Patron Argent" figurine, like the one in the Shrine of the Raptor.
+Periwinkle Library. Records of the mining company, and books on the Titans, who wake every few centuries to eat, some of them men, some the fish of their underground lake. A book at (111, 165) tells of the village heads' experiment to defy time with an hourglass dug out of the mines. LOOK at (111, 164) for 18 Vending Tokens. Facing the shelf at (112, 164), LOOK finds a craft book hidden among the records: "Shrinecraft".
+Periwinkle Hostel. Notes left by the villagers on the walls: they went away to where you may follow but never return; they took one of two hourglasses and left the other for whoever wants to follow them into infinity; "Time heals all things."; and the word "CROATOAN" on the sign at (177, 175). A pedestal at (177, 173), brought up from the mines, waits for the second hourglass (see the end of this chapter).
+Periwinkle Blacksmith ("Titan Mineworks"). The miners' staging house, with a forge at (75, 175) and a hearth at (76, 177). The way at (74, 177) goes down to the Titan Underground Lake.
+## {titan-underground-lake} Titan Underground Lake
+You come down at (71, 98), on the shore of a cold lake under the mountain. Odd fish flash in the water. A blue magic pool at (81, 96) heals all who bathe in it: 2d6 hit points, vitality and magic, and it eases the mind, purifies and cures light conditions and poison, as often as you like. Deep holes at (84, 101) and (78, 102) are tight squeezes that link parts of the caves, both ways. The way on to the mines is at (86, 101). A chest at (83, 110) (lock level 12, or the Locksmith's Key) was hidden by the Titans and holds random treasure.
+Three Titans sit in the caves, each in a fixed spot that you have to face:
+- an Ice Titan at (84, 97), facing north;
+- a Stone Titan at (76, 109), facing south, in a hidden dead end;
+- an Elder Titan at (79, 110), facing south, rooted to the floor with his pipe.
+All three are hungry for the same thing.
+[HINT]
+The Titans want fish from the lake, and the lake has exactly as many catchable fish as there are Titans.
+[/HINT]
+[SPOILER]
+LOOK into the water at (82, 99), (79, 101) and (83, 103): each time you grab a "Titan Trout". Show a trout to a Titan and answer YES when he asks for it:
+- the Ice Titan breaks two crystals off his crown and gives you two Ice Crystals;
+- the Stone Titan gives you a "Monster Bait";
+- the Elder Titan gives you another "Monster Bait" and warns you to feed his relatives, the Nether Titans.
+Keep all four items for the mines.
+[/SPOILER]
+## {titan-mines} Titan Mines
+You come in at (78, 137), under a sign warning of Nether Titans in the shafts. The miners' bones lie about: some chewed, some burnt black.
+[HINT]
+Four Titans rise out of the mines, and each wants something you got at the lake.
+[/HINT]
+[SPOILER]
+- At (80, 137) and (85, 138) a Nether Titan bursts out of a shaft to drag you down into his pit. Use a "Monster Bait" on him: he grabs it instead of you and retreats.
+- At (88, 138) and (89, 143) a Fire Titan rises from the lava, hot enough to burn the party to ash. Use an Ice Crystal: its cold snuffs him out, and the crystal melts away.
+Without the right item, the data has the party die on the spot: the game ends. There is no time to use it: the item must already be on the pointer as you step onto the cell.
+[/SPOILER]
+The Titans' treasure.
+- (87, 134), lock level 13: the "Titan Vault", a hoard of gems (sapphire, amethyst, ruby and others), Gold Leaf, a Death Mask, Talentons and potions.
+- (94, 138), lock level 14: the "Titan Treasure Trunk", with a Phoenix Feather, the sword "[[reference/items-weapons#sword|Giant Killer]]", the mace "[[reference/items-weapons#mace|Bopwanker]]", Mithril armour and several strange devices ("Cryonic Coffer", "[[reference/items-weapons#firepower|Deth-O-Matic 4000]]", a power cell).
+- Random finds at (92, 133), (82, 135), (92, 135), (94, 140) and (90, 141).
+- At (92, 137) a scar on the rock shows where a stone monument was cut out; at (94, 143) an empty column still holds a ring where something rested.
+- At (89, 145), on a pedestal: the Clepsydra Of The Titans, the hourglass the Titans sleep by. Its item text warns you to use it only when you have no options left.
+## {the-hourglass-and-the-end-of-the-world} The hourglass and the end of the world
+[HINT]
+The hostel in the village has a pedestal that fits the hourglass. What the villagers did with the other one is written on its walls.
+[/HINT]
+[SPOILER]
+Use the Clepsydra on the pedestal in the Periwinkle Hostel at (177, 173) (it stays there), then choose:
+- turn it up: an irresistible sleep takes you, and you wake in the Endworld Cabin at (146, 125), in the far future;
+- turn it down, or leave it: nothing happens.
+The hourglass stands on the cabin's pedestal at (146, 126). The door at (144, 126) leads outside to Cataclysm (you arrive at (59, 135)): a dead world under a starless sky, ruins and a far-off singing that sends you back indoors. Once you have been out there, a hungry green floating thing waits in the cabin at (145, 126): it calls itself the [[reference/bestiary-named#sage|Entity]], welcomes you to the future and says it has waited a long time to see how this timeline ends. A steel lockbox at (56, 126) (lock level 15, or the Locksmith's Key) holds the "Cataclysm Military Locker": Phased Plasma Rifles, power cells and more strange weapons. "CROATOAN" is carved into a wall at (55, 135).
+At the cabin's pedestal:
+- turn the hourglass up again to sleep on beyond all reckoning of time: this ends the game (one of its endings);
+- turn it down to let time run backwards: you wake in the Periwinkle Hostel at (176, 173), back in your own time.
+[/SPOILER]
+## {maps-of-the-far-future} Maps of the far future
+The two areas beyond the hourglass, for those who go there.

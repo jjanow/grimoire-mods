@@ -1,0 +1,34 @@
+@title Inland Lochs
+@summary The inland sea beyond Waterport: three lochs, a sea of wrecks, the Zephyr Isles and two ships. 8 areas, a route through them, and what each step needs.
+@part The journey
+Beyond the docks of Waterport lies Loch Lalain, the inland sea, and past it Loch Titan, the Sargasso of the Kraken and the Zephyr Isles. Pirates in the Vanguard's pay rule the water from their galleon, a [[reference/bestiary-named#mythical|Kraken]] guards the Sargasso, and on the bottom of the lochs lie the pieces of a cathedral bell. The region has 8 areas in two parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/inland-lochs/lochs|The open water]] | Loch Lalain, Loch Titan, Sargasso of the Kraken, Zephyr Isles | 2 to 10 | the Dragon Turtle (8 to 10), the Kraken (6 to 10)
+| [[regions/inland-lochs/ships|The two ships]] | H.M.S. Intrepid, Intrepid Upper Deck, Snark Mistress, Lower Berth of the Snark | 1 to 12 | the Snark's crew (4 to 7), Black Pierre (8 to 12)
+Monster levels are the levels of the monsters that the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {getting-here} Getting here
+- From Waterport: the Hall of Commerce opens on the shore of Loch Lalain at (19, 45).
+- From the Nerukzan Woodlands: a moongate there brings a party with the Moongate Crystal to the Zephyr Isles.
+## {how-the-region-links-up} How the region links up
+- From Loch Lalain the water leads on to Loch Titan, and from Loch Titan to the Sargasso and the Zephyr Isles. Every way between the lochs runs over water (see [[regions/inland-lochs/lochs|the open water]]).
+- The H.M.S. Intrepid lies off Loch Lalain, the Snark Mistress in Loch Titan.
+- Ways out of the region: the climb at the Sargasso's far end up to the Wildes of Bahomet (the way on); the moongate on the Zephyr Isles to the Royal Aviary Park in Kublai Axis (one way, Moongate Crystal); back through the Hall of Commerce.
+## {a-route-through-the-region} A route through the region
+The data puts no level gates on the lochs; the order comes from what each step needs. This one works:
+1. Loch Lalain. Give [[reference/bestiary-named#mythical|Lysandra]] the "Kelpy Lullabye" from Waterport. Pick up the Homeless Crab and take it back to Waterport to rehouse it.
+2. The H.M.S. Intrepid. Promise [[reference/companions#the-companions|Admiral Boondoggle]] a rescue, take his chart and Diving Bell, heal him and let him mark the bell pieces.
+3. Loch Titan. Board the Snark Mistress: smoke [[reference/bestiary-named#pirate|Black Pierre]] out of his cabin, win your way into his crew (or knock him out with questions and pick his pockets), take the Mollusk Master and his chest key, and free Little Daisy. Dive for the bell pieces here and in Loch Lalain at the marked spots. Fight the Dragon Turtle for its hoard.
+4. The Zephyr Isles. Heal Nick'O'The'Deep, ask him about the pirates, and dig up their chest with Pierre's key.
+5. Neriad. With Nick healed and the crab back in its pool, she gives you the ShellHorn Salepsis. Without the game-fixes mod the crab doesn't count; see [[regions/inland-lochs/lochs#neriad|Neriad]].
+6. The Sargasso. Wear the Mollusk Master to slip past the Kraken, or fight it; dive for the last bell piece; climb up to the Wildes of Bahomet.
+7. MERGE the Cathedral Bell and carry it to the Bell Tower in Kublai Axis when you get there.
+Fishing kit. The lochs and Waterport hold four 25 ft. fishing lines (Hall of Commerce (7, 45), Crow's Nest Level Two (15, 42), Loch Titan (74, 51), Sargasso (94, 47)) and a Fishing Hook (Sargasso (105, 39)). [[reference/recipes#no-skill-needed|MERGE]] two lines into 50 ft., two of those into 100 ft., and the 100 ft. line with the hook into a "Fishing Hook (100 ft)". It is used at wells in the Crescent Valley, the Skull Wilderness and the Dominion Exemplar. The game has a mini-quest for catching a rare fish from a well.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| The Kelpy Chariot | Lysandra, Loch Lalain | the chariot surfaces (what it does: open) | Open water
+| The drowned bell | Admiral Boondoggle, the Intrepid | the Cathedral Bell, for Kublai Axis | Ships, open water
+| Into Pierre's crew | Black Pierre | 100 + 300 × level experience; then gold for each contest won | Ships
+| The singing fairy | the barrel on the Snark | 3,000 experience; Little Daisy goes home to Crowl (Rosy's reward there) | Ships
+| Nick's wounds | Nick'O'The'Deep, Zephyr Isles | the buried pirate chest | Open water
+| The ShellHorn | Neriad | the ShellHorn Salepsis | Open water
+| Past the Kraken | the Mollusk Master | the way through the Sargasso | Open water

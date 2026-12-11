@@ -1,0 +1,115 @@
+@title Items: armour and shields
+@summary Body armour, helms, boots, gloves, cloaks and shields: slot, armour value, changes against attack kinds, bonuses, who may wear them and where they are found.
+@part Reference
+Armour and shields, grouped by the slot they are worn in and ordered by armour value. How to read the columns: [[reference/items|Items]].
+### {equip} @EQUIP
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Ivory Scrollcase | Carrier | - | 0 | - | indestructible, holds 16 | - | - | none | 7.5 | 3650 | Spirit Caves
+### {alter} Alter
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Diamond Luna | Shield | Alter | 64 | - | cursed 7, indestructible, takes forge | Agility +10, Shield +20, HP +1/tick | - | all but Wiz, Thau, Nec | 21 | 48400 | Caverns of Zandrithar; Astral Plane
+| Grand Turner | Shield | Alter | 60 | Bash +10 | indestructible, takes forge | Agility +10 | use: Deflection Screen 7 | War, Cle, Ran, Tem, Bard, Met, Sag | 12.6 | 45200 | Grand Refuge of the Ancients
+| Odysseus | Shield | Alter | 58 | - | indestructible, takes forge | Aqua res +16, HP +1/tick | - | all but Wiz, Thau, Nec | 18 | 44600 | Dark Warren
+| Vault Defender | Shield | Alter | 56 | Bash +25, Jab +10, Swing +25 | indestructible, takes forge | Agility +10, Death res +25, Shield +10 | use: Armorplate 7 | all but Wiz, Thau, Nec | 12.6 | 50700 | Oblivion
+| Valiant | Shield | Alter | 42 | - | indestructible, takes forge | - | - | all but Wiz, Thau, Nec | 7.8 | 35700 | Ancients Level IV
+| Adamantium Shield | Shield | Alter | 38 | - | indestructible, takes forge | Sorcery res +20 | - | all but Wiz, Thau, Nec | 8.6 | 32500 | 3rd Coil
+| RuneShield | Shield | Alter | 36 | - | indestructible, takes forge | Shield +10 | - | all but Wiz, Thau, Nec | 10.5 | 26100 | Imperial Treasure Keep; Shelach's Website (80%); Orchestral Collonade
+| Necromantle | Shield | Alter | 32 | - | indestructible | Death res +10 | use: Undead Ward 7 | all but Wiz, Cle, Thau, Tem | 8.4 | 17400 | Shrine of the Psychopomp; Moravia Level V
+| Heraldic Shield | Shield | Alter | 22 | Bash +25, Swing +10 | takes forge | - | worn: Strength 1 | all but Wiz, Thau, Nec, Sag | 9.9 | 14800 | Vault of the Exemplar; Megalith Spire
+| Holy Heater | Shield | Alter | 18 | - | bane Vamphyr/Infernal, takes forge | Devotion +10, Death res +10, Litany +10 | worn: Bless 3 | Cle, Tem; not Vamphyr | 8.1 | 12500 | -
+| Crusade Kite | Shield | Alter | 16 | - | takes forge | - | - | Cle, Tem | 11 | 8400 | Fortress of the Dead
+| Target Buckler | Shield | Alter | 12 | Bash +4, Swing +4, Lash +2, Throw +10, Shoot +5 | takes forge | - | - | all but Wiz, Thau, Nec | 6 | 5600 | Ruins of Gideon (80%)
+| Kite Shield | Shield | Alter | 10 | Bash +4, Swing +4, Lash +2, Throw +10, Shoot +5 | takes forge | - | - | all but Wiz, Thau, Nec | 6 | 6800 | -
+| Wooden Buckler | Shield | Alter | 8 | - | fragile | - | - | all but Wiz, Thau, Nec | 6.5 | 2200 | shop: Smithers
+### {arms} Arms
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Golden Gauntlets | Gauntlet | Arms | 18 | Jab +25 | indestructible, bane Mythical +25 | Death res +25 | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Feyfolk | 12 | 19390 | -
+| Elite Vambraces | Armor | Arms | 14 | Jab +4, Swing +4, Lash +2 | takes forge | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Durendil, Feyfolk | 4.2 | 19600 | shop: Lieutenant Shrike
+| Iron Gauntlets | Gauntlet | Arms | 14 | - | - | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 8.4 | 1670 | -
+| Pauldrons | Armor | Arms | 12 | Jab +8, Swing +8, Lash +16 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 12.6 | 220 | Kublai Axis
+| Brass Gauntlets | Gauntlet | Arms | 10 | - | - | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 6.8 | 880 | -
+| Spiked Bracer | Armor | Arms | 10 | - | - | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil | 2.7 | 96 | Ruins of Gideon (25%)
+| Vambraces | Armor | Arms | 10 | Jab +4, Swing +4, Lash +2 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 4.6 | 172 | Halls of Reflekshun (30%)
+| Rerebraces | Armor | Arms | 8 | Jab +4, Swing +4, Lash +6 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 12.6 | 154 | -
+### {feet} Feet
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Elite Corps Boots | Armor | Feet | 12 | Jab +8, Swing +8, Lash +12 | indestructible, takes forge | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Durendil, Feyfolk | 10.2 | 9500 | shop: Lieutenant Shrike
+| Spur Sollerets | Armor | Feet | 10 | Jab +8, Swing +8, Lash +12 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 10.1 | 180 | -
+| Sollerets | Armor | Feet | 8 | Jab +4, Swing +4, Lash +6 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 9.1 | 140 | Halls of Reflekshun (25%)
+### {head} Head
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| NecroHelm | Helm | Head | 26 | - | cursed 7 | Death res +10 | worn: Renew Mana 7 | all but Wiz, Cle, Thau, Thief, Jes, Sag; not Feyfolk | 7.6 | 29300 | Moravia Level V
+| Attic Helm | Helm | Head | 24 | Jab +10, Swing +10, Lash +18 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 8.4 | 17600 | Megalith Spire
+| Arlecchino | Helm | Head | 22 | Bash +25 | cursed 7, indestructible, takes forge | Vitality -1/tick | - | Jes | 4 | 44200 | Temple of Hathor-Sogg (50%)
+| Golden Helm | Helm | Head | 20 | Bash -4 | indestructible | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 6 | 14560 | -
+| Mithril Armet | Helm | Head | 20 | - | indestructible, takes forge | Sorcery res +10 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 8 | 16000 | Shrine of the Psychopomp; Dark Warren; Titan Mines; Astral Plane
+| Platinum Helmet | Helm | Head | 18 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.8 | 8840 | Orchestral Collonade
+| Blood Shawl | Cloak | Head | 16 | - | - | Death res +10 | - | all but War, Tem, Ber, Met, Pir | 5.2 | 25300 | Nether Passage; drop: Wizard Worrfair
+| Elite Corps Helm | Helm | Head | 16 | Bash -4 | indestructible, takes forge | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.6 | 24700 | shop: Lieutenant Shrike
+| Mollusk Master | Helm | Head | 16 | - | cursed 4, indestructible, critical, bane Kraken | Mental res +25, Scout +25, Magic +1/tick | use: Beholden 7; on hit: Sound Mind 4 | all; not Drake, Giant, Naga, Vamphyr | 8.7 | 7850 | The Eyrie
+| Conch Helmet | Helm | Head | 14 | Bash +2 | indestructible | Aqua res +25 | - | all but Wiz, Cle, Thau, Nec, Thief, Sag | 11.6 | 6680 | Kublai Axis; shop: Chiang
+| Avian Helm | Helm | Head | 12 | - | indestructible, critical | Air res +12 | - | all | 4.1 | 4250 | The Eyrie
+| Burgonet | Helm | Head | 12 | Jab +8, Swing +8, Lash +16 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 5.6 | 3400 | -
+| Hoodoo Hoodie | Cloak | Head | 12 | - | - | Incantation +4 | - | all but War, Tem, Ber, Met, Pir | 3.2 | 5660 | Vault of the Exemplar; Necropolix
+| Red Hood | Cloak | Head | 12 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 3.2 | 1200 | -
+| Bascinet | Helm | Head | 10 | Bash +2 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 7.2 | 1250 | -
+| Diving Bell | Armor | Head | 10 | - | indestructible, critical, takes poison | - | - | all | 16.4 | 400 | -
+| Druidic Hood | Cloak | Head | 10 | - | - | Stealth +16 | - | all but War, Tem, Ber, Met, Pir | 2.4 | 1070 | drop: Wicker Man
+| Enchanter Hood | Cloak | Head | 8 | - | - | Sorcery res +10 | - | all but War, Tem, Ber, Met, Pir | 2.6 | 580 | Imperial Treasure Keep
+| Heaume | Helm | Head | 8 | - | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 9.1 | 310 | -
+| Wizard Hood | Cloak | Head | 8 | - | - | Sorcery res +6, Sorcery +10 | - | all but War, Tem, Ber, Met, Pir | 2.1 | 260 | -
+| Iron Helmet | Helm | Head | 6 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.8 | 44 | -
+| Mail Coif | Helm | Head | 6 | Bash -2, Throw -2, Shoot -2 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 7 | 140 | shop: Green Mandarin
+| Brass Helmet | Helm | Head | 4 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.8 | 86 | -
+| Conquistador Helm | Helm | Head | 4 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 5.8 | 970 | -
+| Druid Burnoose | Clothing | Head | 4 | - | indestructible, critical | - | - | all | 1.8 | 25 | -
+| Leather Helm | Helm | Head | 4 | Bash -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Drake, Durendil, Giant, Naga | 4 | 32 | Raptor Grotto; shop: Smithers
+### {lower} Lower
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Mithril Greaves | Armor | Lower | 32 | - | indestructible, takes forge | Sorcery res +10 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 10 | 18100 | Shrine of the Psychopomp; Dark Warren; Titan Mines; Astral Plane
+| Golden Greaves | Armor | Lower | 28 | - | - | - | - | War, Ran, Tem, Ber, Jes, Bard, Met, Pir; not Aeorb, Naga | 22 | 23700 | -
+| Elite Corps Leggings | Armor | Lower | 22 | - | indestructible, takes forge | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Durendil, Feyfolk | 7.4 | 22500 | shop: Lieutenant Shrike
+| Blood Robes | Cloak | Lower | 16 | - | - | Death res +10 | - | all but War, Tem, Ber, Met, Pir | 5.4 | 26700 | Nether Passage; drop: Wizard Worrfair
+| Iron Ringlet Lower | Armor | Lower | 16 | - | - | - | - | War, Tem, Ber, Met, Pir; not Aeorb, Durendil, Feyfolk | 10 | 420 | -
+| Jazeraint Pants | Armor | Lower | 16 | Jab +10, Swing +10, Lash +16 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 12.4 | 258 | -
+| Greaves | Armor | Lower | 15 | Lash +8 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 6.8 | 192 | Megalith Spire; Ruins of Gideon (60%)
+| Hoodoo Robes | Cloak | Lower | 14 | - | - | Incantation +4 | - | all but War, Tem, Ber, Met, Pir | 5.1 | 7500 | Vault of the Exemplar; Necropolix
+| Mail Chausses | Armor | Lower | 14 | Jab +6, Swing +6, Lash +10 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 7.1 | 240 | -
+| Brass Ringlet Lower | Armor | Lower | 12 | - | - | - | - | War, Tem, Ber, Met, Pir; not Aeorb, Durendil, Feyfolk | 9 | 300 | -
+| Cuirass Leggings | Armor | Lower | 12 | - | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 10.7 | 140 | Halls of Reflekshun (40%)
+| Klondike Marchers | Armor | Lower | 12 | - | - | - | - | War, Ran, Thief, Ber, Bard, Pir; not Naga | 4 | 10 | -
+| Red Robes | Cloak | Lower | 12 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 3.4 | 1710 | -
+| Wizard Robe | Cloak | Lower | 12 | - | - | Sorcery res +6 | - | all but War, Tem, Ber, Met, Pir | 6.8 | 3490 | -
+| Druidic Robes | Cloak | Lower | 10 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 3.2 | 1140 | drop: Wicker Man
+| Enchanter Robes | Cloak | Lower | 6 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 2.9 | 450 | Imperial Treasure Keep
+| Leather Pants | Armor | Lower | 4 | Jab -2, Swing -2 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Durendil, Giant, Naga | 7 | 30 | -
+| Tragic Pants of Fail | Armor | Lower | -80 | - | cursed 7 | Vitality -1/tick | - | all; not Naga | 400 | 10 | shop: Chuckles
+### {upper} Upper
+|! Item | Class | Slot | AC | Vs attack | Traits | Bonuses | Spells | Who | lbs | Value | Found
+| Golden Armor | Armor | Upper | 56 | - | cursed 7, indestructible, bane Infernal +20 | Destiny +10, Luma res +25, Diplomacy +25, HP +1/tick, Magic +1/tick | worn: Cure Heavy Wounds 7 | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 36 | 52600 | -
+| Mithril Cuirass | Armor | Upper | 44 | - | indestructible, takes forge | Sorcery res +10 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 14 | 36200 | Shrine of the Psychopomp; Dark Warren; Titan Mines; Astral Plane
+| Titanium Armor | Armor | Upper | 42 | Jab -10 | takes poison | Cold res +10 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 19 | 28400 | -
+| Platinum Armor | Armor | Upper | 38 | Jab -10 | takes poison | Caustic res +20 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb | 32 | 22000 | Orchestral Collonade
+| Elite Corps Scale | Armor | Upper | 36 | Jab +6, Swing +4, Lash +4 | takes forge | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Durendil, Feyfolk | 14.8 | 27100 | shop: Lieutenant Shrike
+| Maximilian Plate | Armor | Upper | 28 | - | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 26 | 9000 | Megalith Spire
+| Bronze Plate | Armor | Upper | 26 | - | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 16 | 7650 | -
+| NecroShroud | Cloak | Upper | 26 | - | cursed 7, indestructible | Death res +10, Necromancy +10, HP -1/tick, Vitality -1/tick, Magic -1/tick | - | Nec, Ass, Sag | 22.5 | 29600 | Oblivion; Moravia Level V
+| Hauberk | Armor | Upper | 24 | Jab +2, Swing +4, Lash +6, Throw +4, Shoot +4 | takes forge | Caustic res +10 | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 16.1 | 6900 | -
+| Jazeraint Shirt | Armor | Upper | 22 | Bash -6, Jab -8, Lash -2 | takes forge | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 14 | 5880 | -
+| Lamellar | Armor | Upper | 22 | Bash -12, Jab -8 | takes forge | - | - | all but Wiz, Cle, Thau, Nec, Thief, Sag; not Aeorb, Durendil, Feyfolk | 18.2 | 360 | -
+| Camail | Armor | Upper | 20 | Jab +6, Swing +4, Lash +4 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 14.8 | 340 | Fortress of the Dead
+| Gnorff's Cloak of Bafflement | Cloak | Upper | 20 | - | indestructible | Stealth +16 | worn: Blur 7 | all | 5.6 | 54780 | Samhain Mausoleum
+| Platemail | Armor | Upper | 20 | Jab -6 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 18 | 4650 | Ruins of Gideon
+| Blood Tunic | Cloak | Upper | 18 | - | - | Death res +10 | - | all but War, Tem, Ber, Met, Pir | 6.4 | 27500 | Nether Passage; drop: Wizard Worrfair
+| Cestian Girdle | Armor | Upper | 18 | Bash +6, Jab +6, Swing +2 | indestructible, takes forge | Fellowship +20, Caustic res +35 | - | War, Cle, Ran, Tem, Met; only Durendil, Human; women only | 7.5 | 14750 | -
+| Chainmail | Armor | Upper | 18 | Bash -6, Jab -12, Lash -6 | takes forge | - | - | War, Ran, Tem, Ber, Bard, Met, Pir, Ass; not Aeorb, Durendil, Feyfolk | 18.8 | 280 | Halls of Reflekshun (50%)
+| Copper Plate | Armor | Upper | 18 | - | indestructible | Caustic res +35 | - | War, Ran, Tem, Ber, Met, Pir, Ass; not Aeorb, Feyfolk | 17.5 | 3720 | Vault of the Exemplar
+| Ringmail | Armor | Upper | 18 | Jab -10 | - | - | - | War, Ran, Tem, Ber, Bard, Met, Pir; not Aeorb, Drake, Durendil, Feyfolk, Giant | 18 | 250 | Ukluk Mining Company (40%); Vault of the Exemplar
+| Enchanter Tunic | Cloak | Upper | 16 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 6.4 | 12230 | -
+| Brigandine | Armor | Upper | 14 | Jab -10 | - | - | - | War, Ran, Tem, Ber, Bard, Met, Pir; not Aeorb, Drake, Durendil, Feyfolk, Giant | 22 | 200 | shop: Smithers
+| Hoodoo Tunic | Cloak | Upper | 14 | - | - | Incantation +4 | - | all but War, Tem, Ber, Met, Pir | 6.4 | 7800 | Vault of the Exemplar; Necropolix
+| Red Tunic | Cloak | Upper | 12 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 4.4 | 2210 | -
+| Wizard Tunic | Cloak | Upper | 12 | - | - | Sorcery res +6 | - | Wiz, Cle, Thau, Nec, Ran, Jes, Bard, Sag | 6.4 | 3020 | -
+| Druid Tunic | Cloak | Upper | 10 | - | - | - | - | all but War, Tem, Ber, Met, Pir | 4 | 1160 | drop: Wicker Man
+| Leather Armor | Armor | Upper | 8 | Jab -20, Swing -10 | - | - | - | all but Wiz, Nec, Sag | 15 | 22 | Ukluk Mining Company (40%)
+| Leather Jerkin | Armor | Upper | 4 | Jab -4, Swing -4 | - | - | - | all but Wiz, Cle, Nec, Sag; not Aeorb, Durendil, Giant | 6.5 | 35 | -

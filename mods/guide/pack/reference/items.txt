@@ -1,0 +1,43 @@
+@title Items
+@summary Every item in the game's item table, by kind: what the figures mean, what the game shows and hides, curses and crafts, and where the data places each item.
+@part Reference
+The game defines 1,024 items; 905 of them have a name and an item class, and those are listed on the pages below. The rest are blank slots and the monsters' own bites, claws and stings (see the [[reference/bestiary|Bestiary]]).
+|! Page | What is on it | Items
+| [[reference/items-weapons|Weapons]] | swords, axes, maces, lances, daggers, staves, flails, whips, gauntlets | 159
+| [[reference/items-ranged|Ranged weapons]] | bows, slings, darts, throwing weapons, firearms and their ammunition | 56
+| [[reference/items-armour|Armour and shields]] | body armour, helms, boots, gloves, cloaks, shields | 97
+| [[reference/items-magic|Magic items]] | rings, wands, staves of power, amulets, instruments, scrolls | 154
+| [[reference/items-consumables|Potions, food and reagents]] | potions, food and drink, plants, reagents, gems and stones | 115
+| [[reference/items-tomes|Books and tomes]] | spellbooks and craft books | 71
+| [[reference/items-other|Keys, quest items and the rest]] | keys, artifacts, containers, tools, treasures | 253
+## {reading-the-tables} Reading the tables
+- Class is the game's item class (Sword, Ring, Potion ...); it decides which containers take the item.
+- Skill (weapons): the weapon skill that trains and counts when it is used.
+- Damage is dice per blow. A sharpened weapon rolls one die more, and so does a blow against the weapon's bane. Range is how far the weapon reaches. Attacks are the attack kinds it offers (Bash, Jab, Swing, Lash, Throw, Shoot, Melee); Melee shows only for Berserkers, Jesters and Assassins.
+- To hit counts twice for a wielded weapon: once with everything worn, and once more for the blow itself.
+- AC (armour): its armour value. Vs attack is how the piece changes the defence against particular attack kinds (leather, for instance, is weaker against Jab and Swing). A forged piece adds its forge level.
+- Traits:
+  - lethal: the weapon can deal critical blows that kill outright; it needs the Lethal Blow skill.
+  - two-handed: takes both hands. indestructible items never break; fragile ones can shatter (an Iajitsu blow can break them).
+  - cursed n: once worn it cannot be taken off; the number is the curse's strength.
+  - critical: a quest item; containers refuse it.
+  - bane X: against X (a monster, a race, a class or a type) the weapon gains the to-hit bonus shown and a damage die.
+  - takes sharpen/poison/forge/enchant: the workshop crafts that work on it.
+- Bonuses apply while the item is worn: attributes, resistances ("res") and skills, and the slow changes to HP, Spirit, Vitality or Magic each condition tick ("+1/tick").
+- Spells: "use" is cast when the item is used (with its power), "on hit" when a weapon hits, "on bane hit" when it hits its bane, "worn" while equipped, "scribe" the spell a book teaches.
+- Charges: the range a newly found item starts with; "never run out" items keep their charges.
+- Who: the classes that may use it (War, Wiz, Cle, Thau, Nec, Ran, Thief, Tem, Ber, Jes, Bard, Met, Pir, Ass, Sag), then the races barred from it, and "women only" where it applies.
+- lbs is the weight, Value the base price shops start from (Barter and the shop's mark-up change what you pay).
+- Found: places the data puts the item, up to four. A bare place name is an item lying there, a LOOK find, a scripted gift or a chest whose list always holds it; a percentage is the chance in a chest's list. "shop: X" is a shop's stock; "drop: X" a monster's loot. Random mixes (the SUPERMIX chests) and what people hand over in conversation are not listed here; the region chapters cover those. "-" means the data has no fixed place for it.
+- Asked for at (keys and quest items): where a lock, a door or an event wants the item.
+## {what-the-game-shows} What the game shows
+ASSAY shows weight, value, count or charges, skill, slot, class, damage or AC, attack kinds or spell and power, whether it is fragile or indestructible, and where it came from. The bonus lines (attributes, resistances, skills, to-hit, banes, durability, curse and accepted crafts) appear only on the second page, the Super ID page, which opens when the party's Improved Identify reaches the item's identify difficulty or the item's Super ID entry is already in the journal. The tables above give all of it.
+## {facts-that-answer-old-questions} Facts that answer old questions
+- The Wizard Bag holds 16 items. The other containers hold 8 to 16 (see the Carrier rows).
+- The Ring Of Swordsmen is cursed (strength 1), and so is the Bone Dagger (strength 2), which also drains Magic while worn.
+- The Burial Mask carries no curse and no bonus; it is a quest item.
+- The Pointy Stick casts Blinding Flash on whatever it hits.
+- The Phoenix Feather casts Raise Dead at power 7 and starts with 7 to 21 charges.
+- The Pride of The Mines has no bonus at all in this build: no Toxin resistance.
+- The saint's sword is called Caliburnus in the item table: 6d8, +20 to hit, a bane of the Infernal, and it casts Fireball when used.
+- Ring Pro Magic gives +20 Sorcery resistance, +20 Invocation and a point of Magic each tick.

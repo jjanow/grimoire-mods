@@ -1,0 +1,120 @@
+@title The game's bugs and the mod settings that fix them
+@summary Every known bug of build 3.0.0.0-R that the Grimoire mods fix, sorted by where you meet it, with the mod setting that fixes it.
+@part Bugs and fixes
+This page lists the faults we found in the game's code and data, each with the mod and setting that puts it right. Almost all of them sit in the game-fixes mod, and all of its fixes are switched on when you install the mods. A fix marked "always on" has no setting of its own. How to install the mods: [[the-mods|The Grimoire mods]].
+Without the mods every bug below is in your game. Where a bug only costs you something in certain situations, the line says what to avoid if you play without the fix. Every table row rests on our reading of the game's code and data.
+## {crashes} Crashes
+|! Bug | Fixed by
+| Leaving the Tabernacle of Music forwards, while rain falls, crashed the game; walking out backwards did not. | game-fixes, always on
+| Stepping or falling into a cell that belongs to no area crashed the game: the water off the Skulheim pier, the pit behind the Alien Barracks' glass once it breaks, pits in the Tower of Knossos, one spot in the Mystic Forge. | game-fixes missing_area_cells
+The Tabernacle crash is a drawing fault: looking west through its doorway at the edge of the map, the 3D view wrote outside one of its tables and spoiled the falling rain. On our test rig, three of four forward exits crashed without the fix and none of ten with it. With the second fix such a cell counts as part of the area you came from, so a pit is a fall and water is water; the pier, the Knossos pit and the broken glass were each tried on the rig.
+## {characters-and-levelling} Characters and levelling
+|! Bug | Fixed by
+| Skill points you didn't spend at a level-up were lost at the next one, and points spent early in a level-up were charged twice. | game-fixes skill_points_kept
+| The leftover box at character creation gave the wrong amount or never opened. | game-fixes 2.3.1 or later, always on
+| A class change set Destiny to a number from 1 to 5, and every level-up lifted Destiny to a value from the race table. | game-fixes 2.3.1 or later, always on
+| Every race except Giants grew old at 90, whatever the race's own lifespan. | game-fixes old_age
+| Created characters' racial powers were cast at power 1 for good, and the skill behind them never improved. | game-fixes racial_power, racial_skill_training
+| Conditions changed the wrong values: Encumbrance halved Constitution instead of Speed and Agility, Fear cut Metabolism, Berserk raised System resistance instead of Strength and Speed, and some conditions could make a skill known or unknown. | game-fixes condition_modifiers
+| How fast each condition wears off or comes back was read from the wrong rows of its table, so most conditions ran at a neighbour's pace. | game-fixes metabol_rows
+The skill points fix keeps what is left: unspent points add up, and you can spend them on any later visit to the character's review screen. The creation and Destiny fixes are explained in [[creating-characters|Creating a character]] and [[levelling|Levelling and changing class]]; both were checked on the rig. Without the old-age fix, a Human ages at 90 instead of 70, a Rhattu at 90 instead of 40, and a Vamphyr at 90 instead of 16,000. Saved characters get their race's age at the next new year.
+## {combat} Combat
+|! Bug | Fixed by
+| Fights didn't take DIFFICULTY LEVEL as set: each fight came out a level lower than the one before, down to NOVICE, then back to your setting. | game-fixes fight_difficulty
+| Monster armour above 127 wrapped round to a number below zero, so the best-armoured monsters (Minotaur, Leviathan, Dragon Tyrant and others) were among the easiest to hit. High Bless did the same to your own armour. | game-fixes armour_overflow
+| Invisibility, Blink and HIDE worked backwards: a foe that saw through them couldn't strike, one that didn't could. | game-fixes concealment
+| Blows on the party nearly always landed on the Lower armour (shown as "Chest"); Head, Arms and Feet armour was never the piece struck. | game-fixes hit_locations
+| A weapon's to-hit bonus counted twice. | game-fixes weapon_to_hit_once
+| Evasion did nothing, and a retreating character could never be struck at all. | game-fixes, always on
+| The Berserking skill's extra sets of attacks went only to Berserk characters without the skill. | game-fixes, always on
+| Vitality falling below a tenth of its maximum never made the Constitution check against collapsing; only 0 did. | game-fixes, always on
+| Any Curse, or Encumbrance of 60 % or more, lost every turn in combat. | game-fixes curse_encumbrance_turns
+| A silenced party member could still cast. | game-fixes silence_blocks_spells
+| A fight never held more than three monster groups. | game-fixes monster_groups
+| A guard on SHIELD who was asleep, paralysed, unconscious or dead still took the blows meant for the one shielded. | game-fixes, always on
+| The eighth character's order was never re-checked, so after a fight a SHIELD order that had lost its target still looked given, and the guard stood idle. | game-fixes, always on
+| A grey (unavailable) action still ran when clicked: EQUIP while Blind or Berserk, SPELL as a Lycanthrope, Autoheal while Berserk; and the right-click list offered greyed actions. | game-fixes action_list_grey
+With the evasion fix a retreating character is struck when a roll of 1..(Agility + Evasion) falls short of the attacker's Agility. With the curse fix the turn is lost with a chance equal to the condition's strength in percent. With the hit-location fix a blow on a party member lands on the Upper or Lower armour three times in ten each, on Arms or Feet three times in twenty each, and on the Head one time in ten, and the message names that piece.
+## {spells} Spells
+|! Bug | Fixed by
+| Suffocate never killed; Detect Invisible and Drain Cloud did nothing; Glory Trumpet didn't cure fear; Power Nimbus didn't restore magic; Cosmic Gate and Holy Word killed without their "BANISHED!" line. | game-fixes spell_scripts
+| The spells meant to raise or lower morale (Glory Trumpet, Power Nimbus, Crypt Clarion, Comet of Doom, Magic Drink) named a condition that doesn't exist. | game-fixes spell_scripts
+| Hold Monsters, Hold Beasts and Hold Undead cursed instead of holding. | game-fixes spell_scripts
+| Mental Law and Universal Law never raised mental skills; Aquagenesis never summoned; Ventriloquism never confused or frightened. | game-fixes spell_scripts
+| Magic Drain and Life Drain raised the caster's maximum for good on every cast. | game-fixes spell_scripts
+| Rainbow Rays healed its target by the damage it reported. | game-fixes spell_scripts
+| Summon Elemental (also the Sack Of Elementals) did nothing; Summon Undead, Summoning II and Summon Elemental backfired more often the better the caster. | game-fixes spell_scripts
+| Crypt Clarion and Comet of Doom ignored the target's save; Comet of Doom hit the dim-witted monsters it says it spares; several fear spells were resisted with Cold instead of Mental. | game-fixes spell_scripts
+| Death Cloud killed golems and Suffocate killed elementals, which both spells were written to spare. | game-fixes spell_scripts
+| Shrill Sound never shattered crystal creatures; Revealer Mist (a monster spell) did nothing, then reached only one party member. | game-fixes spell_scripts
+| Monsters casting Curse, Insanity, Nausea, Web, Beholden, Acid Splash or Firebreath showed "@SPELLTAG" instead of a cast line, and monsters' own cast verbs (a Siren SINGS) were dropped. | game-fixes spell_scripts
+| Monsters answering the party's spells (dispelling Invisibility, curing Silence) answered a spell nobody had cast. | game-fixes spell_scripts
+| Spells meant for water or for open ground said NOTHING HAPPENS in the wrong place and then worked anyway. | game-fixes terrain_spells
+| Hurricane failed in every fight on a ship's deck. | game-fixes hurricane_at_sea
+| Time Stop runs out after a few actions. This is the game's design, not a bug; an option makes it last rounds instead. | game-fixes time_stop = "rounds" (off unless you set it)
+Most of these are single broken lines in a spell's script: a misspelt word, a wrong number, a test that can never be true. The fix runs those lines corrected and leaves every other spell as it was. The terrain fix stops the spell after the message and keeps the spell points spent, as a fizzle does.
+## {items-and-the-inventory} Items and the inventory
+|! Bug | Fixed by
+| A spellbook identified in a shop and then bought could never be scribed ("FAILED TO ID"). | game-fixes shop_identify
+| The workshop's MERGE ignored recipes made from two identical items, such as two 25 ft fishing lines or a pair of MegaBrews. | game-fixes workshop_recipes
+| Merging two stacks of charged items lost uses: a staff of 7 charges and one of 5 made a staff of 2. | game-fixes charged_stacks
+| A power cell found in treasure was used up by one shot. | game-fixes power_cells
+| One arrow, dart, stone or power cell left on the item bar showed a leftover number as its count; a thrown dart or lead ball whose spell went off could cost two from the stack. | game-fixes ammo_stacks, thrown_ammo
+| The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway. | game-fixes enchant_devotion
+| The Locksmith's Key opened only the nine locks made for it, though its own text promises many. | game-fixes locksmith_key
+| The Quest Locker and Quest Pouch refused quest items, and quests couldn't see items inside containers. | game-fixes quest_bags
+With the spellbook fix, a book bought before you installed the mods is put right the first time you use it. Without it, drop the book, pick it up again and ASSAY it before scribing: the picked-up copy comes back unnamed, and a character's own identify then records the kind of book for the party. With the Locksmith's Key fix the key opens any lock except vault doors and the locks no one can pick, without setting off the trap, and is used up as before.
+## {people} People
+|! Bug | Fixed by
+| Mistral, Medea (both raised from their bones) and Kroondergraf could never be met again after a talk that ended without them joining, or after a dismissal. | game-fixes npc_return
+| The Codex Troll, once dismissed, could never be met again. | game-fixes 2.3.1 or later, always on
+| Mr. Zyrinx and Mr. Nebulon, the agents of the third ending, stood in no area and could never be met, so that ending could not be reached. | game-fixes 2.4.0 or later, always on
+| Admiral Boondoggle and Jaqque Nefarge could never join ("NO ROOM IN PARTY"). | game-fixes boondoggle_joins, nefarge_joins
+| An NPC dismissed and recruited again forgot its spells, trained skills, raised attributes and experience. | game-fixes npc_keeps_learning
+[HINT]
+Playing without the mods? Think twice before you dismiss a companion who was raised from bones.
+[/HINT]
+[SPOILER]
+Without npc_return, Mistral, Medea and Kroondergraf never come back once they leave you, and without game-fixes 2.3.1 or later the Codex Troll is gone for good as well. With the fixes they go home like everyone else, and the Codex Troll waits in the Dominion Caverns, where his bones lay.
+[/SPOILER]
+## {quests} Quests
+All of these are fixed in game-fixes 2.3.1 or later, always on. The ShellHorn, Kraken and Elias fixes also put right a saved game that has already met the slip.
+|! Bug | Fixed by
+| Neriad's ShellHorn never followed the Hermit Crab: the crab's tidal pool noted the wrong deed, and walking in by the far gate of the Sacred Pools counted as the crab's instead. | game-fixes, always on
+| Fleeing the Kraken counted as killing it, so Jaqque Nefarge and Black Pierre attacked on sight afterwards. | game-fixes, always on
+| Black Pierre's contests gave every talker the same fixed bonus instead of the talker's own skill, and never recorded a win, so a won level could be played again for gold forever. | game-fixes, always on
+| Lieutenant Shrike never gave the Pagoda Key if his third task was finished before he had set it (the rumour of the Green Mandarin's death spread first, or the Mandarin killed). | game-fixes, always on
+| Handing Elias Conachur over to Shrike recorded him as not jailed, so the lines about a jailed Elias never came. | game-fixes, always on
+| Q'Orl, once freed, went to the Outworld Realms instead of his home, the Astral Plane, and a meeting in his old cell kept him in the Bestiary for good. | game-fixes, always on
+| Knok-Knok paid the hive reward's 1,000 gold and 2,000 experience again on every talk until his fruit hand-out found room in your packs. | game-fixes, always on
+| The Entity mistook the Bones Of Xerxes for the "World Mgr. Monthly": the bones got the magazine's lines and the magazine got nothing. | game-fixes, always on
+[HINT]
+Playing without the mods? Mind where you walk before you visit Neriad, and don't run from the Kraken.
+[/HINT]
+[SPOILER]
+- The ShellHorn. With the fix the crab deed counts once the Hermit Crab is in the Quiddick Harbor pool. Without it, only walking in by the far gate of the Sacred Pools under Crowl gives Neriad the crab deed; with the fix that step was taken back at the next meeting on our rig. A ShellHorn already given stays yours.
+- The Kraken. With the fix only a dead Kraken counts: with the beast alive, Black Pierre talked to us instead of attacking. Without it, a party that flees the fight is treated as its killer from then on.
+- Black Pierre's contests. With the fix the talker's own Deflection (slapping), Meditation (drinking) or Accuracy (stitching) helps, on top of the bonus for an Assassin or a Bard, and each level can be won only once. A talker without the skill now gets no help from it, so the contest for joining his crew is harder for an unskilled talker and easier for a skilled one.
+- The Pagoda Key. With the fix Shrike hands it over at the end of a meeting once the third task is set or done, whichever way it ended. Without it, spread the rumour of the Mandarin's death only after he has set the task.
+- Q'Orl with the fix goes home to the Astral Plane, and goes back there at the next step if his old cell calls him into a meeting; one already sent to the Outworld Realms or stuck in the Bestiary in a saved game is moved home too.
+[/SPOILER]
+## {screens-settings-and-sound} Screens, settings and sound
+|! Bug | Fixed by
+| HIGHLIGHT KEYWORDS worked backwards: UNDERLINE marked nothing and NONE marked the keywords. | game-fixes keyword_setting
+| The game menu and the quest notes, opened by key, kept the 3D view's arrow pointer. | game-fixes cursor_reset
+| The pointer trails behind fast mice on Windows. | game-fixes mouse_moves
+| The music slider also handed Windows a garbled volume; the effects slider didn't change sounds already playing. | game-fixes music_volume, effects_volume
+| The item bar's double-right arrow on the last page stored a position one past the end. | game-fixes item_bar_wrap
+| Escape didn't close the action list or the equipment screen. | escape-back
+| Loading spent most of its time in the debug build's self-checks. | fast-load
+| Fullscreen switched the monitor's mode, couldn't use screens over 2048 pixels wide, and blocked Alt-Tab. | fit-screen
+The mouse fix rests on the code: the game handles only one queued mouse movement per frame, so movements pile up whenever a frame takes longer than the mouse's report interval. The fix follows from the code and has not been tried on Windows.
+## {under-proton-or-wine} Under Proton or Wine
+These are not bugs in the game itself but in how Wine runs it; Windows players never see them.
+|! Problem | Fixed by
+| The mouse crawls and the game is hard to quit: Wine reports the music as stopped, so the game restarts it and pauses every frame. | music-fix
+| No music at all: the instruments the music needs are missing from Proton and Wine skipped loading them. | music-fix, and the manager puts the instruments in place
+| Music sounds like several songs at once after area changes and fights. | music-fix
+| About 40 frames a second while walking. | fast-blit
+| Turns and side-steps jump instead of turning smoothly. | smooth-turn
+How to set these up: [[installing|Installing and running the game]].

@@ -1,0 +1,21 @@
+@title How to use this guide
+@summary What this guide covers, how hints and spoilers work, what a [?] means, and how to find your way in it.
+@part Start here
+This guide covers Grimoire: Heralds of the Winged Exemplar as it is sold on Steam today: the game version 3.0.0.0-R. Older versions behaved differently in places, and this guide leaves them out. Everything here was worked out from the game's own data and code, and checked in play on a test machine where a line says so.
+## {what-is-where} What is where
+1. Start here: this page, installing and running the game, and the Grimoire mods.
+2. Your party: races, classes, attributes and skills, making characters, building a party, levelling.
+3. How the game plays: exploring, meetings and talking, combat, magic, money, crafting.
+4. The journey: the world region by region, in the game's own grouping, with a map of every area.
+5. Reference: monsters, items, spells, recipes, companions, quests and puzzles.
+6. Bugs and fixes: the game's known bugs and how to avoid or fix them.
+7. Credits.
+Story details sit behind spoiler blocks wherever they come up, most of all in the journey and the reference.
+## {hints-and-spoilers} Hints and spoilers
+Every puzzle and quest answer comes in two steps. First a hint, shown plainly, that points the way without giving it away. Then a spoiler with the full answer, hidden until you open it. Read the hint, try again, and open the spoiler only when you want to.
+## {what-means} What [?] means
+A [?] marks something we could not settle yet: a detail the game's data leaves open, or a behaviour not yet tried in play. We would rather say "not known" than guess. Each one is queued to be checked, and later versions of the guide fill them in.
+## {the-game-and-the-mods} The game and the mods
+The guide describes the game as it plays without any mods. Where one of the Grimoire mods changes something, the text says so, and the [[bugs-fixed|Bugs and fixes]] part lists every bug a mod fixes. You don't need the mods to use this guide.
+## {positions} Positions
+The journey part gives places as (x, y): the column and row of a cell on the game's map, counted from 0, x across and y down. The notebook mod's Ctrl+L writes the party's current position into your notes. The side-panels mod shows the area map, with the party's place, beside the picture on a wide screen.

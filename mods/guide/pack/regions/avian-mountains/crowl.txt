@@ -1,0 +1,143 @@
+@title Avian Mountains: the Village of Crowl
+@summary Crowl, its shops and people, and what lies beneath it: the Catacombs, the temple baths, the Vanguard's armoury and prison, the Museum of Magic and the Sanctuary.
+@part The journey
+Crowl is the village south of Briarpatch Woods, and the hub of the Avian Mountains: four shops, a temple, the garrison of the Vanguard soldiers, and a web of cellars and crypts below. Fourteen of the region's areas belong to it.
+|! Area | What it is | Random monsters (levels) | Way in
+| Village of Crowl | the streets and houses | 1 to 6 | from the woods (north), the Gardens of MidKnight (south)
+| Crowl Supply Store | Smithers' smithy and shop | none | from the street at (34, 2)
+| Bronze Cauldron | Magus Trimestes' magic shop | none | from the street
+| Museum of Magic | exhibits, and the Chronoworks | none | below the Bronze Cauldron, behind a ticket door
+| Enigma Well | a dark well shaft | pack rats, 1 to 6 | from the museum
+| Crusader Temple | the temple and its patriarch | none | from the street
+| Crowl Archives | Gorlo's library | none | through the double door on the west side of the temple's (48, 2)
+| Catacombs | the monks' crypts | 1 to 6 | stairs at (49, 7), behind the temple's locked door
+| Crypt of Monks | a sealed burial room | 1 to 6 | from the Catacombs
+| Sacred Pools | the temple baths | 1 to 6 | stairs at the back of the temple (49, 2)
+| Mantor Garrison | the Vanguard barracks | Vanguard soldiers, 1 to 4 | from the street at (38, 5), with the password
+| The Armory | the Vanguard's armoury | Vanguard soldiers, 1 to 4 | below the garrison, behind the Armoury Key door
+| Crowl Prison | cells below the armoury | 1 to 6 | from the Armory
+| Sanctuary | a hidden underground hold | none | from a cellar in the village at (38, 10)
+Monster levels are those of the monsters the area's tables can roll, not a party level.
+## {starting-in-crowl} Starting in Crowl
+Two of the game's five starting points are here.
+A party can wake in a cell of the Crowl Prison at (177, 142), or in the misty hold of the Sanctuary at (155, 145). The start is picked before the game, under SETTINGS on the main menu, GAME START, which cycles through five places: THE SHRINE wakes the party at (3, 12) in the Briarpatch Woods with the Owl Figurine, WILDERNESS at (1, 17) in the Gardens of MidKnight with the Key of the Ancients, EERIE WASTES at (131, 18), IMPRISONED in the Crowl Prison at (177, 142), and SANCTUARY in the Sanctuary's hold at (155, 145); the last three start with no item. Quick Start always begins at the Briarpatch Woods.
+## {village-of-crowl} Village of Crowl
+You come down from the woods at (30, 2) or up from the Gardens of MidKnight at (30, 12). Arriving from the Eerie Wastes puts you at (35, 5). Brigands, mudwasps, stinkbugs, leeches, giant rats (up to level 6) and patrols of Vanguard soldiers and marines (levels 1 to 4) roam the streets.
+Places to rest and work. Hearths stand in several houses, at (31, 2), (43, 8), (31, 11) and (36, 11): light a fire to use them for crafting. There is a forge at (45, 3).
+Things to find in the houses.
+- LOOK in the junk at (37, 11) and (42, 11): each hides a "Burning Oil" potion.
+- LOOK into the shallow pool at (45, 5): a pile of Vending Tokens.
+- A Swamp Leech lives in the pool at (39, 12).
+- A wall at (33, 4) hides someone's safekeep, a chest with a level 3 lock and random treasure.
+- Locked doors at (32, 4), (33, 8), (39, 10) and (43, 11) (levels 1 to 3) close off houses. Behind the one at (32, 4) a short scene shows a baby that soldiers are looking for.
+- A vending machine, the "Acme Crossroads Merchanter", stands on a west wall at (31, 10). It takes Vending Tokens and sells Luck Stones, "Divination", "Mindread", "Locate Item", "Knock-Knock" and "True North" scrolls, "Remove Curse", "Cure Lt. Condition" and "True Seeing" potions, Wonder Adhesive, a Silver Spoon, and food and drink. Prices in tokens: Luck Stone 6, "Locate Item" 6, "Mindread" 5, "Divination" 4, Crimson Ambrosia 4, "Remove Curse", "True Seeing", "Knock-Knock" and Wonder Adhesive 3, "Cure Lt. Condition" and "True North" 2, the rest 1. Each item can be bought once. Tokens must be identified before the machine takes them.
+- Raghilda's notice at (33, 11) asks after her missing sister Clara, last seen in the temple baths.
+The Vanguard warehouse. A sign at (36, 9) forbids entry; the door has a level 4 lock. Inside, at (37, 8), a beast the soldiers left to guard it attacks: a Jackalope (levels 3 to 6). The crate at (35, 7) holds random goods and a shipping manifest from Kublai Axis signed by a "Lieutenant Shrike"; remember the name. Another crate at (40, 10) always holds a Truncheon and a Bullwhip, often a "Magic Missile" scroll and some ammunition.
+The garrison door. The door at (38, 5) with the seahorse crest is the way into Mantor Garrison; a voice asks your business.
+[HINT]
+The soldiers are waiting for news of their lost expedition.
+[/HINT]
+[SPOILER]
+Answer EXPEDITION (SIGNET or RING also work) and the door opens.
+[/SPOILER]
+People in the street.
+- [[reference/companions#the-companions|Little Rosy]] walks the road between the woods and the Supply Store and advertises the Bronze Cauldron. She joins the party if asked, with no conditions. Her sister [[reference/companions#the-companions|Little Daisy]] is held by the Snark Mistress, far away; once Daisy has been rescued and is alive, Rosy pays 4,100 to 5,000 gold (4,000 plus 100 to 1,000). If your party killed Daisy, Rosy fights you.
+- [[reference/companions#the-companions|Raghilda]] keeps the tavern and sells food and drink: Baldercake, oatmeal cookies, Galen apples, ham, garlic, iron rations, Crimson Ambrosia, cherry wine, rock salts, and the Neutral Medium used in potions. She worries about her sister Clara, who went to the temple baths and did not come back. Bring her Clara's Ruby Broach for 500 experience. She also mixes a "Stone-To-Flesh" potion from Nightshade, Amaranth, Mandrake Root and a Neutral Medium, for about 1,200 gold (haggled). She can join the party once she knows her sister's fate.
+- [[reference/bestiary-named#assassin|Mordecai]], a black-garbed assassin, also turns up in Crowl. If you carry the Lachesis tablet he demands it: hand it over and he leaves you in peace, refuse and he fights. After the end of the game he simply fights.
+## {crowl-supply-store} Crowl Supply Store
+Smithers' shop, entered from the street at (34, 2); he has a hearth at (37, 2). He sells weapons and armour: swords, a lance and pole fork, axes, throwing knives, a poison dagger, a Wooden Buckler, Brigandine, a Leather Helm and Gloves, a Shortbow with Barbed Arrows, needle darts, Fireseed, a Forge Hammer and "[[reference/items-magic#tool|Wonder Adhesive]]".
+He also repairs damaged armour.
+His father's letter. Smithers' father told tales of the Ukluk Mining Company that nobody believed. Bring [[reference/bestiary-named#metalsmith|Smithers]] the Letter of Marque from the Ukluk Mining Company: he gives you 400 experience and the secret Royal Seal he wears on a chain. The seal is only a mount; put the King's Crest from Aquavia into it (MERGE the two) to make the Royal Seal Of Loogmar, which once sealed the gate of Samhain.
+The golden armour. Give him the Golden Lock (found in the Tabernacle of Music, far from here) and he smelts it; come back after a wait (1,600 game turns) and, for about 40,000 gold, he forges the Magnificent Golden Armor. That completes a mini-quest worth 1,000 experience.
+## {bronze-cauldron-and-the-museum-of-magic} Bronze Cauldron and the Museum of Magic
+Magus [[reference/bestiary-named#wizard|Trimestes]] runs the Bronze Cauldron. He sells potions, powders and scrolls; "Raise Dead" and Elysium Berries are always in stock, the rest (Identify, Fireball, Healing, Knock-Knock, True Seeing and more) half the time. Mention Little Rosy and he gives you a random magic wand for free. He sells the ticket to the museum below for 500 gold, or 350 if you mentioned Rosy first. There are no refunds once you have been inside. He also knows about ELDRITCH: asking him that once opens the Eldritch school of magic to the whole party.
+The cellar has an alchemy bench at (47, 12) and a hearth at (47, 8).
+The museum door at (48, 9) is a lock that only the Museum Ticket opens. The exhibits (the Roaring Rings of Rama, the Humming Hyacinths, the Moonbeams of Morgatu, the Aromas of Arkadriom) are for show. One case is "OUT Of ORDER".
+The Chronoworks of [[reference/companions#the-companions|Kroondergraf]]. At (51, 11) stands a mechanical clock with six controls: a trumpet, a crank, a lever, a coil, a wheel and a key.
+[HINT]
+The clock wants its six controls worked in one particular order. Kroondergraf's other toys in the game may give you ideas, but the order is fixed.
+[/HINT]
+[SPOILER]
+Work them in this order (control: action): 1 wheel: SPIN; 2 trumpet: BLOW; 3 crank: TWIST; 4 key: TURN; 5 lever: PULL; 6 coil: WIND.
+The cupola opens and a Jeweled Egg rolls out. The egg "needs a yolk": MERGE it with the Cosmic Egg Yolk to make the Mechano Egg. The yolk comes from the Cosmic Egg of the Raptor Grotto, crushed in the ore crusher of the Deepsink Project (see the [[regions/avian-mountains/samhain|Samhain chapter]]). Put the Mechano Egg back into the cupola and the clock gives you the Mechano Owl.
+[/SPOILER]
+The Enigma Well. A wellshaft at (54, 13) leads down to the Enigma Well, three dark cells where a tiny voice whispers "Time", "Entropy" and "Eternity". Pack rats live there.
+## {crusader-temple-and-the-archives} Crusader Temple and the Archives
+[[reference/bestiary-named#cleric|Argosyre]], the temple's patriarch, keeps an apothecary: healing potions, "Raise Dead", "Cure Disease" and "Divination" scrolls, a Caduceus Of Life, food and drink, all always in stock. A note at (49, 3) says you must make an offering to the prelate before going down to the baths.
+The Catacombs lie behind the door at (48, 6), a level 15 lock that the Key of the Catacombs opens.
+[HINT]
+Argosyre is not what he seems. Watch what you learn in the depths below the temple.
+[/HINT]
+[SPOILER]
+Once the Samhain Horror is dead, or once you have found its secret in the Seal of the Horror, Argosyre reveals a plot and attacks you, in the temple or in the Sacred Pools.
+[/SPOILER]
+[[reference/companions#the-companions|Gorlo]] keeps the Crowl Archives, a small library next to the temple (cells (46..47, 2..3); you walk in through the double door on the west side of the temple's cell (48, 2), and Gorlo meets you as soon as you step onto (47, 2)), that sells spellbooks: "Wizard's Eye", "Bless", "Magic Bells", "Identify", "Charm", "Remove Curse", "Direction", "Missile Shield", "Detect Secret", "Knock Knock", and now and then "Hearthcraft". He wears the Key of the Catacombs on a chain.
+[HINT]
+Gorlo lends his key only to people he likes and who can talk well, and he wants something in return.
+[/HINT]
+[SPOILER]
+Be on friendly terms with him and talk to him with a character whose Diplomacy is 12 or more (or charm him), then ask about the key, the Catacombs or the temple. He asks you to promise to bring back the "Tome of the Spider" from the Cenotaph of the Black Lich; say yes and he gives you the Key of the Catacombs. Returning the Tome gives 1,000 experience, and only then will he join the party.
+[/SPOILER]
+## {catacombs} Catacombs
+The stairs at (49, 7) lead down to (80, 1). Slimes, earwhiggs, cophrophages, mudwasps, black bats and leeches live here (levels 1 to 6).
+- At (92, 4) a floating heap of bones and coins attacks: a Crypt Cleaner (levels 1 to 3).
+- At (91, 9) the Ungrateful Dead (levels 4 to 6) rise against grave robbers.
+- Skulls at (84, 1), (81, 11) and (85, 11) each hold a Vending Token in their teeth. Spend them at the "Acme Bereavement Vending" machine at (80, 5): "Hold Undead", "Locate Person", "Divination" and "True North" scrolls, Undead Warder icons, herbs (Garlic, Black Lotus, Mandrake Root, Scullcap, Grave Moss), Lethe Liqeur, a Soothing Stone, a Silver Spoon and food.
+- A fountain at (86, 9) is "REFRESHING!".
+- Burial urns at (87, 7) and (93, 11) hold random treasure; the urn at (97, 11) holds only a Dead Rat.
+- A Patron Argent shrine stands at (85, 5), the same as the one in the Shrine of the Raptor.
+- A pool at (89, 1), the "Waters of Mourning", has a line carved on its bottom.
+- A chest at (91, 10) has a level 4 lock.
+The Keeper of the Mystery. At (94, 7) an apparition bars the way and asks why you want to pass.
+[HINT]
+Read what is carved at the bottom of the Waters of Mourning.
+[/HINT]
+[SPOILER]
+Answer GRIEF. The gate rises. Beyond it, the skeleton at (96, 7) wears the Key Of The Mystery, which opens the gate at (93, 9) (the key is used up).
+[/SPOILER]
+A mosaic at (93, 10) shows a trumpeting larrikin, a cracked cosmic egg and an owl in flight. The way to the Crypt of Monks is at (95, 11).
+## {crypt-of-monks} Crypt of Monks
+A room someone tried to wall off, with the bones of the temple's monks. Slimes, pack rats, black bats and Xombis (levels 3 to 6) wander here.
+- At (97, 4) the hand of a corpse, wrapped in gold leaf, breaks off: the Hand Of Glory, the prosthetic hand of a bishop and the key to a forbidden place.
+- At (99, 4) is the shelf where the monk Mistral's bones belong.
+[SPOILER]
+Bring Mistral's bones (Monk's Bones, from the Inner Sanctum of the Cenotaph) and use them on the shelf at (99, 4). Mistral's spirit thanks you, warns you not to trust the false shepherd, and leaves the Key Of Saints.
+[/SPOILER]
+## {sacred-pools} Sacred Pools
+The temple baths, reached by the stairs at (49, 2) at the back of the temple; you arrive at (116, 137). Slimes, mudwasps, pack rats, leeches and Coecanthes in the water (levels 1 to 6).
+- A sign at (116, 139) asks for "Bath Offerings".
+[SPOILER]
+It takes 5,000 gold if you have it and gives nothing but a cough and a joke. Don't pay.
+[/SPOILER]
+- A door at (117, 137) has a level 5 lock.
+- Signs of a struggle at (120, 137), (126, 139) and (131, 139): something was dragged past the far gate.
+- The far gate at (131, 138) and the stairs at (131, 136) lead to the Seal of the Horror (in the [[regions/avian-mountains/samhain|Samhain chapter]]).
+## {mantor-garrison} Mantor Garrison
+Through the door at (38, 5), soldiers in full armour stop you at (39, 5) and ask for news of their expedition. Without the Seahorse Signet they throw you back into the street; with it they send you to [[reference/bestiary-named#ranger|Captain Krone]]. The signet belonged to the Vanguard expedition that died in the Pit of Hobknob.
+- At (40, 3) soldiers gambling on the floor attack (Vanguard soldiers, levels 1 to 4), and leave 83 to 87 gold behind at (40, 2).
+- A wall map at (41, 5) shows the Vanguard's secret search of an underground area nearby.
+- Locked doors: (42, 2) level 4, (40, 5) level 7, and (42, 5), level 7, which only the Armoury Key opens.
+Captain Krone waits in his office at (41, 6).
+- Show him the Seahorse Signet: he takes it, gives 500 gold and 250 experience, and tells you where an artifact lies. Come without it a second time and he fights.
+- Bring him the Necrostaff, the Black Lich's staff, as proof that the Lich is dead: he gives you the Armoury Key.
+- Once you have been inside the Armory and he is friendly, he writes a Letter of Recommendation for the Vanguard officers in Kublai Axis.
+## {the-armory} The Armory
+Stairs behind the Armoury Key door at (43, 6) lead down to (175, 138). Vanguard soldiers (levels 1 to 4) guard it. Entering sets the flag Krone checks for his letter.
+Five chests hold the Vanguard's best gear, all certain:
+- (172, 131) "Armory Crate": Leather Gloves, throwing knives, a Beaked Axe, and some potions and powders.
+- (178, 134), level 4: a Ring Of Deflection, a Blowgun with darts, "Recharge" and "Armorplate" scrolls, a Lucerne Hammer and a Bearded War Axe.
+- (176, 134), level 4: a Ring Of Smiting, a Composite Bow, Flame Arrows, Paralysis and Poison dusts, Stone Bullets, "Locate Person" and "Raise Dead" scrolls.
+- (174, 136), level 4: Barbed, Sleeper and Drain arrows, a Ball & Chain, a Baselard, shuriken and a Bearded War Axe.
+- (172, 136), level 4: a Martel de Fer, potions and the scrolls "Magic Screen", "Enchanted Blade", "AntiMagic" and "Raise Dead".
+Opening the chests raises the gates around them. A fountain at (173, 130) is "HEALING!". A gate at (178, 130) "won't open from this side". At (177, 132) a way leads up to the village street at (44, 3), and the cell next to it, (178, 132), is a long passage to Kublai Axis. Stairs at (169, 143) go down to the Crowl Prison.
+## {crowl-prison} Crowl Prison
+Cold cells with rusted manacles, reached from the Armory at (169, 145); one of the starting points. Cophrophages, pack rats and flesh grubs (levels 1 to 6).
+- A chest at (178, 146) has a level 9 lock and random treasure.
+- The Moravia Key lies at (179, 152); its note says only "Find Castle Moravia." It is not lying in the open: click the north wall of that cell to find it.
+## {sanctuary} Sanctuary
+A hidden hold under the village, and one of the starting points. It connects to the village cellar at (38, 10). Stepping on (163, 144) puts a hatch on the floor of (38, 10); from then on a click on that floor takes you down from the village to the Sanctuary at (162, 142).
+- A stone head on the west wall at (159, 142) asks to "taste an item": it identifies items in full, ten times.
+- The bones at (154, 146) clutch a foil strip with one word on it: "ABEND".
+- Two magic windows, at (156, 146) and (162, 147), ask for a password: the word on that foil strip. The first then shows orders from "Reality Hijinx" to find the Black Seed and kill the [[reference/bestiary-named#mythical|White Owl]]. The second is a combat simulator that teaches one character a new skill: Firearms, Accuracy or Iron Hands (2d6 points, up to 12).
+- At (160, 148) a voice downloads a map: the Briarpatch Woods, Crowl and the Gardens of MidKnight are revealed on your automap. At (161, 148) a click on the south wall starts a small show and gives 1,000 experience, once.
+- The chest at (155, 147), painted with stars, holds a Xenoform Passcard, "Dimension Door" and "Teleport" scrolls, a "[[reference/items-weapons#gauntlet|Star Gauntlet]]" and a Muon Power Cell of 99 charges. The passcard opens a vault in the Alien Barracks.

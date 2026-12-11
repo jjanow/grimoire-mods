@@ -1,0 +1,36 @@
+@title Gideon
+@summary The dead city of glass towers beyond the Nether Passage: its ruins and Hedgemaze, the Theosophy Lodge with the Patron Argent, and the halls of the dream-sorcerer Knorlos Knossos, keeper of the AURORA tablet. 13 areas, a route through them, and what each step needs.
+@part The journey
+Gideon was a city of glass towers and silk banners until Knorlos Knossos, a sorcerer turned dream-parasite, fed on its sleeping people until none were left. The region has 12 areas of its own, plus the Theosophy Lodge, which the game files under no region; its only door opens into the Hedgemaze of Gideon. Its prize is the AURORA tablet, which Knossos carries. This chapter is in two parts:
+|! Part | Areas | Monster levels | The big fights
+| [[regions/gideon/ruins|The ruined city and the Hedgemaze]] | Desolation of Gideon, Ruins of Gideon, Green Quandary, Hedgemaze of Gideon, Gideon Reservoir, Theosophy Lodge | 1 to 10 | the Minotaur (10 to 16)
+| [[regions/gideon/knossos|Knorlos Knossos]] | Hecatombs of the Sphinx, Halls of Reflekshun, Well of Reflekshun, Hold of Knossos, Spiral Deathtrap, Tower of Knossos, Observatory of Knossos | 2 to 10 | six sphinxes (6 to 8), the Jabberwocky (6 to 9), the Sprout From Hell (7 to 9), Knorlos Knossos (10 to 12)
+Monster levels are those of the monsters the areas' tables can roll and of the fixed fights; they are not a recommended party level.
+## {how-the-region-links-up} How the region links up
+- The only way in is the Nether Passage of the Fertile Crescent, whose west end comes out on the south edge of the Desolation of Gideon.
+- The Desolation leads into the Ruins; from the Ruins, one passage goes to the Hedgemaze and one to the Green Quandary. Under the Hedgemaze lies the Reservoir (down the well, once you have solved the pool), and in the maze is the lodge door.
+- From the Green Quandary the way goes north into the Hecatombs of the Sphinx and on to the Halls of Reflekshun. From the Halls, one way leads to the Tower of Knossos (and up to the Observatory), the other through the Well of Reflekshun to the Hold of Knossos and the Spiral Deathtrap.
+## {what-to-bring} What to bring
+- For the lodge: the Unicorn Statue and the password written under its chest lid, both in the Tomb of Doom of the Harradan Groves (Fertile Crescent chapter).
+- For the Drink-Me Nook: a way to turn a party member into a duck, rat or toad, if you want the Book Of Reflekshun (optional).
+- Some strength in the party, for the plug of the Hedgemaze pool.
+## {a-route-through-the-region} A route through the region
+The data puts no level gates on the region; keys, items and Knossos's defences order the route.
+1. The Desolation. Come in from the Nether Passage. Meet [[reference/companions#the-companions|Krellspar]], who can join you, and LOOK at the monument for the Dreamcatcher.
+2. The Ruins. Find the Key to The City on the skeleton and open the west gate; break into the hidden treasure cache.
+3. The Hedgemaze. Pull the plug, sort the four Lavalieres into their urns and climb down the well to the Reservoir for the Mirror Of Reflekshun. If you have been to the Tomb of Doom, say the password at the lodge door and swap the Unicorn Statue for the Patron Argent.
+4. The Green Quandary and the Hecatombs. Beware the Minotaur. Answer the sphinxes, look into the three orbs, and go north.
+5. The Halls of Reflekshun. Optional: the Book Of Reflekshun and the Jabberwocky. At the barred portal, Knossos taunts you and opens the way to his tower.
+6. The Hold of Knossos (through the Well). Rest by the sprout and kill the Sprout From Hell.
+7. The Tower of Knossos. Dream your way to the cocoon and cut it with Umbilica.
+8. The Observatory. Light the ring of twelve globes and kill Knorlos Knossos for the AURORA tablet.
+## {quests-and-rewards-in-the-region} Quests and rewards in the region
+|! Quest | Given by | Reward | Part
+| The Key to The City | Krellspar | the west gate of the Ruins | Ruins
+| The drained pool | the Hedgemaze | the way down to the Reservoir; the Mirror Of Reflekshun | Ruins
+| The Patron Argent | the Theosophy Lodge | level-ups paid in gold at any shrine | Ruins
+| Three visions of Gideon | the blind gate, Hecatombs | the way to the Halls of Reflekshun | Knossos
+| The sphinxes' riddles | the Hecatombs | each sphinx flees instead of fighting | Knossos
+| The mirror | the Halls of Reflekshun | a fight with the Jabberwocky | Knossos
+| Knossos's cocoon and sprout | the Tower, the Hold | half his hit points each | Knossos
+| The AURORA tablet | Knorlos Knossos | one of the nine tablets; his treasure | Knossos

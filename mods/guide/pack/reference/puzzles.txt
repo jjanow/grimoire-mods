@@ -1,0 +1,398 @@
+@title Puzzles
+@summary Every puzzle of the game, region by region in the order of the route: passwords, riddles, combinations, dials and the tricks that open the way, each with a hint and the answer behind a spoiler.
+@part Reference
+Every puzzle in the region chapters, in the order of [[journey|the route]]. Each entry names the place, gives a hint in plain sight, and puts the answer behind a spoiler. Cells are (x, y), as in the chapters. Where an answer is a dial setting, the chapters give the value the game checks; how that value looks on the dial was not always checked, and the entry says so.
+Quests are on [[reference/quests|the quests page]], the endings on [[reference/endings|their own page]], the items named here on [[reference/items|the items page]] and the spells on [[reference/spells|the spells page]]. Picking an ordinary lock is a puzzle of pins, the same everywhere, and is explained in [[exploring#locks-and-traps|Moving and exploring]].
+## {avian-mountains} Avian Mountains
+The raptor's alcove ([[regions/avian-mountains/briarpatch#shrine-of-the-raptor|Shrine of the Raptor]]). The item you woke up with looks like the statue.
+[SPOILER]
+Use the Owl Figurine on the alcove shelf at (27, 6): the figurine is used up and the wall crumbles, opening the rest of the shrine.
+[/SPOILER]
+The causeway dials ([[regions/avian-mountains/briarpatch#aquavia-causeway|Aquavia Causeway]]). Three dials and a lever seal a chamber, and what lies behind them hurts the tomb's guardian.
+[SPOILER]
+The lever at (66, 5) checks the dials on the west walls of (69, 0), (69, 1) and (69, 2), in that order; they must read the data values 3, 2 and 0. Each dial starts at 0 and moves one setting per click: click the first three times, the second twice, leave the third. The chest behind the wall holds a Canopic Jar; smash it in the fight against Shiva-Han-Goromu.
+[/SPOILER]
+The garrison door ([[regions/avian-mountains/crowl#village-of-crowl|Village of Crowl]]). The soldiers of Mantor Garrison are waiting for news of their lost expedition.
+[SPOILER]
+Answer EXPEDITION (SIGNET or RING work too).
+[/SPOILER]
+The Chronoworks ([[regions/avian-mountains/crowl#bronze-cauldron-and-the-museum-of-magic|Museum of Magic]]). The clock wants its six controls worked in one fixed order.
+[SPOILER]
+1 wheel: SPIN; 2 trumpet: BLOW; 3 crank: TWIST; 4 key: TURN; 5 lever: PULL; 6 coil: WIND. The cupola opens on the Jeweled Egg; MERGE it with the Cosmic Egg Yolk for the Mechano Egg.
+[/SPOILER]
+The Keeper of the Mystery ([[regions/avian-mountains/crowl#catacombs|Catacombs]]). Read what is carved at the bottom of the Waters of Mourning.
+[SPOILER]
+Answer GRIEF. Beyond the gate, the skeleton at (96, 7) wears the Key Of The Mystery for the gate at (93, 9).
+[/SPOILER]
+The Cenotaph door ([[regions/avian-mountains/midknight#cenotaph-of-the-black-lich|Cenotaph of the Black Lich]]). LOOK closely at the seal.
+[SPOILER]
+Its centre is a handprint: the door opens to the Hand Of Glory, which lies in the monks' crypt under Crowl.
+[/SPOILER]
+The renegade monk's gate ([[regions/avian-mountains/midknight#cenotaph-vault|Cenotaph Vault]]). The Tome of the Spider was brought here by a renegade monk, and a voice further on asks for a drink.
+[SPOILER]
+Answer ESOPH: the gate at (115, 2) rises. At (118, 4), where the voice asks for a drop from your cup, use the Spirit Goblet (from Junga Din): the way to the Inner Sanctum opens.
+[/SPOILER]
+The altar of Shelach's children (Cenotaph Vault). It wants an offering, and then the Bane.
+[SPOILER]
+Put the Dead Rat from the Catacombs' urn on the altar, then hold up the Bane Of Hobnob: a pit drops you into the Pit of Hobknob. Be ready for the spider demon.
+[/SPOILER]
+The gorge ([[regions/avian-mountains/samhain#samhain-gorge|Samhain Gorge]]). The miners' crusher can turn a strange ore into something you can walk on.
+[SPOILER]
+LOOK at the vein at (29, 12) in the Deepsink Project, facing north, for the Deepsink Ore, and crush it in the Geodetic Crusher at (34, 16): Stepping Stones. Use them at (80, 19) in the gorge.
+[/SPOILER]
+The crest gate and the cable ([[regions/avian-mountains/samhain#ukluk-mining-company|Ukluk Mining Company]]). The gate bears a royal crest; the harness under the rubbish is not to be trusted.
+[SPOILER]
+The King's Crest from Aquavia opens the gate (you keep it). The harness at (163, 5) is broken: MERGE it with the Linchpin from the crate at (163, 8) into the Outrigger Harness before you ride the cable at (153, 0) or (158, 0).
+[/SPOILER]
+The crusher room ([[regions/avian-mountains/samhain#deepsink-project|Deepsink Project]]). Three dials and a lever, and a notice.
+[SPOILER]
+All three dials on (19, 21) must show the same setting, data value 1; then the lever at (20, 21) raises the gate at (32, 16). From the start: click the south dial three times, the west dial once, the north dial not at all.
+[/SPOILER]
+The globes of the Great Hall ([[regions/avian-mountains/samhain#great-hall-of-samhain|Great Hall of Samhain]]). The gate wants a royal seal; the menhir wants its five globes alike.
+[SPOILER]
+The Royal Seal Of Loogmar (Smithers's Royal Seal merged with the King's Crest) opens the gate at (120, 143). The menhir is a moongate to the Ramparts of Moravia, and works with the Moongate Crystal only when the globes at (124, 142), (126, 142), (124, 144), (126, 144) and (120, 147) are all in the same state (data value 1); touching a globe toggles its fire. Value 1 is the lit globe, and all five start dark: light them all.
+[/SPOILER]
+The four markers ([[regions/avian-mountains/samhain#samhain-mausoleum|Samhain Mausoleum]]). Each switch flips more than one marker.
+[SPOILER]
+(137, 137) flips markers 1 and 3, (138, 137) markers 2 and 4, (139, 137) markers 1, 2 and 3, (140, 137) markers 3 and 4. All four start clear: work (137, 137) and (138, 137) once each.
+[/SPOILER]
+The knight's catechism (Samhain Mausoleum). The catechism is in code, and a knight at the top of the mountains can read it.
+[SPOILER]
+Sir Coffergus at the Eyrie deciphers the Encoded Catechism if he likes you. Then: step into the baptismal pool at (148, 131); face the shrine wall at (141, 141) from the east; at the stone mouth at (153, 143) name the seven virtues in this order: COURAGE, HUMILITY, DEVOTION, SOBRIETY, HONESTY, LOYALTY, DUTY; take "Caliburnus" at (137, 141).
+[/SPOILER]
+The cage combination ([[regions/avian-mountains/samhain#samhain-underworld|Samhain Underworld]]). A plaque in the room at (114, 150) gives it to a reader who knows Ancient History (against 50).
+[SPOILER]
+MOON, MOON, FIRE, FISH, FIRE, FISH, MAN. In the cage at (106, 148) lies a Phoenix Feather.
+[/SPOILER]
+The hungry mouth and the bars ([[regions/avian-mountains/samhain#chamber-of-the-waters|Chamber of the Waters]]). A cauldron swarms with tiny fish; a lever lies behind bars no person fits through.
+[SPOILER]
+Reach into the cauldron at (64, 16) (Speed against 50, retry until it works) for a Mercury Fish and feed it to the mouth: the gate at (67, 21) opens. A character turned into a duck, rat or toad hops through the bars and pulls the lever: the gate at (56, 25) rises.
+[/SPOILER]
+## {fertile-crescent} Fertile Crescent
+The order of descent ([[regions/fertile-crescent/wilderness#tomb-of-doom|Tomb of Doom]]). Each crypt's sign says which of the line its man was: the First, the Second and so on.
+[SPOILER]
+Press the portraits from the First to the Sixth:
+- Walencia: Benjamin, Zadu, Oliver, Ronald, Baron, James.
+- Pendragon: Charles, Jasper, Luther, Walter, Arthur, Petre.
+- Festus: Mick, Pepe, Franco, Dupore, Dalton, Drak.
+[/SPOILER]
+The sphinx of the cages ([[regions/fertile-crescent/wilderness#bestiary-underground|Bestiary Underground]]). It runs and never walks, has a bed and never sleeps, has a mouth and never eats.
+[SPOILER]
+RIVER: she flees.
+[/SPOILER]
+The dragon's chains (Bestiary Underground). The chains have a keyhole; look where something might have been dropped.
+[SPOILER]
+Drink from the fountain at (175, 48): the Dragon Key lies in its basin.
+[/SPOILER]
+The Nether Owl chest ([[regions/fertile-crescent/barrows#nether-passage|Nether Passage]]). Ducat knows the combination.
+[SPOILER]
+Fire, Fire, Moon, Star, Man, Bird.
+[/SPOILER]
+## {waterport} Waterport
+The sealed gate ([[regions/waterport/city#city-of-waterport|City of Waterport]]). The notice says only former inhabitants coming for what is theirs may enter.
+[SPOILER]
+Say you have come for your POSSESSIONS (BELONGINGS works too).
+[/SPOILER]
+The well shaft ([[regions/waterport/city#quiddick-harbor|Quiddick Harbor]]). The harbour has everything the shaft needs.
+[SPOILER]
+MERGE the Baling Hook with the Rope (25 ft.) and use the Rope & Hook on the shaft at (27, 175): a way between the harbour and the Hall of Commerce.
+[/SPOILER]
+The pirates' gate ([[regions/waterport/smugglers#smugglers-hideout|Smuggler's Hideout]]). The guards expect a visitor and know what he looks like.
+[SPOILER]
+Equip a Tricorne Hat, an Eyepatch and a Stuffed Parrot somewhere in the party: the hat in the Hall of Commerce (4, 50), the eyepatch in the city (176, 31), the parrot in the Hall of Commerce (14, 47).
+[/SPOILER]
+The power plant ([[regions/waterport/works#electrophoresis-works|Electrophoresis Works]]). A rubber band, a plug and two black disks; the memo from the city office says what the disks are for.
+[SPOILER]
+Generator Room: the Gear Band on the generator at (145, 123) first, then the Y-Adaptor Plug. Potentiator Lab: a Magneto Disk in each slot, (139, 128) and (139, 130); the first sets off a fight with electromaggots. Then the Hydrolift at (43, 45) runs down to the Tidal Pumps Station. Parts: Gear Band (4, 49) and the disks (15, 48), (1, 53) in the Hall of Commerce; the plug in the Smuggler's Hideout (34, 27).
+[/SPOILER]
+The trog maze ([[regions/waterport/works#saltwyrm-caves|Saltwyrm Caves]]). Think about what the lizard men were worshipping.
+[SPOILER]
+Equip the Deep One Totem before you step into the maze at (66, 47): the troglodytes let you pass.
+[/SPOILER]
+The Owl Chest (Saltwyrm Caves). A thief found the combination in his research.
+[SPOILER]
+STAR, MAN, MOON, STAR, BIRD, FISH.
+[/SPOILER]
+The mosaic stone (Saltwyrm Caves). The troglodytes draw the same signs in the sand; a pirate in the hideout knows the order if you show him the totem.
+[SPOILER]
+SEAHORSE, CRAB, TURTLE, FISH, MERMAID, DOLPHIN; then the Key Of The Exemplar dissolves the magic gate.
+[/SPOILER]
+The chasm ([[regions/waterport/oracle#chasm-of-the-oracle|Chasm of the Oracle]]). Much of it has no floor; some spots on solid ground do something.
+[SPOILER]
+Eight spots each lay one piece of floor, once: (131, 30) at (127, 30); (125, 36) at (128, 31); (128, 37) at (127, 32); (134, 39) at (131, 32); (138, 28) at (141, 30); (142, 34) at (140, 33); (132, 28) at (136, 34); (134, 27) at (139, 34). Each spot is worked by a click on its wall.
+[/SPOILER]
+## {nerukruel} Nerukruel
+The poisoned levers ([[regions/nerukruel/pyramid|Nerukruel Pyramid]]). The levers carry a "Flesh Poison" rune.
+[SPOILER]
+The gates open either way, but bare hands poison the party; with Vulcanic Gloves equipped nobody is hurt. A pair lies for certain in the chest at (70, 100).
+[/SPOILER]
+The offering ([[regions/nerukruel/pyramid#upper-pyramid|Upper Pyramid]]). The gate wants you purified and your offering named in the priests' tongue; three codex panels translate.
+[SPOILER]
+Set off the grate at (146, 99) in the Purification Chamber and resist the fumes; at the gate (141, 98) answer VUTAK NER DAKKUTES AKATA, the panels' words put together. Snivels reads it out for you at the glyph panel (146, 98).
+[/SPOILER]
+The Path of the Elders ([[regions/nerukruel/pyramid#path-of-the-elders|Path of the Elders]]). Snivels knows the path.
+[SPOILER]
+With Snivels in the party he marks the whole level at (173, 98): the shafts, the safe cells and the way down to Grendel.
+[/SPOILER]
+The stone heads ([[regions/nerukruel/pyramid#domain-of-grendel|Domain of Grendel]]). Two heads drain your magic at the chamber's door.
+[SPOILER]
+Use a Rhattu Bones from the apex statues on each head. The seal further on opens to the Key Of The Exemplar.
+[/SPOILER]
+The all-seeing eye ([[regions/nerukruel/pyramid#chrytosphere-mount|Chrytosphere Mount]]). The murals show the priests' own trick for coming and going.
+[SPOILER]
+Use the Copper Damper Mesh from Grendel's domain on the orb at (161, 107); touch it again with Inspection 75 for the Eye Of Nerukzan.
+[/SPOILER]
+The Circus password ([[regions/nerukruel/woodlands#tattletale-circus|Tattletale Circus]]). Khan Raji knows the Circus well.
+[SPOILER]
+CUCARACHA; the Khan tells you when you ask about the PARAGON.
+[/SPOILER]
+## {inland-lochs} Inland Lochs
+Smoking out the captain ([[regions/inland-lochs/ships#snark-mistress|Snark Mistress]]). Something in the hold could smoke the cabin out.
+[SPOILER]
+Drop the Cracker Soda from (136, 46) into the vinegar barrel at (142, 44), under the cabin's grate.
+[/SPOILER]
+Children's questions (Snark Mistress). Pierre has no patience with them.
+[SPOILER]
+Ask him "are we there yet" six times in one meeting: he collapses, and a thief can pick his pockets for the helm and the chest key. Once only, and he likes you less afterwards.
+[/SPOILER]
+The singing barrel (Snark Mistress). Something in the hold vibrates hard enough to break glass.
+[SPOILER]
+Strike the Tuning Fork from the Lower Berth (139, 42) on the front pane at (124, 47).
+[/SPOILER]
+The Bottle Djinn ([[regions/inland-lochs/ships#lower-berth-of-the-snark|Lower Berth of the Snark]]). He must hear his own name first.
+[SPOILER]
+Say AGDULHANISH, then any of these, once each: ALAVARZOO (a level up), ARRAKEEZAR (raises a dead member), ALAKASHAR (heals), ANASHSANSAR (food, vitality and magic), ALAVANZOO (a secret spellbook page), ABBADOODOO (an item you name, not a quest item), ABBAKOOKOO (to the Astral Plane); AXASHAZZAR only names his master. The bottle has three charges and never recharges, and each rub that brings him spends one, so plan on three wishes.
+[/SPOILER]
+## {gideon} Gideon
+The blind gate ([[regions/gideon/knossos#hecatombs-of-the-sphinx|Hecatombs of the Sphinx]]). The voice at the north gate is blind and wants three visions of Gideon's past.
+[SPOILER]
+Look into the three crystal orbs in the side chambers at (158, 16), (168, 20) and (154, 23): the gate at (161, 16) opens.
+[/SPOILER]
+The sphinxes ([[regions/gideon/knossos#hecatombs-of-the-sphinx|Hecatombs of the Sphinx]]). West, north to south: something that falls until the mother is bare; something a hand counts round; a sword from the air that the sun breaks. East: a stick sawn up; a walker who always goes half the rest of the way; a fat hat on a stool.
+[SPOILER]
+West (159, 20) LEAF; (159, 22) CLOCK; (159, 24) ICICLE. East (163, 20) SAWDUST; (163, 22) NOON; (163, 24) MUSHROOM. Near words such as LEAVES, WATCH, ICE, SHAVINGS, MIDDAY or TOADSTOOL are accepted too.
+[/SPOILER]
+The Hedgemaze pool ([[regions/gideon/ruins#hedgemaze-of-gideon|Hedgemaze of Gideon]]). The urns bear the four suits of the tarot.
+[SPOILER]
+Pull the plug at (6, 145) (strength, difficulty 10); drop the Lavalieres into their urns: Swords (4, 144), Cups (8, 144), Batons (4, 147), Pentacles (8, 147); the well at (6, 148) is then empty, down to the Reservoir.
+[/SPOILER]
+The lodge door (Hedgemaze of Gideon). The words are under the lid of a chest in the Tomb of Doom.
+[SPOILER]
+"ATMA VIDYA". Inside, swap the Unicorn Statue for the Patron Argent in the fountain at (138, 146).
+[/SPOILER]
+The Drink-Me Nook ([[regions/gideon/knossos#halls-of-reflekshun|Halls of Reflekshun]]). The bars are too narrow for any of you as you are.
+[SPOILER]
+A party member turned into a duck, rat or toad slips through at (43, 64) and flips the lever: the Book Of Reflekshun.
+[/SPOILER]
+The mirror (Halls of Reflekshun). You need the book, a key from a chest in these halls, and the right place to stand.
+[SPOILER]
+The Looking Glass Key (chest at (48, 74)) opens the gate at (54, 68); stand at (56, 68) facing the mirror and use the book: the Jabberwocky.
+[/SPOILER]
+The sprout ([[regions/gideon/knossos#hold-of-knossos|Hold of Knossos]]). It feeds on dreams.
+[SPOILER]
+Rest on (31, 117) three times; the third time the Sprout From Hell rises.
+[/SPOILER]
+The cocoon ([[regions/gideon/knossos#tower-of-knossos|Tower of Knossos]]). You get there the way Knossos does: asleep.
+[SPOILER]
+Touch the megalith at (42, 123), listen, and rest there: you wake behind the bars by the cocoon. The box at (42, 115) holds "Umbilica"; cut the cocoon with it.
+[/SPOILER]
+The ring of globes ([[regions/gideon/knossos#observatory-of-knossos|Observatory of Knossos]]). Each globe flips itself and its two neighbours.
+[SPOILER]
+Touch the four at the compass points, (84, 106), (88, 111), (84, 116) and (80, 111), or the four at (85, 107), (87, 112), (83, 115) and (81, 110). Both assume the globes start dark, which is not checked. [?]
+[/SPOILER]
+## {kublai-axis} Kublai Axis
+The palace password ([[regions/kublai-axis/cathedral#kublai-cathedral|Kublai Cathedral]]). A hungry woman carries it.
+[SPOILER]
+Feed Morraha (any food or drink that is not a critical item) and ask about the PASSWORD: HEFFALUMP.
+[/SPOILER]
+The two-moon window (Kublai Cathedral). The windows tell the White Owl's story; one shows two moons.
+[SPOILER]
+The lever checks the dials at (18, 79) and (18, 78); with both at data value 2 it raises the gate at (21, 70). Both start at 0: click each twice. The gate opens the narrow passage north to the carved map.
+[/SPOILER]
+The vault locker ([[regions/kublai-axis/city#kublai-axis|Kublai Axis]]). Six numbers; someone came in from below for the same loot.
+[SPOILER]
+3, 6, 5, 2, 1, 4. The ladder at (161, 40) comes up from the Acme Vending Company.
+[/SPOILER]
+The token mint ([[regions/kublai-axis/city#acme-vending-company|Acme Vending Company]]). The plaque is too dirty to read; the mops would clean it if they had water.
+[SPOILER]
+Pull the chain in the pool at (119, 168); the plaque reads LOOMPANIZOO, the password for the door at (120, 177).
+[/SPOILER]
+The spa ([[regions/kublai-axis/city#mass-gainers-spa|Mass Gainers Spa]]). A card dropped in the bazaar has the answer on its back.
+[SPOILER]
+SWOLE SUPREME.
+[/SPOILER]
+Out of the cell ([[regions/kublai-axis/gaol#axis-gaol|Axis Gaol]]). The right words to the jailer, or the right paper.
+[SPOILER]
+VOLUNTEER, then ARENA (or BATTLE, COLISEUM, DEATHMATCH, FIGHT, TOURNAMENT); or MERGE the Royal Leaflet with the Ink Quill (Scribe 25) and show him the Forged Pardon Letter.
+[/SPOILER]
+The quiet win ([[regions/kublai-axis/gaol#axis-coliseum|Axis Coliseum]]). Fighting is one way.
+[SPOILER]
+Rest at (1, 177): Sumogorathra gives up and leaves, and it counts as a win.
+[/SPOILER]
+The guardian ([[regions/kublai-axis/mandarin#parlour-of-the-mandarin|Parlour of the Mandarin]]). The beast is kept hungry; something spicy would settle it.
+[SPOILER]
+A Hot Chili Sardine (Pyewacket's barrel in the bazaar) on the beast at (9, 29).
+[/SPOILER]
+The Dragon Cauldron ([[regions/kublai-axis/mandarin#the-ordeal-of-the-dragon-cauldron|Donjon]]). The right cauldron changes; look before you lift.
+[SPOILER]
+LOOK at each cauldron: at the right one a character senses the pearl. Lift that lid; a wrong one lets out a Silver Dragon.
+[/SPOILER]
+The Many Sticks ([[regions/kublai-axis/mandarin#the-trial-of-many-sticks|Donjon]]). The number changes every time you come in; the barrels tell you how they feel.
+[SPOILER]
+Open a lid, then throw sticks one at a time and click the barrel: "Feed me!" or a howl means more, snoring means too many (leave and come back to reset). When right, a Fire Elemental comes out; beat both.
+[/SPOILER]
+The porthole ([[regions/kublai-axis/mandarin#celestial-watchtower|Celestial Watchtower]]). Search the hearth.
+[SPOILER]
+The Ashes of Reverie lie in the hearth at (85, 163); use them on each of the four urns.
+[/SPOILER]
+The treasure keep's seal ([[regions/kublai-axis/palace#imperial-treasure-keep|Imperial Treasure Keep]]). The key bears the ancient scribes' name.
+[SPOILER]
+The Key of the Ancients (Princess Dahlia carries one; so does a party that started in the Gardens of MidKnight).
+[/SPOILER]
+The lava, the name and the runes ([[regions/kublai-axis/palace#ancients-level-iv|Ancients Level IV]]). Boots for fire, a reader of Ancient History, and the runes of Level III.
+[SPOILER]
+Firewalkers are sold by Chiang and by Chuckles. The name is AXASHAZZAR. The combination: Eye, Sheol, Crow, Portal, Genesis, Phoenix, Grave, Death, Chaos.
+[/SPOILER]
+## {skulheim-plateau} Skulheim Plateau
+The portcullis ([[regions/skulheim-plateau/skulheim#skulheim|Skulheim]]). Bring something from the Cenotaph of the Black Lich.
+[SPOILER]
+The Bane Of Hobnob.
+[/SPOILER]
+The chrome skull ([[regions/skulheim-plateau/skulheim#skulheim|Skulheim]]). A chrome skull with two empty eye sockets watches the crypt's east gate.
+[SPOILER]
+Put a Skull Ruby, from the corner cells at (2, 56) and (2, 68), in each socket: the portcullis at (14, 62) rises.
+[/SPOILER]
+The pit dials (Skulheim, the Pits). Look for writing in the dark, and for something to light it with.
+[SPOILER]
+Light the gargoyle lanterns at (22, 60) and (25, 67) with Coal Embers from the brazier at (30, 65): "Central Crypt Pit S.S.S.S." and "Belfrey Pit Northeast N.S.E.W.". Set the four dials to those letters and pull the lever. The letters go, in order, to the dials on the east and south walls of (7, 67) and the south and west walls of (6, 67); each starts at N and a click moves it N, W, S, E.
+[/SPOILER]
+The Quantum Ichor ([[regions/skulheim-plateau/skulheim#sepulchre-of-shades|Sepulchre of Shades]]). Two of the four waters of the all-seeing eye flow here.
+[SPOILER]
+One Arachne's Vial at the Fountain of Spirits (72, 59), the other at the Fountain of Night (72, 64); MERGE them and pour the Prematter Ectoplasm into the vase at (65, 56).
+[/SPOILER]
+Orloch's wall ([[regions/skulheim-plateau/skulheim#orlochs-vault|Orloch's Vault]]). Behind the north wall, by the cold lantern.
+[SPOILER]
+Walk Orloch to (90, 56), or use his Batwing Ring there.
+[/SPOILER]
+The Cankerstone ([[regions/skulheim-plateau/wilderness#fortress-of-the-dead|Fortress of the Dead]]). An empty pedestal, and the head is heavy.
+[SPOILER]
+The Cankerweight on the Cankerstone at (48, 34): a pit opens at (46, 38) into Necropolix.
+[/SPOILER]
+The urns and the bull ([[regions/skulheim-plateau/wilderness#necropolix|Necropolix]]). Each urn takes one skull; the verse says where a sphere goes.
+[SPOILER]
+Urns: Amon (61, 29), Ra (63, 29), Uzuk (60, 31), Lir (61, 39), Hoth (63, 39). Put a sphere from the brazier in the bull's mouth (the first click on the statue), then turn it twice more (one click each): a secret corridor at (57, 38).
+[/SPOILER]
+King Cucaracha ([[regions/skulheim-plateau/wilderness#farulosonoth-fissure|Farulosonoth Fissure]]). He likes something sweet, and you need a string.
+[SPOILER]
+MERGE the Honey Samovar and the Oil Wick, and use the Honey Baited Wick at the ledge (94, 105).
+[/SPOILER]
+The Queen's dinner ([[regions/skulheim-plateau/shelach#shelachs-website|Shelach's Website]]). A kitchen, a recipe on its wall, and barrels everywhere.
+[SPOILER]
+Put six ingredients into the cauldron at (144, 83): Cheddar Cheese (154, 84), Cinnamon (155, 94), Cooking Wine (146, 94), Cream De Menthe (155, 81), Lamb Cutlet (144, 88), Sprig of Parsley (143, 83). Use the Catering Meal on the portcullis at (137, 93).
+[/SPOILER]
+## {bahomet} Bahomet
+The serpent thrones and the trapdoors ([[regions/bahomet/tower#2nd-coil|2nd Coil]] and up). Three thrones, three statues; then pull chains on every floor.
+[SPOILER]
+Cobra Statues on the thrones at (100, 121), (106, 125) and (111, 127). The pull chains of each coil, and the trapdoors they close, are listed floor by floor in [[regions/bahomet/tower|the tower chapter]].
+[/SPOILER]
+The Roman pillar ([[regions/bahomet/wildes#white-cliffs|White Cliffs]]). The Romans left their money in a chest in these caves.
+[SPOILER]
+A Talenton from the chest at (61, 68) in the socket at (75, 70).
+[/SPOILER]
+The nest ([[regions/bahomet/tower#megalith-spire|Megalith Spire]]). The Medusa sang something to the infant in her arms.
+[SPOILER]
+WHISTLE MEDUSA'S LULLABYE (her notes in your journal, Music 75), then REACH IN AND GRAB THE EGG.
+[/SPOILER]
+## {ravenlands} Ravenlands
+The golden lock ([[regions/ravenlands/tabernacle#tabernacle-of-music|Tabernacle of Music]]). Something that once tethered a lightning-charged beast.
+[SPOILER]
+The Braided Golden Cord from the Bestiary Underground.
+[/SPOILER]
+The north door (Tabernacle of Music). Bell, wand and book are all in the Tabernacle; the fool's part is literal.
+[SPOILER]
+The Maestro's Bell, the Conductor's Wand and The Mabinogion in the chest at (15, 85); wear the Dunce Cap (classroom, (28, 89)) and touch the doors at (16, 84).
+[/SPOILER]
+The library ([[regions/ravenlands/tabernacle#lower-tabernacle|Lower Tabernacle]]). Pay the fine, then swap a book for a book.
+[SPOILER]
+The Bard's Coin in the urn at (36, 87); the Encyclic Syllabus on the shelf at (37, 88).
+[/SPOILER]
+The harpsichord (Lower Tabernacle). Each fruit in the murals is a colour.
+[SPOILER]
+BLUE, RED, PURPLE, YELLOW, BLACK, GREEN.
+[/SPOILER]
+The church knocker ([[regions/ravenlands/wildes#the-accursed-church|Accursed Church]]). Come at midnight; the answer is what the cult worships.
+[SPOILER]
+ZURGGOTH. Inside, face west at (88, 164) and LOOK: a lever behind a book.
+[/SPOILER]
+The magic mouth ([[regions/ravenlands/wildes#the-evil-undercroft|Evil Undercroft]]). The dying cultist said it.
+[SPOILER]
+VERMIS MYSTERIIS.
+[/SPOILER]
+## {great-dominion} Great Dominion
+The Titans ([[regions/great-dominion/periwinkle#titan-underground-lake|Titan Underground Lake]] and [[regions/great-dominion/periwinkle#titan-mines|Titan Mines]]). As many catchable fish as Titans at the lake; four more Titans in the mines.
+[SPOILER]
+LOOK into the water at (82, 99), (79, 101) and (83, 103) for three Titan Trout; give one to each Titan (YES): two Ice Crystals and two Monster Baits. In the mines a Monster Bait sends each Nether Titan back, an Ice Crystal snuffs each Fire Titan.
+[/SPOILER]
+The temple's shaft ([[regions/great-dominion/outposts#temple-of-hathor-sogg|Temple of Hathor-Sogg]]). The pedestal's name says what it takes.
+[SPOILER]
+The Skull of Hathor-Sogg from the Eerie Wastes.
+[/SPOILER]
+The caverns' shaft ([[regions/great-dominion/outposts#caverns-of-zandrithar|Caverns of Zandrithar]]). A head belongs here too, from a pyramid of Nerukruel.
+[SPOILER]
+The Zandrithar Totem from a statue's bowl in the Pyramid Apex.
+[/SPOILER]
+## {blackspike} Blackspike
+The tablet wall ([[regions/blackspike/mountains#pendulum-hall|Pendulum Hall]]). Each socket takes a tablet; the Codex fits the clock face.
+[SPOILER]
+The eight tablets in their sockets, any order; then the Exemplar Codex on the clock face at (131, 98). The first seal opens to the Key Of The Exemplar.
+[/SPOILER]
+The Pillars' pictographs ([[regions/great-dominion/outposts|Pillars of the Owl]]). Five pictures on the walls between the Pendulum Hall and the River of Time go into your journal: an owl carrying an hourglass from the moon, an owl with a tablet, a turtle on water, a man walking backwards with a glowing hourglass, a clock at midnight. They are hints for the puzzles under the mountain.
+The alien bridge ([[regions/blackspike/owlworks#alien-barracks|Alien Barracks]]). Four parts in the order the drive works, then the dials.
+[SPOILER]
+On the controller at (53, 78): Axio-Stabilizer, Propagator Belt, Threaded Rod, Power Jack. Dials (50, 83) to setting 1, (50, 82) to 2, (50, 81) to 3 (from 0, one setting per click: one, two and three clicks); then the control at (51, 82).
+[/SPOILER]
+The Forge's abyss ([[regions/blackspike/owlworks#mystic-forge-of-the-owl|Mystic Forge of the Owl]]). Not only for the Samhain Gorge.
+[SPOILER]
+Stepping Stones at the ledge (17, 171).
+[/SPOILER]
+The grid ([[regions/blackspike/owlworks#n-space-grid|N-Space Grid]]). Four stones.
+[SPOILER]
+Touch each once; the last takes you into the Daemongate, once only. Bring the Crown Of Gorgon first.
+[/SPOILER]
+The time warp ([[regions/blackspike/owlworks#singularity|Singularity]]). Time has to run backwards.
+[SPOILER]
+Equip the Hourglass Of Relapse and step onto (92, 100) facing west while moving east.
+[/SPOILER]
+The Clock of Fate ([[regions/blackspike/cromlech#the-clock-of-fate|Cromlech of the Clock]]). The window's third choice, then a musician's instrument.
+[SPOILER]
+Wear the Chromatic Visor and choose EMERGENCY LOCKDOWN at (44, 129); then the Pipes Majestyk on the clock.
+[/SPOILER]
+The jump pads (Cromlech of the Clock). After the lockdown, four levers open the four pads.
+[SPOILER]
+Each lever opens its own pad's gate and resets the other three: (51, 127) the Haunted Wastes (one way), (53, 127) the Outworld Realms, (51, 137) the Moon Abyss, (53, 137) the Spring of EverLife. Only one pad is open at a time.
+[/SPOILER]
+The broken well ([[regions/blackspike/cromlech#vault-of-terror|Vault of Terror]]). The crank is broken.
+[SPOILER]
+Say ZORB; use the Zorb Key at (84, 172).
+[/SPOILER]
+## {otherworld} Otherworld
+The kettle and the bars ([[regions/otherworld/daemongate#daemongate|Daemongate]]). Each Cenobite leaves something and shouts a word.
+[SPOILER]
+Demon Tooth, Demon Hair and Demon Ashes into the kettle at (29, 126): the Pearl Of Evil. Use it on the orb at (24, 132): the bars melt and you fall into Oblivion.
+[/SPOILER]
+The bull's brazier (Daemongate). A fire djinn's portrait in the Grand Refuge of the Ancients has the name in runes (Ancient History 90).
+[SPOILER]
+AXASHAZZAR: the sword "Hellbinder".
+[/SPOILER]
+The faces ([[regions/otherworld/daemongate#the-west-the-faces|Oblivion]]). The Cenobites shouted the answers.
+[SPOILER]
+TIME at (26, 126), ETERNITY at (20, 126), ENTROPY at (19, 135).
+[/SPOILER]
+The window ([[regions/otherworld/daemongate#the-window-the-demon-horde-optional|Daemongate]]). Their weakness is their stare: bait first, then something that turns a stare to stone.
+[SPOILER]
+The Demonhead Coin, then the Crown Of Gorgon; only after that the Thanatos tablet, which throws you out.
+[/SPOILER]
+The delivery pad ([[regions/otherworld/realms#moon-abyss|Moon Abyss]]). Follow the posted instructions in their order.
+[SPOILER]
+ROTATE UP, TWIST LEFT, PRESS STAR, ROTATE DOWN, TWIST RIGHT, PRESS MOON. See [[reference/endings|the endings]] before you climb into the crate.
+[/SPOILER]

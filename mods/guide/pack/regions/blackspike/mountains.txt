@@ -1,0 +1,66 @@
+@title Blackspike: the mountains, the summit and the Pendulum Hall
+@summary The highest mountains of Hyperborea, their roc nests and the summit marker, and the Pendulum Hall, where the White Owl's tablets and his Codex open the way to the Metronome Mysterium.
+@part The journey
+The Blackspike Mountains rise above the Dominion Exemplar to the highest point in Hyperborea. Rocs nest on their crags, and inside the mountain lies the White Owl's seal: the Pendulum Hall, where his tablets and his Codex open the way to the clock that keeps the world in order.
+|! Area | What it is | Random monsters (levels) | Ways in and out
+| Blackspike Mountains | the lower slopes | jackalopes 3 to 6, storm dragons 6 to 9, mountain giants 8 to 12, rocs 9 to 12 | up from the Dominion Exemplar; down to Kroondergraf's Hollow; up to the Crag
+| Blackspike Crag | the high crags | earth titans 6 to 8, silver dragons 6 to 9, mountain giants 8 to 12, rocs 9 to 12 | the mountains; the summit; the Pendulum Hall
+| Blackspike Summit | the top of the land | jackalopes, storm dragons, mountain giants, rocs; 3 to 12 | the Crag; down to the Dominion Crevasse
+| Pendulum Hall | the White Owl's seal | displacers 5 to 6, dracosphinxes 6 to 8, nightfiends 6 to 8, dragon tyrants 7 to 12 | the Crag; the Pillars of the Owl
+## {blackspike-mountains} Blackspike Mountains
+Ways in and out.
+- (98, 89): down the cliff to the Dominion Exemplar (163, 111); the climb up from there lands here. The climb and its fall are described in [[regions/great-dominion/exemplar|the Great Dominion chapter]].
+- (101, 81): a climb down to Kroondergraf's Hollow (82, 139), and back.
+- (113, 94): up to the Blackspike Crag (106, 107), and back.
+- Inside the area, two short climbs join its ledges: (106, 81) with (108, 81), and (111, 88) with (113, 88).
+The climbs. Every way between the Blackspike areas is a climb, and each has its own difficulty (1 to 10) and fall damage:
+|! Climb | Difficulty | Fall
+| Mountains (101, 81) down to Kroondergraf's Hollow | 8 | 18d6
+| Mountains (106, 81) up to (108, 81) | 8 | 16d6
+| Mountains (108, 81) down to (106, 81) | 8 | 18d6
+| Mountains (111, 88) up to (113, 88) | 8 | 24d6
+| Mountains (113, 88) down to (111, 88) | 7 | 14d6
+| Mountains (113, 94) up to the Crag | 9 | 26d6
+| Crag (106, 107) down to the mountains | 9 | 24d6
+| Crag (120, 119) up to the summit | 10 | 20d6
+| Summit (81, 72) down to the Crag | 8 | 14d6
+How a climb roll works (Climbing, Agility, SpiderScale) is explained with the Dominion Exemplar's cliff in [[regions/great-dominion/exemplar|the Great Dominion chapter]]. The Talisman Of SpiderClimb from the summit pool helps with all of them.
+The bronze nest. At (115, 81) a gigantic nest of bronze strands sits on a pile of blue glassy stones, with a heavy egg inside: a Large Bird Egg.
+## {blackspike-crag} Blackspike Crag
+You come up at (106, 107); the way down is the same spot. A giant bird passes overhead at (105, 114), and at (120, 118) you see the solitary peak above, one more climb away.
+Roc eggs. Roc nests at (103, 112) and (117, 113) each hold a Large Bird Egg. [[reference/bestiary-named#warrior|Lieutenant Shrike]] of the Vanguard (Kublai Axis) wants one as a sample: the party remarks on it, and takes one if it carries none yet. Once you have been inducted into the Vanguard the party leaves them alone.
+Exits. (120, 119): the climb to the summit (81, 72). (110, 119): the passage into the mountain, to the Pendulum Hall (121, 95).
+## {blackspike-summit} Blackspike Summit
+You come up at (81, 72); the same spot leads back down to the Crag (120, 119).
+- A third roc nest at (86, 72), with the same rule about Shrike's sample.
+- At (83, 76) a crosspost marker is dedicated to the conquerors of Blackspike Mountain and wishes you a careful way down.
+- LOOK into the pool at (87, 79): what looks like a dead spider is a Talisman Of SpiderClimb, which casts a lasting Spiderclimb on the whole party for climbing cliffs.
+- (81, 83): a tunnel down to the Dominion Crevasse (61, 113), and back; the Crevasse, its caverns and the Lair of the [[reference/bestiary-named#mythical|White Owl]] are in [[regions/great-dominion/owl|the Great Dominion chapter]].
+## {pendulum-hall} Pendulum Hall
+You come in at (121, 95) from the Crag; (121, 95) is also the way back.
+Ducat's ambush. At (123, 97) Ducat and his gang, the "Tunnel Plumbers", step out of the dark. They have staked out the hall for a robbery of their own, and they want your money and your lives. If you met him before, in Kublai Axis, he says so. Ducat (levels 6 to 9) and his thieves fight to the end; you cannot flee. Once he is dead the game records it and the ambush never comes again; he drops the blade "[[reference/items-weapons#sword|Daguerro]]" and a Ring Of Swordsmen. Footprints in the dust here show that others came looking before you.
+The first seal. At (124, 98) a seal of the White Owl blocks the way. It opens to the Key Of The Exemplar (from the Mechano Owl of the Eyrie, Avian Mountains).
+The tablet wall. Eight sockets line the hall, and a clock face of recessed stone buttons fills the end wall at (131, 98). Press the buttons with nothing in hand and they pop straight back out.
+[HINT]
+The White Owl told you: with all the tablets and his Codex you can pass his seal in the mountain. Each socket takes one tablet; the Codex fits the clock face.
+[/HINT]
+[SPOILER]
+Put the eight tablets in their sockets, in any order:
+|! Socket | Tablet | Where it comes from
+| (126, 96) | Lachesis | Vault of the Exemplar (Avian Mountains)
+| (128, 96) | Atropos | Barrow Arbor (Fertile Crescent)
+| (130, 96) | Nemesis | Domain of Grendel (Nerukruel)
+| (132, 97) | Megaera | Cathedral Vault (Kublai Axis)
+| (132, 99) | Aurora | carried by Knorlos Knossos (Gideon)
+| (126, 100) | Arachne | Shrine of the Psychopomp (Skulheim Plateau)
+| (128, 100) | Gorgon | Megalith Spire (Bahomet)
+| (130, 100) | Scylla | Saltwyrm Caves (Waterport)
+Every tablet is used up in its socket. When all eight are in, use the Exemplar Codex (from the White Owl) on the clock face at (131, 98): its holes fit the recessed buttons, you press all the buttons that show through, and the wall opens. The Codex is used up as well. The Thanatos tablet of the Otherworld has no socket here.
+[/SPOILER]
+Beyond the wall. (135, 98) leads into the Pillars of the Owl (42, 76), and from there on to the River of Time and the Owl's works under the mountain ([[regions/blackspike/owlworks|next part]]). The Pillars belong to the Great Dominion in the game's list; their pictographs are in [[regions/great-dominion/outposts|that chapter]].
+[HINT]
+Lord Ahriman wants the tablets too. Carry them as briefly as you can.
+[/HINT]
+[SPOILER]
+Whenever [[reference/bestiary-named#berserker|Lord Ahriman]] meets you while you carry one of the Owl's tablets (or the Thanatos), he asks you to hand it over. Give it and he keeps it; refuse and he and his guard attack. He does this once per tablet. A tablet he holds cannot go in its socket. He leaves at once after taking it, but he roams and comes back. When you meet him again a thief can steal it back from him. Keep a good thief (high Robbery and Assaying) for this.
+[/SPOILER]
