@@ -277,9 +277,7 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
         9 => format!(
             "While you are hidden or invisible and the foe is not: d{v} beating d(foe's AGI) doubles the weapon dice; winning a second roll triples them."
         ),
-        27 => format!(
-            "With a LETHAL weapon (or an Assassin or Jester bare-handed at 75+): after a hit, if d{v} beats the foe's hitpoint % it must make a System save or die outright."
-        ),
+        27 => lethal_text(v),
         16 => format!("When a foe parries your blow with a FRAGILE item: d{v} above its toughness + 1 shatters it."),
         14 => "While holding a weapon or shield it adds to your parry: a blow is parried when d(parry) beats the attacker's strike.".to_string(),
         41 => format!(
@@ -301,4 +299,28 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
         ),
         _ => String::new(),
     }
+}
+
+/// Lethal Blow as it plays, with the lethal-blow mod's options in force.
+fn lethal_text(v: i32) -> String {
+    use grim_mod_lethal_blow as lb;
+    let on = |f: &std::sync::atomic::AtomicBool| crate::texts::fixes_on(f);
+    let pct = if on(&lb::PRE_HIT_ON) {
+        "hitpoint % before the hit"
+    } else {
+        "hitpoint %"
+    };
+    let mut t = format!(
+        "With a LETHAL weapon (or an Assassin or Jester bare-handed at 75+): after a hit, if d{v} beats the foe's {pct} it must make a System save or die outright."
+    );
+    if on(&lb::DIFFICULTY_ON) {
+        t.push_str(&format!(
+            "\nEach DIFFICULTY LEVEL above NOVICE adds {} to the foe's save.",
+            lb::per_level()
+        ));
+    }
+    if on(&lb::ONCE_ON) {
+        t.push_str("\nOne try per round, however many hits land.");
+    }
+    t
 }

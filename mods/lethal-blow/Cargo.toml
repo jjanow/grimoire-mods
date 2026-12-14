@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-lethal-blow"
+description = "Lethal Blow balance: harder to land at higher DIFFICULTY LEVEL, optionally judged on the foe's health before the hit and once per attacker per round"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

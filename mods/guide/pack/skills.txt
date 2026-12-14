@@ -18,7 +18,7 @@ Some skills never improve by use at all: Barter, and (unless a teacher helps) As
 | Iron Hands | extra damage dice on fist hits; with something in the left hand, extra rounds of attacks
 | Berserking | opens the frenzy attack (MELEE) with extra damage dice; helps keep control while Berserk
 | Backstabbing | while hidden or invisible, a chance to double (sometimes triple) the weapon's damage
-| Lethal Blow | with a lethal weapon, a chance to kill outright; the target gets a System save and its Destiny
+| Lethal Blow | with a lethal weapon, a chance to kill outright; the target gets a System save and its Destiny (with the lethal-blow mod, a foe's save gets harder at each DIFFICULTY LEVEL above NOVICE)
 | Iajitsu | when a foe deflects your blow, a chance to destroy the item that deflected it
 | Deflection | helps parry while holding a weapon or shield
 | Shield | with SHIELD on another character, foes must beat it to get past you; on yourself, it helps parry

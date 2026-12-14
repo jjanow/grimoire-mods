@@ -4,8 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.4.2 released** (a complete guide to the game inside the game, 14 game fixes) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the twenty-one mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v2.5.0 released** (Lethal Blow balance that follows the difficulty level) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the twenty-three mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## Screenshots
@@ -274,7 +274,7 @@ running.
       Heater and a Psi Garland) wrapped the same way: magic armour and to-hit bonus below zero. Now they stop at 127
       (`armour_overflow`). The items' armour (IAC), which the forums reported wrapping in 2017, was capped by the
       developer in 2018.
-  - Character and quest fixes (next release, always on):
+  - Character and quest fixes (since v2.4.0, always on):
     - Character creation's leftover bonus: a roll under twice the class cost gave nothing, and other rolls gave
       less than the box showed; now you get exactly the leftover the box shows.
     - Level-ups and class changes overwrote Destiny with the race's System resistance (Giants jumped to 50, some
@@ -326,6 +326,18 @@ running.
     set as before (`music_volume`, since v1.6.0).
   - Moving the SOUND EFFECTS slider changed only sounds started afterwards; now sounds already playing change
     too (`effects_volume`, since v1.6.0).
+- **lethal-blow** (on, since v2.5.0): balance for Lethal Blow, the skill that kills a foe outright. After each
+  hit with a *LETHAL* weapon (or an Assassin's or Jester's bare hands at 75+), a roll of 1..Lethal Blow above the
+  foe's hit point % left forces a System save, and a failed save kills. Nothing in that depends on DIFFICULTY
+  LEVEL, and with high Speed every one of several hits a round is another try, so a few fighters with the skill
+  ended most fights before the casters acted. `difficulty_save` (on): each DIFFICULTY LEVEL above NOVICE adds
+  `save_per_level` (default 25, so 100 at SUPERHERO) to a foe's save against your Lethal Blow; NOVICE plays as
+  the game does, and monsters' Lethal Blow against you is unchanged. `pre_hit_percent` (off): the roll and the
+  save use the foe's hit point % from before the hit, so a foe at full health can't be killed by one blow.
+  `once_per_round` (off): each attacker, yours or a monster, gets one Lethal Blow try per combat round, however
+  many hits land. The info mod's Lethal Blow text shows the options in force. The skill itself trains slowly (one
+  point per successful lethal blow, 6 to 12 points per +1 by class); most of its growth comes from the skill
+  points you give it at level-ups.
 - **audio** (on, since v1.6.0): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
   them (and four times as often in fights with fast-combat's default speed), so a group piled them on top of each
   other. Now one plays at a time, with 6 to 15 seconds
@@ -437,7 +449,7 @@ running.
   other way), only Western European letters can be typed (é, ö, ñ, ó and the like, dead keys included), and
   `mods\loader.log` says `Wine's Unix code page is 20127, not UTF-8`; with Russian or another layout without
   Latin letters as your only layout, N then doesn't open the notebook: set `key` to an F-key or a digit.
-- **guide** (on, new): a complete guide to the game inside it. Press **G** while exploring and the guide opens over
+- **guide** (on, since v2.4.0): a complete guide to the game inside it. Press **G** while exploring and the guide opens over
   the screen on the page and section for the area your party is in. Type to search the whole guide (Up and Down
   pick a result, Enter opens it), a click (or **Tab** and **Enter**) follows a link or opens a spoiler (they stay
   folded until you do; search results never show spoiler text), a right click, **Backspace** or **Left** goes back, **F1** or **Ctrl+T** shows the
