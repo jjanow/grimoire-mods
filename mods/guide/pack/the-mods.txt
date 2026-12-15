@@ -26,7 +26,7 @@ Screen and speed
 | skip-intro | cuts the splash screen's and loading screen's fixed waits
 | fast-load | a much shorter LOADING screen
 | quick-text | message boxes appear at once instead of fading in
-| fast-combat | combat rounds play out at once, and the pauses after a victory go
+| fast-combat | combat rounds play out at once (or with each combat message held a moment), and the pauses after a victory go
 Controls and screens
 |! Mod | What it does
 | key-map | choose your own keys while exploring; adds keys for the map, journal, rest, inventory, sliding, a screenshot key (Pause) and a cast-last-spell key (B)

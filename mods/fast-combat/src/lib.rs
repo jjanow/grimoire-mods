@@ -17,6 +17,10 @@
 //! left it; the wait's 10 s cap counts the same steps), screen shakes are left out, and music-fix's frame pace is
 //! off meanwhile (`grim_runtime::pace`), so a round takes as long as drawing its steps does.
 //!
+//! `message_pause_ms` (instant only) keeps each combat line on screen that long (real milliseconds, never longer
+//! than the game's own pause; Enter still ends it): the pause then runs with the clock at the real rate and the
+//! frame pace on, and only the animations stay instant.
+//!
 //! `fast_rewards`: after a won fight the game shows VICTORY, the experience and the gold with a 1 s pause after
 //! each, then a 0.25 s + 1 s pause for each character with a new spell or skill (0x5789F0) or a level to gain
 //! (0x578DC0); the experience (0x576A30) and gold (0x576D40) routines pause another 1000 ms each themselves.
@@ -45,6 +49,10 @@ pub static MOD: ModDef = ModDef {
                # panel keeps every line), animations run a step per frame without waiting, no screen shakes.\n\
                # Overrides speed_percent while a round plays out. false = rounds at speed_percent.\n\
                instant = true\n\
+               # With instant: how long each combat message stays on screen, in milliseconds (0 to 1000). 0 = no\n\
+               # pause at all. Animations stay instant either way. A round has about 25 to 35 messages, so 300\n\
+               # makes a round take about 7 to 11 seconds (the game's own pace: about 38). Enter skips a pause.\n\
+               message_pause_ms = 0\n\
                # How fast combat plays out otherwise, in percent of the game's pace: 100 = as the game has it,\n\
                # 400 = four times as fast, the most (the pause after each combat message, animations, missiles and\n\
                # screen shakes all shrink). 100 to 400. Enter still skips a message pause at once.\n\
@@ -124,6 +132,10 @@ static NOTICE_EXP_VA: AtomicUsize = AtomicUsize::new(0);
 static NOTICE_GOLD_VA: AtomicUsize = AtomicUsize::new(0);
 static SPEED: AtomicU32 = AtomicU32::new(100);
 static INSTANT: AtomicBool = AtomicBool::new(false);
+/// `message_pause_ms`: an instant round's message pause, real milliseconds.
+static MSG_MS: AtomicU32 = AtomicU32::new(0);
+/// Inside an instant round's message pause of more than 0 ms (the clock runs at the real rate).
+static IN_MSG: AtomicU32 = AtomicU32::new(0);
 /// Inside the round routine.
 static IN_ROUND: AtomicU32 = AtomicU32::new(0);
 /// Inside an instant animation wait.
@@ -199,6 +211,11 @@ fn instant_round() -> bool {
     INSTANT.load(Ordering::Relaxed) && IN_ROUND.load(Ordering::Relaxed) != 0
 }
 
+/// An instant round's message pause in place of the game's `ms`: the setting, never longer than the game's own.
+fn round_pause_ms(ms: u32, setting: u32) -> u32 {
+    ms.min(setting)
+}
+
 /// A pause of `ms` after a won fight: none with `instant`, else at `speed_percent`.
 fn reward_ms(ms: u32) -> u32 {
     if INSTANT.load(Ordering::Relaxed) {
@@ -221,6 +238,8 @@ extern "C" fn clock_detour() -> u32 {
         || {
             let pct = if IN_ANIM.load(Ordering::Relaxed) != 0 {
                 0
+            } else if IN_MSG.load(Ordering::Relaxed) != 0 {
+                100
             } else if in_combat() {
                 SPEED.load(Ordering::Relaxed)
             } else {
@@ -269,7 +288,8 @@ unsafe extern "thiscall" fn pause_detour(this: usize, ms: u32) -> u64 {
         ID,
         || {
             if instant_round() {
-                (0, true)
+                let p = round_pause_ms(ms, MSG_MS.load(Ordering::Relaxed));
+                (p, p == 0)
             } else if IN_NOTICE.load(Ordering::Relaxed) != 0 {
                 (reward_ms(ms), INSTANT.load(Ordering::Relaxed))
             } else {
@@ -279,8 +299,18 @@ unsafe extern "thiscall" fn pause_detour(this: usize, ms: u32) -> u64 {
         || (ms, false),
     );
     let _unpaced = fast.then(grim_runtime::pace::unpace);
+    // A held message in an instant round: the clock at the real rate meanwhile, so `ms` is real time.
+    let held = ms != 0 && guard::call_or(ID, instant_round, || false);
+    if held {
+        IN_MSG.fetch_add(1, Ordering::Relaxed);
+    }
     // SAFETY: the trampoline runs the original pause.
-    unsafe { std::mem::transmute::<usize, F>(PAUSE_TRAMP.load(Ordering::Relaxed))(this, ms) }
+    let r =
+        unsafe { std::mem::transmute::<usize, F>(PAUSE_TRAMP.load(Ordering::Relaxed))(this, ms) };
+    if held {
+        IN_MSG.fetch_sub(1, Ordering::Relaxed);
+    }
+    r
 }
 
 /// WaitActiveAnimation: in an instant round the clock steps once per pass, unpaced.
@@ -408,6 +438,8 @@ fn call_bytes(ctx: &ModCtx, site: u32, to: usize) -> [u8; 5] {
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let pct = ctx.int("speed_percent").unwrap_or(400).clamp(100, 400) as u32;
     let instant = ctx.bool("instant");
+    let msg_ms = ctx.int("message_pause_ms").unwrap_or(0).clamp(0, 1000) as u32;
+    MSG_MS.store(msg_ms, Ordering::Relaxed);
     SPEED.store(pct, Ordering::Relaxed);
     INSTANT.store(instant, Ordering::Relaxed);
     GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
@@ -447,7 +479,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     }
     if instant {
         ctx.log(&format!(
-            "rounds play out instantly; {pct}% speed elsewhere in combat"
+            "rounds play out instantly ({msg_ms} ms per combat message); {pct}% speed elsewhere in combat"
         ));
     } else if pct != 100 {
         ctx.log(&format!("combat at {pct}% speed"));
@@ -529,6 +561,15 @@ mod tests {
         assert_eq!(t["skip_spell_animations"].as_bool(), Some(false));
         assert_eq!(t["instant"].as_bool(), Some(true));
         assert_eq!(t["fast_rewards"].as_bool(), Some(true));
+        assert_eq!(t["message_pause_ms"].as_integer(), Some(0));
+    }
+
+    #[test]
+    fn round_pauses_never_longer() {
+        assert_eq!(round_pause_ms(1000, 0), 0);
+        assert_eq!(round_pause_ms(1000, 300), 300);
+        assert_eq!(round_pause_ms(0, 300), 0);
+        assert_eq!(round_pause_ms(200, 300), 200);
     }
 
     #[test]

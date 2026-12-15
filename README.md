@@ -478,7 +478,10 @@ running.
   the "new spell" and "level up" notices come without their pauses (about 0.4 s instead of 3 to 5 s), or at
   `speed_percent` without `instant`; the item window still waits for you. Outside combat nothing changes, and
   Enter still skips a message pause. `skip_spell_animations` (off by default) leaves out the animation of a spell
-  being cast; its sound and effect stay.
+  being cast; its sound and effect stay. `message_pause_ms` (0 by default, 0 to 1000, since v2.6.0) keeps instant
+  rounds but holds each combat message on screen that many milliseconds, so you can follow what happens while the
+  animations stay instant: a round has about 25 to 35 messages, so 300 makes a round take about 7 to 11 s. Enter
+  skips a pause, and it never lasts longer than the game's own pause.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 
