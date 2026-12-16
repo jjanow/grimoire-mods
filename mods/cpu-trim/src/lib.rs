@@ -6,7 +6,7 @@
 //! deadline in a local: `call 0x407680; cmp; jae/jbe out; jmp back`, nothing else in the loop. Holding a move key
 //! kept a whole core busy. The 26 loops of that exact form (listed in `WAITS`) become `push deadline; call
 //! wait_until`, which returns the same way (the clock's first reading at or past the deadline, in EAX) but
-//! sleeps in between: it reads the game's own clock (so fast-combat's faster combat clock counts) once a
+//! sleeps in between: it reads the game's own clock (so fast-combat's stepped animation clock counts) once a
 //! millisecond, with a 1 ms `Sleep` between readings. Under Proton Hotfix 11 that clock is not a 1 ms clock: it
 //! moves in ~16 ms ticks with an odd smaller update in between (measured, frame-cost.md), so a reading each
 //! millisecond returns the same value the spin would, at most about a millisecond later in real time, and the

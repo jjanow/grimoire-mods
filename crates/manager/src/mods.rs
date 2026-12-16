@@ -321,6 +321,24 @@ mod tests {
         let ts = get("game-fixes", "time_stop");
         assert_eq!(values(&ts), ["rounds", "game"]);
         assert_eq!(ts.choices[1].hint, "as the game has it");
+        let sp = get("fast-combat", "speed");
+        assert_eq!(
+            values(&sp),
+            ["normal", "fast", "faster", "fastest", "instant"]
+        );
+        assert_eq!(
+            sp.choices[0].hint,
+            "the game's own pace, about 38 s a round"
+        );
+        assert_eq!(
+            values(&get("fast-combat", "hold_key")),
+            ["shift", "ctrl", ""]
+                .iter()
+                .filter(|v| !v.is_empty())
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(get("fast-combat", "danger_hp_percent").range, Some((0, 90)));
         let pt = get("side-panels", "party_text");
         assert_eq!(values(&pt)[..3], ["game", "white", "black"]);
 

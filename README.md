@@ -339,8 +339,7 @@ running.
   point per successful lethal blow, 6 to 12 points per +1 by class); most of its growth comes from the skill
   points you give it at level-ups.
 - **audio** (on, since v1.6.0): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
-  them (and four times as often in fights with fast-combat's default speed), so a group piled them on top of each
-  other. Now one plays at a time, with 6 to 15 seconds
+  them, so a group piled them on top of each other. Now one plays at a time, with 6 to 15 seconds
   between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`
   silences them). `loop_music = false` (on by default: looping) plays each music track once, then it is quiet
   until the game starts the next one (a new area, a fight).
@@ -467,21 +466,25 @@ running.
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
   (`frame_ms`, default 15; 1 = the game's own value). On Windows nothing changes.
-- **fast-combat** (on, since v1.2.0; instant since v2.1.0): combat plays out as fast as your computer draws it.
-  With `instant` (on by default) a round resolves at once: no pause after each combat message (every line is still
-  drawn, and the side-panels message log keeps them all to read back), animations and missiles run one step per
-  frame without waiting, and the screen shakes are left out; a round of eight characters against three worms takes
-  about half a second (38 s at the game's own pace). Monsters' idle sounds stay gated by the audio mod, and the
-  game itself never plays a sound twice at once, so sounds don't pile up. With `instant = false`, fights run at
-  `speed_percent` of the game's pace instead (default 400 = four times as fast, the most; 100 = the game's own
-  pace; that round took 10 to 18 s). `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and
-  the "new spell" and "level up" notices come without their pauses (about 0.4 s instead of 3 to 5 s), or at
-  `speed_percent` without `instant`; the item window still waits for you. Outside combat nothing changes, and
-  Enter still skips a message pause. `skip_spell_animations` (off by default) leaves out the animation of a spell
-  being cast; its sound and effect stay. `message_pause_ms` (0 by default, 0 to 1000, since v2.6.0) keeps instant
-  rounds but holds each combat message on screen that many milliseconds, so you can follow what happens while the
-  animations stay instant: a round has about 25 to 35 messages, so 300 makes a round take about 7 to 11 s. Enter
-  skips a pause, and it never lasts longer than the game's own pause.
+- **fast-combat** (on, since v1.2.0; one speed setting since v2.7.0): one combat speed, from the game's own pace
+  to instant. Pick it in the game: SETTINGS (main menu, or the game menu: dice icon or F5), the new row **COMBAT
+  SPEED**: NORMAL (the game's own pace, about 38 s a round for eight characters against three worms), FAST (about
+  15 s), FASTER (about 4 to 11 s), FASTEST (about 5 to 8 s) or INSTANT (the default: about half a second; every
+  line is still drawn, and the side-panels message log keeps them all to read back). The choice applies at once and
+  is saved as `speed` (`"normal"`, `"fast"`, `"faster"`, `"fastest"`, `"instant"`), which the manager shows too.
+  Below NORMAL, the pause after each combat message depends on what happened: misses and blows that don't get
+  through go by quickest, hits in the middle, and kills, critical blows and a character falling stay longest (at
+  least 0.6 s). Animations and missiles keep the game's own steps, played faster; the orders screen and everything
+  outside the round run at the normal pace. Enter still skips a message pause.
+  `hold_key` (`"shift"` by default, `"ctrl"`, `""` = none): hold it during a round to play the rest of the round out
+  instantly. `stop_on_danger` (on): when one of your characters dies, falls unconscious or drops below
+  `danger_hp_percent` (25 by default; 0 = only when someone falls) of their hit points, the fight waits for Enter
+  ("FLINT IS DOWN! (ENTER)" or "FLINT IS BADLY HURT! (ENTER)"), at every speed and with the hold key down too.
+  `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and the "new spell" and "level up"
+  notices come at the combat speed (no pauses at INSTANT: about 0.4 s instead of 3 to 5 s); the item window still
+  waits for you. `skip_spell_animations` (off by default) leaves out the animation of a spell being cast; its sound
+  and effect stay. Settings from earlier versions (`instant`, `speed_percent`, `message_pause_ms`) are turned into the
+  nearest `speed` the first time the game starts with this version.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 

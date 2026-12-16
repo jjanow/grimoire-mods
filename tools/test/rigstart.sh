@@ -52,7 +52,8 @@ NG=$(pgrep -cx Grimoire.exe); MEMGB=$(awk '/^MemAvailable:/ {print int($2/104857
 cp -- "$DLL" "$S/game/version.dll"
 
 # Settings.
-SETS=("selftest.enabled=true")
+# fast-combat's stop_on_danger waits for Enter, which would hang scripted fights: off unless an argument asks.
+SETS=("selftest.enabled=true" "fast-combat.stop_on_danger=false")
 case $SPOT in
   fight) SETS+=("selftest.encounter_every_step=true");;
   shop) SETS+=("selftest.shop_npc=4");;

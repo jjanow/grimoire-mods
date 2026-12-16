@@ -3,9 +3,9 @@
 //! **Idle sounds** (community R7: "idle sounds are too frequent", "they STACK"). Every animated object of the
 //! animation engine (animeng.cpp; seen: monsters in combat) that has a sound plays it from its per-frame update
 //! 0x41C3B0 whenever its own timer (+0x6F) has passed, then sets that timer to now + 2 s + rand % 3 s. Each object
-//! has its own timer, so a group of monsters piles sounds up; the timer runs on the game clock, which
-//! fast-combat speeds up in fights (4× by default), so there each monster calls every 0.5 to 1.25 s. Rig: every call
-//! came in combat, about one a second from one group. The mod replaces the
+//! has its own timer, so a group of monsters piles sounds up (the timer runs on the game clock, which fast-combat
+//! ran four times as fast in fights before 2.7: each monster called every 0.5 to 1.25 s). Rig: every call came in
+//! combat, about one a second from one group. The mod replaces the
 //! `call` to the effects player 0x609710 at 0x41C483 with a gate shared by all objects: an idle sound plays only
 //! once `idle_gap_min_secs`..`idle_gap_max_secs` (random in between) have passed since the last one. The objects'
 //! own timers run as before. `idle_sounds = false` silences them; both gaps 0 leaves the game's timing.

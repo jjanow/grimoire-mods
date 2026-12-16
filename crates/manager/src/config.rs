@@ -23,6 +23,13 @@ pub fn path(game_dir: &Path) -> PathBuf {
     game_dir.join(crate::install::DATA_DIR).join(FILE)
 }
 
+/// Settings replaced by a newer one: (mod, new key, old keys). Setting the new key removes the old ones.
+const RETIRED: &[(&str, &str, &[&str])] = &[(
+    "fast-combat",
+    "speed",
+    &["instant", "speed_percent", "message_pause_ms"],
+)];
+
 pub struct ConfigFile {
     pub path: PathBuf,
     doc: DocumentMut,
@@ -88,6 +95,14 @@ impl ConfigFile {
 
     pub fn set(&mut self, id: &str, key: &str, v: Value) -> Result<(), String> {
         let t = self.mod_table_mut(id)?;
+        // A setting that replaced older ones: those go, so they can't be read again as the user's choice.
+        for (m, k, gone) in RETIRED {
+            if *m == id && *k == key {
+                for g in *gone {
+                    t.remove(g);
+                }
+            }
+        }
         // Keep the decor (comments) of an existing value.
         match t.get_mut(key).and_then(Item::as_value_mut) {
             Some(old) => {
@@ -197,6 +212,21 @@ x = 1
         );
         again.reset("selftest", "report_secs");
         assert!(again.get("selftest", "report_secs").is_none());
+    }
+
+    #[test]
+    fn a_new_setting_removes_the_ones_it_replaced() {
+        let text = "[fast-combat]\ninstant = false\nspeed_percent = 200\nmessage_pause_ms = 0\nfast_rewards = true\n";
+        let mut c = ConfigFile::parse(Path::new("c"), text).unwrap();
+        c.set("fast-combat", "fast_rewards", false.into()).unwrap();
+        assert!(c.get("fast-combat", "speed_percent").is_some());
+        c.set("fast-combat", "speed", "fast".into()).unwrap();
+        let out = c.text();
+        assert!(!out.contains("instant ="), "{out}");
+        assert!(!out.contains("speed_percent"), "{out}");
+        assert!(!out.contains("message_pause_ms"), "{out}");
+        assert!(out.contains("speed = \"fast\""), "{out}");
+        assert!(out.contains("fast_rewards = false"), "{out}");
     }
 
     #[test]

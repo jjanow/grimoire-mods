@@ -1,6 +1,6 @@
-//! Shared between mods: music-fix paces the game's message-pump pass to its frame rate; fast-combat's instant
-//! mode asks it to let passes run unpaced while a fight's round plays out (its waits then end after a pass or a
-//! few, so the pace alone would set the speed).
+//! Shared between mods: music-fix paces the game's message-pump pass to its frame rate; fast-combat asks it to
+//! let passes run unpaced in a fight's animation waits (it paces their steps itself) and instant message pauses
+//! (they end after a pass, so the pace alone would set the speed).
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
