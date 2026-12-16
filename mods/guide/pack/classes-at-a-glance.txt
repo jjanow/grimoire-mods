@@ -1,0 +1,107 @@
+@title The classes at a glance
+@summary What each of the fifteen classes is like to play, what only it (or a few) can do, the gear it may use, and the crafts it learns.
+@part Your party
+A class is more than a set of skill bonuses. It decides which weapons and armour a character may pick up at all, which skills it can ever learn by levelling, which spell books it reads, and which workshop crafts it gets. This page tells the classes apart; the figures behind them are in [[classes|The fifteen classes]].
+## {what-sets-the-classes-apart} What sets the classes apart
+- Gear. Every weapon, piece of armour, shield and instrument lists the classes that may equip it. The spellcasters are shut out of most weapons and armour, and some gear belongs to two or three classes only.
+- Skills. Some skills come to a few classes only, through levelling: Trickery to the Jester, Necromancy to the Necromancer, Ancient History to the Sage, Music to the Jester, Bard and Sage. A character keeps its skills through a class change, so a second career can carry them anywhere.
+- Spells. Five spell books, and each class reads one or two of them, from a set level.
+- Crafts. FORGE, SHARPEN, POISON and ENCHANT come with class levels, and each needs its own skill too.
+- People. Two teachers offer lessons by class, one NPC won't talk to a Pirate, and one contest favours certain classes.
+## {gear-each-class-may-use} Gear each class may use
+How many of the game's items each class may equip: 159 weapons, 82 pieces of armour, 14 shields and 22 instruments.
+|! Class | Weapons | Armour | Shields | Instr.
+| Warrior | 135 | 62 | 12 | 0
+| Wizard | 31 | 24 | 0 | 0
+| Cleric | 41 | 26 | 13 | 0
+| Thaumaturge | 31 | 38 | 0 | 0
+| Necromancer | 35 | 26 | 1 | 3
+| Ranger | 138 | 78 | 12 | 7
+| Thief | 104 | 38 | 11 | 0
+| Templar | 117 | 61 | 13 | 0
+| Berserker | 137 | 61 | 11 | 0
+| Jester | 136 | 45 | 11 | 22
+| Bard | 114 | 76 | 12 | 22
+| Metalsmith | 141 | 61 | 12 | 0
+| Pirate | 136 | 61 | 11 | 7
+| Assassin | 141 | 73 | 11 | 0
+| Sage | 29 | 25 | 11 | 21
+Gear kept for a few classes:
+- Cleric and Templar: the holy gear: the Holy Sprinkler and the Purifier (maces), the Holy Heater and Crusade Kite (shields), the Holy Symbol, Avenger Talisman and Undead Warder (talismans) and the Hand Of Glory.
+- Jester and Assassin: the weapons of the east, among them the Moon Axe, Nunchaku, Tonfa, Naginata and Kyogketsu-Shogi; with the Berserker also the No-Dachi and Ninjato, with the Metalsmith the Sai, Tanto and To-Ono.
+- Jester, Bard and Sage: fourteen of the spell instruments (lyres, lutes, harps and flutes); the Sheolic Pipes are the Jester's and Bard's alone.
+- Necromancer only: the five Accursed Skulls (talismans). The NecroShroud, NecroHood and NecroSkirt go to the Necromancer, Assassin and Sage.
+- Jester only: the Arlecchino helm.
+## {workshop-crafts} Workshop crafts
+A class gains each craft at the level shown; a dash means never by levelling. Drow and Durendil gain them a level early, and craft books teach them too. How the crafts work: [[crafting|Crafting and the workshop]].
+|! Class | Forge | Sharpen | Poison | Enchant
+| Warrior | - | 7 | - | -
+| Wizard | - | - | - | 9
+| Cleric | - | - | - | 3
+| Thaumaturge | - | - | 7 | -
+| Necromancer | - | - | 9 | -
+| Ranger | - | 3 | 7 | -
+| Thief | - | 1 | 3 | -
+| Templar | - | - | - | 7
+| Berserker | - | - | 9 | -
+| Jester | - | 1 | 1 | -
+| Bard | - | - | 9 | -
+| Metalsmith | 1 | 1 | 9 | 12
+| Pirate | 3 | 1 | 3 | -
+| Assassin | - | 1 | 1 | -
+| Sage | - | - | 9 | -
+Each craft also needs a skill: FORGE Metallurgy 12, SHARPEN Bladesmanship 6, POISON Mephistics 8, ENCHANT Litany 16. Some classes get a craft but never its skill by levelling: the Wizard's and Metalsmith's ENCHANT (no Litany), the Pirate's FORGE (no Metallurgy), the Necromancer's and Metalsmith's POISON (no Mephistics). Skills stay through a class change, so a character who learnt the skill in an earlier class can use such a craft. The Thaumaturge, Bard and Sage (level 3) and the Ranger (level 5) also gain a MERGE craft: at a bench it adds to the skill the recipe list uses to show what a merge needs, though the merge itself rolls on the bare skill. A sixth craft, gained by the Thaumaturge (level 1), Sage (9) and Wizard (12), has no effect we have found. [?]
+## {the-classes-one-by-one} The classes one by one
+### {warrior} Warrior
+The plain fighter: the most hit points (5d6 a level), six weapon skills from the start, nearly every weapon, and most armour and shields. Its level-up points go mostly to martial skills. Late in its career it reads the Thaumaturge's spells (one a level from level 9) and learns SHARPEN at 7. No sneaking skills: no Backstabbing, Robbery or Lethal Blow.
+### {wizard} Wizard
+The Sorcery caster: three new spells a level from level 1, and Alchemistry from level 3. Daggers, staves, wands and maces, a few light armours, no shields. 2d4 hit points a level: keep it behind a guard.
+### {cleric} Cleric
+The holy caster and healer, casting with Litany from level 1. No swords, daggers, axes or lances (maces, hammers, flails, staves and bows are fine), but shields, the holy gear it shares with the Templar, Diplomacy from level 2, and ENCHANT from level 3, the earliest of any class.
+### {thaumaturge} Thaumaturge
+The pagan caster, using Alchemistry, with Nature Lore and Mephistics for herbs and poisons. It merges well (the MERGE craft at 3) and gains POISON at 7. More armour than the other casters, no shields.
+### {necromancer} Necromancer
+The Unholy caster and the only class that learns Necromancy. Four new spells a level, but INT 60 and WIL 60 to start, 1d6 hit points and the slowest levels of the casters (1,800 for the first). The Accursed Skulls are its alone.
+### {ranger} Ranger
+The all-rounder: the widest choice of armour (78 pieces), most weapons, Archery, Scout and Nature Lore from the start, Accuracy (shared only with the Metalsmith), and the sneaking skills: Backstabbing, Lockpicking and Lethal Blow. Thaumaturge spells from level 4; SHARPEN at 3, MERGE at 5, POISON at 7.
+### {thief} Thief
+Locks, traps and theft: Lockpicking, Inspection, Stealth and Backstabbing from the start, and Robbery, which lets it STEAL in a meeting. Lethal Blow from level 6, SHARPEN at 1 and POISON at 3. Light armour and no hammers; 2d6 hit points. One of the quickest to level (850 for the first).
+### {templar} Templar
+The holy knight: 4d6 hit points, sword and shield, Cleric spells from level 3, and the only class that starts with Meditation. Holy gear with the Cleric, ENCHANT at 7, Diplomacy at 2; no daggers. Its needs (DEV 65, WIS 60, FEL 60) make it a class most reach by a class change.
+### {berserker} Berserker
+The frenzy fighter: Berserking from level 1 opens the frenzy attack (MELEE) with extra damage dice. 5d6 hit points, axes and scimitars, Lethal Blow; POISON at 9 and a Thaumaturge spell a level from 10.
+### {jester} Jester
+The hardest class to enter (seven attributes, AGI and FEL 75) and the slowest to level (2,400 for the first), with the most tricks: Trickery, the skill of the nine trick toys, is the Jester's alone. It also gets Music and every instrument, Ninjitsu and Iron Hands (with the Assassin), Berserking from level 2, Backstabbing, Robbery, Lockpicking and Lethal Blow. Wizard and Sage spells from level 3, SHARPEN and POISON at 1, base armour 20.
+### {bard} Bard
+The musician: Music, and with it the spell instruments, whose tunes grow stronger with the skill in combat (power 1 at low Music, 7 from 90). Wizard and Cleric spells from level 3, cast with Sorcery; Assaying, Barter and Invocation from the start, Robbery and Backstabbing too. Wide armour (76 pieces), MERGE at 3.
+### {metalsmith} Metalsmith
+The craftsman: FORGE and SHARPEN from level 1, and Metallurgy from the start: the only class with FORGE that learns the skill it needs. Most weapons of any class (141, with the Assassin), Accuracy, Inspection and Diplomacy, and Sage spells from level 6. Quick to level (850 for the first).
+### {pirate} Pirate
+The swashbuckler: Swordsmanship, Axe&Scimitar, Bladesmanship, Stealth, Backstabbing, Lockpicking, Assaying and Barter from the start, Robbery, and Berserking from level 6. Wizard and Thaumaturge spells from level 6; SHARPEN at 1, POISON and FORGE at 3. Nick'O'The'Deep in the Inland Lochs won't talk to a Pirate (nor to a Naga).
+### {assassin} Assassin
+The killer: Ninjitsu from the start, Iron Hands, Backstabbing and Lethal Blow, SHARPEN and POISON at level 1, and the weapons of the east with the Jester. Necromancer and Thaumaturge spells from level 4, cast with Alchemistry. Its needs (INT 65 and five more) and 2,100 for its first level make it a late class for most.
+### {sage} Sage
+The scholar: Sage spells from level 1, four a level, cast with Sorcery; Ancient History is the Sage's alone, and it also learns Metallurgy, Mythology, Diplomacy, Barter, Assaying, Music and (from level 6) Lockpicking. It plays the spell instruments and takes shields, but few weapons (29) and 1d6 hit points. The quickest class to level (750 for the first).
+## {races-the-game-suggests} Races the game suggests
+The game's own race descriptions name the best careers for each race; Humans are "well suited to almost any profession". Read the other way round:
+|! Class | Suggested races
+| Warrior | Barrower, Saurian, Drake, Giant
+| Wizard | Drow, Feyfolk, Aeorb, Vamphyr
+| Cleric | Wolfin
+| Thaumaturge | Barrower, Aeorb
+| Necromancer | Drow, Feyfolk, Vamphyr
+| Ranger | Wolfin, Leonar
+| Thief | Feyfolk, Rhattu
+| Templar | Durendil
+| Berserker | Barrower, Saurian, Leonar
+| Jester | none named
+| Bard | Durendil
+| Metalsmith | Barrower, Drake, Giant
+| Pirate | Naga, Rhattu
+| Assassin | Feyfolk, Naga, Rhattu, Vamphyr
+| Sage | Aeorb, Durendil
+How each race scales a class's skills: [[races|Races]].
+## {people-who-care-about-your-class} People who care about your class
+- Drak Serat (Kublai Axis) and Kroondergraf (Great Dominion) teach skills for gold, each lesson open only to some classes, and only for a skill the character already has open. Ninjitsu and Iajitsu, for example, are taught only to an Assassin or Sage. Lists: [[regions/kublai-axis/mandarin|The Mandarin's pagoda]] and [[regions/great-dominion/outposts|the outposts]].
+- Black Pierre's contests (Inland Lochs) give an Assassin a bonus at pimp-slapping and a Bard at drinking and stitching. See [[regions/inland-lochs/ships|the ships]].
+- Nick'O'The'Deep (Inland Lochs) dives away from a Pirate or a Naga who speaks to him.

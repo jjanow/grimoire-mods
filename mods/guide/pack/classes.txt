@@ -1,7 +1,7 @@
 @title The fifteen classes
 @summary What each class needs, what it gets at every level-up, which spells it learns and from when, and which classes it can change into.
 @part Your party
-The class (the game says "profession") decides the attributes a character must have, its hit points, which skills it learns and when, its spells, and what grows at each level-up.
+The class (the game says "profession") decides the attributes a character must have, its hit points, which skills it learns and when, its spells, and what grows at each level-up. What each class is like to play, and what only it can do: [[classes-at-a-glance|The classes at a glance]].
 ## {requirements-and-basics} Requirements and basics
 |! Class | Needs at least (highest first) | Hit points per level | Base armour | Patron
 | Warrior | STR 45, SPE 45 | 5d6 | 10 | Crom
