@@ -434,6 +434,19 @@ running.
   stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
   slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
+- **quick-equip** (on, not yet in a release): equipping without carrying items on the pointer. In the
+  **Inventory Workshop**, right-click an item that can be worn: a menu offers **EQUIP ON** each party member
+  (greyed for those who may not wear it) and **ASSAY** (what a right-click did before; items that can't be worn
+  still open ASSAY straight away). **Shift + right-click** puts it on the selected character at once. Whatever
+  the character wore there goes back into the grid. With an item on the pointer, a click on a character's
+  **portrait** puts it on that character. On the **equipment screen**, right-click a worn item to take it off
+  into the party's pack; click (or right-click) an empty place to pick from the party's items that fit there,
+  best first. The **item bar** has the same right-click menu while exploring and on the equipment screen (there,
+  Shift + right-click equips that character). The info panel of an item says who in the party can wear it.
+  The game's own rules all apply (race, class, sex, curses, the spell some items cast when put on). Settings:
+  `grid_menu`, `bar_menu`, `drop_on_portrait`, `right_click_take_off`, `slot_picker`, and `equip_best` (off):
+  an EQUIP BEST line at the top of that list fills every empty place that has an armour or damage number
+  with the best item the character may wear; unidentified items may be cursed, hence off.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
   LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows

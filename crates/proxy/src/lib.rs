@@ -94,6 +94,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_training::MOD,
     &grim_mod_split_stack::MOD,
     &grim_mod_inventory_switch::MOD,
+    // After inventory-switch: both hook the equipment update and the workshop pass; the later hook runs first
+    // and looks at the result after inventory-switch has.
+    &grim_mod_quick_equip::MOD,
     &grim_mod_action_icon::MOD,
     &grim_mod_party_orders::MOD,
     &grim_mod_audio::MOD,

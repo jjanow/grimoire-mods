@@ -129,10 +129,15 @@ fn inside(w: usize, px: i32, py: i32) -> bool {
 fn bar_item(party: usize, idx: usize) -> Option<(String, String)> {
     let it = snap::read::item(party + explore::PARTY_ITEMS + 8 * idx)?;
     let d = items::describe(&it);
-    let body = d
+    let mut body = d
         .split_once('\n')
         .map_or(d.as_str(), |(_, b)| b)
         .to_string();
+    // SAFETY: the item's id word.
+    let id: u16 = unsafe { *((party + explore::PARTY_ITEMS + 8 * idx) as *const u16) };
+    if let Some(w) = grim_mod_quick_equip::wearers(id) {
+        body = format!("{}\n{w}", body.trim_end());
+    }
     Some((it.name.to_uppercase(), body))
 }
 #[cfg(not(target_arch = "x86"))]
@@ -416,6 +421,7 @@ fn after_pump() {
     let party: usize = read(grim_runtime::va(grim_runtime::addr::PARTY_PTR));
     let mut key = None;
     if party != 0
+        && !grim_mod_quick_equip::menu_open()
         && let Some(i) = explore::workshop_cell(px, py)
     {
         let id: u16 = read(party + explore::PARTY_ITEMS + 8 * usize::from(i));

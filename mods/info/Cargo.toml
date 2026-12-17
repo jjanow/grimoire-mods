@@ -11,3 +11,4 @@ grim-runtime.workspace = true
 grim-mod-game-fixes.workspace = true
 grim-mod-lethal-blow.workspace = true
 grim-mod-training.workspace = true
+grim-mod-quick-equip.workspace = true
