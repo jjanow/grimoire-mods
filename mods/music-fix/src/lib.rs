@@ -29,8 +29,9 @@
 //!   menu) a few notes of the old track played on for good (on the rig, the menu track's synth strings for the
 //!   rest of the run). After the game's `Stop`, the mod sends sustain off and All Notes Off on PChannels 0..15,
 //!   timed just after the last event Wine may already have handed to the synthesizer (latency time plus the
-//!   bumper), and the game's next `PlaySegment` starts a little after that, so the new track's first notes are
-//!   not cut.
+//!   bumper); a `PlaySegment` that comes before that is held back and started from the next pump pass after it,
+//!   so the new track's first notes are not cut (s77; a start at a later music time broke the music once
+//!   changes came quickly).
 //!
 //! - track changes (0x609A40, 29 callers, twice in every combat round): the game's `Sleep(200)` after the new
 //!   track's `PlaySegment` (0x490BB0) is removed on every system; `IsPlaying` counts a segment as playing for 1 s
@@ -188,7 +189,6 @@ const S_FALSE: i32 = 1;
 const PERF_PLAY_SEGMENT: usize = 4;
 const PERF_GET_BUMPER_LENGTH: usize = 10;
 const PERF_SEND_PMSG: usize = 11;
-const PERF_REFERENCE_TO_MUSIC_TIME: usize = 13;
 const PERF_ALLOC_PMSG: usize = 16;
 const PERF_FREE_PMSG: usize = 17;
 const PERF_GET_LATENCY_TIME: usize = 35;
@@ -231,7 +231,6 @@ type DownloadInstrumentFn = extern "system" fn(
 ) -> i32;
 type GetBumperFn = extern "system" fn(*mut c_void, *mut u32) -> i32;
 type SendPMsgFn = extern "system" fn(*mut c_void, *mut MidiPMsg) -> i32;
-type RefToMusicFn = extern "system" fn(*mut c_void, i64, *mut i32) -> i32;
 type AllocPMsgFn = extern "system" fn(*mut c_void, u32, *mut *mut MidiPMsg) -> i32;
 type FreePMsgFn = extern "system" fn(*mut c_void, *mut MidiPMsg) -> i32;
 type GetLatencyFn = extern "system" fn(*mut c_void, *mut i64) -> i32;
@@ -272,7 +271,6 @@ const PARSED_KEEP: usize = 64;
 /// Reference time of the last All Notes Off sent after a `Stop` (0 = none); the next `PlaySegment` starts after it.
 static NOTES_OFF_AT: AtomicU64 = AtomicU64::new(0);
 static NOTES_OFF_LOGGED: AtomicBool = AtomicBool::new(false);
-static START_LOGGED: AtomicBool = AtomicBool::new(false);
 
 /// The real `IsPlaying` has answered `S_OK` once: pass everything through from then on.
 static TRUST_REAL: AtomicBool = AtomicBool::new(false);
@@ -822,6 +820,81 @@ unsafe fn load_gm_collection() -> Result<usize, String> {
     }
 }
 
+/// Under Wine: a `PlaySegment` that came before the last All Notes Off was due, held back until it is (see
+/// `play_detour`). Played from the next pump pass whose latency time has reached `due`.
+struct Pending {
+    perf: usize,
+    seg: usize,
+    flags: u32,
+    /// Reference time (100 ns) the track may start at.
+    due: i64,
+}
+static PENDING: Mutex<Option<Pending>> = Mutex::new(None);
+/// The pump pass is hooked (`frame_pace_fps` or `stats_secs` > 0): held-back plays start from there.
+static PUMP_HOOKED: AtomicBool = AtomicBool::new(false);
+static DEFER_LOGGED: AtomicBool = AtomicBool::new(false);
+const UNKNOWN_RELEASE: usize = 2;
+
+/// # Safety
+/// `perf` is a live `IDirectMusicPerformance`.
+unsafe fn latency_time(perf: *mut c_void) -> Option<i64> {
+    let mut now = 0i64;
+    // SAFETY: slot 35 is IDirectMusicPerformance::GetLatencyTime.
+    let hr = unsafe {
+        let get_latency: GetLatencyFn = std::mem::transmute(method(perf, PERF_GET_LATENCY_TIME));
+        get_latency(perf, &mut now)
+    };
+    (hr >= 0).then_some(now)
+}
+
+/// Plays a held-back track once its time has come (`force`: now, whatever the time). Game thread only.
+fn run_pending(force: bool) {
+    let mut p = PENDING.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(pend) = p.as_ref() else { return };
+    let perf = pend.perf as *mut c_void;
+    // SAFETY: the game's live performance.
+    if !force && unsafe { latency_time(perf) }.is_some_and(|now| now < pend.due) {
+        return;
+    }
+    let Some(pend) = p.take() else { return };
+    drop(p);
+    let seg = pend.seg as *mut c_void;
+    // SAFETY: the original method; the segment is alive (our reference from `play_detour`), released after.
+    unsafe {
+        let orig: PlaySegmentFn = std::mem::transmute(PLAY_ORIG.load(Ordering::Relaxed));
+        let hr = orig(perf, seg, pend.flags, 0, std::ptr::null_mut());
+        if hr < 0 {
+            grim_runtime::log(&format!(
+                "{ID}: Wine: held-back track not started (hr {hr:#010x})"
+            ));
+        }
+        let release: extern "system" fn(*mut c_void) -> u32 =
+            std::mem::transmute(method(seg, UNKNOWN_RELEASE));
+        release(seg);
+    }
+}
+
+/// Drops a held-back track (the game stopped it, or everything, before it started).
+fn cancel_pending(seg: *mut c_void) {
+    let mut p = PENDING.lock().unwrap_or_else(|e| e.into_inner());
+    if p.as_ref()
+        .is_some_and(|q| seg.is_null() || q.seg == seg as usize)
+        && let Some(q) = p.take()
+    {
+        // SAFETY: our reference from `play_detour`.
+        unsafe {
+            let release: extern "system" fn(*mut c_void) -> u32 =
+                std::mem::transmute(method(q.seg as *mut c_void, UNKNOWN_RELEASE));
+            release(q.seg as *mut c_void);
+        }
+    }
+}
+
+/// `PlaySegment`. Under Wine, after a `Stop` the All Notes Off goes to the synthesizer a little ahead
+/// (`notes_off`); a track started before then would lose its first notes to it. Such a play is held back and
+/// started from the pump pass once the latency time has passed that point (a pass every ~16 ms; the game doesn't
+/// wait). Starting it at a later music time instead (s33) went wrong once track changes came quickly (s77,
+/// segments kept): a burst of the track's notes at once, then seconds of silence.
 extern "system" fn play_detour(
     perf: *mut c_void,
     seg: *mut c_void,
@@ -830,47 +903,72 @@ extern "system" fn play_detour(
     state: *mut *mut c_void,
 ) -> i32 {
     let t_play = now_us();
-    if WINE.load(Ordering::Relaxed) && !seg.is_null() {
+    let wine = WINE.load(Ordering::Relaxed);
+    if wine && !seg.is_null() {
         // SAFETY: the game's live performance, on the game's thread.
         guard::call_or(ID, || unsafe { download_instruments(perf, seg) }, || ());
     }
+    // A track still held back is replaced (only one primary segment plays at a time).
+    if wine {
+        guard::call_or(ID, || cancel_pending(std::ptr::null_mut()), || ());
+    }
     // SAFETY: the original method, stored before the slot was swapped.
     let orig: PlaySegmentFn = unsafe { std::mem::transmute(PLAY_ORIG.load(Ordering::Relaxed)) };
-    let mut start = start;
     let off_at = NOTES_OFF_AT.swap(0, Ordering::Relaxed) as i64;
-    if WINE.load(Ordering::Relaxed) && start == 0 && flags & DMUS_SEGF_REFTIME == 0 && off_at > 0 {
-        // Start the new track after the All Notes Off, so that it doesn't cut the new track's first notes. Wine
-        // reads a non-zero start as music time whatever the flags.
-        start = guard::call_or(
+    let due = off_at + NOTES_OFF_MARGIN_MS * RT_PER_MS;
+    // SAFETY: the game's live performance.
+    let early = wine
+        && off_at > 0
+        && !seg.is_null()
+        && start == 0
+        && flags & DMUS_SEGF_REFTIME == 0
+        && guard::call_or(
+            ID,
+            || unsafe { latency_time(perf) }.is_some_and(|now| now < due),
+            || false,
+        );
+    let hr = if early && PUMP_HOOKED.load(Ordering::Relaxed) {
+        guard::call_or(
             ID,
             || {
-                // SAFETY: slots 35 and 13 are IDirectMusicPerformance::GetLatencyTime and ReferenceToMusicTime.
-                let (mut now, mut mt) = (0i64, 0i32);
-                let target = off_at + NOTES_OFF_MARGIN_MS * RT_PER_MS;
-                let hr = unsafe {
-                    let get_latency: GetLatencyFn =
-                        std::mem::transmute(method(perf, PERF_GET_LATENCY_TIME));
-                    let to_mt: RefToMusicFn =
-                        std::mem::transmute(method(perf, PERF_REFERENCE_TO_MUSIC_TIME));
-                    // Only a Stop just before this play counts: a target already passed would start the track in
-                    // the past.
-                    if get_latency(perf, &mut now) < 0 || now >= target {
-                        return 0;
-                    }
-                    to_mt(perf, target, &mut mt)
-                };
-                let start = if hr >= 0 && mt > 0 { mt as i64 } else { 0 };
-                if !START_LOGGED.swap(true, Ordering::Relaxed) {
+                // SAFETY: slot 1 is IUnknown::AddRef; released when the play runs or is dropped.
+                unsafe {
+                    let add_ref: extern "system" fn(*mut c_void) -> u32 =
+                        std::mem::transmute(method(seg, UNKNOWN_ADDREF));
+                    add_ref(seg);
+                }
+                *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending {
+                    perf: perf as usize,
+                    seg: seg as usize,
+                    flags,
+                    due,
+                });
+                if !DEFER_LOGGED.swap(true, Ordering::Relaxed) {
                     grim_runtime::log(&format!(
-                        "{ID}: Wine: next track starts after the All Notes Off (music time {start}, hr {hr:#x})"
+                        "{ID}: Wine: a track started right after a Stop waits for the All Notes Off (from the next frame)"
                     ));
                 }
-                start
             },
-            || 0,
+            || (),
         );
-    }
-    let hr = orig(perf, seg, flags, start, state);
+        if !state.is_null() {
+            // SAFETY: the caller's out pointer (the game zeroes and never uses it).
+            unsafe { *state = std::ptr::null_mut() };
+        }
+        S_OK
+    } else {
+        if early {
+            // No pump hook (pace and stats off): wait here, at most 150 ms.
+            let until = Instant::now() + Duration::from_millis(150);
+            // SAFETY: the game's live performance.
+            while Instant::now() < until
+                && unsafe { latency_time(perf) }.is_some_and(|now| now < due)
+            {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+        orig(perf, seg, flags, start, state)
+    };
     T_PLAY_US.fetch_add(now_us() - t_play, Ordering::Relaxed);
     guard::call_or(
         ID,
@@ -904,6 +1002,11 @@ extern "system" fn stop_detour(
         ID,
         || {
             N_STOPS.fetch_add(1, Ordering::Relaxed);
+            if seg.is_null() && state.is_null() {
+                cancel_pending(std::ptr::null_mut());
+            } else if !seg.is_null() {
+                cancel_pending(seg);
+            }
             let mut p = PLAYING.lock().unwrap_or_else(|e| e.into_inner());
             // A NULL segment (and NULL state) stops everything. Stopping by segment state alone isn't matched [?].
             if (seg.is_null() && state.is_null())
@@ -1165,6 +1268,7 @@ extern "C" fn pace(ret: usize) {
 
 fn pace_body(ret: usize) {
     N_PASSES.fetch_add(1, Ordering::Relaxed);
+    run_pending(false);
     let slot = if CALLER_STATS.load(Ordering::Relaxed) {
         let r = ret.wrapping_sub(IMAGE_DELTA.load(Ordering::Relaxed)) as u32;
         let t = now_us();
@@ -1303,6 +1407,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
             )?
         };
         PUMP_TRAMP.store(tramp, Ordering::Relaxed);
+        PUMP_HOOKED.store(true, Ordering::Relaxed);
     }
     if fps > 0 {
         win::fine_timer();
