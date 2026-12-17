@@ -41,7 +41,9 @@ running.
   music's instruments (and its drum kit), so music-fix loads them itself, each once per session. The instruments themselves (Microsoft's `gm.dls`) are put into the game's
   Proton prefix by the manager (see "Music under Proton" below). And under Proton it ends the old song's notes
   when the music changes: Wine left a few of them sounding for good, so after some area changes and fights the
-  music sounded like several songs at once.
+  music sounded like several songs at once. Music changes no longer hold the game up: the game's own 200 ms wait after each new track is gone, and under
+  Proton each track is loaded once and kept instead of being read again at every change (each combat round
+  changes the music twice: the orders screen and the round have their own tracks).
 - **fast-blit** (on): smoother play and faster loading under Proton. Only the changed part of the screen is sent
   to the window, instead of the whole screen being scaled up every frame (about 40 → 60 frames a second while
   exploring).
@@ -474,7 +476,8 @@ running.
   is saved as `speed` (`"normal"`, `"fast"`, `"faster"`, `"fastest"`, `"instant"`), which the manager shows too.
   Below NORMAL, the pause after each combat message depends on what happened: misses and blows that don't get
   through go by quickest, hits in the middle, and kills, critical blows and a character falling stay longest (at
-  least 0.6 s). Animations and missiles keep the game's own steps, played faster; the orders screen and everything
+  least 0.6 s). Animations and missiles keep the game's own steps, played faster, and so does the monsters' approach
+  when a fight begins (about 0.9 s at NORMAL, 0.13 s at INSTANT); the orders screen and everything
   outside the round run at the normal pace. Enter still skips a message pause.
   `hold_key` (`"shift"` by default, `"ctrl"`, `""` = none): hold it during a round to play the rest of the round out
   instantly. `stop_on_danger` (on): when one of your characters dies, falls unconscious or drops below

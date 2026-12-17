@@ -16,6 +16,8 @@
 //!   Every pass then redraws and every sprite takes its next step, so an animation ends where the game's own pace
 //!   would have left it, and the wait's 10 s cap counts the same game time as before. music-fix's frame pace is
 //!   off meanwhile (`grim_runtime::pace`); the tick's own wait paces the passes.
+//! - **The monsters' approach** at a fight's start (0x58BBB0, a busy loop in the encounter set-up) is stepped like an
+//!   animation wait outside the round, at the speed (INSTANT counts as 400 %); meetings keep the game's pace.
 //! - **Screen shakes** run on a clock at the speed (left out at INSTANT, inside a round).
 //! - Outside the round (the orders screen, the encounter's opening lines) the clock is the real one: the orders
 //!   screen's timers never race. The opening lines' pauses are divided by the speed (INSTANT counts as 400 %).
@@ -106,6 +108,10 @@ const ANIM_WAIT: u32 = 0x0058_BCA0;
 /// The redraw tick (thiscall, no arguments): redraws when the clock has passed the last redraw + 62 ms; called
 /// once per pass by the waits.
 const TICK: u32 = 0x005A_1D70;
+/// The encounter set-up's (0x5C57E0, its only caller) wait for the 3D view's opening animation (thiscall, no
+/// arguments, plain `ret`): calls the redraw tick until the view's flag (+0x4F9 → +0x24) clears, busy, without a
+/// message pass. About 0.65 s on the rig (s77), the CPU at 100 % meanwhile.
+const INTRO_WAIT: u32 = 0x0058_BBB0;
 /// Screen shake (thiscall, step count or -1 for 6..10; `ret 4`).
 const SHAKE: u32 = 0x0057_8440;
 /// The message pane's "add a line" (thiscall; text, a, b, subst, c; `ret 0x14`). side-panels hooks it too.
@@ -344,6 +350,8 @@ static ROUND_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static PAUSE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static ANIM_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static INTRO_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static N_INTROS: AtomicU32 = AtomicU32::new(0);
 static SHAKE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LINE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static KEY_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -904,6 +912,40 @@ unsafe extern "thiscall" fn anim_detour(this: usize, id: u32) -> u64 {
     r
 }
 
+/// The encounter's opening animation (the monsters coming closer): in a fight, stepped like an animation wait
+/// outside the round (INSTANT counts as 400 %), so it plays at the combat speed and the tick sleeps between steps
+/// instead of spinning.
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn intro_detour(this: usize) {
+    type F = unsafe extern "thiscall" fn(usize);
+    let orig = || {
+        // SAFETY: the trampoline runs the original wait.
+        unsafe { std::mem::transmute::<usize, F>(INTRO_TRAMP.load(Ordering::Relaxed))(this) }
+    };
+    // A meeting (play mode 3) goes through the same set-up: its opening keeps the game's own pace.
+    if !guard::call_or(ID, in_combat, || false) {
+        return orig();
+    }
+    let _unpaced = grim_runtime::pace::unpace();
+    IN_ANIM.fetch_add(1, Ordering::Relaxed);
+    if let Ok(mut t) = LAST_STEP.lock() {
+        *t = None;
+    }
+    let t = std::time::Instant::now();
+    orig();
+    IN_ANIM.fetch_sub(1, Ordering::Relaxed);
+    if N_INTROS.fetch_add(1, Ordering::Relaxed) < 3 {
+        guard::call(ID, || {
+            let mode = game().map(|g| rd::<i16>(g + MODE));
+            grim_runtime::log(&format!(
+                "{ID}: encounter opening animation {} ms (play mode {mode:?}, speed {})",
+                t.elapsed().as_millis(),
+                speed().name
+            ));
+        });
+    }
+}
+
 /// The redraw tick: inside a stepped animation wait, first wait out the step's real time, then move the clock one
 /// step (so it redraws and the sprites take their next step).
 #[cfg(target_arch = "x86")]
@@ -1264,6 +1306,12 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
                 tick_detour as *const () as usize,
             )?;
             TICK_TRAMP.store(t, Ordering::Relaxed);
+            let t = ctx.hook(
+                INTRO_WAIT,
+                &frame_prologue(0x08),
+                intro_detour as *const () as usize,
+            )?;
+            INTRO_TRAMP.store(t, Ordering::Relaxed);
             let t = ctx.hook(SHAKE, &SEH_PROLOGUE, shake_detour as *const () as usize)?;
             SHAKE_TRAMP.store(t, Ordering::Relaxed);
             let t = ctx.hook(LINE, &SEH_PROLOGUE, line_detour as *const () as usize)?;

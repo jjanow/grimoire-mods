@@ -9,6 +9,7 @@ not listed here; see the release notes for those.
 
 | Bug | Fixed by | Since |
 |---|---|---|
+| The game stands still for 200 ms at every change of music (a fixed wait after starting the new track): twice in every combat round (the orders screen and the round have their own tracks), at the start and end of each fight, and on every screen with its own music | `music-fix` (always on) | (next) |
 | HIGHLIGHT KEYWORDS works backwards: UNDERLINE marks nothing, NONE marks keywords (B23) | `game-fixes`, `keyword_setting` | 1.1.0 |
 | Spellbooks identified in a shop can't be scribed ("FAILED TO ID"): IDENTIFY marked only the copy, not the item type (B8) | `game-fixes`, `shop_identify` | 1.2.0 |
 | The workshop's MERGE skips same-item recipes (25 ft + 25 ft fishing line; MegaBrew I..IV) (B11) | `game-fixes`, `workshop_recipes` | 1.2.0 |
@@ -101,6 +102,7 @@ not listed here; see the release notes for those.
 | Turns and side-steps jump instead of animating (the game relied on Windows' 15.6 ms timer tick) | `smooth-turn` | 1.0.0 |
 | No music at all under Proton (B7): Wine ignores the game's request to load the music's instruments (`GUID_Download`) and leaves the drum kit out of MIDI files, and a Proton prefix has no General MIDI instrument set | `music-fix` (instruments loaded), the manager (`gm.dls` into the prefix) | 1.7.0 |
 | Music sounds like several songs at once under Proton: at every track change (area, fight, menu) Wine's DirectMusic dropped the old track's pending note-offs, so some of its notes (sustained strings) played on for the rest of the session | `music-fix` | 1.11.1 |
+| Every change of music took another 135 to 400 ms under Proton: the game empties DirectMusic's cache before loading each track, so Wine reread the whole General MIDI instrument set for every track change (twice a combat round). Now each track is loaded once per session and kept | `music-fix` | (next) |
 | Our own music-fix (1.7.0 to 1.15.0) reloaded the music's instruments through Wine's band code at every track start under Proton: each track change kept another copy of the instruments (memory grew over a session), and one test run crashed in Wine's synthesizer at an area change (cause not pinned down). Now each instrument is loaded once per session | `music-fix` | 1.16.0 |
 
 ## Bugs in the mods themselves

@@ -32,6 +32,11 @@
 //!   bumper), and the game's next `PlaySegment` starts a little after that, so the new track's first notes are
 //!   not cut.
 //!
+//! - track changes (0x609A40, 29 callers, twice in every combat round): the game's `Sleep(200)` after the new
+//!   track's `PlaySegment` (0x490BB0) is removed on every system; `IsPlaying` counts a segment as playing for 1 s
+//!   after it starts instead. Under Wine only, each MIDI track the game loads is kept and handed back at its next
+//!   load (the game clears the loader's cache first, so Wine reread the GM collection at every change, s77).
+//!
 //! If `CoCreateInstance` fails for the performance (DirectMusic disabled), nothing is wrapped; the pace still runs.
 
 use std::ffi::c_void;
@@ -61,6 +66,11 @@ const PUMP_PASS: u32 = 0x004B_A180;
 const PUMP_PASS_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x28];
 /// Byte flag; the pump pass does nothing while it is 0 (its first test).
 const PUMP_ACTIVE: u32 = 0x006C_3146;
+/// In 0x490BB0 (play a track: Stop, PlaySegment, then `Sleep(200)`): the `push 200` of that Sleep. Made
+/// `push 0`: the game stood still 200 ms at every track change, twice in every combat round (s77).
+const TRACK_SLEEP_PUSH: u32 = 0x0049_0C80;
+const TRACK_SLEEP_OLD: [u8; 5] = [0x68, 0xC8, 0x00, 0x00, 0x00];
+const TRACK_SLEEP_NEW: [u8; 5] = [0x68, 0x00, 0x00, 0x00, 0x00];
 // Not hooked, for reference (s4): 0x609560 per-frame sound update; 0x490F10 "is the music playing?" check;
 // 0x490BB0 "play track" (Stop, PlaySegment, Sleep(200)). The performance is created at 0x4903AA with
 // CLSID_DirectMusicPerformance and IID_IDirectMusicPerformance2.
@@ -271,7 +281,13 @@ static TRUST_REAL: AtomicBool = AtomicBool::new(false);
 struct Playing {
     seg: usize,
     until: Option<Instant>, // None: repeats forever
+    /// When `PlaySegment` returned; `IsPlaying` counts the segment as playing for `START_GRACE` after it.
+    since: Instant,
 }
+/// A segment just started counts as playing this long, whatever `IsPlaying` says: the game used to sleep 200 ms
+/// after `PlaySegment`, which music-fix removes, and a DirectMusic that reports a segment cued but not yet
+/// sounding as not playing must not make the per-frame update restart it at once.
+const START_GRACE: Duration = Duration::from_millis(1000);
 static PLAYING: Mutex<Option<Playing>> = Mutex::new(None);
 /// Last segment whose length was logged, so each is logged once.
 static LOGGED_SEG: AtomicUsize = AtomicUsize::new(0);
@@ -284,6 +300,18 @@ static N_OVERRIDES: AtomicU32 = AtomicU32::new(0);
 static N_REAL_OK: AtomicU32 = AtomicU32::new(0);
 static N_PLAYS: AtomicU32 = AtomicU32::new(0);
 static N_STOPS: AtomicU32 = AtomicU32::new(0);
+
+// Developer timing (`stats_secs` > 0): microseconds spent in GetObject and PlaySegment (with the instrument
+// downloads) during the current track change, and the last pump pass's time, for gaps between passes.
+static T_GET_US: AtomicU64 = AtomicU64::new(0);
+static T_PLAY_US: AtomicU64 = AtomicU64::new(0);
+static LAST_PASS_US: AtomicU64 = AtomicU64::new(0);
+static TRACK_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// Pump-pass gaps at least this long are logged with `stats_secs` (milliseconds).
+const GAP_LOG_MS: u64 = 120;
+/// 0x609A40 "play track n" (cdecl, one argument): stop, load from the pack, Stop/PlaySegment/Sleep(200) at 0x490BB0.
+const PLAY_TRACK: u32 = 0x0060_9A40;
+const PLAY_TRACK_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x14];
 
 /// # Safety
 /// `obj` must be a live COM object with more than `slot` vtable entries.
@@ -512,8 +540,60 @@ fn midi_programs(data: &[u8], out: &mut [bool; N_PATCHES]) {
     }
 }
 
-/// `IDirectMusicLoader::GetObject` of the game's loader: after a segment is loaded from a MIDI file in memory,
-/// notes the programs it selects (see `download_instruments`).
+/// The MIDI file a `GetObject` call loads from memory (`DMUS_OBJ_MEMORY`, starting with `MThd`), if it is one.
+///
+/// # Safety
+/// `desc` is null or the caller's `DMUS_OBJECTDESC`, whose memory block (if any) is readable.
+unsafe fn midi_of<'a>(desc: *const ObjDesc) -> Option<&'a [u8]> {
+    if desc.is_null() {
+        return None;
+    }
+    // SAFETY: the caller's contract; the size is checked before the rest is read.
+    unsafe {
+        let d = &*desc;
+        if d.size as usize != std::mem::size_of::<ObjDesc>() || d.valid & DMUS_OBJ_MEMORY == 0 {
+            return None;
+        }
+        let len = d.rest[DESC_MEM_LENGTH] as usize;
+        let hi = d.rest[DESC_MEM_LENGTH + 1];
+        let ptr = d.rest[DESC_MEM_DATA] as usize as *const u8;
+        if ptr.is_null() || hi != 0 || !(14..=MIDI_MAX).contains(&len) {
+            return None;
+        }
+        let data = std::slice::from_raw_parts(ptr, len);
+        (&data[..4] == b"MThd").then_some(data)
+    }
+}
+
+/// FNV-1a over the MIDI file, with its length: the key of `SEGMENTS`.
+fn midi_key(data: &[u8]) -> u64 {
+    let mut h = 0xCBF2_9CE4_8422_2325u64 ^ data.len() as u64;
+    for &b in data {
+        h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01B3);
+    }
+    h
+}
+
+/// Under Wine: the segments loaded so far, by MIDI file (key, interface asked for, segment). Each holds one
+/// reference of ours, kept for the run, so the game's `Release` never frees it.
+struct SegmentCache {
+    list: Vec<(u64, [u8; 16], usize)>,
+    hits: u32,
+}
+static SEGMENTS: Mutex<SegmentCache> = Mutex::new(SegmentCache {
+    list: Vec::new(),
+    hits: 0,
+});
+/// At most this many segments kept (the game has about 30 tracks); past it, loads are no longer kept.
+const SEGMENTS_KEEP: usize = 64;
+const UNKNOWN_ADDREF: usize = 1;
+
+/// `IDirectMusicLoader::GetObject` of the game's loader. Under Wine, for a segment loaded from a MIDI file in
+/// memory (every track change, 0x490940):
+/// - a track loaded before is handed back from `SEGMENTS` (one more reference) instead of being loaded again.
+///   Wine's MIDI reader loads the default GM collection anew for every load, since the game clears the loader's
+///   cache first: about 135..400 ms a track change on the rig (s77), twice in every combat round;
+/// - notes the programs the file selects (see `download_instruments`).
 extern "system" fn get_object_detour(
     loader: *mut c_void,
     desc: *mut ObjDesc,
@@ -522,43 +602,94 @@ extern "system" fn get_object_detour(
 ) -> i32 {
     // SAFETY: the original method, stored before the slot was swapped.
     let orig: GetObjectFn = unsafe { std::mem::transmute(GET_OBJECT_ORIG.load(Ordering::Relaxed)) };
-    let hr = orig(loader, desc, iid, out);
-    if WINE.load(Ordering::Relaxed) && hr >= 0 && !desc.is_null() && !out.is_null() {
-        guard::call_or(
+    let wine = WINE.load(Ordering::Relaxed);
+    // SAFETY: the game's DMUS_OBJECTDESC and its memory block.
+    let midi = if wine && !out.is_null() && !iid.is_null() {
+        guard::call_or(ID, || unsafe { midi_of(desc) }, || None)
+    } else {
+        None
+    };
+    let key = midi.map(|m| {
+        // SAFETY: a GUID is 16 readable bytes.
+        let i = unsafe { *(iid as *const [u8; 16]) };
+        (midi_key(m), i)
+    });
+    if let Some((k, i)) = key {
+        let cached = guard::call_or(
             ID,
             || {
-                // SAFETY: the caller's DMUS_OBJECTDESC (848 bytes, checked by its dwSize) and its memory block,
-                // which the loader has just read whole.
-                unsafe {
-                    let d = &*desc;
-                    if d.size as usize != std::mem::size_of::<ObjDesc>()
-                        || d.valid & DMUS_OBJ_MEMORY == 0
-                        || (*out).is_null()
-                    {
-                        return;
-                    }
-                    let len = d.rest[DESC_MEM_LENGTH] as usize;
-                    let hi = d.rest[DESC_MEM_LENGTH + 1];
-                    let ptr = d.rest[DESC_MEM_DATA] as usize as *const u8;
-                    if ptr.is_null() || hi != 0 || !(14..=MIDI_MAX).contains(&len) {
-                        return;
-                    }
-                    let data = std::slice::from_raw_parts(ptr, len);
-                    if &data[..4] != b"MThd" {
-                        return;
-                    }
-                    let mut ins = INSTRUMENTS.lock().unwrap_or_else(|e| e.into_inner());
-                    midi_programs(data, &mut ins.wanted);
-                    if ins.parsed.len() >= PARSED_KEEP {
-                        ins.parsed.remove(0);
-                    }
-                    ins.parsed.push(*out as usize);
+                let mut c = SEGMENTS.lock().unwrap_or_else(|e| e.into_inner());
+                let seg = c.list.iter().find(|e| e.0 == k && e.1 == i).map(|e| e.2)?;
+                c.hits += 1;
+                if c.hits == 1 {
+                    grim_runtime::log(&format!(
+                        "{ID}: Wine: a track loaded before was taken from memory (no reload at each track change)"
+                    ));
                 }
+                Some(seg)
             },
-            || (),
+            || None,
         );
+        if let Some(seg) = cached {
+            // SAFETY: a live segment we hold a reference on; slot 1 is IUnknown::AddRef.
+            unsafe {
+                let add_ref: extern "system" fn(*mut c_void) -> u32 =
+                    std::mem::transmute(method(seg as *mut c_void, UNKNOWN_ADDREF));
+                add_ref(seg as *mut c_void);
+                *out = seg as *mut c_void;
+            }
+            note_programs(midi, seg);
+            return S_OK;
+        }
+    }
+    let t = now_us();
+    let hr = orig(loader, desc, iid, out);
+    T_GET_US.fetch_add(now_us() - t, Ordering::Relaxed);
+    if hr >= 0
+        && let Some((k, i)) = key
+    {
+        // SAFETY: `out` was checked above; the loader has just written it.
+        let seg = unsafe { *out } as usize;
+        if seg != 0 {
+            guard::call_or(
+                ID,
+                || {
+                    let mut c = SEGMENTS.lock().unwrap_or_else(|e| e.into_inner());
+                    if c.list.len() < SEGMENTS_KEEP {
+                        // SAFETY: the segment the loader has just returned; slot 1 is IUnknown::AddRef.
+                        unsafe {
+                            let add_ref: extern "system" fn(*mut c_void) -> u32 =
+                                std::mem::transmute(method(seg as *mut c_void, UNKNOWN_ADDREF));
+                            add_ref(seg as *mut c_void);
+                        }
+                        c.list.push((k, i, seg));
+                    }
+                },
+                || (),
+            );
+            note_programs(midi, seg);
+        }
     }
     hr
+}
+
+/// Notes the programs a MIDI file selects, for the segment loaded from it (see `download_instruments`).
+fn note_programs(midi: Option<&[u8]>, seg: usize) {
+    let Some(data) = midi else { return };
+    guard::call_or(
+        ID,
+        || {
+            let mut ins = INSTRUMENTS.lock().unwrap_or_else(|e| e.into_inner());
+            midi_programs(data, &mut ins.wanted);
+            if !ins.parsed.contains(&seg) {
+                if ins.parsed.len() >= PARSED_KEEP {
+                    ins.parsed.remove(0);
+                }
+                ins.parsed.push(seg);
+            }
+        },
+        || (),
+    );
 }
 
 /// Downloads to the performance every wanted instrument not yet tried, from our own loader's default GM
@@ -698,6 +829,7 @@ extern "system" fn play_detour(
     start: i64,
     state: *mut *mut c_void,
 ) -> i32 {
+    let t_play = now_us();
     if WINE.load(Ordering::Relaxed) && !seg.is_null() {
         // SAFETY: the game's live performance, on the game's thread.
         guard::call_or(ID, || unsafe { download_instruments(perf, seg) }, || ());
@@ -739,6 +871,7 @@ extern "system" fn play_detour(
         );
     }
     let hr = orig(perf, seg, flags, start, state);
+    T_PLAY_US.fetch_add(now_us() - t_play, Ordering::Relaxed);
     guard::call_or(
         ID,
         || {
@@ -752,6 +885,7 @@ extern "system" fn play_detour(
             *PLAYING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Playing {
                 seg: seg as usize,
                 until: dur.map(|d| now + d),
+                since: now,
             });
         },
         || (),
@@ -883,10 +1017,19 @@ extern "system" fn is_playing_detour(
                 }
                 return real;
             }
-            if real != S_FALSE || TRUST_REAL.load(Ordering::Relaxed) || seg.is_null() {
+            if real != S_FALSE || seg.is_null() {
                 return real;
             }
             let p = PLAYING.lock().unwrap_or_else(|e| e.into_inner());
+            if p.as_ref()
+                .is_some_and(|p| p.seg == seg as usize && p.since.elapsed() < START_GRACE)
+            {
+                N_OVERRIDES.fetch_add(1, Ordering::Relaxed);
+                return S_OK;
+            }
+            if TRUST_REAL.load(Ordering::Relaxed) {
+                return real;
+            }
             match p.as_ref() {
                 Some(p) if p.seg == seg as usize && p.until.is_none_or(|t| Instant::now() < t) => {
                     N_OVERRIDES.fetch_add(1, Ordering::Relaxed);
@@ -1024,6 +1167,14 @@ fn pace_body(ret: usize) {
     N_PASSES.fetch_add(1, Ordering::Relaxed);
     let slot = if CALLER_STATS.load(Ordering::Relaxed) {
         let r = ret.wrapping_sub(IMAGE_DELTA.load(Ordering::Relaxed)) as u32;
+        let t = now_us();
+        let last = LAST_PASS_US.swap(t, Ordering::Relaxed);
+        if last > 0 && t - last >= GAP_LOG_MS * 1000 {
+            grim_runtime::log(&format!(
+                "{ID}: {} ms between pump passes (this pass from {r:#08x})",
+                (t - last) / 1000
+            ));
+        }
         caller_slot(r).inspect(|s| {
             s.passes.fetch_add(1, Ordering::Relaxed);
         })
@@ -1090,6 +1241,30 @@ extern "C" fn pump_detour() {
     unreachable!("the pump hook is only installed in the 32-bit game");
 }
 
+/// `stats_secs`: times each track change and its parts.
+extern "C" fn play_track_detour(n: i32) {
+    // SAFETY: the trampoline runs the original 0x609A40 (cdecl, one argument).
+    let orig: extern "C" fn(i32) =
+        unsafe { std::mem::transmute(TRACK_TRAMP.load(Ordering::Relaxed)) };
+    T_GET_US.store(0, Ordering::Relaxed);
+    T_PLAY_US.store(0, Ordering::Relaxed);
+    let t = now_us();
+    orig(n);
+    let all = now_us() - t;
+    let (g, p) = (
+        T_GET_US.load(Ordering::Relaxed),
+        T_PLAY_US.load(Ordering::Relaxed),
+    );
+    grim_runtime::log(&format!(
+        "{ID}: track {n}: {} ms (GetObject {} ms, PlaySegment {} ms, the rest {} ms)",
+        all / 1000,
+        g / 1000,
+        p / 1000,
+        all.saturating_sub(g + p) / 1000
+    ));
+    LAST_PASS_US.store(now_us(), Ordering::Relaxed);
+}
+
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     // SAFETY: `co_create_detour` has CoCreateInstance's signature.
     let orig = unsafe {
@@ -1101,6 +1276,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     };
     CO_CREATE_ORIG.store(orig, Ordering::Relaxed);
     WINE.store(win::is_wine(), Ordering::Relaxed);
+    ctx.patch(TRACK_SLEEP_PUSH, &TRACK_SLEEP_OLD, &TRACK_SLEEP_NEW)?;
+    ctx.log("track changes: no 200 ms wait after the new track starts");
 
     let fps = ctx.int("frame_pace_fps").unwrap_or(60).clamp(0, 1000) as u64;
     FRAME_US.store(
@@ -1136,6 +1313,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         ctx.log("main loop pace off");
     }
     if stats > 0 {
+        // SAFETY: the detour has 0x609A40's cdecl signature and calls the trampoline.
+        let tramp = unsafe {
+            ctx.hook(
+                PLAY_TRACK,
+                &PLAY_TRACK_PROLOGUE,
+                play_track_detour as *const () as usize,
+            )?
+        };
+        TRACK_TRAMP.store(tramp, Ordering::Relaxed);
         std::thread::Builder::new()
             .name("grim-music-fix-stats".into())
             .spawn(move || stats_loop(stats))
