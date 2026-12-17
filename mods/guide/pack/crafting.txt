@@ -5,7 +5,7 @@ The Inventory Workshop (the backpack icon under the 3D view, or INVENTORY WORKSH
 ## {merging} Merging
 Two items can be merged into a new one when a recipe joins them. The game has 98 recipes: potions, powders and poisons from herbs and reagents, longer fishing lines from shorter ones, stronger MegaBrews from weaker ones, poisoned weapons and more. Most need a skill: Alchemistry for 61 of them, Mephistics for 13, Nature Lore for 2, Scribe for one; 21 need none.
 - On the item bar, drop one item on the other. Only the recipes that need no skill work there, with no roll.
-- In the workshop, MERGE makes any recipe. It succeeds when a roll of 1..skill reaches the recipe's need. If the skill is below the need you see "MERGE REQUIRES" and the skill and value; a near miss says "ALMOST HAD IT". A failed merge loses nothing, so you can try again. Merging never trains a skill.
+- In the workshop, MERGE makes any recipe. It succeeds when a roll of 1..skill reaches the recipe's need. If the skill is below the need you see "MERGE REQUIRES" and the skill and value; a near miss says "ALMOST HAD IT". A failed merge loses nothing, so you can try again. Merging never trains a skill, except with the training mod: poison merges train Mephistics, and Alchemistry merges a Wizard's Alchemistry.
 - The order in which you pick the two items doesn't matter. The product comes out identified.
 In the unmodded game the workshop's MERGE ignores recipes made from two identical items, such as two 25 ft fishing lines or two MegaBrews; the item bar knows them. The game-fixes setting workshop_recipes fixes it.
 ## {the-four-crafts} The four crafts

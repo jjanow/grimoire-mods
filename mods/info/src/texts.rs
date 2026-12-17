@@ -540,6 +540,12 @@ mod all_topics {
         for t in topics {
             if let Some((title, body)) = describe(t, &s) {
                 assert!(!title.is_empty() && !body.is_empty(), "{t:?}");
+                // No unfilled format argument; no blank line in a skill's text.
+                assert!(!body.contains('{'), "{t:?}: {body}");
+                assert!(
+                    !matches!(t, Topic::Skill(_)) || !body.contains("\n\n"),
+                    "{t:?}: {body}"
+                );
                 n += 1;
             }
         }

@@ -248,11 +248,11 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
     let agi = s.attr(6);
     match n {
         8 | 13 | 20 | 26 | 29 | 37 | 44 | 10 | 5 | 38 => format!(
-            "Weapon skill for weapons that name it.\nTo-hit: added in full to AGI + to-hit bonuses.\nStrike: d{v} is added to STR x Vitality/100 (beats parries and armour).\n{}\nHalved in frenzy (MELEE) or while Berserk.\nTrains on hits, kills and (with a WIS check) misses.",
+            "Weapon skill for weapons that name it.\nTo-hit: added in full to AGI + to-hit bonuses.\nStrike: d{v} is added to STR x Vitality/100 (beats parries and armour).\n{}\nHalved in frenzy (MELEE) or while Berserk.",
             if crate::texts::fixes_on(&grim_mod_game_fixes::attack::HIT_LOCATIONS_ON) {
-                "Hit location on monsters: d{v} + d(AGI) (blows on the party land by a fixed spread: Upper 30%, Lower 30%, Arms 15%, Feet 15%, Head 10%)."
+                format!("Hit location on monsters: d{v} + d(AGI) (blows on the party land by a fixed spread: Upper 30%, Lower 30%, Arms 15%, Feet 15%, Head 10%).")
             } else {
-                "Hit location: d{v} + d(AGI)."
+                format!("Hit location: d{v} + d(AGI).")
             }
         ),
         47 => "The skill of every THROW attack, whatever the item names. Used as the weapon skill (to-hit, strike, hit location).".to_string(),
@@ -294,7 +294,7 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
             }
         }
         12 => format!(
-            "HIDE (needs another standing party member): hidden if d({v} + 2 x standing allies) >= d100. Hidden, you can backstab; foes test their IQ against {} to see you.\nTrains on each successful hide.",
+            "HIDE (needs another standing party member): hidden if d({v} + 2 x standing allies) >= d100. Hidden, you can backstab; foes test their IQ against {} to see you.",
             v + 1
         ),
         _ => String::new(),

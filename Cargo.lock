@@ -1452,7 +1452,7 @@ dependencies = [
 
 [[package]]
 name = "grim-manager"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "cab",
  "dirs",
@@ -1473,7 +1473,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-action-icon"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1481,7 +1481,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-audio"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1489,7 +1489,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-cpu-trim"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1497,7 +1497,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-escape-back"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1505,14 +1505,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fast-blit"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-fast-combat"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1520,7 +1520,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fast-load"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1528,7 +1528,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fit-screen"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1536,7 +1536,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-game-fixes"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1544,7 +1544,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-guide"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1552,16 +1552,17 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-info"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-mod-game-fixes",
  "grim-mod-lethal-blow",
+ "grim-mod-training",
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-inventory-switch"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1569,7 +1570,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-key-map"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "png",
@@ -1578,7 +1579,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-lethal-blow"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1586,14 +1587,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-music-fix"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-notebook"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1601,7 +1602,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-party-orders"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1609,7 +1610,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-portraits"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "png",
@@ -1618,7 +1619,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-quick-text"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1626,14 +1627,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-selftest"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-side-panels"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-mod-fit-screen",
  "grim-mod-guide",
@@ -1644,7 +1645,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-skip-intro"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1652,7 +1653,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-smooth-turn"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1660,7 +1661,15 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-split-stack"
-version = "2.7.1"
+version = "2.8.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
+name = "grim-mod-training"
+version = "2.8.0"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1668,7 +1677,7 @@ dependencies = [
 
 [[package]]
 name = "grim-proxy"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "grim-mod-action-icon",
  "grim-mod-audio",
@@ -1694,13 +1703,14 @@ dependencies = [
  "grim-mod-skip-intro",
  "grim-mod-smooth-turn",
  "grim-mod-split-stack",
+ "grim-mod-training",
  "grim-runtime",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "grim-runtime"
-version = "2.7.1"
+version = "2.8.0"
 dependencies = [
  "iced-x86",
  "sha2",

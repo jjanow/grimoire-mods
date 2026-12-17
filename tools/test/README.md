@@ -343,3 +343,15 @@ console, so there are no saves to keep.
   die n at x 452 + 47·(n−1), y 340, CAST (573,404); a "WHO?" pointer then wants a portrait click.
 - **Encounter every step** (fight spot) also fires on a click in the lower view that moves the party: keep clicks
   to the message area (512,700) between fights.
+
+## s81 additions (parries and SHIELD guards)
+
+- **A foe that parries:** Deflection bytes `100 100 0 2` at its record +0x209 + 4·14 and an item in its right hand
+  (+0x325, 8 bytes; item 811 is fragile with SAVE 10, so Iajitsu shatters it). A foe whose weapon was shattered or
+  wiped takes order 16 and never strikes again: start a new fight (`rigstart.sh`) for the next check.
+- **A guard taking blows:** give orders first (EVERYONE FIGHTS), then write the guard's SHIELD order and the target's
+  +0x3BD as in `shield.sh`. Put the target in the front rank (+0x31 = 1) and the guard in the back (4), and write the
+  foes' +0x39D = the target's id. Leave the target on FIGHT: a HIDE order makes it an invalid target and the round
+  ends with no blow. Speed and Agility 1 on the guard lets blows past the dodge to the parry.
+- `training.combat_log=true training.debug_log=true` on `rigstart.sh` logs each event and the points it gave.
+- At COMBAT SPEED instant a round takes 10 to 30 ms: 1.5 s after BATTLE is enough, no need for `rigwin.sh`'s 10 s.

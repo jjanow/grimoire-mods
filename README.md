@@ -340,6 +340,17 @@ running.
   many hits land. The info mod's Lethal Blow text shows the options in force. The skill itself trains slowly (one
   point per successful lethal blow, 6 to 12 points per +1 by class); most of its growth comes from the skill
   points you give it at level-ups.
+- **training** (on, since v2.8.0): skills the game never lets improve by use get a way to train. In the game a
+  weapon hit teaches nothing (only kills and rare misses do), and Backstabbing, Iajitsu, Deflection, Shield,
+  Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore,
+  Inspection, Astral Vision, Meditation and Barter never train from use. Each change is its own setting:
+  weapon hits (1 point), backstabs, parries (for Shield: while shielding yourself or another), dodges and saved retreats, thrown and shot kills, fist bonuses,
+  workshop crafts, identifying with a helper skill, resisted spells (Astral Vision), Meditation's saves and
+  long rests, and trades (Barter). `barter_shops`: buying is up to 10 % cheaper and selling up to 10 % better
+  at Barter 100 (items a shop restocks keep their prices, so no endless loop). Classes that have a skill but
+  could never train it (Berserking for Jester, Pirate, Assassin; Lethal Blow for Thief; Nature Lore for Bard,
+  Assassin; Alchemistry for Wizard, through merges) train it slowly. Every event, its points and the points per
+  +1 by class are in the guide's Skills page.
 - **audio** (on, since v1.6.0): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
   them, so a group piled them on top of each other. Now one plays at a time, with 6 to 15 seconds
   between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`
@@ -357,8 +368,9 @@ running.
 - **info** (on, since v1.12.0): rest the pointer on something and a panel explains it, with numbers and
   formulas from the game's code and the character's own values (`delay_ms`, default 300; `width` of the panel,
   default 330). Where the game's own descriptions are wrong, the panel says what the game really does (for
-  example: carrying capacity is 1.5 × Strength, not Constitution; Metabolism has no effect; Barter doesn't change
-  shop prices; Evasion has no effect as the code reads).
+  example: carrying capacity is 1.5 × Strength, not Constitution; Metabolism has no effect). Texts follow the
+  settings in force: with the training mod on, each skill says what trains it and for how many points, and
+  Barter shows your shop discount (since v2.8.0).
   - On the character review screen (click a portrait): every attribute (attacks per round from Speed, Max Load and
     effective strength from Strength, the odds Destiny cheats a killing blow ...), every review field
     (hitpoints, spirit, vitality and magic with how much they regain and how often, experience to the next level,

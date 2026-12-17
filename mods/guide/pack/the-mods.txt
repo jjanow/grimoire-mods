@@ -19,6 +19,7 @@ Fixes
 Balance
 |! Mod | What it does
 | lethal-blow | Lethal Blow, which kills outright, gets harder to land at each DIFFICULTY LEVEL above NOVICE; two more limits as options (judged on the foe's health before the hit, one try per round)
+| training | skills the game never lets improve by use get a way to train (weapon hits, Backstabbing, Iajitsu, Deflection, Shield, Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore, Inspection, Astral Vision, Meditation, Barter); Barter works in shops (up to 10 % each way at 100); classes that could never train a skill they have train it slowly; each change its own setting, all on
 Screen and speed
 |! Mod | What it does
 | fit-screen | fills the monitor with the game's picture, sharp, without switching the screen mode; Alt-Tab works

@@ -1,0 +1,109 @@
+//! training: skills the game never lets improve by use get a way to train (item 2.77, user s78). Each change is
+//! its own setting (user s78: "each of these items ... individually able to be enabled or disabled"; "bundle these
+//! training settings under a single training mod"). Rules and numbers: rules.rs; notes: docs/re/skills.md
+//! "Training", guide/content/skills.md "Training by use".
+
+use grim_runtime::{ModCtx, ModDef};
+
+mod combat;
+mod core;
+pub mod rules;
+mod trade;
+
+pub const ID: &str = "training";
+
+pub static MOD: ModDef = ModDef {
+    id: "training",
+    about: "Skill training: skills the game never lets improve by use (weapon hits, Backstabbing, Iajitsu, Deflection, Shield, Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore, Inspection, Astral Vision, Meditation, Barter) get a way to train, Barter works in shops, and classes that have a skill but could never train it train it slowly. Each change can be turned off on its own.",
+    enabled: true,
+    defaults: "# Many skills never improved by use: the game sends events no skill listens for, or the class's\n\
+               # number per +1 is 0. Each line below is its own switch.\n\
+               # A weapon hit taught the weapon skill nothing (only kills and rare misses did). true = 1 point a hit.\n\
+               train_weapon_hits = true\n\
+               # A backstab taught Backstabbing nothing. true = 3 points a backstab.\n\
+               train_backstabbing = true\n\
+               # Iajitsu could not train. true = 1 point each time a foe parries your blow, 3 for a shattered item.\n\
+               train_iajitsu = true\n\
+               # Deflection could not train. true = 1 point each time it helps parry a blow.\n\
+               train_deflection = true\n\
+               # Shield never trained. true = 1 point each time it helps parry or guard.\n\
+               train_shield = true\n\
+               # Evasion never trained. true = a point now and then for a dodged blow, 3 when it saves a\n\
+               # retreating character from a blow.\n\
+               train_evasion = true\n\
+               # Accuracy never trained. true = 3 points for each kill with a thrown or shot attack.\n\
+               train_accuracy = true\n\
+               # Ninjitsu and Iron Hands trained only with a teacher. true = 1 point each time their extra fist\n\
+               # damage lands.\n\
+               train_ninjitsu = true\n\
+               train_iron_hands = true\n\
+               # Firearms could not train (0 for every class). true = it trains as Archery does.\n\
+               train_firearms = true\n\
+               # Mephistics and Metallurgy trained only with a teacher. true = they train on each workshop craft or\n\
+               # merge that uses them (Metallurgy also when it helps identify armour).\n\
+               train_mephistics = true\n\
+               train_metallurgy = true\n\
+               # Ancient History, Nature Lore and Inspection never trained from identifying. true = 1 point each\n\
+               # time the skill helps identify an item.\n\
+               train_ancient_history = true\n\
+               train_nature_lore = true\n\
+               train_inspection = true\n\
+               # Astral Vision could not train. true = 1 point for each hostile spell resisted, 3 for a Luma one.\n\
+               train_astral_vision = true\n\
+               # Meditation could not train (0 for every class), though the game reports each mental or\n\
+               # mesmeric attack resisted. true = those saves train it.\n\
+               train_meditation = true\n\
+               # true = Meditation may also gain a point when the party rests (a Wisdom roll).\n\
+               train_meditation_rest = true\n\
+               # Barter did nothing in shops and never trained. barter_shops: buying is cheaper and selling pays\n\
+               # more with the trader's Barter (up to 10 % each way at 100). No money loop: shop stock never\n\
+               # restocks and sold items never go back on sale; items a shop offers again at every visit keep\n\
+               # their usual prices. train_barter: each purchase or sale trains it.\n\
+               barter_shops = true\n\
+               train_barter = true\n\
+               # Classes that have a skill but could never train it, now training slowly: Berserking (Jester,\n\
+               # Pirate, Assassin), Lethal Blow (Thief), Nature Lore (Bard, Assassin), Alchemistry (Wizard: on each\n\
+               # merge that uses it, as Wizards cast with Sorcery).\n\
+               train_berserking_classes = true\n\
+               train_lethal_blow_thief = true\n\
+               train_nature_lore_classes = true\n\
+               train_alchemistry_wizard = true",
+    init,
+};
+
+/// The settings in force this run (empty when the mod is off or did not load).
+static IN_FORCE: std::sync::OnceLock<Vec<&'static str>> = std::sync::OnceLock::new();
+
+/// Whether `setting` is in force this run (the info mod's skill texts ask).
+pub fn on(setting: &str) -> bool {
+    IN_FORCE.get().is_some_and(|v| v.contains(&setting))
+}
+
+fn init(ctx: &mut ModCtx) -> Result<(), String> {
+    rules::LEARN_VA.store(ctx.va(rules::LEARN), std::sync::atomic::Ordering::Relaxed);
+    core::install(ctx)?;
+    combat::install(ctx)?;
+    trade::install(ctx)?;
+    let _ = IN_FORCE.set(
+        rules::SETTINGS
+            .iter()
+            .copied()
+            .filter(|k| ctx.bool(k))
+            .collect(),
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_hold_every_setting_on() {
+        let t: toml::Table = MOD.defaults.parse().unwrap();
+        for k in rules::SETTINGS {
+            assert_eq!(t[*k].as_bool(), Some(true), "{k}");
+        }
+        assert_eq!(t.len(), rules::SETTINGS.len());
+    }
+}

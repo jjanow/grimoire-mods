@@ -15,8 +15,15 @@ The Tabernacle crash is a drawing fault: looking west through its doorway at the
 | A class change set Destiny to a number from 1 to 5, and every level-up lifted Destiny to a value from the race table. | game-fixes 2.3.1 or later, always on
 | Every race except Giants grew old at 90, whatever the race's own lifespan. | game-fixes old_age
 | Created characters' racial powers were cast at power 1 for good, and the skill behind them never improved. | game-fixes racial_power, racial_skill_training
+| A weapon hit taught the weapon skill nothing, a backstab Backstabbing nothing, and a shattered item Iajitsu nothing: the game sends each under an event the skill doesn't list. | training train_weapon_hits, train_backstabbing, train_iajitsu
+| Astral Vision, Deflection, Firearms, Iajitsu and Meditation could never improve by use or by a lesson: every class needs "0 points" for them, which means never. | training, a setting for each
+| Shield, Evasion, Accuracy and Barter had nothing in the game that trains them, and Ninjitsu, Iron Hands, Mephistics, Metallurgy and Ancient History only a teacher; Nature Lore learned nothing from identifying. | training, a setting for each
+| Some classes have a skill they could never train: Berserking (Jester, Pirate, Assassin), Lethal Blow (Thief), Nature Lore (Bard, Assassin), Alchemistry (Wizard). | training train_berserking_classes, train_lethal_blow_thief, train_nature_lore_classes, train_alchemistry_wizard
+| Drak Serat sells a lesson in Evasion that did nothing: every class already has the skill, and Evasion doesn't list lessons. | training train_evasion
+| Barter changed no shop price, though the game describes it as a skill for getting the fairest price. | training barter_shops
 | Conditions changed the wrong values: Encumbrance halved Constitution instead of Speed and Agility, Fear cut Metabolism, Berserk raised System resistance instead of Strength and Speed, and some conditions could make a skill known or unknown. | game-fixes condition_modifiers
 | How fast each condition wears off or comes back was read from the wrong rows of its table, so most conditions ran at a neighbour's pace. | game-fixes metabol_rows
+What each skill learns from with the training mod, and how fast: [[skills#with-the-training-mod|Skills]].
 The skill points fix keeps what is left: unspent points add up, and you can spend them on any later visit to the character's review screen. The creation and Destiny fixes are explained in [[creating-characters|Creating a character]] and [[levelling|Levelling and changing class]]; both were checked on the rig. Without the old-age fix, a Human ages at 90 instead of 70, a Rhattu at 90 instead of 40, and a Vamphyr at 90 instead of 16,000. Saved characters get their race's age at the next new year.
 ## {combat} Combat
 |! Bug | Fixed by

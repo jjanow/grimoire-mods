@@ -110,7 +110,6 @@ fn body(n: usize, s: &Snap) -> String {
             if n == 1 {
                 b += "Also helps identify potions and reagents, and is the skill of most brewing merges (made when d(skill) >= the recipe's need).\n";
             }
-            b += "Trains when you cast (2 points) or fizzle (1).";
             b
         }
         23 | 24 | 32 | 48 => {
@@ -130,7 +129,7 @@ fn body(n: usize, s: &Snap) -> String {
             if n == 48 {
                 b += "Also a workshop bonus for MERGE at some benches (preview only).\n";
             }
-            b += "Outside combat items always work at full strength. +1 training point per use in combat.";
+            b += "Outside combat items always work at full strength.";
             b
         }
         4 => format!(
@@ -140,36 +139,46 @@ fn body(n: usize, s: &Snap) -> String {
             "Copy a spellbook into your spells (outside combat): works when d{v} >= the book's power. The book's type must be identified.\nCraft books need Scribe at least their level."
         ),
         6 => format!(
-            "Identify: {v} + the item's lore skill + Identify spells >= the item's difficulty. No roll: you can or you can't.\nImproved Identify adds its power and opens the Super ID page.\nTrains on each item identified."
+            "Identify: {v} + the item's lore skill + Identify spells >= the item's difficulty. No roll: you can or you can't.\nImproved Identify adds its power and opens the Super ID page."
         ),
-        2 => "Added to Assaying for artifacts, tablets and old books.\nMap events may test it.\nTrains only with a teacher.".to_string(),
+        2 => "Added to Assaying for artifacts, tablets and old books.\nMap events may test it.".to_string(),
         22 => "Added to Assaying for plants and organic items.\nSkill for some herb merges.".to_string(),
         33 => format!(
-            "In combat, names unknown monsters: d({v} + Identify spells + a per-monster bonus) >= the monster's lore level. A named monster type stays known.\nAlso added to Assaying for some items.\n+1 training point per monster named."
+            "In combat, names unknown monsters: d({v} + Identify spells + a per-monster bonus) >= the monster's lore level. A named monster type stays known.\nAlso added to Assaying for some items."
         ),
         49 => format!(
-            "Added to Assaying for armour.\nFORGE craft: needs Metallurgy 12; the armour gets +{} armour points (7 x skill / 100, 1..7), -1 each time that piece is hit.\nTrains only with a teacher.",
+            "Added to Assaying for armour.\nFORGE craft: needs Metallurgy 12; the armour gets +{} armour points (7 x skill / 100, 1..7), -1 each time that piece is hit.",
             (7 * v / 100).clamp(1, 7)
         ),
         31 => format!(
-            "!Sonic, Mental and Mesmeric resistance x(1 + {v}/100).\nGuards against Spell Tome madness.\nTrains when you resist Mental or Mesmeric attacks."
+            "!Sonic, Mental and Mesmeric resistance x(1 + {v}/100).\nGuards against Spell Tome madness."
         ),
         7 => format!(
-            "!Luma resistance x(1 + {v}/100).\nNo other use found in the code (map events may test it).\nTrains only with a teacher."
+            "!Luma resistance x(1 + {v}/100).\nNo other use found in the code (map events may test it)."
         ),
         30 => format!(
-            "!Toxin resistance x(1 + {v}/100).\nPOISON craft: needs 8; poison level {} (7 x skill / 100, 1..7). Skill for poison merges.\nTrains only with a teacher.",
+            "!Toxin resistance x(1 + {v}/100).\nPOISON craft: needs 8; poison level {} (7 x skill / 100, 1..7). Skill for poison merges.",
             (7 * v / 100).clamp(1, 7)
         ),
         19 => format!(
-            "Does NOT change shop prices.\nLowers the price of NPC services (training, brewing, forging) by the margin x {v}/100.\nNever trains by use."
+            "{}\nLowers the price of NPC services (training, brewing, forging) by the margin x {v}/100.",
+            if grim_mod_training::on("barter_shops") {
+                let b = v.clamp(0, 100);
+                format!(
+                    "!Shops: you buy {}.{}% cheaper and sell for as much more (10% at 100).\nItems a shop offers again at every visit keep their usual prices.",
+                    b / 10,
+                    b % 10
+                )
+            } else {
+                "Does NOT change shop prices.".to_string()
+            }
         ),
         17 => format!(
-            "NEGOTIATE: d({v} + FEL) = d{} against two of the NPC's values; the result moves the NPC's mood.\nSome NPCs want Diplomacy 12 or more.\nTrains on a truce.",
+            "NEGOTIATE: d({v} + FEL) = d{} against two of the NPC's values; the result moves the NPC's mood.\nSome NPCs want Diplomacy 12 or more.",
             v + s.attr(7)
         ),
         28 => format!(
-            "Lock puzzle: a wrong pairing strikes unless d(0..{v} + AGI/4 = {}) beats tries x 7 + lock level + 10.\nAfter lock level/3 strikes the trap goes off.\n+1 training point per lock picked.",
+            "Lock puzzle: a wrong pairing strikes unless d(0..{v} + AGI/4 = {}) beats tries x 7 + lock level + 10.\nAfter lock level/3 strikes the trap goes off.",
             v + agi / 4
         ),
         18 => format!(
@@ -177,11 +186,11 @@ fn body(n: usize, s: &Snap) -> String {
             v + int / 4,
             if crate::texts::fixes_on(&grim_mod_game_fixes::traps::ON) {
                 format!(
-                    "Disarms a trapped lock on PICK LOCK before it goes off: d({}) above lock level x 5 (game-fixes trap_disarm; not in the original game). Trains on each trap disarmed and with a teacher.",
+                    "Disarms a trapped lock on PICK LOCK before it goes off: d({}) above lock level x 5 (game-fixes trap_disarm; not in the original game).",
                     v + int / 4
                 )
             } else {
-                "- Cannot disarm traps (the game's text says it can). Trains only with a teacher.".to_string()
+                "- Cannot disarm traps (the game's text says it can).".to_string()
             }
         ),
         36 => format!(
@@ -189,10 +198,10 @@ fn body(n: usize, s: &Snap) -> String {
             v + agi / 10
         ),
         11 => format!(
-            "Each climber rolls d{v} + {v}/10 + d{agi} + AGI/20 (+ Spider Scale); it must reach 6 x the climb's difficulty. One failure fails the climb.\nTrains on success and failure."
+            "Each climber rolls d{v} + {v}/10 + d{agi} + AGI/20 (+ Spider Scale); it must reach 6 x the climb's difficulty. One failure fails the climb."
         ),
         15 => format!(
-            "!Each step: {} chance to spot secrets and safe havens.\nCan name a lock's trap spell before you pick it.\nTrains on each secret found.",
+            "!Each step: {} chance to spot secrets and safe havens.\nCan name a lock's trap spell before you pick it.",
             pct(f64::from(v) / 2.0)
         ),
         45 => format!(
@@ -201,6 +210,139 @@ fn body(n: usize, s: &Snap) -> String {
         ),
         0 => "The hidden racial skill used by the racial power (Special). It never shows on the sheet.\n- game-fixes racial_power and racial_skill_training change how it works.".to_string(),
         _ => crate::combat::skill_text(n, s),
+    }
+}
+
+/// What trains the skill by use, with the points each event gives (guide/content/skills.md "Training by use";
+/// the training mod's rules: mods/training/src/rules.rs). `on` = whether a training setting is in force,
+/// `disarm` = game-fixes trap_disarm.
+pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
+    let pick = |setting: &str, with: &str, without: &str| {
+        if on(setting) { with } else { without }.to_string()
+    };
+    const TEACHER: &str = "Use never trains it; a teacher can.";
+    const NOTHING: &str = "Nothing trains it: only skill points raise it.";
+    match n {
+        5 | 8 | 10 | 13 | 20 | 26 | 29 | 37 | 38 | 42 | 44 | 47 => pick(
+            "train_weapon_hits",
+            "Trains on each hit (1 point) and kill (3), rarely on a miss (1, WIS check).",
+            "Trains on each kill (3 points), rarely on a miss (1, WIS check). Hits teach nothing.",
+        ),
+        1 | 43 | 46 => "Trains when your class casts with it (2 points, INT check), rarely on a fizzle (1, WIS check).".into(),
+        34 => "Trains when your class casts with it (1 point, INT check).".into(),
+        23 | 24 | 32 | 48 => "Trains on each use in combat that doesn't fizzle (1 point).".into(),
+        2 => pick(
+            "train_ancient_history",
+            "Trains when it helps identify an item (1 point), and with a teacher.",
+            TEACHER,
+        ),
+        3 => pick(
+            "train_ninjitsu",
+            "Trains each time its extra fist damage lands (1 point), and with a teacher.",
+            TEACHER,
+        ),
+        40 => pick(
+            "train_iron_hands",
+            "Trains each time its extra fist damage lands (1 point), and with a teacher.",
+            TEACHER,
+        ),
+        4 => "Trains on each Spell Tome scribed (4 points) and on a failure that ends in madness (3).".into(),
+        6 => "Trains on each item it identifies (1 point).".into(),
+        7 => pick(
+            "train_astral_vision",
+            "Trains when you resist a foe's spell (1 point; 3 for a Luma one).",
+            NOTHING,
+        ),
+        9 => pick(
+            "train_backstabbing",
+            "Trains on each backstab (3 points), and with a teacher.",
+            TEACHER,
+        ),
+        11 => "Trains on a climb you pass (3 points, INT check), rarely on one you fail (1, WIS check).".into(),
+        12 => "Trains on each successful HIDE (1 point).".into(),
+        14 => pick(
+            "train_deflection",
+            "Trains each time it helps parry a blow (1 point).",
+            NOTHING,
+        ),
+        15 => "Trains on each secret or safe haven you spot while walking (1 point).".into(),
+        16 => pick(
+            "train_iajitsu",
+            "Trains when a foe parries your blow (1 point) and when you shatter an item (3).",
+            NOTHING,
+        ),
+        17 => "Trains on each truce (2 points).".into(),
+        18 => match (on("train_inspection"), disarm) {
+            (true, true) => {
+                "Trains on each trap disarmed and when it helps identify an item (1 point each), and with a teacher.".into()
+            }
+            (true, false) => {
+                "Trains when it helps identify an item (1 point), and with a teacher.".into()
+            }
+            (false, true) => "Trains on each trap disarmed (1 point), and with a teacher.".into(),
+            (false, false) => TEACHER.into(),
+        },
+        19 => pick(
+            "train_barter",
+            "Trains on each purchase or sale in a shop (1 point).",
+            NOTHING,
+        ),
+        21 => pick(
+            "train_evasion",
+            "Trains on a dodged blow (1 point, one time in three), when it saves you on a RETREAT (3), and with a teacher.",
+            NOTHING,
+        ),
+        22 => pick(
+            "train_nature_lore",
+            "Trains when you use a plant or part in combat (2 points) and when it helps identify an item (1).",
+            "Trains when you use a plant or part in combat (2 points).",
+        ),
+        25 => "Trains on each frenzy hit that adds its damage (1 point).".into(),
+        27 => "Trains on each lethal blow (1 point).".into(),
+        28 => "Trains on each lock picked (1 point).".into(),
+        30 => pick(
+            "train_mephistics",
+            "Trains on each POISON craft or merge that uses it (2 points), and with a teacher.",
+            TEACHER,
+        ),
+        31 => {
+            let mut t =
+                "Trains when you resist a Mental (3 points) or Mesmeric (2) attack.".to_string();
+            if on("train_meditation_rest") {
+                t += " A rest of 4 hours or more may give 1 point (WIS check).";
+            }
+            t
+        }
+        33 => "Trains on each new kind of monster you name (1 point).".into(),
+        35 => pick(
+            "train_accuracy",
+            "Trains on each kill with THROW or SHOOT (3 points).",
+            NOTHING,
+        ),
+        36 => "Trains on each successful STEAL (1 point).".into(),
+        39 => "Trains on each spellbook copied (1 point).".into(),
+        41 => pick(
+            "train_shield",
+            "Trains when you parry a blow while shielding yourself or another (1 point).",
+            NOTHING,
+        ),
+        45 => "Trains on each step from land into deep water (1 point).".into(),
+        49 => pick(
+            "train_metallurgy",
+            "Trains on each FORGE craft (2 points) and when it helps identify armour (1), and with a teacher.",
+            TEACHER,
+        ),
+        _ => String::new(),
+    }
+}
+
+/// What trains a casting skill the character's class does not cast with (its casts train its own skill): only a
+/// Wizard's Alchemistry has a number per +1 here, from the training mod.
+fn off_class_casting(n: usize, on: &dyn Fn(&str) -> bool) -> String {
+    if n == 1 && on("train_alchemistry_wizard") {
+        "Trains on each merge that uses it (3 points), and with a teacher.".into()
+    } else {
+        "Your class doesn't cast with it, so use never trains it.".into()
     }
 }
 
@@ -216,9 +358,67 @@ pub fn fizzle(skill: i32, need: i32) -> f64 {
 pub fn describe(n: usize, s: &Snap) -> Option<(String, String)> {
     let name = SKILL_NAMES.get(n)?;
     let mut b = header(n, s);
-    b += &body(n, s);
+    b += body(n, s).trim_end();
+    // A class with 0 points per +1 never trains it, whatever happens (the header says so).
+    let k = s.skills[n];
+    if k.threshold > 0 && k.base < 100 {
+        let fix = crate::texts::fixes_on(&grim_mod_game_fixes::traps::ON);
+        let t = match n {
+            1 | 34 | 43 | 46 if s.casting_skill != n as u8 => {
+                off_class_casting(n, &grim_mod_training::on)
+            }
+            _ => training(n, &grim_mod_training::on, fix),
+        };
+        if !t.is_empty() {
+            b += &format!("\n{t}");
+        }
+    }
     Some((
         format!("{} ({})", name.to_uppercase(), s.skills[n].value),
         b,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_skill_says_what_trains_it() {
+        for on in [true, false] {
+            for (n, name) in SKILL_NAMES.iter().enumerate().skip(1) {
+                let t = training(n, &|_| on, on);
+                assert!(t.ends_with('.'), "{name}: {t}");
+            }
+        }
+        assert!(off_class_casting(1, &|_| true).contains("merge"));
+        assert!(!off_class_casting(1, &|_| false).contains("merge"));
+        assert!(!off_class_casting(43, &|_| true).contains("merge"));
+        // The racial skill is hidden; game-fixes trains it.
+        assert!(training(0, &|_| true, true).is_empty());
+    }
+
+    /// Every training rule changes its skill's line, and names a setting the mod has.
+    #[test]
+    fn each_training_rule_shows() {
+        use grim_mod_training::rules::{R_HIT, RULES, SETTINGS, WEAPON_SKILLS};
+        for r in RULES {
+            assert!(SETTINGS.contains(&r.setting));
+            let skills: Vec<u8> = if r.reason == R_HIT {
+                WEAPON_SKILLS.to_vec()
+            } else {
+                vec![r.skill]
+            };
+            for k in skills {
+                let n = usize::from(k);
+                assert_ne!(
+                    training(n, &|x| x == r.setting, false),
+                    training(n, &|_| false, false),
+                    "{} / {}",
+                    r.setting,
+                    SKILL_NAMES[n]
+                );
+            }
+        }
+    }
 }

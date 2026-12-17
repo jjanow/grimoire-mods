@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-training"
+description = "Skill training: skills the game never lets improve by use get a way to train, each change its own setting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

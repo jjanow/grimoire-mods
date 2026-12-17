@@ -1,13 +1,77 @@
 @title Skills
-@summary All 49 skills grouped by what they are for, what each one does in the game's code, and how skills improve.
+@summary All 49 skills grouped by what they are for, what each one does in the game's code, and how each one improves.
 @part Your party
 A character has up to 49 skills, each a number that is rolled against a target: most checks succeed when a roll of 1..skill reaches some value. A skill's base goes up to 100; items and spells can add to it, up to 200. The review screen shows the base, with a star when items or spells change it. A skill the character doesn't know counts as 0.
 ## {how-skills-improve} How skills improve
-Three ways:
-- Use. Each skill learns from certain events: a weapon skill from hits, kills and some misses, Lockpicking from each lock picked, the casting skill from each cast. Every event adds training points, and the skill gains a point when they reach the class's threshold for it. A threshold of 0 means the class can't train that skill by use. Some learning first needs an INT roll (after a success) or a WIS roll (after a failure).
-- Skill points at each level-up, split between martial, physical and mental skills by class. You spend them on the review screen, one point per click. See [[levelling|Levelling]].
-- Teachers. Some NPCs teach skills for a fee. A taught skill the character didn't know starts at 2 to 12.
-Some skills never improve by use at all: Barter, and (unless a teacher helps) Astral Vision, Inspection, Ancient History, Mephistics and Metallurgy. With the game-fixes mod's trap disarming, Inspection also learns from each trap disarmed.
+Four ways:
+- Use. Certain events give a skill training points; when they reach the class's number for that skill, the base goes up by 1 (up to 100). What each skill learns from is in the table below.
+- Skill points at each level-up, split between martial, physical and mental skills by class. You spend them on the review screen, one point per click, on any skill the character has, up to 100. See [[levelling|Levelling]].
+- Teachers. Drak Serat, Kroondergraf and a few others teach skills for gold. A skill the character doesn't have yet starts at 2 to 12. A lesson in a skill they already have is only a training event: if a roll of 1 up to (Devotion, Agility or Intelligence, by the skill's group, plus the teacher's skill) reaches a roll of 1..50, the skill gets its "taught" points, and those count only where the table below lists them.
+- Fountains and other one-off events that add dice to a skill, such as the Fountains of Wisdom in the Great Dominion (Astral Vision, Nature Lore, Meditation: 2d6, up to 20). These add to the base directly, so they work even for skills nothing else trains.
+The review screen's info text (with the info mod) shows each skill's training points and how many the next +1 needs.
+## {training-by-use} Training by use
+How it works. Each event gives a fixed number of points to one skill. Every class has its own number of points per +1 for each skill; 0 means the class never trains it. A character's skill has to be known (on the sheet) to learn. A few events are gated: a failed climb, a missed blow or a fizzled spell teaches only if a roll of 1..Wisdom reaches a roll of 1..250, which is rare; a successful climb only if a roll of 1..Intelligence reaches a roll of 1..50, and a successful cast only if it reaches a roll of 1..100.
+This table and the lists after it describe the game without the training mod. The mod is on by default; what it adds is in [[skills#with-the-training-mod|With the training mod]].
+|! Skill | Learns from (points per event) | Points per +1, by class | Taught points
+| Weapon skills (Axe&Scimitar, Bladesmanship, Hammer&Mace, Lash&Chain, Swordsmanship, Spear&Lance, Staff&Rod, Slings&Bolas, Archery, Throwing, Hand-to-Hand) | a kill with that skill (3); a miss (1, Wisdom gate) | 1 to 28; casters need far more than fighters (Bladesmanship: Warrior 9, Wizard 23) | 4 to 6 for Axe, Blades, Slings, Swords, Archery, Hand-to-Hand; none for the rest
+| Firearms | kills and misses, as above | 0 for every class: never | none
+| Sorcery, Litany, Alchemistry, Necromancy | each cast with it as the class's casting skill (2; Necromancy 1; Intelligence gate); a fizzle (1, Wisdom gate; not Necromancy) | 6 to 16 (Necromancer 10) | 3 to 4 for Sorcery and Alchemistry
+| Incantation, Invocation, Music, Trickery | each use of a scroll, wand, instrument or trick toy in combat that doesn't fizzle (1); out of combat nothing | 2 to 8; Music 12 to 28 | 5 for Music, 6 for Trickery
+| Nature Lore | using a Nature Lore item (a plant or part) in combat (2) | 4 (Thaumaturge, Ranger, Sage); 0 for Bard and Assassin | none
+| Scribe | each spellbook copied (1) | 1 | none
+| Arcanum | each Spell Tome scribed (4); a failure that ends in madness (3) | 2 to 8 | 6
+| Assaying | each item it identifies (1) | 4 to 8 | 2
+| Mythology | each new kind of monster it names (1) | 1 | 2
+| Scout | each secret or safe haven it spots by itself while walking (1); a secret found by LOOK doesn't count | 1 | 5
+| Lockpicking | each lock picked (1) | 1 | 4
+| Robbery | each successful STEAL (1); a failure (3, but its gate is practically never passed) | 1 | none
+| Climbing | each climber's own passed roll (3, Intelligence gate); a failed roll (1, Wisdom gate) | 3 for every class | 4
+| Swimming | each step from land into deep water (1) | 1 | 2
+| Stealth | each successful HIDE in combat (1) | 2 to 16 | 4
+| Diplomacy | each truce from NEGOTIATE (2) | 1 to 4 | 4
+| Berserking | each frenzy hit that adds Berserking damage (1) | Berserker 3; 0 for Jester, Pirate, Assassin | 7
+| Lethal Blow | each lethal blow (1) | 6 to 12; 0 for a Thief | 2
+| Inspection | each trapped lock disarmed (1; only with the game-fixes mod's trap disarming) | 1 | 4
+"Points per +1" ranges over the classes that have the skill; a class with 0 can still raise it with skill points. "Taught points" is what a lesson in a known skill adds; with points per +1 of 1 or 2 that is several levels at once, with a high number it may take two lessons.
+Skills use never raises. These have no event in the game that trains them, so only level-up points (and a teacher for the ones marked) raise them:
+- Never by any event, nor by a lesson once known: Meditation, Astral Vision, Deflection, Iajitsu and Firearms (0 points per +1 for every class). The game does send Meditation an event for each mental or mesmeric attack resisted, and Iajitsu one for each weapon it shatters, but nothing comes of it. A lesson for a character who doesn't have the skill yet still gives the starting 2d6, and the Fountains of Wisdom add to Meditation and Astral Vision up to 20.
+- No event, but a lesson works: Ancient History (2), Mephistics (4), Metallurgy (2), Backstabbing (4), Ninjitsu (7), Iron Hands (3), and Inspection without the game-fixes mod. Backstabbing does not learn from a backstab; Mephistics and Metallurgy don't learn from merges.
+- Neither: Shield, Evasion, Accuracy and Barter: level-up points only. Every class has Evasion from level 1, so Drak Serat's Evasion lesson adds nothing.
+A weapon hit teaches nothing. Only kills (3 points) and, rarely, misses train a weapon skill: the game files the hit under an event no weapon skill lists. Finishing foes with the weapon you want to train is what counts.
+### {with-the-training-mod} With the training mod
+The training mod (on by default, see [[the-mods|The mods]]) gives every skill above a way to train. What the first table lists still counts. Each line is its own setting, so you can switch off the ones you don't want.
+|! Skill | Also learns from (points per event) | Points per +1, by class | Setting
+| Weapon skills, Throwing, Hand-to-Hand | each hit (1) | as in the game | train_weapon_hits
+| Firearms | hits, kills and misses, like the other weapon skills | Ranger 6; Warrior, Templar, Jester, Bard, Metalsmith, Pirate, Assassin 9; Thief, Berserker 11; the rest 18 | train_firearms
+| Backstabbing | each backstab (3) | 4 to 8, as in the game | train_backstabbing
+| Iajitsu | each of your blows a foe parries (1); each item you shatter (3) | 6 | train_iajitsu
+| Deflection | each blow you parry with its help (1) | 10 | train_deflection
+| Shield | each blow you parry while on SHIELD, for yourself or for another (1) | 6; Wizard, Thaumaturge, Necromancer, Sage 12 | train_shield
+| Evasion | a dodged blow (1, one time in three); a blow it saves you from while retreating (3) | 8 | train_evasion
+| Accuracy | each kill with THROW or SHOOT (3) | Ranger 6, Metalsmith 4, as in the game; 0 for the rest | train_accuracy
+| Ninjitsu, Iron Hands | each fist hit its extra damage lands on (1) | Jester, Assassin 4; the rest 8 | train_ninjitsu, train_iron_hands
+| Mephistics | each POISON craft, and each merge that uses it (2) | 2, as in the game; 0 for the classes without it | train_mephistics
+| Metallurgy | each FORGE craft (2); each piece of armour it helps identify (1) | Metalsmith, Sage 3; the rest 6 | train_metallurgy
+| Ancient History | each item it helps identify (1) | Sage 2, as in the game; 0 for the rest | train_ancient_history
+| Nature Lore | each item it helps identify (1) | 4, as in the game; Bard, Assassin 8 (train_nature_lore_classes) | train_nature_lore
+| Inspection | each item it helps identify (1) | 1, as in the game | train_inspection
+| Astral Vision | each foe's spell you resist (1); 3 for a Luma one | 4 | train_astral_vision
+| Meditation | each Mental (3) or Mesmeric (2) attack you resist | 6 | train_meditation
+| Meditation | a rest of four hours or more (1), if a roll of 1..Wisdom reaches a roll of 1..100 | 6 | train_meditation_rest
+| Barter | each purchase or sale in a shop (1) | 8 | train_barter
+| Berserking | as in the game | Jester, Pirate, Assassin 6 | train_berserking_classes
+| Lethal Blow | as in the game | Thief 24 | train_lethal_blow_thief
+| Alchemistry, for a Wizard | each merge that uses it (3) | Wizard 28 | train_alchemistry_wizard
+An item counts for a helper skill only when it is one that skill helps with, and the character identifies it by skill, not by a shop's IDENTIFY.
+How fast it goes. In easy fights a fighter lands about three hits and one or two kills, so a weapon skill goes up by 1 every one or two fights.
+Lessons. With the mod, a lesson in Deflection or Iajitsu (7 points), Meditation, Firearms or Evasion (4) and Astral Vision (2) counts for a character who already has the skill. Lessons in Ninjitsu (7), Iron Hands (3) and Metallurgy (2) are worth less than in the game, where a Jester, Assassin, Metalsmith or Sage needs only 1 point per +1: they give one +1 or part of one.
+Barter in shops. With barter_shops on, a trader's Barter makes buying cheaper and selling pay more, 1 % for every 10 points, up to 10 % each way at 100. Chiang's Soothing Stone cost 152 gold instead of 168 at Barter 100. The one who opens the shop or makes the sale is the trader. Items a shop offers again at every visit keep their usual prices.
+### {training-tips} Training tips
+- Climbing. Climb the same easy cliff again and again: the way down from the Crescent Wilderness at (110, 26) to Waterport is difficulty 2 with a 1d6 fall, and so is the climb back up from (164, 27). Every climber whose own roll passes learns, even when someone else's failure drops the party. Each pass is a +1 if the Intelligence roll succeeds: about half the time at INT 50, three times in four at INT 100. Each success also makes that climb one step easier, which keeps the falls rare. A Talisman Of SpiderClimb (Spider Scale) adds to the roll and doesn't stop the learning.
+- Swimming. Step from the shore into deep water and back: each entry is +1 for every swimmer, at the price of some Vitality.
+- Casting and item skills. Cheap spells cast over and over train the casting skill (2 points a cast, fizzles 1; Necromancy 1 a cast); scrolls, wands and instruments train their skills only when used in a fight.
+- Stealth. HIDE every round of an easy fight (it needs another party member standing).
+- Weapon skills. Let the character you want to train land the killing blows. With the training mod every hit helps too.
 ## {weapons-and-fighting} Weapons and fighting
 |! Skill | What it does
 | Axe&Scimitar, Bladesmanship, Hammer&Mace, Lash&Chain, Swordsmanship, Spear&Lance, Staff&Rod, Slings&Bolas, Archery, Firearms | the skill of the weapon in hand: added to the to-hit score, rolled into the strike and into where the blow lands
@@ -55,8 +119,8 @@ Locks and traps: [[exploring#locks-and-traps|Exploring]].
 ## {people-trade-and-crafts} People, trade and crafts
 |! Skill | What it does
 | Diplomacy | NEGOTIATE in a meeting rolls 1..(Diplomacy + FEL); a few NPCs want Diplomacy 12
-| Barter | does not change shop prices; lowers a few NPCs' prices for services (training, brewing, forging)
+| Barter | does not change shop prices in the game (with the training mod, up to 10 % each way); lowers a few NPCs' prices for services (training, brewing, forging)
 | Mephistics | raises Toxin resistance; the POISON craft needs 8; the skill of thirteen poison recipes
 | Meditation | raises Sonic, Mental and Mesmeric resistance; guards against Spell Tome madness
 | Astral Vision | raises Luma resistance
-Meditation, Astral Vision and Mephistics add their value in percent to the resistance: 100 doubles it. Meditation trains when its owner resists a mental or mesmeric attack. The crafts: [[crafting|Crafting]].
+Meditation, Astral Vision and Mephistics add their value in percent to the resistance: 100 doubles it. None of the three improves by use without the training mod (see [[skills#training-by-use|Training by use]]). The crafts: [[crafting|Crafting]].
