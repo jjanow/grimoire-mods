@@ -1,10 +1,11 @@
 //! quick-equip: equipping without carrying items on the pointer (PLAN 2.78; docs/re/quick-equip.md).
 //!
 //! In the **Inventory Workshop** (`I` or the backpack icon) a right-click on an item opens a menu: EQUIP ON
-//! <name> for every party member (greyed for those who may not wear it), then ASSAY (the game's own right-click,
-//! which a plain right-click opened before). Shift + right-click puts the item on the selected character at once.
-//! An item that can't be worn anywhere keeps the game's right-click (ASSAY) without a menu. Whatever the
-//! character wore in that place goes back into the grid cell the new item came from.
+//! <name> for every party member (greyed for those who may not wear it; only for items that can be worn), then
+//! LOOK, USE and ASSAY by the selected character (ASSAY is the game's own right-click, which a plain right-click
+//! opened before). Shift + right-click, or a double-click, puts the item on the selected character at once.
+//! Containers keep the game's right-click (it opens them). Whatever the character wore in that place goes back
+//! into the grid cell the new item came from.
 //!
 //! With an item on the pointer, a click on a character's **portrait** in the workshop puts it on that character
 //! (`drop_on_portrait`); the old item goes into the party's pack (onto the pointer if the pack is full).
@@ -15,9 +16,14 @@
 //! list starts with EQUIP BEST, which fills every empty place that has an armour or damage number with the best
 //! item the character may wear.
 //!
-//! On the **item bar** (exploring and on the equipment screen) a right-click on something wearable opens the same
-//! EQUIP ON menu (`bar_menu`); on the equipment screen Shift + right-click puts it on that screen's character.
-//! The info mod's item panel ends with who in the party may wear the item ([`wearers`]).
+//! On the **item bar** (exploring and on the equipment screen) a right-click on an item opens the same menu
+//! (`bar_menu`): EQUIP ON, LOOK, USE. While exploring LOOK is done by the first character able to, and USE asks
+//! who uses the item; on the equipment screen both are that screen's character, and Shift + right-click or a
+//! double-click puts the item on that character.
+//!
+//! **Marks** (`grid_marks`): in the workshop grid and on the bar, cells with an item the character on screen can't
+//! wear are dimmed (while exploring: items nobody in the party can wear). The info mod's item panel ends with who
+//! in the party may wear the item ([`wearers`]).
 //!
 //! Everything goes through the game's own routines: its equip check (race, class, sex, a cursed item in the
 //! place), its equip and take-off (curses, the spell some items cast when put on, the hands' attack lists, the
@@ -26,24 +32,34 @@
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
 pub mod logic;
+pub mod marks;
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use logic::Def;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::Instant;
 
 const ID: &str = "quick-equip";
 
 pub static MOD: ModDef = ModDef {
     id: "quick-equip",
-    about: "Equip without the pointer: right-click an item in the Inventory Workshop to put it on a character, right-click a worn item to take it off, click an empty place on the equipment screen to pick what goes there.",
+    about: "Equip without the pointer: right-click an item in the Inventory Workshop or on the bar for EQUIP ON, LOOK, USE and ASSAY, double-click to put it on, right-click a worn item to take it off, click an empty place on the equipment screen to pick what goes there; items a character can't wear are dimmed.",
     enabled: true,
-    defaults: "# Inventory Workshop: a right-click on an item that can be worn opens a menu (EQUIP ON each party member,\n\
-               # ASSAY); Shift + right-click puts it on the selected character at once. Whatever was worn there goes\n\
-               # back into the grid. Items that can't be worn keep the game's right-click (ASSAY).\n\
+    defaults: "# Inventory Workshop: a right-click on an item opens a menu (EQUIP ON each party member for an item that\n\
+               # can be worn, then LOOK, USE and ASSAY by the selected character); Shift + right-click puts it on the\n\
+               # selected character at once. Whatever was worn there goes back into the grid. Containers keep the\n\
+               # game's right-click (it opens them).\n\
                grid_menu = true\n\
-               # Item bar (exploring and on the equipment screen): a right-click on an item that can be worn opens the\n\
-               # EQUIP ON menu; on the equipment screen Shift + right-click puts it on that screen's character at once.\n\
+               # Item bar (exploring and on the equipment screen): a right-click on an item opens a menu (EQUIP ON,\n\
+               # LOOK, USE); on the equipment screen Shift + right-click puts it on that screen's character at once.\n\
                bar_menu = true\n\
+               # Inventory Workshop and the equipment screen's bar: a double-click on an item that can be worn puts it\n\
+               # on the selected character (the workshop) or that screen's character.\n\
+               double_click = true\n\
+               # Inventory Workshop and the item bar: cells holding an item the character on screen can't wear are\n\
+               # dimmed (while exploring: items nobody in the party can wear).\n\
+               grid_marks = true\n\
                # Inventory Workshop: with an item on the pointer, a click on a character's portrait puts it on that\n\
                # character (instead of selecting the character).\n\
                drop_on_portrait = true\n\
@@ -98,6 +114,13 @@ const WS_CELL_OLD: [u8; 5] = [0xE8, 0x47, 0x6B, 0xDE, 0xFF];
 const WS_PANEL_CALL: u32 = 0x0062_0FC4;
 const WS_PANEL_OLD: [u8; 5] = [0xE8, 0x27, 0x6A, 0xDE, 0xFF];
 const PANEL_RECORD: usize = 0xC1;
+/// Grid: its 100 cell widgets (one per party slot, no scrolling; each widget's rectangle at +0x1C x, +0x20 y,
+/// +0x24 width, +0x28 height, game pixels).
+const GRID_CELLS: usize = 0xA6;
+const WIDGET_RECT: usize = 0x1C;
+/// The workshop's loop (thiscall: workshop; info hooks it too).
+const WS_RUN: u32 = 0x0062_0840;
+const WS_RUN_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
 /// The grid's refresh (thiscall: workshop).
 const WS_REFRESH: u32 = 0x0061_F350;
 /// Message line: set the text (thiscall: line, GString*); then its vtable +0x10 draws it.
@@ -123,6 +146,12 @@ const EVENT_OVER: i32 = 3;
 /// Mouse event of this pass (2 left down, 3 held, 4 left up, 5 right up; 0x419530 returns it).
 const MOUSE_EVENT: u32 = 0x006C_3428;
 const MOUSE_RIGHT_UP: i32 = 5;
+/// The item bar's click (thiscall: the screen holding the pointer; party slot, a byte; `ret 8`; split-stack
+/// hooks it too). Double-clicks are found here and in the workshop's cell call: the game's window class has no
+/// CS_DBLCLKS (style 0x223 at 0x518B44), so its double-click case (0x203 in 0x4B88D0) never runs and a
+/// double-click comes as two plain clicks, the first picking the item up, the second putting it back.
+const BAR_CLICK: u32 = 0x0059_9B50;
+const BAR_CLICK_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
 
 /// The exploring pass (thiscall: exploring screen; EDX:EAX), and its "exploring" byte (1 while no window is up).
 const EXPLORE_PASS: u32 = 0x005A_3900;
@@ -168,6 +197,19 @@ const BOX_CLEAR2: u32 = 0x0061_13B0; // (box)
 const BOX_SUB: u32 = 0x005B_31C0; // (box, GString*, kind 0 [sub] / 9 [itm])
 const BOX_SHOW: u32 = 0x0061_18B0; // (box, text, 0x15, 1, 1, 0xC)
 const TEXT_PTR: u32 = 0x0060_E910; // (text manager, group, id) -> text
+/// The exploring actions LOOK (6) and USE (11): the capability test (thiscall: record, capability; AL) with
+/// LOOK's 1 and USE's 7, the "[sub] IN NO SHAPE TO ..." message (thiscall: screen; action, character), the item
+/// description LOOK shows for the item on the pointer (thiscall: screen), the screen's six buttons switched off
+/// around it (thiscall: screen; 1 or 0, 0, 1), and USE's handler (thiscall: screen, character; `ret 4`), which
+/// with an item on the pointer runs the place's item events (exploring) and then uses it (0x56E7B0).
+const CAN_ACT: u32 = 0x005F_3EC0;
+const NO_SHAPE: u32 = 0x0058_ECB0;
+const LOOK_DESCRIBE: u32 = 0x0059_03D0;
+const LOOK_BUTTONS: u32 = 0x0058_CB80;
+const USE_ACTION: u32 = 0x0059_25E0;
+const CAP_LOOK: u32 = 1;
+const CAP_USE: u32 = 7;
+const ACTION_LOOK: u32 = 6;
 const SOUND_EQUIP: u32 = 0x4D;
 const SOUND_CURSED: u32 = 0x40;
 const SOUND_NO: u32 = 0x2E;
@@ -200,6 +242,9 @@ const ID_ASSAY: i32 = 0x200;
 const ID_BEST: i32 = 0x201;
 const ID_EQUIP_ON: i32 = 0x100; // + character
 const ID_SLOT: i32 = 0x300; // + store slot
+const ID_LOOK: i32 = 0x202;
+const ID_USE: i32 = 0x203;
+const ID_USER: i32 = 0x400; // + character
 
 static ON_GRID: AtomicBool = AtomicBool::new(false);
 static ON_PORTRAIT: AtomicBool = AtomicBool::new(false);
@@ -207,6 +252,26 @@ static ON_TAKE_OFF: AtomicBool = AtomicBool::new(false);
 static ON_PICKER: AtomicBool = AtomicBool::new(false);
 static ON_BEST: AtomicBool = AtomicBool::new(false);
 static ON_BAR: AtomicBool = AtomicBool::new(false);
+static ON_DOUBLE: AtomicBool = AtomicBool::new(false);
+static ON_MARKS: AtomicBool = AtomicBool::new(false);
+static WS_RUN_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static BAR_CLICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// The first click of a possible double-click, in the workshop grid and on the bar.
+static FIRST_GRID: Mutex<Option<logic::FirstClick>> = Mutex::new(None);
+static FIRST_BAR: Mutex<Option<logic::FirstClick>> = Mutex::new(None);
+/// The equipment screen's character (index + 1; 0 while that screen isn't up), and a redraw it owes after a
+/// double-click on its bar.
+static EQ_CHAR: AtomicUsize = AtomicUsize::new(0);
+static EQ_DIRTY: AtomicBool = AtomicBool::new(false);
+static EPOCH: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// Milliseconds since the mod first asked.
+fn now_ms() -> u64 {
+    let Ok(mut e) = EPOCH.lock() else { return 0 };
+    e.get_or_insert_with(Instant::now).elapsed().as_millis() as u64
+}
+/// What the marks were last worked out from (a hash of the party's items, the character and what it wears).
+static MARKS_KEY: Mutex<Option<(u64, Vec<[i32; 4]>)>> = Mutex::new(None);
 static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// The right release stays in the mouse event for a few passes: act on it once.
 static RIGHT_DONE: AtomicBool = AtomicBool::new(false);
@@ -627,6 +692,7 @@ mod game {
             }
             f::<ThisFn>(PICK_LAYOUT)(pb);
             MENU_OPEN.store(true, Ordering::Relaxed);
+            marks::clear();
             let r = f::<ThisRetFn>(PICK_RUN)(pb);
             MENU_OPEN.store(false, Ordering::Relaxed);
             f::<ThisFn>(PICK_CLOSE)(pb);
@@ -763,6 +829,103 @@ mod game {
         }
     }
 
+    /// The game's capability test (LOOK 1, USE 7: awake, not blind, ...).
+    pub fn can_act(ch: usize, cap: u32) -> bool {
+        type CapFn = unsafe extern "thiscall" fn(usize, u32) -> u32;
+        // SAFETY: the record and the capability, as the action handlers pass them.
+        in_party(ch) && unsafe { f::<CapFn>(CAN_ACT)(record(ch), cap) } & 0xFF != 0
+    }
+
+    /// The first party member able to act with `cap`, else the first in the party.
+    pub fn first_able(cap: u32) -> Option<usize> {
+        let members: Vec<usize> = (0..8).filter(|&c| in_party(c)).collect();
+        members
+            .iter()
+            .copied()
+            .find(|&c| can_act(c, cap))
+            .or(members.first().copied())
+    }
+
+    /// Runs `act` with the item of store slot `slot` on the pointer, as LOOK and USE take it, then puts back what
+    /// is left on the pointer: into the slot if it is still empty, else the first empty slot, else it stays on
+    /// the pointer. False (nothing done) if something was already held or the slot is empty.
+    pub fn with_held(screen: usize, slot: usize, act: impl FnOnce()) -> bool {
+        let it = store_get(slot);
+        if it.id == 0 || held(screen).id != 0 {
+            return false;
+        }
+        store_set(slot, Item::default());
+        set_held(screen, it);
+        act();
+        if held(screen).id != 0 {
+            let h = take_held(screen);
+            if store_get(slot).id == 0 {
+                store_set(slot, h);
+            } else if let Some(s) = store_empty() {
+                store_set(s, h);
+            } else {
+                set_held(screen, h);
+            }
+        }
+        true
+    }
+
+    /// LOOK at the item on the pointer by `ch`, as the LOOK action does (0x590A80): the capability test (else the
+    /// game's "IN NO SHAPE" message), then the item's description window. `exploring`: the exploring screen is
+    /// what's shown, so its six buttons are switched off around the window as the game does.
+    pub fn look(screen: usize, ch: usize, exploring: bool) {
+        type MsgFn = unsafe extern "thiscall" fn(usize, u32, u32);
+        type ButtonsFn = unsafe extern "thiscall" fn(usize, u32, u32, u32);
+        if !can_act(ch, CAP_LOOK) {
+            // SAFETY: the game's refusal, as LOOK shows it.
+            unsafe { f::<MsgFn>(NO_SHAPE)(screen, ACTION_LOOK, ch as u32) };
+            return;
+        }
+        // SAFETY: the routines LOOK calls with an item on the pointer, with its arguments.
+        unsafe {
+            if exploring {
+                f::<ButtonsFn>(LOOK_BUTTONS)(screen, 1, 0, 1);
+            }
+            f::<ThisFn>(LOOK_DESCRIBE)(screen);
+            if exploring {
+                f::<ButtonsFn>(LOOK_BUTTONS)(screen, 0, 0, 1);
+            }
+        }
+    }
+
+    /// USE of the item on the pointer by `ch`: the game's USE action itself (capability, the place's item events
+    /// while exploring, then the use; an item used up leaves the pointer).
+    pub fn use_held(screen: usize, ch: usize) {
+        type ActFn = unsafe extern "thiscall" fn(usize, u32);
+        // SAFETY: the USE handler, as the action dispatcher 0x594370 calls it.
+        unsafe { f::<ActFn>(USE_ACTION)(screen, ch as u32) };
+    }
+
+    /// A grid cell's rectangle (game pixels), from its widget.
+    pub fn cell_rect(grid: usize, cell: usize) -> Option<[i32; 4]> {
+        // SAFETY: the grid's cell widget pointers (100) and the widget's rectangle.
+        unsafe {
+            let w = *((grid + GRID_CELLS + 4 * cell) as *const usize);
+            if w == 0 {
+                return None;
+            }
+            let r = (w + WIDGET_RECT) as *const i32;
+            let rect = [*r, *r.add(1), *r.add(2), *r.add(3)];
+            (rect[2] > 0 && rect[3] > 0 && rect[2] < 200 && rect[3] < 200).then_some(rect)
+        }
+    }
+
+    /// The system's double-click time (milliseconds).
+    pub fn double_ms() -> u64 {
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn GetDoubleClickTime() -> u32;
+        }
+        // SAFETY: a plain Win32 query.
+        let t = unsafe { GetDoubleClickTime() };
+        if t == 0 { 500 } else { u64::from(t) }
+    }
+
     pub fn place_name(place: u8) -> String {
         text(T_EQUIP_GROUP, u32::from(place)).to_ascii_uppercase()
     }
@@ -842,38 +1005,136 @@ fn grid_right_click(ws: usize, cell: usize) -> bool {
     }
     let it = store_get(cell);
     let Some(d) = def(it.id) else { return false };
-    if d.location == 0 {
+    if d.is_container() {
         return false;
     }
-    if shift() {
+    let wearable = d.wearable();
+    if wearable && shift() {
         ws_equip(ws, screen, sel, cell);
         return true;
     }
-    let mut order: Vec<usize> = (0..8).filter(|&c| in_party(c)).collect();
-    order.sort_by_key(|&c| c != sel);
-    let mut entries: Vec<(String, i32, bool)> = order
-        .iter()
-        .map(|&c| {
+    let mut entries: Vec<(String, i32, bool)> = Vec::new();
+    if wearable {
+        let mut order: Vec<usize> = (0..8).filter(|&c| in_party(c)).collect();
+        order.sort_by_key(|&c| c != sel);
+        entries.extend(order.iter().map(|&c| {
             (
                 format!("EQUIP ON {}", name(c)),
                 ID_EQUIP_ON + c as i32,
                 can_equip(c, it.id),
             )
-        })
-        .collect();
+        }));
+    }
+    let free = held(screen).id == 0;
+    entries.push(("LOOK".into(), ID_LOOK, free && can_act(sel, CAP_LOOK)));
+    entries.push(("USE".into(), ID_USE, free && can_act(sel, CAP_USE)));
     entries.push(("ASSAY".into(), ID_ASSAY, true));
-    let r = pick(screen, &item_name(screen, it.id), &entries);
+    let iname = item_name(screen, it.id);
+    let r = pick(screen, &iname, &entries);
     match r {
-        ID_ASSAY => {
-            assay(ws, cell);
-            true
+        ID_ASSAY => assay(ws, cell),
+        ID_LOOK => {
+            with_held(screen, cell, || look(screen, sel, false));
+            ws_redraw(ws);
+            ws_refresh(ws);
+        }
+        ID_USE => {
+            with_held(screen, cell, || use_held(screen, sel));
+            grim_runtime::log(&format!("{ID}: {} used {iname} in the workshop", name(sel)));
+            ws_redraw(ws);
+            ws_refresh(ws);
+            panels(screen);
         }
         r if (ID_EQUIP_ON..ID_EQUIP_ON + 8).contains(&r) => {
             ws_equip(ws, screen, (r - ID_EQUIP_ON) as usize, cell);
-            true
         }
-        _ => true,
+        _ => {}
     }
+    true
+}
+
+/// The marks for the workshop grid: cells whose item the selected character can't wear.
+#[cfg(target_arch = "x86")]
+fn ws_marks(ws: usize) {
+    // SAFETY: the workshop's selected character, grid and list.
+    let (sel, grid, list) = unsafe {
+        (
+            *((ws + WS_CHAR) as *const u32) as usize,
+            *((ws + WS_GRID) as *const usize),
+            *((ws + WS_LIST) as *const usize),
+        )
+    };
+    if grid == 0 || list != store_at(0) as usize || !in_party(sel) {
+        return;
+    }
+    let key = marks_key(&[sel], 0);
+    let rects = cached_marks(key, || {
+        (0..STORE_SLOTS)
+            .filter(|&c| unwearable(store_get(c).id, &[sel]))
+            .filter_map(|c| cell_rect(grid, c))
+            .collect()
+    });
+    marks::set(rects);
+}
+
+/// The marks for the bar: its cells whose item none of `chars` can wear.
+#[cfg(target_arch = "x86")]
+fn bar_marks(chars: &[usize]) {
+    // SAFETY: the bar's first party item.
+    let first = usize::from(unsafe { *((party() + BAR_FIRST) as *const u8) });
+    let key = marks_key(chars, first as u64 + 1);
+    let rects = cached_marks(key, || {
+        (0..9)
+            .filter(|&i| unwearable(store_get((first + i) % STORE_SLOTS).id, chars))
+            .map(logic::bar_rect)
+            .collect()
+    });
+    marks::set(rects);
+}
+
+/// An item that can be worn but by none of `chars`.
+#[cfg(target_arch = "x86")]
+fn unwearable(id: u16, chars: &[usize]) -> bool {
+    id != 0 && def(id).is_some_and(|d| d.wearable()) && !chars.iter().any(|&c| can_equip(c, id))
+}
+
+/// A hash of what the marks depend on: the party's items, the characters, their flags and what they wear.
+fn marks_key(chars: &[usize], extra: u64) -> u64 {
+    let mut h = 0xcbf29ce484222325u64 ^ extra.wrapping_mul(0x9E3779B97F4A7C15);
+    let mut eat = |b: &[u8]| {
+        for &x in b {
+            h = (h ^ u64::from(x)).wrapping_mul(0x100000001b3);
+        }
+    };
+    // SAFETY: the party's 100 items and the characters' records.
+    unsafe {
+        eat(std::slice::from_raw_parts(
+            store_at(0) as *const u8,
+            STORE_SLOTS * 8,
+        ));
+        for &c in chars {
+            eat(&[c as u8]);
+            eat(std::slice::from_raw_parts(
+                record(c) as *const u8,
+                RECORD_SIZE,
+            ));
+        }
+    }
+    h
+}
+
+fn cached_marks(key: u64, work: impl FnOnce() -> Vec<[i32; 4]>) -> Vec<[i32; 4]> {
+    let Ok(mut k) = MARKS_KEY.lock() else {
+        return work();
+    };
+    if let Some((kk, r)) = k.as_ref()
+        && *kk == key
+    {
+        return r.clone();
+    }
+    let r = work();
+    *k = Some((key, r.clone()));
+    r
 }
 
 /// A portrait clicked in the workshop with an item on the pointer: put it on that character. True if handled.
@@ -1076,43 +1337,99 @@ fn eq_picker(eq: usize, screen: usize, ch: usize, place: u8) {
 
 // ---- the item bar ----
 
-/// A right-click on a bar cell holding something wearable: the EQUIP ON menu (with Shift and a character given,
-/// that character at once). Messages go to the screen's box. True if handled.
+/// A right-click on a bar cell holding an item: the menu (EQUIP ON each member for an item that can be worn, LOOK,
+/// USE). `screen_char`: the equipment screen's character (LOOK and USE are theirs, Shift equips on them); None
+/// while exploring (LOOK by the first able character, USE asks who). Messages go to the screen's box. True if
+/// handled.
 #[cfg(target_arch = "x86")]
-fn bar_right_click(screen: usize, cell: usize, shift_char: Option<usize>) -> bool {
-    // SAFETY: the bar's first party item (a byte of the party block).
-    let first = usize::from(unsafe { *((party() + BAR_FIRST) as *const u8) });
-    let slot = (first + cell) % STORE_SLOTS;
+fn bar_right_click(screen: usize, cell: usize, screen_char: Option<usize>) -> bool {
+    let slot = bar_slot(cell);
     let it = store_get(slot);
     let Some(d) = def(it.id) else { return false };
-    if d.location == 0 {
-        return false;
+    let wearable = d.wearable();
+    let iname = item_name(screen, it.id);
+    if wearable && let Some(c) = screen_char.filter(|_| shift()) {
+        bar_equip(screen, slot, c);
+        return true;
+    }
+    let members: Vec<usize> = (0..8).filter(|&c| in_party(c)).collect();
+    let mut entries: Vec<(String, i32, bool)> = Vec::new();
+    if wearable {
+        entries.extend(members.iter().map(|&c| {
+            (
+                format!("EQUIP ON {}", name(c)),
+                ID_EQUIP_ON + c as i32,
+                can_equip(c, it.id),
+            )
+        }));
+    }
+    let able = |cap| match screen_char {
+        Some(c) => can_act(c, cap),
+        None => members.iter().any(|&c| can_act(c, cap)),
+    };
+    entries.push(("LOOK".into(), ID_LOOK, able(CAP_LOOK)));
+    entries.push(("USE".into(), ID_USE, able(CAP_USE)));
+    let r = pick(screen, &iname, &entries);
+    match r {
+        ID_LOOK => {
+            let Some(c) = screen_char.or_else(|| first_able(CAP_LOOK)) else {
+                return true;
+            };
+            with_held(screen, slot, || look(screen, c, screen_char.is_none()));
+        }
+        ID_USE => {
+            let c = match screen_char {
+                Some(c) => c,
+                None => {
+                    let who: Vec<(String, i32, bool)> = members
+                        .iter()
+                        .map(|&c| (name(c), ID_USER + c as i32, can_act(c, CAP_USE)))
+                        .collect();
+                    let r = pick(screen, &format!("WHO USES {iname}?"), &who);
+                    if !(ID_USER..ID_USER + 8).contains(&r) {
+                        return true;
+                    }
+                    (r - ID_USER) as usize
+                }
+            };
+            with_held(screen, slot, || use_held(screen, c));
+            grim_runtime::log(&format!("{ID}: {} used {iname} from the bar", name(c)));
+            panels(screen);
+        }
+        r if (ID_EQUIP_ON..ID_EQUIP_ON + 8).contains(&r) => {
+            bar_equip(screen, slot, (r - ID_EQUIP_ON) as usize);
+            return true;
+        }
+        _ => return true,
+    }
+    bar(screen);
+    true
+}
+
+/// The party slot a bar cell shows.
+fn bar_slot(cell: usize) -> usize {
+    // SAFETY: the bar's first party item (a byte of the party block).
+    let first = usize::from(unsafe { *((party() + BAR_FIRST) as *const u8) });
+    (first + cell) % STORE_SLOTS
+}
+
+/// Puts the item of store slot `slot` on `ch` from the bar; the old item takes the slot. Refusals go to the box.
+#[cfg(target_arch = "x86")]
+fn bar_equip(screen: usize, slot: usize, ch: usize) {
+    let it = store_get(slot);
+    if it.id == 0 {
+        return;
     }
     let iname = item_name(screen, it.id);
-    let ch = match shift_char.filter(|_| shift()) {
-        Some(c) => c,
-        None => {
-            let entries: Vec<(String, i32, bool)> = (0..8)
-                .filter(|&c| in_party(c))
-                .map(|c| {
-                    (
-                        format!("EQUIP ON {}", name(c)),
-                        ID_EQUIP_ON + c as i32,
-                        can_equip(c, it.id),
-                    )
-                })
-                .collect();
-            let r = pick(screen, &iname, &entries);
-            if !(ID_EQUIP_ON..ID_EQUIP_ON + 8).contains(&r) {
-                return true;
-            }
-            (r - ID_EQUIP_ON) as usize
-        }
-    };
+    if !def(it.id).is_some_and(|d| d.wearable()) {
+        sound(SOUND_NO);
+        box_msg(screen, GENERAL, T_NOT_WEARABLE, &name(ch), &iname);
+        return;
+    }
     if !can_equip(ch, it.id) {
         sound(SOUND_NO);
         box_msg(screen, GENERAL, T_CANNOT, &name(ch), &iname);
-        return true;
+        return;
     }
     store_set(slot, Item::default());
     match equip(screen, ch, it) {
@@ -1128,7 +1445,81 @@ fn bar_right_click(screen: usize, cell: usize, shift_char: Option<usize>) -> boo
         Equipped::UsedUp => {}
     }
     bar(screen);
-    true
+}
+
+/// A left click on workshop cell `cell`: the second of a double-click puts the item the first picked up on the
+/// selected character (true: the game sees no click); otherwise it is remembered as a possible first click.
+#[cfg(target_arch = "x86")]
+fn ws_left_click(ws: usize, cell: usize) -> bool {
+    // SAFETY: the workshop's screen, selected character and list.
+    let (screen, sel, list) = unsafe {
+        (
+            *((ws + WS_SCREEN) as *const usize),
+            *((ws + WS_CHAR) as *const u32) as usize,
+            *((ws + WS_LIST) as *const usize),
+        )
+    };
+    if screen == 0 || cell >= STORE_SLOTS || list != store_at(0) as usize {
+        return false;
+    }
+    let (cell_id, held_id) = (store_get(cell).id, held(screen).id);
+    let now = now_ms();
+    let Ok(mut first) = FIRST_GRID.lock() else {
+        return false;
+    };
+    if logic::is_second_click(*first, cell, now, double_ms(), cell_id, held_id)
+        && def(held_id).is_some_and(|d| d.wearable())
+    {
+        *first = None;
+        drop(first);
+        let it = take_held(screen);
+        store_set(cell, it);
+        ws_equip(ws, screen, sel, cell);
+        // A refusal leaves the item in its cell: show it there.
+        ws_refresh(ws);
+        return true;
+    }
+    *first = Some(logic::FirstClick {
+        cell,
+        at_ms: now,
+        id: if held_id == 0 { cell_id } else { 0 },
+    });
+    false
+}
+
+/// A left click on bar slot `slot`: on the equipment screen, the second of a double-click puts the item the
+/// first picked up on that screen's character (true: the game's handler is skipped).
+#[cfg(target_arch = "x86")]
+fn bar_left_click(screen: usize, slot: usize) -> bool {
+    let ch = EQ_CHAR.load(Ordering::Relaxed);
+    if ch == 0 || slot >= STORE_SLOTS || screen != SCREEN.load(Ordering::Relaxed) {
+        return false;
+    }
+    let ch = ch - 1;
+    let (slot_id, held_id) = (store_get(slot).id, held(screen).id);
+    let now = now_ms();
+    let Ok(mut first) = FIRST_BAR.lock() else {
+        return false;
+    };
+    if logic::is_second_click(*first, slot, now, double_ms(), slot_id, held_id)
+        && def(held_id).is_some_and(|d| d.wearable())
+    {
+        *first = None;
+        drop(first);
+        let it = take_held(screen);
+        store_set(slot, it);
+        bar_equip(screen, slot, ch);
+        // A refusal leaves the item in its slot: show it there.
+        bar(screen);
+        EQ_DIRTY.store(true, Ordering::Relaxed);
+        return true;
+    }
+    *first = Some(logic::FirstClick {
+        cell: slot,
+        at_ms: now,
+        id: if held_id == 0 { slot_id } else { 0 },
+    });
+    false
 }
 
 /// The bar cell under this pass's right release, if one is fresh.
@@ -1162,12 +1553,33 @@ mod detours {
         if s != 0 {
             SCREEN.store(s, Ordering::Relaxed);
         }
+        guard::call_or(
+            ID,
+            || {
+                if ON_MARKS.load(Ordering::Relaxed) {
+                    ws_marks(ws);
+                }
+            },
+            || (),
+        );
         // SAFETY: the trampoline runs the game's pass check.
         unsafe {
             let orig: unsafe extern "thiscall" fn(usize) =
                 std::mem::transmute(WS_PASS_TRAMP.load(Ordering::Relaxed));
             orig(ws)
         }
+    }
+
+    /// The workshop's loop: the marks go with it.
+    pub unsafe extern "thiscall" fn ws_run(ws: usize) -> u32 {
+        // SAFETY: the trampoline runs the loop (and the hooks chained before ours).
+        let r = unsafe {
+            let orig: unsafe extern "thiscall" fn(usize) -> u32 =
+                std::mem::transmute(WS_RUN_TRAMP.load(Ordering::Relaxed));
+            orig(ws)
+        };
+        guard::call_or(ID, marks::clear, || ());
+        r
     }
 
     /// Replaces the workshop's call of the grid's clicked cell.
@@ -1179,12 +1591,20 @@ mod detours {
             orig(grid)
         };
         let ws = WS.load(Ordering::Relaxed);
-        // SAFETY: the grid's button byte of this pass.
-        if cell < 0 || ws == 0 || unsafe { *((grid + GRID_BUTTON) as *const u8) } != 1 {
+        // SAFETY: the grid we were handed is this workshop's.
+        if cell < 0 || ws == 0 || unsafe { *((ws + WS_GRID) as *const usize) } != grid {
             return cell;
         }
-        // SAFETY: the grid we were handed is this workshop's.
-        if unsafe { *((ws + WS_GRID) as *const usize) } != grid {
+        // SAFETY: the grid's button byte of this pass.
+        if unsafe { *((grid + GRID_BUTTON) as *const u8) } != 1 {
+            if ON_DOUBLE.load(Ordering::Relaxed)
+                && guard::call_or(ID, || ws_left_click(ws, cell as usize), || false)
+            {
+                return -1;
+            }
+            return cell;
+        }
+        if !ON_GRID.load(Ordering::Relaxed) {
             return cell;
         }
         if guard::call_or(ID, || grid_right_click(ws, cell as usize), || false) {
@@ -1234,8 +1654,14 @@ mod detours {
             ID,
             || {
                 // SAFETY: the screen's "exploring" byte.
-                if unsafe { *((screen + EXPLORE_READY) as *const u8) } != 1 || held(screen).id != 0
-                {
+                if unsafe { *((screen + EXPLORE_READY) as *const u8) } != 1 {
+                    return;
+                }
+                if ON_MARKS.load(Ordering::Relaxed) && party() != 0 {
+                    let members: Vec<usize> = (0..8).filter(|&c| in_party(c)).collect();
+                    bar_marks(&members);
+                }
+                if !ON_BAR.load(Ordering::Relaxed) || held(screen).id != 0 {
                     return;
                 }
                 if let Some(cell) = right_release_bar() {
@@ -1252,10 +1678,27 @@ mod detours {
     pub unsafe extern "thiscall" fn eq_open(screen: usize, ch: u32) -> u64 {
         SCREEN.store(screen, Ordering::Relaxed);
         // SAFETY: the trampoline runs the equipment screen.
-        unsafe {
+        let r = unsafe {
             let orig: unsafe extern "thiscall" fn(usize, u32) -> u64 =
                 std::mem::transmute(EQ_OPEN_TRAMP.load(Ordering::Relaxed));
             orig(screen, ch)
+        };
+        EQ_CHAR.store(0, Ordering::Relaxed);
+        guard::call_or(ID, marks::clear, || ());
+        r
+    }
+
+    /// The bar's click: the second click of a double-click on the equipment screen puts the item on that
+    /// screen's character instead of putting it back.
+    pub unsafe extern "thiscall" fn bar_click(screen: usize, slot: u32, flag: u32) {
+        if guard::call_or(ID, || bar_left_click(screen, slot as usize), || false) {
+            return;
+        }
+        // SAFETY: the trampoline runs the game's handler (and the hooks chained before ours).
+        unsafe {
+            let orig: unsafe extern "thiscall" fn(usize, u32, u32) =
+                std::mem::transmute(BAR_CLICK_TRAMP.load(Ordering::Relaxed));
+            orig(screen, slot, flag)
         }
     }
 
@@ -1288,6 +1731,14 @@ mod detours {
             RIGHT_DONE.store(false, Ordering::Relaxed);
         }
         let Some(ch) = char_of(rec) else { return };
+        EQ_CHAR.store(ch + 1, Ordering::Relaxed);
+        if EQ_DIRTY.swap(false, Ordering::Relaxed) {
+            eq_redraw(eq);
+            panels(screen);
+        }
+        if ON_MARKS.load(Ordering::Relaxed) {
+            bar_marks(&[ch]);
+        }
         let held_id = held(screen).id;
         if ON_BAR.load(Ordering::Relaxed)
             && result == 0
@@ -1355,7 +1806,10 @@ fn call_to(ctx: &mut ModCtx, at: u32, old: &[u8; 5], stub: usize) -> Result<usiz
 fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
     // SAFETY (all): detours with the hooked functions' exact conventions; trampolines stored before the game runs.
     unsafe {
-        if ON_GRID.load(Ordering::Relaxed) || ON_PORTRAIT.load(Ordering::Relaxed) {
+        let grid = ON_GRID.load(Ordering::Relaxed);
+        let double = ON_DOUBLE.load(Ordering::Relaxed);
+        let marks_on = ON_MARKS.load(Ordering::Relaxed);
+        if grid || ON_PORTRAIT.load(Ordering::Relaxed) || double || marks_on {
             let t = ctx.hook(
                 WS_PASS,
                 &WS_PASS_PROLOGUE,
@@ -1363,7 +1817,23 @@ fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
             )?;
             WS_PASS_TRAMP.store(t, Ordering::Relaxed);
         }
-        if ON_GRID.load(Ordering::Relaxed) {
+        if marks_on {
+            let t = ctx.hook(
+                WS_RUN,
+                &WS_RUN_PROLOGUE,
+                detours::ws_run as *const () as usize,
+            )?;
+            WS_RUN_TRAMP.store(t, Ordering::Relaxed);
+        }
+        if marks_on {
+            let o = ctx.hook_import(
+                "GDI32.dll",
+                "SetDIBitsToDevice",
+                marks::set_dib_detour as *const () as usize,
+            )?;
+            marks::SET_DIB_ORIG.store(o, Ordering::Relaxed);
+        }
+        if grid || double {
             let o = call_to(
                 ctx,
                 WS_CELL_CALL,
@@ -1381,7 +1851,15 @@ fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
             )?;
             PANEL_ORIG.store(o, Ordering::Relaxed);
         }
-        if ON_BAR.load(Ordering::Relaxed) {
+        if double {
+            let t = ctx.hook(
+                BAR_CLICK,
+                &BAR_CLICK_PROLOGUE,
+                detours::bar_click as *const () as usize,
+            )?;
+            BAR_CLICK_TRAMP.store(t, Ordering::Relaxed);
+        }
+        if ON_BAR.load(Ordering::Relaxed) || marks_on {
             let t = ctx.hook(
                 EXPLORE_PASS,
                 &EXPLORE_PASS_PROLOGUE,
@@ -1392,6 +1870,8 @@ fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
         if ON_TAKE_OFF.load(Ordering::Relaxed)
             || ON_PICKER.load(Ordering::Relaxed)
             || ON_BAR.load(Ordering::Relaxed)
+            || double
+            || marks_on
         {
             let t = ctx.hook(
                 EQ_OPEN,
@@ -1428,6 +1908,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         ("slot_picker", &ON_PICKER),
         ("equip_best", &ON_BEST),
         ("bar_menu", &ON_BAR),
+        ("double_click", &ON_DOUBLE),
+        ("grid_marks", &ON_MARKS),
     ];
     let set: Vec<&str> = names
         .iter()
@@ -1457,6 +1939,8 @@ mod tests {
             "drop_on_portrait",
             "right_click_take_off",
             "slot_picker",
+            "double_click",
+            "grid_marks",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }

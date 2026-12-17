@@ -13,6 +13,8 @@ pub struct Def {
     pub location: u8,
     /// Item type (+6, `@ITEMTYPE`): 1 Armor, 2 Weapon, 3 Shield, ...
     pub kind: u8,
+    /// Item class (+7, a character): `,` a container (the workshop's right-click opens it).
+    pub class: u8,
     /// Armour (+0x25).
     pub ac: i16,
     /// To-hit (+0x27).
@@ -37,6 +39,7 @@ impl Def {
         Some(Def {
             location: d[0xA],
             kind: d[6],
+            class: d[7],
             ac: s(0x25),
             to_hit: s(0x27),
             dice: (d[0x2B], d[0x2C]),
@@ -51,6 +54,16 @@ impl Def {
     /// and a power, and `charges` left.
     pub fn casts_on_equip(&self, charges: u8) -> bool {
         self.use_kind == 5 && charges > 0 && self.equip_spell != 0 && self.equip_power != 0
+    }
+
+    /// Can be worn somewhere (a location) and is no container.
+    pub fn wearable(&self) -> bool {
+        self.location != 0 && !self.is_container()
+    }
+
+    /// A container (class `,`): the workshop's right-click opens it, so quick-equip leaves that click alone.
+    pub fn is_container(&self) -> bool {
+        self.class == b','
     }
 
     /// Average damage of the dice, in tenths (2d6 = 70).
@@ -146,6 +159,66 @@ pub fn best_fill(
     out
 }
 
+/// The bar cell `i` (0..8) as a rectangle (x, y, width, height) in game pixels, on the exploring and equipment
+/// screens (cells 37.5 pixels apart from x 323, y 499..536).
+pub fn bar_rect(i: usize) -> [i32; 4] {
+    let x0 = 323.0 + 37.5 * i as f64;
+    let x1 = 323.0 + 37.5 * (i + 1) as f64;
+    [x0.ceil() as i32, 499, (x1.floor() - x0.ceil()) as i32, 38]
+}
+
+/// For each colour of `pal`, the palette entry nearest to it darkened to `keep` / 8 of its brightness (the grid
+/// marks dim a cell this way).
+pub fn dim_table(pal: &[[u8; 3]], keep: u32) -> Vec<u8> {
+    pal.iter()
+        .map(|c| {
+            let d = c.map(|v| (u32::from(v) * keep / 8) as u8);
+            nearest(pal, d)
+        })
+        .collect()
+}
+
+fn nearest(pal: &[[u8; 3]], c: [u8; 3]) -> u8 {
+    let mut best = (u32::MAX, 0u8);
+    for (i, p) in pal.iter().enumerate() {
+        let d = |a: u8, b: u8| (i32::from(a) - i32::from(b)).pow(2) as u32;
+        let dist = 2 * d(p[0], c[0]) + 4 * d(p[1], c[1]) + 3 * d(p[2], c[2]);
+        if dist < best.0 {
+            best = (dist, i as u8);
+        }
+    }
+    best.1
+}
+
+/// The first click of a double-click, as remembered: the cell (or bar slot), when (milliseconds since some fixed
+/// point) and the item it had then (0 if something was already on the pointer, which a click swaps).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FirstClick {
+    pub cell: usize,
+    pub at_ms: u64,
+    pub id: u16,
+}
+
+/// Whether a left click is the second of a double-click: on the same cell within the system's double-click time,
+/// and the first click picked the cell's item up (it is on the pointer, the cell is empty). The game's window
+/// gets no double-click messages (its class has no CS_DBLCLKS), so the two clicks come as plain clicks.
+pub fn is_second_click(
+    first: Option<FirstClick>,
+    cell: usize,
+    now_ms: u64,
+    double_ms: u64,
+    cell_id: u16,
+    held_id: u16,
+) -> bool {
+    first.is_some_and(|f| {
+        f.cell == cell
+            && f.id != 0
+            && now_ms.saturating_sub(f.at_ms) <= double_ms
+            && cell_id == 0
+            && held_id == f.id
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -164,6 +237,7 @@ mod tests {
         let mut d = vec![0u8; 0x72];
         d[0xA] = 6;
         d[6] = 2;
+        d[7] = b'|';
         d[0x25] = 3;
         d[0x27] = 0xFF;
         d[0x28] = 0xFF;
@@ -177,9 +251,62 @@ mod tests {
             (p.location, p.kind, p.ac, p.to_hit, p.dice),
             (6, 2, 3, -1, (2, 6))
         );
+        assert_eq!(p.class, b'|');
         assert!(p.casts_on_equip(1));
         assert!(!p.casts_on_equip(0));
         assert!(Def::parse(&d[..0x40]).is_none());
+    }
+
+    #[test]
+    fn containers_and_wearables() {
+        let mut d = def(4, 2, (0, 0));
+        assert!(d.wearable());
+        d.class = b',';
+        assert!(d.is_container() && !d.wearable());
+        assert!(!def(0, 0, (0, 0)).wearable());
+    }
+
+    #[test]
+    fn bar_rects_tile_the_bar() {
+        assert_eq!(bar_rect(0), [323, 499, 37, 38]);
+        let r8 = bar_rect(8);
+        assert!(r8[0] + r8[2] <= 661 && r8[0] >= 623);
+        for i in 0..8 {
+            assert!(bar_rect(i)[0] + bar_rect(i)[2] <= bar_rect(i + 1)[0]);
+        }
+    }
+
+    #[test]
+    fn dim_table_darkens() {
+        let pal: Vec<[u8; 3]> = (0..=255u8).map(|v| [v, v, v]).collect();
+        let t = dim_table(&pal, 3);
+        assert_eq!(t[0], 0);
+        assert_eq!(t[255], 95);
+        assert_eq!(t[80], 30);
+    }
+
+    #[test]
+    fn second_clicks() {
+        let first = FirstClick {
+            cell: 4,
+            at_ms: 1000,
+            id: 217,
+        };
+        let f = Some(first);
+        assert!(is_second_click(f, 4, 1300, 500, 0, 217));
+        assert!(!is_second_click(f, 4, 1600, 500, 0, 217), "too late");
+        assert!(!is_second_click(f, 5, 1300, 500, 0, 217), "other cell");
+        assert!(!is_second_click(f, 4, 1300, 500, 217, 0), "not picked up");
+        assert!(
+            !is_second_click(f, 4, 1300, 500, 0, 93),
+            "another item held"
+        );
+        assert!(!is_second_click(None, 4, 1300, 500, 0, 217));
+        let swap = Some(FirstClick { id: 0, ..first });
+        assert!(
+            !is_second_click(swap, 4, 1300, 500, 0, 217),
+            "first click was a swap"
+        );
     }
 
     #[test]
