@@ -24,6 +24,14 @@ const FG_ROWS: u32 = 0x006B_A128;
 const FG_BITS: u32 = 0x006B_9D28;
 const FG_CLEAR: u32 = 0x006B_6F80;
 
+/// The game's caption box (the item name shown above-right of a resting pointer): drawn in the same step as the
+/// pointer (0x4B98B0 -> 0x4B9680) while 0x6C30F2 is set, its top-left at 0x6C28C4/0x6C28C8, its size that of the
+/// rectangle 0x6C28A4 (left, top, right, bottom), placed by 0x4B9DE0; 0x4B9910 clears the flag when it times out.
+const CAPTION_SHOWN: u32 = 0x006C_30F2;
+const CAPTION_RECT: u32 = 0x006C_28A4;
+const CAPTION_X: u32 = 0x006C_28C4;
+const CAPTION_Y: u32 = 0x006C_28C8;
+
 fn rd<T: Copy>(addr: u32) -> T {
     // SAFETY: the game's own globals (fixed addresses in the checked build).
     unsafe { (grim_runtime::va(addr) as *const T).read_unaligned() }
@@ -41,7 +49,11 @@ pub fn mask() -> Option<Pointer> {
     if x > 0x3FF || y > 0x2FF {
         return None;
     }
-    let rect: [i32; 4] = rd(if rd::<i32>(WHICH) == 0 { RECT } else { RECT_HELD });
+    let rect: [i32; 4] = rd(if rd::<i32>(WHICH) == 0 {
+        RECT
+    } else {
+        RECT_HELD
+    });
     let handle = rd::<i32>(PICTURE);
     let handle = usize::try_from(handle).ok().filter(|&h| h < 256)?;
     let base: usize = rd(FG_PIXELS + 4 * handle as u32);
@@ -65,6 +77,19 @@ pub fn mask() -> Option<Pointer> {
     let op = cut(rect, stride, rows, mem, clear)?;
     let w = (rect[2] - rect[0]) as usize;
     Some(Pointer { x, y, w, op })
+}
+
+/// The game's caption box in the frame (game pixels: x, y, width, height), or None when none is shown.
+pub fn caption() -> Option<[i32; 4]> {
+    if rd::<u8>(READY) == 0 || rd::<u8>(CAPTION_SHOWN) == 0 {
+        return None;
+    }
+    let [l, t, r, b]: [i32; 4] = rd(CAPTION_RECT);
+    let (w, h) = (r - l, b - t);
+    if !(1..=1024).contains(&w) || !(1..=768).contains(&h) {
+        return None;
+    }
+    Some([rd(CAPTION_X), rd(CAPTION_Y), w, h])
 }
 
 /// The opaque pixels of a rectangle (left, top, right, bottom; right and bottom exclusive) of a bottom-up

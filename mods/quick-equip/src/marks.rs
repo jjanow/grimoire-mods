@@ -5,7 +5,8 @@
 //!
 //! The screens' passes name the rectangles each pass ([`set`]); a set not renewed within [`TTL_MS`] expires (the
 //! screen closed, or one of the game's windows runs its own loop over it). The game's pointer, drawn into the
-//! frame before it is presented, stays bright over a dimmed cell ([`crate::pointer`], PLAN 2.83).
+//! frame before it is presented, stays bright over a dimmed cell ([`crate::pointer`], PLAN 2.83), and so does
+//! the info mod's item panel and the game's caption box beside it ([`keep_bright`], [`crate::pointer::caption`]).
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -34,6 +35,22 @@ static FRAME: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 pub static SET_DIB_ORIG: AtomicUsize = AtomicUsize::new(0);
 /// The game's last whole-screen blit, sent again when the marks change on a still screen.
 static LAST_FULL: Mutex<Option<[usize; 12]>> = Mutex::new(None);
+/// The info mod's panel in the frame now on its way (game pixels: x, y, width, height). The info mod hooks the
+/// blit after this mod, so it sees the frame first and lays its panel beside the pointer before the marks are
+/// drawn; the marks leave the panel alone (PLAN 2.83).
+static PANEL: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+
+/// The rectangle the marks must leave as it is in the frame now being sent (the info mod's panel), or None.
+/// Set by the info mod for each frame, before it passes the frame on.
+pub fn keep_bright(r: Option<[i32; 4]>) {
+    if let Ok(mut k) = PANEL.lock() {
+        *k = r;
+    }
+}
+
+fn in_rect(r: &[i32; 4], gx: i32, gy: i32) -> bool {
+    gx >= r[0] && gx < r[0] + r[2] && gy >= r[1] && gy < r[1] + r[3]
+}
 
 /// The marks for this pass (game pixels: x, y, width, height). A change resends the last frame, so a still
 /// screen shows it at once.
@@ -216,6 +233,14 @@ fn compose(
     // The game's pointer is already in the frame (it draws its sprite before presenting); leave its pixels
     // bright so a dimmed cell does not darken the pointer (PLAN 2.83).
     let ptr = crate::pointer::mask();
+    // So do the info mod's panel and the game's own caption box (the item's name), both beside the pointer.
+    let keep: Vec<[i32; 4]> = [
+        PANEL.lock().ok().and_then(|k| *k),
+        crate::pointer::caption(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     // Game pixel (gx, gy) is window (gx, gy): memory row = sy + (h - 1) - (gy - y), column = sx + (gx - x).
     for r in &rects {
         for gy in r[1].max(y)..(r[1] + r[3]).min(y + h as i32) {
@@ -229,7 +254,9 @@ fn compose(
                 if mc < 0 || mc as usize >= width {
                     continue;
                 }
-                if ptr.as_ref().is_some_and(|p| p.covers(gx, gy)) {
+                if ptr.as_ref().is_some_and(|p| p.covers(gx, gy))
+                    || keep.iter().any(|k| in_rect(k, gx, gy))
+                {
                     continue;
                 }
                 let p = &mut frame[row + mc as usize];

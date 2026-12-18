@@ -161,6 +161,8 @@ pub extern "system" fn set_dib_detour(
             usage as usize,
         ]);
     }
+    // The quick-equip marks (drawn further down the chain, on our copy) leave the panel bright (PLAN 2.83).
+    grim_mod_quick_equip::marks::keep_bright(None);
     let ours = guard::call_or(
         ID,
         || compose(x, y, w, h, sx, sy, start, lines, bits, bmi, usage),
@@ -273,6 +275,7 @@ fn compose(
         });
     }
     let r = cache.as_ref()?;
+    grim_mod_quick_equip::marks::keep_bright(Some([r.x, r.y, r.w as i32, r.h as i32]));
     crate::note_once(
         3,
         &format!("panel drawn {}x{} at {},{}", r.w, r.h, r.x, r.y),
