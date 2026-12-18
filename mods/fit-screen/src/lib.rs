@@ -26,7 +26,9 @@ use grim_runtime::{ModCtx, ModDef, guard};
 
 mod bars;
 mod xbr;
-pub use bars::{BarHooks, TICK_MS, WM_MOUSELEAVE, active, current, generation, put, set_hooks};
+pub use bars::{
+    BarHooks, Overlay, TICK_MS, WM_MOUSELEAVE, active, claim, claimed, current, generation, put, set_hooks,
+};
 
 pub static MOD: ModDef = ModDef {
     id: "fit-screen",
@@ -812,11 +814,16 @@ extern "system" fn wnd_proc(hwnd: isize, msg: u32, wp: usize, lp: isize) -> isiz
         FORCE.store(true, Ordering::Relaxed);
     }
     if let Some(h) = bars::hooks() {
-        // The bar painter's own timer and its share of the mouse (it guards its own callbacks).
+        // The bar painter's own timer (it guards its own callbacks); not while an overlay has the bars.
         if msg == WM_TIMER && wp == bars::TIMER_ID {
-            (h.tick)();
+            if !bars::claimed() {
+                (h.tick)();
+            }
             return 0;
         }
+    }
+    if bars::routing() {
+        // The bar painter's (or an overlay's) share of the mouse.
         if (WM_MOUSEFIRST..=WM_MOUSELAST).contains(&msg) {
             match guard::call_or(ID, || bars::mouse(hwnd, msg, wp, lp), || bars::Route::Game) {
                 bars::Route::Game => {}
@@ -835,7 +842,7 @@ extern "system" fn wnd_proc(hwnd: isize, msg: u32, wp: usize, lp: isize) -> isiz
     // SAFETY: the game's window procedure, stored when the class was registered.
     let orig: WndProcFn = unsafe { std::mem::transmute(WNDPROC_ORIG.load(Ordering::Relaxed)) };
     let r = orig(hwnd, msg, wp, lp);
-    if msg == WM_PAINT && bars::hooks().is_some() {
+    if msg == WM_PAINT && (bars::hooks().is_some() || bars::claimed()) {
         // The bars come back at once, not with the game's next picture.
         guard::call(ID, bars::resend_sides);
     }

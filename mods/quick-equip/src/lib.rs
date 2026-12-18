@@ -37,6 +37,8 @@
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
 pub mod api;
+#[cfg(target_arch = "x86")]
+mod craft;
 pub mod logic;
 pub mod marks;
 pub mod pointer;
@@ -494,7 +496,7 @@ mod game {
         unsafe { GetAsyncKeyState(0x10) < 0 }
     }
 
-    fn f<T: Copy>(addr: u32) -> T {
+    pub(crate) fn f<T: Copy>(addr: u32) -> T {
         let a = va(addr);
         // SAFETY: T is the fn pointer type of the routine at `addr` (stated next to each constant).
         unsafe { std::mem::transmute_copy(&a) }

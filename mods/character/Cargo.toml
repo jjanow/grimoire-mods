@@ -1,6 +1,6 @@
 [package]
 name = "grim-mod-character"
-description = "The character screen: equipment, stats, skills, conditions and the party's gear on one tabbed screen (I while exploring)"
+description = "The character screen: equipment, stats, skills, spells, conditions, the party's gear and the workshop on one tabbed screen (I while exploring)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,6 +12,7 @@ grim-mod-quick-equip.workspace = true
 grim-mod-info.workspace = true
 grim-mod-guide.workspace = true
 grim-mod-inventory-switch.workspace = true
+grim-mod-fit-screen.workspace = true
 
 [dev-dependencies]
 toml = "0.8"

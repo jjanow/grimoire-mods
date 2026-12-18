@@ -1,9 +1,12 @@
 //! character: the character screen (PLAN 2.84, user s88/s91).
 //!
-//! Press **I** while exploring (the setting `key`), a hand slot or EQUIP (Equipment tab), or a portrait (Stats tab)
-//! and a screen of tabs opens over the picture: Equipment (the
-//! figure with the ten places beside the party's 100 items), Stats, Skills, Spells, Conditions (and the
-//! resistances), Party (everyone's worn gear) and Workshop. Items move by drag and drop or by click and click;
+//! Press **I** while exploring (the setting `key`), a hand slot or EQUIP (Equipment tab), a portrait (Stats tab)
+//! or the backpack icon (Workshop tab) and a screen of tabs opens over the picture: Equipment (the
+//! figure with the ten places beside the party's 100 items, in the game's pictures), Stats, Skills, Spells,
+//! Conditions (and the resistances), Party (everyone's worn gear) and Workshop (FORGE, SHARPEN, POISON, ENCHANT
+//! and MERGE through the game's routines, at the station the party stands on). With fit-screen's side bars the
+//! party's cards go to the left bar (drop an item on one to put it on) and the item's details and the messages to
+//! the right one. Items move by drag and drop or by click and click;
 //! a right-click puts an item on or takes it off. Every move goes through the game's own routines (quick-equip's
 //! [`grim_mod_quick_equip::api`]): its equip check, curses, the spell some items cast when put on, the hands, the
 //! two-handed rule. Built like the guide's page: the key is taken in the exploring pass's key translation, the
@@ -29,10 +32,10 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats; skills, spells, conditions and the party's gear on the same tabbed screen; drag items onto the figure.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; drag items onto the figure; the side bars hold the party and item details on a wide screen.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
-               # I is key-map's Inventory Workshop key (the game has none); the screen's WORKSHOP tab opens the game's workshop.\n\
+               # I is key-map's Inventory Workshop key (the game has none).\n\
                # Escape (or the key again) closes it. The key is taken before key-map's, so don't list it there.\n\
                key = \"I\"\n\
                # The game's own ways into its equipment screen (a hand slot, EQUIP, key-map's action_equip, Tab or a\n\
@@ -41,7 +44,11 @@ pub static MOD: ModDef = ModDef {
                # A portrait click (and side-panels' party rows) opens the Stats tab in place of the review screen,\n\
                # except when the character has points to spend or spells to scribe; the Stats tab's REVIEW SCREEN\n\
                # button opens the game's own.\n\
-               review_screen = true",
+               review_screen = true\n\
+               # The backpack icon (and key-map's inventory key) opens the Workshop tab in place of the game's\n\
+               # Inventory Workshop: FORGE, SHARPEN, POISON, ENCHANT and MERGE by the game's own rules (benches\n\
+               # included). The tab's button still opens the game's own.\n\
+               workshop_screen = true",
     init,
 };
 
@@ -54,6 +61,9 @@ const EQ_OPEN: u32 = 0x0059_15A0;
 /// The review screen (thiscall: the exploring screen, character; `ret 4`): a portrait click (0x597840 event 0),
 /// side-panels' party rows, the small icon when points are owed (0x594980).
 const REVIEW: u32 = 0x0059_39E0;
+/// The workshop text box's setter (thiscall: box, GString; `ret 4`), `push ebp; mov ebp, esp; push -1`: quick-equip's
+/// craft calls answer through it (`api::craft_line`).
+const LINE_SET: u32 = 0x0061_45C0;
 /// Both start `push ebp; mov ebp, esp; push -1`.
 const OPEN_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
 /// The mouse event byte (2 left down, 4 left up, 0 none).
@@ -67,6 +77,12 @@ static TRANSLATE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static EQ_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static REVIEW_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static WS_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static LINE_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static TAKE_WORKSHOP: AtomicBool = AtomicBool::new(true);
+/// The next workshop entry goes to the game's own (the tab's button); one-shot, so the switches inside it still
+/// reach this screen.
+static WS_BYPASS: AtomicBool = AtomicBool::new(false);
 /// Set while this mod opens a game screen itself: its hooks let that one through.
 static BYPASS: AtomicBool = AtomicBool::new(false);
 /// The settings `equipment_screen` and `review_screen`.
@@ -376,7 +392,51 @@ mod gdi {
         }
     }
 
+    /// A picture of the game's: palette indices, top row first; 0 is transparent.
+    pub struct Pic {
+        pub w: i32,
+        pub h: i32,
+        pub px: Vec<u8>,
+    }
+
+    /// The game's picture loader 0x4195C0 (cdecl: set, entry; the decoded picture: width and height words,
+    /// three more words and a byte, then the indices, rows bottom-up), copied out at once (the pack's cache may
+    /// drop it later).
+    pub fn load_pic(key: u32) -> Option<Pic> {
+        type LoadFn = unsafe extern "C" fn(u32, u32) -> *const u8;
+        let (set, entry) = (key >> 16, key & 0xFFFF);
+        // SAFETY: the game's own picture lookup, as 0x4B9100 calls it for the item on the pointer.
+        let p = unsafe {
+            std::mem::transmute::<usize, LoadFn>(grim_runtime::va(0x0041_95C0))(set, entry)
+        };
+        if p.is_null() {
+            return None;
+        }
+        // SAFETY: the picture's header and its w*h indices.
+        unsafe {
+            let w = i32::from(*(p as *const i16));
+            let h = i32::from(*(p.add(2) as *const i16));
+            if !(1..=256).contains(&w) || !(1..=256).contains(&h) {
+                return None;
+            }
+            let d = std::slice::from_raw_parts(p.add(9), (w * h) as usize);
+            let mut px = vec![0u8; (w * h) as usize];
+            for y in 0..h as usize {
+                let src = &d[(h as usize - 1 - y) * w as usize..][..w as usize];
+                px[y * w as usize..][..w as usize].copy_from_slice(src);
+            }
+            Some(Pic { w, h, px })
+        }
+    }
+
     pub struct Gdi {
+        /// Pictures by key, and the frame's palette to draw them in.
+        pics: HashMap<u32, Option<Pic>>,
+        pal: Vec<[u8; 3]>,
+        /// The section's size in pixels, and pixels per game pixel (the bars are drawn at the window's size).
+        w: i32,
+        h: i32,
+        scale: f32,
         dc: isize,
         bmp: isize,
         bits: *mut u32,
@@ -389,6 +449,14 @@ mod gdi {
 
     impl Gdi {
         pub fn new() -> Option<Gdi> {
+            Gdi::sized(W, H, 1.0)
+        }
+
+        /// A canvas of `w` × `h` pixels on which a game pixel is `scale` pixels (text sized to match).
+        pub fn sized(w: i32, h: i32, scale: f32) -> Option<Gdi> {
+            if w <= 0 || h <= 0 || scale <= 0.0 {
+                return None;
+            }
             // SAFETY: plain GDI calls; everything made here is freed in `drop`.
             unsafe {
                 let dc = CreateCompatibleDC(0);
@@ -397,8 +465,8 @@ mod gdi {
                 }
                 let bih = BitmapInfoHeader {
                     size: 40,
-                    width: W,
-                    height: -H,
+                    width: w,
+                    height: -h,
                     planes: 1,
                     bit_count: 32,
                     compression: 0,
@@ -418,6 +486,7 @@ mod gdi {
                 let serif = wide("Georgia\0");
                 let sans = wide("Tahoma\0");
                 let font = |h: i32, weight: i32, face: &[u16]| {
+                    let h = (h as f32 * scale).round() as i32;
                     CreateFontW(-h, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 4, 0, face.as_ptr())
                 };
                 let fonts = [
@@ -430,6 +499,11 @@ mod gdi {
                 let old_font = SelectObject(dc, fonts[2]);
                 SetBkMode(dc, 1);
                 let mut g = Gdi {
+                    pics: HashMap::new(),
+                    pal: Vec::new(),
+                    w,
+                    h,
+                    scale,
                     dc,
                     bmp,
                     bits: bits as *mut u32,
@@ -448,6 +522,26 @@ mod gdi {
                 }
                 Some(g)
             }
+        }
+
+        /// The frame's palette, for the pictures.
+        pub fn set_palette(&mut self, pal: &[[u8; 3]]) {
+            if self.pal != pal {
+                self.pal = pal.to_vec();
+            }
+        }
+
+        /// The drawn pixels, 0x00RRGGBB, top row first.
+        pub fn pixels(&self) -> &[u32] {
+            // SAFETY: queued text lands first; then our section of w*h pixels.
+            unsafe {
+                GdiFlush();
+                std::slice::from_raw_parts(self.bits, (self.w * self.h) as usize)
+            }
+        }
+
+        fn px(&self, v: i32) -> i32 {
+            (v as f32 * self.scale).round() as i32
         }
 
         /// The drawn screen in the frame's colours (nearest palette entry).
@@ -493,8 +587,8 @@ mod gdi {
 
     impl Canvas for Gdi {
         fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb) {
-            let (x0, y0) = (x.max(0), y.max(0));
-            let (x1, y1) = ((x + w).min(W), (y + h).min(H));
+            let (x0, y0) = (self.px(x).max(0), self.px(y).max(0));
+            let (x1, y1) = (self.px(x + w).min(self.w), self.px(y + h).min(self.h));
             if x0 >= x1 || y0 >= y1 {
                 return;
             }
@@ -503,7 +597,7 @@ mod gdi {
             unsafe {
                 GdiFlush();
                 for yy in y0..y1 {
-                    let row = self.bits.add((yy * W) as usize);
+                    let row = self.bits.add((yy * self.w) as usize);
                     for xx in x0..x1 {
                         *row.add(xx as usize) = v;
                     }
@@ -523,7 +617,7 @@ mod gdi {
                     self.dc,
                     u32::from(c[2]) << 16 | u32::from(c[1]) << 8 | u32::from(c[0]),
                 );
-                TextOutW(self.dc, x, y, w.as_ptr(), w.len() as i32);
+                TextOutW(self.dc, self.px(x), self.px(y), w.as_ptr(), w.len() as i32);
             }
         }
 
@@ -546,12 +640,53 @@ mod gdi {
             if m.len() > 20_000 {
                 m.clear();
             }
-            m.insert(key, sz.cx);
-            sz.cx
+            let w = (sz.cx as f32 / self.scale).ceil() as i32;
+            m.insert(key, w);
+            w
         }
 
         fn line_h(&self, f: Font) -> i32 {
-            self.heights[slot(f)]
+            (self.heights[slot(f)] as f32 / self.scale).ceil() as i32
+        }
+
+        fn picture(&mut self, x: i32, y: i32, w: i32, h: i32, key: u32) -> bool {
+            if self.pal.len() < 256 {
+                return false;
+            }
+            let pic = self.pics.entry(key).or_insert_with(|| load_pic(key));
+            let Some(p) = pic.as_ref() else {
+                return false;
+            };
+            // Centred in the box, at most its size; one picture pixel a game pixel (scaled with the canvas).
+            let (pw, ph) = (p.w.min(w), p.h.min(h));
+            let (ox, oy) = (x + (w - pw) / 2, y + (h - ph) / 2);
+            let (sw, sh) = (self.w, self.h);
+            let scale = self.scale;
+            // SAFETY: queued text lands first; then our section's pixels inside its bounds.
+            unsafe {
+                GdiFlush();
+                for py in 0..ph {
+                    let y0 = ((oy + py) as f32 * scale).round() as i32;
+                    let y1 = ((oy + py + 1) as f32 * scale).round() as i32;
+                    for px in 0..pw {
+                        let i = p.px[(py * p.w + px + (p.w - pw) / 2) as usize];
+                        if i == 0 {
+                            continue;
+                        }
+                        let c = self.pal[usize::from(i)];
+                        let v = u32::from(c[0]) << 16 | u32::from(c[1]) << 8 | u32::from(c[2]);
+                        let x0 = ((ox + px) as f32 * scale).round() as i32;
+                        let x1 = ((ox + px + 1) as f32 * scale).round() as i32;
+                        for yy in y0.max(0)..y1.min(sh) {
+                            let row = self.bits.add((yy * sw) as usize);
+                            for xx in x0.max(0)..x1.min(sw) {
+                                *row.add(xx as usize) = v;
+                            }
+                        }
+                    }
+                }
+            }
+            true
         }
     }
 
@@ -575,7 +710,8 @@ mod gdi {
 
 #[cfg(target_arch = "x86")]
 mod read {
-    use super::ui::{Member, Model, Names, Row, Spell, Thing};
+    use super::ui::{Member, Model, Names, Recipe, Row, Shop, Spell, Thing};
+    use std::collections::HashMap;
     use grim_mod_info::snap::{Snap, read::snap};
     use grim_mod_quick_equip::api;
 
@@ -617,10 +753,54 @@ mod read {
         if b <= 0 { 0 } else { a * 100 / b }
     }
 
-    fn thing(screen: usize, sel: usize, t: api::Thing) -> Option<Thing> {
+    /// Names by item id, looked up once per model.
+    pub struct Labels(HashMap<u16, String>);
+
+    impl Labels {
+        pub fn new() -> Labels {
+            Labels(HashMap::new())
+        }
+        fn get(&mut self, screen: usize, id: u16) -> String {
+            self.0
+                .entry(id)
+                .or_insert_with(|| api::label(screen, id))
+                .clone()
+        }
+    }
+
+    /// The crafts an item takes and the merges it holds (definition word +0, +0x20, +0x43..+0x5A).
+    fn crafts(screen: usize, id: u16, identified: bool, labels: &mut Labels) -> (u8, Vec<Recipe>) {
+        let Some(d) = api::definition_bytes(id) else {
+            return (0, Vec::new());
+        };
+        let w = |o: usize| u16::from_le_bytes([d[o], d[o + 1]]);
+        let (w0, w20) = (w(0), w(0x20));
+        let accepts = u8::from(w20 >> 13 & 1 != 0)
+            | u8::from(w0 >> 7 & 1 != 0) << 1
+            | u8::from(w0 >> 11 & 1 != 0) << 2
+            | u8::from(w20 >> 14 & 1 != 0) << 3;
+        let mut recipes = Vec::new();
+        for k in 0..4 {
+            let partner = w(0x43 + 2 * k);
+            if !identified || partner == 0 || w(0x4B + 2 * k) == 0 {
+                continue;
+            }
+            recipes.push(Recipe {
+                partner,
+                partner_name: labels.get(screen, partner),
+                skill: d[0x53 + k],
+                need: d[0x57 + k],
+            });
+        }
+        (accepts, recipes)
+    }
+
+    fn thing(screen: usize, sel: usize, t: api::Thing, labels: &mut Labels) -> Option<Thing> {
         if t.id == 0 {
             return None;
         }
+        let identified = t.flags >> 25 & 1 != 0;
+        let (accepts, recipes) = crafts(screen, t.id, identified, labels);
         let d = api::definition(t.id);
         let mut detail = Vec::new();
         let mut place = 0;
@@ -649,9 +829,30 @@ mod read {
         } else if t.charges >= 2 {
             detail.push(format!("charges {}", t.charges));
         }
+        let lv = |b: u32| (t.flags >> b & 7) as u8;
         Some(Thing {
             id: t.id,
-            name: api::label(screen, t.id),
+            name: labels.get(screen, t.id),
+            accepts,
+            levels: [lv(11), lv(14), lv(17)],
+            enchanted: t.flags >> 23 & 1 != 0,
+            identified,
+            recipes,
+            pic: api::definition_bytes(t.id).map_or(0, |d| u16::from(d[0x6D])),
+            mark: match () {
+                _ if t.flags >> 14 & 7 != 0 => 99,
+                _ if t.flags >> 11 & 7 != 0 => 100,
+                _ if t.flags >> 17 & 7 != 0 => 101,
+                _ if t.flags >> 23 & 1 != 0 => 102,
+                _ => 0,
+            },
+            wearers: if place == 0 {
+                0
+            } else {
+                (0..8)
+                    .filter(|&c| api::present(c) && api::may_wear(c, t.id))
+                    .fold(0u8, |b, c| b | 1 << c)
+            },
             quantity: t.quantity,
             charges: t.charges,
             place,
@@ -785,6 +986,11 @@ mod read {
             })
             .collect();
         m.spells = spells(api::record_of(sel), &m.snap);
+        m.shop = Shop {
+            station: api::station(screen),
+            may_merge: api::may_merge(sel),
+        };
+        let mut labels = Labels::new();
         m.schools = group(0x25, 12);
         m.worn = (0..=10u8)
             .map(|p| {
@@ -798,12 +1004,13 @@ mod read {
                             id: api::worn_at(sel, p),
                             ..Default::default()
                         },
+                        &mut labels,
                     )
                 }
             })
             .collect();
         m.store = (0..api::SLOTS)
-            .map(|i| thing(screen, sel, api::store(i)))
+            .map(|i| thing(screen, sel, api::store(i), &mut labels))
             .collect();
         m
     }
@@ -870,6 +1077,137 @@ mod win {
     }
 }
 
+/// The overlay's mouse messages, posted to the game thread: wParam = message | key flags << 16, lParam = client
+/// position.
+const WM_BAR_MOUSE: u32 = 0x8000 + 0x51;
+static GAME_TID: AtomicU32 = AtomicU32::new(0);
+
+/// fit-screen's overlay (window thread): every mouse message goes on to the screen's loop.
+#[cfg(target_arch = "x86")]
+fn overlay_mouse(msg: u32, wp: usize, x: i32, y: i32) {
+    let tid = GAME_TID.load(Ordering::Relaxed);
+    if tid == 0 {
+        return;
+    }
+    let lp = ((y as u32 & 0xFFFF) << 16 | (x as u32 & 0xFFFF)) as i32 as isize;
+    // SAFETY: a message posted to the game thread, as the window procedure posts its mouse messages.
+    unsafe { win::PostThreadMessageW(tid, WM_BAR_MOUSE, msg as usize | (wp & 0xFFFF) << 16, lp) };
+}
+
+#[cfg(target_arch = "x86")]
+static OVERLAY: grim_mod_fit_screen::Overlay = grim_mod_fit_screen::Overlay {
+    mouse: overlay_mouse,
+};
+
+/// The side bars while the screen is open: fit-screen's layout, the picture's scale, a canvas per bar (sized in
+/// game pixels as `lw`, `rw` × `bh`).
+#[cfg(target_arch = "x86")]
+struct Bars {
+    lay: grim_mod_fit_screen::Layout,
+    scale: f32,
+    left: gdi::Gdi,
+    right: gdi::Gdi,
+    lw: i32,
+    rw: i32,
+    bh: i32,
+    lhits: ui::Hits,
+}
+
+/// Narrower bars (in game pixels) are left alone: the 4:3 layout stays.
+const MIN_BAR: f32 = 150.0;
+
+#[cfg(target_arch = "x86")]
+impl Bars {
+    fn new() -> Option<Bars> {
+        use grim_mod_fit_screen as fit;
+        if !fit::active() {
+            return None;
+        }
+        let lay = fit::current()?;
+        if lay.identity() || lay.dh <= 0 {
+            return None;
+        }
+        let scale = lay.dh as f32 / ui::H as f32;
+        let rpx = lay.cw - (lay.dx + lay.dw);
+        if (lay.dx as f32) < MIN_BAR * scale || (rpx as f32) < MIN_BAR * scale {
+            return None;
+        }
+        Some(Bars {
+            lay,
+            scale,
+            left: gdi::Gdi::sized(lay.dx, lay.ch, scale)?,
+            right: gdi::Gdi::sized(rpx, lay.ch, scale)?,
+            lw: (lay.dx as f32 / scale) as i32,
+            rw: (rpx as f32 / scale) as i32,
+            bh: (lay.ch as f32 / scale) as i32,
+            lhits: ui::Hits::default(),
+        })
+    }
+
+    fn paint(&mut self, m: &ui::Model, st: &ui::State) {
+        use grim_mod_fit_screen as fit;
+        self.lhits = ui::paint_left(&mut self.left, m, st, self.lw, self.bh);
+        ui::paint_right(&mut self.right, m, st, self.rw, self.bh);
+        let l = self.lay;
+        let rx = l.dx + l.dw;
+        fit::put(&l, 0, 0, l.dx, l.ch, self.left.pixels());
+        fit::put(&l, rx, 0, l.cw - rx, l.ch, self.right.pixels());
+    }
+
+    /// A client position: (game pixel inside the picture, or None) and what lies under it.
+    fn at(&self, x: i32, y: i32, hits: &ui::Hits) -> (Option<(i32, i32)>, Option<ui::Hit>) {
+        let l = self.lay;
+        if x >= l.dx && x < l.dx + l.dw && y >= l.dy && y < l.dy + l.dh {
+            let gx = (x - l.dx) * ui::W / l.dw;
+            let gy = (y - l.dy) * ui::H / l.dh;
+            (Some((gx, gy)), hits.at(gx, gy))
+        } else if x < l.dx {
+            let (bx, by) = ((x as f32 / self.scale) as i32, (y as f32 / self.scale) as i32);
+            (None, self.lhits.at(bx, by))
+        } else {
+            (None, None)
+        }
+    }
+}
+
+/// info's text about the item `src` shows (description, then the comparison for the selected character) and
+/// its one-line comparison for the 4:3 bottom line.
+#[cfg(target_arch = "x86")]
+fn item_info(m: &ui::Model, src: ui::Src) -> (String, String) {
+    use grim_mod_info::{compare, items, snap};
+    let it = match src {
+        ui::Src::Cell(i) => {
+            let party: usize = read(PARTY_VA.load(Ordering::Relaxed));
+            if party == 0 {
+                return Default::default();
+            }
+            snap::read::item(party + 0x48F0 + 8 * i)
+        }
+        ui::Src::Place(p) => m.snap.worn.get(usize::from(p)).cloned().flatten(),
+    };
+    let Some(it) = it else {
+        return Default::default();
+    };
+    let desc = items::describe(&it);
+    let mut text: String = desc.lines().skip(1).collect::<Vec<_>>().join("\n");
+    let who = read::display_name(&grim_mod_quick_equip::api::char_name(m.sel));
+    let mut line = String::new();
+    if let ui::Src::Cell(i) = src {
+        let t = m.store.get(i).cloned().flatten();
+        if t.as_ref().is_some_and(|t| t.place != 0) {
+            if t.is_some_and(|t| t.wearable) {
+                let r = compare::compare(&it, &m.snap);
+                text += "\n";
+                text += &compare::block(&r, &who);
+                line = compare::line(&r, &who).unwrap_or_default();
+            } else {
+                text += &format!("\n{who} can't wear it.");
+            }
+        }
+    }
+    (text, line)
+}
+
 /// What to do once the screen is closed.
 enum After {
     Nothing,
@@ -903,6 +1241,7 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
     let mut hits = ui::Hits::default();
     let render = |m: &ui::Model, st: &State, hits: &mut ui::Hits, g: &mut gdi::Gdi| {
         let Some(pal) = palette() else { return };
+        g.set_palette(&pal);
         let t0 = std::time::Instant::now();
         *hits = ui::paint(g, m, st);
         let px = g.to_palette(&pal);
@@ -919,7 +1258,18 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
             );
         }
     };
+    let mut bars = Bars::new();
+    if bars.is_some() {
+        st.wide = true;
+        GAME_TID.store(unsafe { GetCurrentThreadId() }, Ordering::Relaxed);
+        grim_mod_fit_screen::claim(Some(&OVERLAY));
+    }
     render(&model, &st, &mut hits, &mut g);
+    if let Some(b) = bars.as_mut() {
+        b.paint(&model, &st);
+    }
+    let mut shown: Option<ui::Src> = None;
+    let mut cur_hit: Option<ui::Hit> = None;
     let (sprite, old_shape) = pointer::game::normal_pointer();
     let sprite = sprite.unwrap_or_else(|| pointer::arrow(0, 255));
     let mut mouse = pointer::game::pos();
@@ -951,7 +1301,25 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
         let mut msg = Msg::default();
         // SAFETY: Win32 message calls with a message struct of our own.
         while unsafe { PeekMessageW(&mut msg, 0, 0, 0, PM_REMOVE) } != 0 {
-            match msg.message {
+            // A mouse message: the game pixel it is at (none in a bar) and what lies under it.
+            let (message, mpos, mhit) = if msg.message == WM_BAR_MOUSE {
+                let lp = msg.lparam;
+                let (x, y) = pos(lp);
+                let (gp, h) = bars
+                    .as_ref()
+                    .map_or((None, None), |b| b.at(x, y, &hits));
+                (
+                    (msg.wparam & 0xFFFF) as u32,
+                    gp.unwrap_or((i32::MAX, i32::MAX)),
+                    h,
+                )
+            } else if (0x200..=0x20E).contains(&msg.message) {
+                let p = pos(msg.lparam);
+                (msg.message, p, hits.at(p.0, p.1))
+            } else {
+                (msg.message, (0, 0), None)
+            };
+            match message {
                 WM_QUIT => {
                     quit = Some(msg.wparam);
                     break 'outer;
@@ -999,26 +1367,30 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     first_key = false;
                 }
                 WM_MOUSEMOVE => {
-                    mouse = pos(msg.lparam);
+                    mouse = mpos;
+                    cur_hit = mhit;
                     moved = true;
                 }
                 WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => {
-                    mouse = pos(msg.lparam);
+                    mouse = mpos;
+                    cur_hit = mhit;
                     moved = true;
-                    st.left_down(hits.at(mouse.0, mouse.1));
+                    st.left_down(mhit);
                 }
                 WM_LBUTTONUP => {
-                    mouse = pos(msg.lparam);
+                    mouse = mpos;
+                    cur_hit = mhit;
                     moved = true;
-                    if let Some(a) = st.left_up(&model, hits.at(mouse.0, mouse.1)) {
+                    if let Some(a) = st.left_up(&model, mhit) {
                         act.push(a);
                     }
                     changed = true;
                 }
                 WM_RBUTTONDOWN | WM_RBUTTONDBLCLK => {
-                    mouse = pos(msg.lparam);
+                    mouse = mpos;
+                    cur_hit = mhit;
                     moved = true;
-                    if let Some(a) = st.right(&model, hits.at(mouse.0, mouse.1)) {
+                    if let Some(a) = st.right(&model, mhit) {
                         act.push(a);
                     }
                     changed = true;
@@ -1068,10 +1440,38 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     api::swap_store(a, b);
                     Ok(String::new())
                 }
+                Action::Craft { k, slot } => {
+                    let before = model.store.get(slot).cloned().flatten();
+                    api::craft(game, sel, k, slot).map(|line| {
+                        let after = read::model(game, sel, &names);
+                        let t = after.store.get(slot).cloned().flatten();
+                        match (before, t) {
+                            (Some(b), Some(t)) if b != t => format!(
+                                "{} worked the {}: now {}.",
+                                read::display_name(&api::char_name(sel)),
+                                t.name,
+                                ui::levels_line(&t)
+                            ),
+                            _ => line,
+                        }
+                    })
+                }
+                Action::Merge(a, b) => api::merge(game, sel, a, b),
+                Action::Give { ch, slot } => {
+                    let name = model.store.get(slot).cloned().flatten().map(|t| t.name);
+                    api::put_on(game, ch, slot).map(|line| match (line.is_empty(), name) {
+                        (true, Some(n)) => format!(
+                            "{} put on the {n}.",
+                            read::display_name(&api::char_name(ch))
+                        ),
+                        (_, _) => line,
+                    })
+                }
             };
-            st.message = match r {
+            st.say(match r {
                 Ok(s) | Err(s) => s,
-            };
+            });
+            shown = None;
             model = read::model(game, sel, &names);
             sel = model.sel;
             changed = true;
@@ -1080,21 +1480,32 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
             if let Ok(mut m) = MOUSE.lock() {
                 *m = mouse;
             }
-            let h = hits.at(mouse.0, mouse.1);
-            let h = h.filter(|h| matches!(h, ui::Hit::Cell(_) | ui::Hit::Place(_)));
+            let h = cur_hit.filter(|h| matches!(h, ui::Hit::Cell(_) | ui::Hit::Place(_)));
             if h != st.hover {
                 st.hover = h;
                 changed = true;
             }
         }
+        if st.shown() != shown {
+            shown = st.shown();
+            (st.item_text, st.item_line) = shown.map_or_else(Default::default, |src| item_info(&model, src));
+            changed = true;
+        }
         if changed {
             render(&model, &st, &mut hits, &mut g);
+            if let Some(b) = bars.as_mut() {
+                b.paint(&model, &st);
+            }
             redraw();
         } else if moved {
             redraw();
         }
         // SAFETY: waits for the next message or 250 ms.
         unsafe { MsgWaitForMultipleObjects(0, std::ptr::null(), 0, 250, QS_ALLINPUT) };
+    }
+    if bars.is_some() {
+        grim_mod_fit_screen::claim(None);
+        GAME_TID.store(0, Ordering::Relaxed);
     }
     LAST_SEL.store(sel, Ordering::Relaxed);
     OPEN.store(false, Ordering::Relaxed);
@@ -1189,11 +1600,14 @@ unsafe fn then(screen: usize, after: After) {
         After::Nothing => {}
         After::Workshop(ch) => {
             type WsFn = unsafe extern "thiscall" fn(usize, u32);
-            // SAFETY: the game's Inventory Workshop on the exploring screen, as its icon and key open it.
+            // SAFETY: the game's Inventory Workshop on the exploring screen, as its icon and key open it; the
+            // hook lets it through.
+            WS_BYPASS.store(true, Ordering::Relaxed);
             unsafe {
                 let ws: WsFn = std::mem::transmute(grim_runtime::va(WORKSHOP));
                 ws(screen, ch as u32);
             }
+            WS_BYPASS.store(false, Ordering::Relaxed);
         }
         After::Review(ch) => {
             type ReviewFn = unsafe extern "thiscall" fn(usize, u32) -> u64;
@@ -1320,6 +1734,50 @@ unsafe extern "thiscall" fn review_detour(screen: usize, ch: u32) -> u64 {
     0
 }
 
+/// The game's Inventory Workshop (the backpack icon, key-map's inventory key, the panel's small icon): the
+/// Workshop tab instead.
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn ws_open_detour(screen: usize, ch: u32) {
+    type WsFn = unsafe extern "thiscall" fn(usize, u32);
+    let take = !WS_BYPASS.swap(false, Ordering::Relaxed)
+        && guard::call_or(ID, || may_take(&TAKE_WORKSHOP) && ch < 8, || false);
+    if !take {
+        // SAFETY: the next hook or the original, same arguments.
+        unsafe {
+            let f: WsFn = std::mem::transmute(WS_TRAMP.load(Ordering::Relaxed));
+            f(screen, ch);
+        }
+        return;
+    }
+    let after = guard::call_or(
+        ID,
+        || run(screen, ui::Tab::Workshop, Some(ch as usize)),
+        || After::Nothing,
+    );
+    OPEN.store(false, Ordering::Relaxed);
+    consume_input();
+    // SAFETY: the exploring screen the icon was clicked on.
+    unsafe { then(screen, after) };
+}
+
+/// The text box setter: the craft calls' stand-in box keeps its text, every other box goes on to the game.
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn line_set_detour(this: usize, gstr: usize) -> u64 {
+    type SetFn = unsafe extern "thiscall" fn(usize, usize) -> u64;
+    if guard::call_or(
+        ID,
+        || grim_mod_quick_equip::api::craft_line(this, gstr),
+        || false,
+    ) {
+        return 0;
+    }
+    // SAFETY: the next hook or the original, same arguments.
+    unsafe {
+        let f: SetFn = std::mem::transmute(LINE_TRAMP.load(Ordering::Relaxed));
+        f(this, gstr)
+    }
+}
+
 #[cfg(target_arch = "x86")]
 fn install(ctx: &mut ModCtx) -> Result<(), String> {
     // SAFETY: the detours have the exact signatures of what they replace and call the next in the chain.
@@ -1350,6 +1808,10 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
         EQ_TRAMP.store(t, Ordering::Relaxed);
         let t = ctx.hook(REVIEW, &OPEN_PROLOGUE, review_detour as *const () as usize)?;
         REVIEW_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(WORKSHOP, &OPEN_PROLOGUE, ws_open_detour as *const () as usize)?;
+        WS_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(LINE_SET, &OPEN_PROLOGUE, line_set_detour as *const () as usize)?;
+        LINE_TRAMP.store(t, Ordering::Relaxed);
     }
     if TAKE_EQUIP.load(Ordering::Relaxed) {
         grim_mod_inventory_switch::set_equip_screen(equip_for_switch);
@@ -1379,6 +1841,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     OPEN_VK.store(vk, Ordering::Relaxed);
     TAKE_EQUIP.store(ctx.bool("equipment_screen"), Ordering::Relaxed);
     TAKE_REVIEW.store(ctx.bool("review_screen"), Ordering::Relaxed);
+    TAKE_WORKSHOP.store(ctx.bool("workshop_screen"), Ordering::Relaxed);
     KEY_VK_VA.store(ctx.va(KEY_VK), Ordering::Relaxed);
     KEY_LPARAM_VA.store(ctx.va(KEY_LPARAM), Ordering::Relaxed);
     PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);
@@ -1400,6 +1863,7 @@ mod tests {
         assert_eq!(t["key"].as_str(), Some("I"));
         assert_eq!(t["equipment_screen"].as_bool(), Some(true));
         assert_eq!(t["review_screen"].as_bool(), Some(true));
+        assert_eq!(t["workshop_screen"].as_bool(), Some(true));
         assert_eq!(grim_mod_guide::parse_key("I"), Some(0x49));
     }
 }

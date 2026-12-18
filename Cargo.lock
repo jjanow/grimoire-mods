@@ -1491,6 +1491,7 @@ dependencies = [
 name = "grim-mod-character"
 version = "2.9.0"
 dependencies = [
+ "grim-mod-fit-screen",
  "grim-mod-guide",
  "grim-mod-info",
  "grim-mod-inventory-switch",

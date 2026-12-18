@@ -37,6 +37,69 @@ pub struct BarHooks {
 }
 
 static HOOKS: OnceLock<&'static BarHooks> = OnceLock::new();
+
+/// A screen that takes the bars for a while (the character screen, PLAN 2.84): while it is set it gets every
+/// mouse message of the window (picture and bars, client pixels; the game gets none), the bar painter's `tick`
+/// is not called, and the system arrow shows over the bars only. `mouse` runs on the window thread.
+pub struct Overlay {
+    pub mouse: fn(u32, usize, i32, i32),
+}
+
+static OVERLAY: std::sync::Mutex<Option<&'static Overlay>> = std::sync::Mutex::new(None);
+static CLAIMED: AtomicBool = AtomicBool::new(false);
+
+/// Takes the bars for `o` (Some) or gives them back (None). Given back, the bar painter draws everything again
+/// (the generation moves on); with no painter the bars are cleared to black.
+pub fn claim(o: Option<&'static Overlay>) {
+    let on = o.is_some();
+    *OVERLAY.lock().unwrap_or_else(|e| e.into_inner()) = o;
+    if CLAIMED.swap(on, Ordering::Relaxed) && !on {
+        HELD.store(0, Ordering::Relaxed);
+        if IN_BAR.load(Ordering::Relaxed) {
+            cursor(false);
+        }
+        if hooks().is_none() {
+            clear_sides();
+        }
+        GENERATION.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+/// The bars are taken by an overlay: a bar painter leaves them alone meanwhile.
+pub fn claimed() -> bool {
+    CLAIMED.load(Ordering::Relaxed)
+}
+
+fn overlay() -> Option<&'static Overlay> {
+    if !claimed() {
+        return None;
+    }
+    *OVERLAY.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Blacks out the side bars in the copy and sends them.
+fn clear_sides() {
+    {
+        let mut guard = OUT.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(out) = guard.as_mut() else {
+            return;
+        };
+        let l = out.lay;
+        let (cw, ch) = (l.cw as usize, l.ch as usize);
+        let right = (l.dx + l.dw) as usize;
+        for r in 0..ch {
+            let row = &mut out.buf[r * cw..(r + 1) * cw];
+            row[..l.dx.max(0) as usize].fill(0);
+            row[right.min(cw)..].fill(0);
+        }
+    }
+    resend_sides();
+}
+
+/// The window procedure routes mouse messages through [`mouse`] (a bar painter or an overlay is there).
+pub(crate) fn routing() -> bool {
+    hooks().is_some() || claimed()
+}
 pub(crate) static ACTIVE: AtomicBool = AtomicBool::new(false);
 pub(crate) static GENERATION: AtomicU32 = AtomicU32::new(0);
 /// Which side the buttons held went down on: 0 none, 1 picture, 2 bar.
@@ -222,9 +285,6 @@ pub(crate) enum Route {
 
 /// The window procedure's part.
 pub(crate) fn mouse(hwnd: isize, msg: u32, wp: usize, lp: isize) -> Route {
-    let Some(h) = hooks() else {
-        return Route::Game;
-    };
     let (mut x, mut y) = (
         lp as u32 as u16 as i16 as i32,
         (lp as u32 >> 16) as u16 as i16 as i32,
@@ -232,6 +292,20 @@ pub(crate) fn mouse(hwnd: isize, msg: u32, wp: usize, lp: isize) -> Route {
     if is_wheel(msg) {
         (x, y) = sys::screen_to_client(hwnd, x, y);
     }
+    if let Some(o) = overlay() {
+        // Everything to the overlay; the arrow only where the pointer is over a bar.
+        if !is_wheel(msg) {
+            let in_bar = current().is_some_and(|l| {
+                x < l.dx || x >= l.dx + l.dw || y < l.dy || y >= l.dy + l.dh
+            });
+            cursor(in_bar);
+        }
+        (o.mouse)(msg, wp, x, y);
+        return Route::Painter;
+    }
+    let Some(h) = hooks() else {
+        return Route::Game;
+    };
     let held = HELD.load(Ordering::Relaxed);
     // Only a message without a held press asks the painter (it keeps a press where it began).
     let owns = held == 0 && (h.owns)(x, y);

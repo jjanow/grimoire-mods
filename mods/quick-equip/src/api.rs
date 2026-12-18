@@ -209,3 +209,103 @@ pub fn put_on(_: usize, _: usize, _: usize) -> Result<String, String> {
 pub fn take_off_to(_: usize, _: usize, _: u8, _: Option<usize>) -> Result<String, String> {
     Err(String::new())
 }
+
+// ---- the workshop's crafts (the character screen's Workshop tab) ----
+
+/// The item definition's raw 0x72 bytes (craft flags, merge recipes), None for no item.
+#[cfg(target_arch = "x86")]
+pub fn definition_bytes(id: u16) -> Option<Vec<u8>> {
+    if id == 0 {
+        return None;
+    }
+    type DefFn = unsafe extern "C" fn(u32, u32, u32, u32) -> *const u8;
+    // SAFETY: the data pack's record lookup for item definitions (type 0x13, 0x72 bytes each).
+    let p = unsafe { std::mem::transmute::<usize, DefFn>(grim_runtime::va(ITEM_DEF))(0x13, 0, 0x72, u32::from(id)) };
+    if p.is_null() {
+        return None;
+    }
+    // SAFETY: a 0x72-byte definition record.
+    Some(unsafe { std::slice::from_raw_parts(p, 0x72) }.to_vec())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn definition_bytes(_: u16) -> Option<Vec<u8>> {
+    None
+}
+
+/// The workshop station where the party stands: 0 none, 1 forge, 2 hearth, 3 shrine, 4 alchemy bench or
+/// cauldron (`screen`: the exploring screen).
+#[cfg(target_arch = "x86")]
+pub fn station(screen: usize) -> u8 {
+    crate::craft::station(screen)
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn station(_: usize) -> u8 {
+    0
+}
+
+/// The game lets `ch` MERGE (capability 0x1C: awake and able).
+#[cfg(target_arch = "x86")]
+pub fn may_merge(ch: usize) -> bool {
+    crate::craft::capable(ch, crate::craft::CAP_MERGE)
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn may_merge(_: usize) -> bool {
+    false
+}
+
+/// Craft `k` (1 FORGE, 2 SHARPEN, 3 POISON, 4 ENCHANT) by `ch` on store slot `slot`, through the game's routine
+/// at the party's station. Ok: done; Err: the game's refusal (empty if it said nothing).
+#[cfg(target_arch = "x86")]
+pub fn craft(screen: usize, ch: usize, k: u8, slot: usize) -> Result<String, String> {
+    let before = store_get(slot);
+    let r = crate::craft::craft(screen, ch, k, slot);
+    if r.is_ok() {
+        panels(screen);
+        grim_runtime::log(&format!(
+            "{ID}: {} craft {k} on {} (flags {:08x} -> {:08x}) on the character screen",
+            name(ch),
+            item_name(screen, before.id),
+            before.flags,
+            store_get(slot).flags
+        ));
+    }
+    r
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn craft(_: usize, _: usize, _: u8, _: usize) -> Result<String, String> {
+    Err(String::new())
+}
+
+/// MERGE by `ch`: slot `a` into slot `b`, the game's routine (stack, recipe, roll, its line).
+#[cfg(target_arch = "x86")]
+pub fn merge(screen: usize, ch: usize, a: usize, b: usize) -> Result<String, String> {
+    let r = crate::craft::merge(screen, ch, a, b);
+    bar(screen);
+    grim_runtime::log(&format!(
+        "{ID}: {} merge slot {a} into {b}: {:?} on the character screen",
+        name(ch),
+        r
+    ));
+    r
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn merge(_: usize, _: usize, _: usize, _: usize) -> Result<String, String> {
+    Err(String::new())
+}
+
+/// The workshop text box's setter (0x6145C0, thiscall: box, GString) was called: true if the box is the craft
+/// calls' stand-in (the text is kept for their answer; the game's setter must not run).
+#[cfg(target_arch = "x86")]
+pub fn craft_line(this: usize, gstr: usize) -> bool {
+    crate::craft::line_set(this, gstr)
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn craft_line(_: usize, _: usize) -> bool {
+    false
+}

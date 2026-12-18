@@ -42,12 +42,26 @@ pub enum Font {
     Small,
 }
 
+/// A picture of the game's: picture `entry` of picture set `set` (0x4195C0).
+pub fn pic_key(set: u16, entry: u16) -> u32 {
+    u32::from(set) << 16 | u32::from(entry)
+}
+
+/// Item pictures are set 6, by the definition's picture number (+0x6D); a crafted copy gets set 0's 99..102
+/// laid over it (forged, sharpened, poisoned, enchanted: 0x56CCE0 by 0x53FBA0).
+pub const ITEM_SET: u16 = 6;
+
 /// Where things are drawn: the frame in game pixels (lib.rs), or a test double.
 pub trait Canvas {
     fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb);
     fn text(&mut self, x: i32, y: i32, s: &str, f: Font, c: Rgb);
     fn text_w(&self, s: &str, f: Font) -> i32;
     fn line_h(&self, f: Font) -> i32;
+    /// Draws the game's picture `key` ([`pic_key`]) centred in the box; false if there is none to draw (names are
+    /// shown instead).
+    fn picture(&mut self, _x: i32, _y: i32, _w: i32, _h: i32, _key: u32) -> bool {
+        false
+    }
 
     fn frame(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb) {
         self.rect(x, y, w, 1, c);
@@ -125,6 +139,8 @@ pub enum Hit {
     Filter(Filter),
     /// The SORT button of the party's items.
     Sort,
+    /// A craft button of the Workshop tab (1 FORGE, 2 SHARPEN, 3 POISON, 4 ENCHANT, 5 MERGE).
+    Craft(u8),
 }
 
 /// Which of the party's items stand out in the grid; the rest are drawn faint (they keep their cells).
@@ -203,6 +219,139 @@ pub struct Thing {
     pub detail: String,
     /// The definition's kind (1 armour, 2 weapon, 3 shield, 4 missile, 5 magic item, 6 scroll, 7 musical).
     pub kind: u8,
+    /// The crafts it takes: bit 0 FORGE (definition +0x20 bit 13), 1 SHARPEN (word +0 bit 7), 2 POISON (word +0
+    /// bit 11), 3 ENCHANT (+0x20 bit 14).
+    pub accepts: u8,
+    /// This copy's sharpen, forge and poison levels (copy flags bits 11..13, 14..16, 17..19) and enchantment
+    /// (bit 23).
+    pub levels: [u8; 3],
+    pub enchanted: bool,
+    /// This copy is identified (flags bit 25): the game shows its crafts and merges only then (0x61DB50).
+    pub identified: bool,
+    /// The merges it holds (definition +0x43..+0x5A); empty for a copy not identified.
+    pub recipes: Vec<Recipe>,
+    /// Who in the party may wear it (bit = record index), the game's check.
+    pub wearers: u8,
+    /// Its picture (definition +0x6D; 0 none) and the craft mark over it (set 0's picture, 0 none).
+    pub pic: u16,
+    pub mark: u16,
+}
+
+/// A merge recipe: the item merges with `partner`; `skill` is the `@SKILLS` id rolled (0: none) and `need` the
+/// value needed. The game's MERGE WITH list names partners, never what they make (0x61DB50).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Recipe {
+    pub partner: u16,
+    pub partner_name: String,
+    pub skill: u8,
+    pub need: u8,
+}
+
+/// The crafts in the game's button order.
+pub const CRAFTS: [(u8, &str); 5] = [
+    (1, "FORGE"),
+    (2, "SHARPEN"),
+    (3, "POISON"),
+    (4, "ENCHANT"),
+    (5, "MERGE"),
+];
+
+/// Each craft's skill (`@SKILLS` id, 0x61BBE0) and the value its routine wants (0x61C440..0x61CD00).
+pub const CRAFT_SKILL: [(usize, i32); 4] = [(49, 12), (13, 6), (30, 8), (46, 16)];
+
+/// The stations where craft `k` (1..4) runs (the workshop's button list 0x61F4C0).
+pub fn craft_stations(k: u8) -> &'static [u8] {
+    match k {
+        1 => &[1],
+        2 => &[1, 2],
+        3 => &[2, 4],
+        4 => &[3],
+        _ => &[],
+    }
+}
+
+/// A station's name (SETCRAFT's benches: 1 forges, 2 hearths, 3 shrines, 4 alchemy benches and cauldrons).
+pub fn station_name(st: u8) -> &'static str {
+    match st {
+        1 => "a forge",
+        2 => "a hearth",
+        3 => "a shrine",
+        4 => "an alchemy bench or cauldron",
+        _ => "",
+    }
+}
+
+/// How a craft button stands for the selected character here.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CraftState {
+    /// The game offers it here to this character.
+    pub live: bool,
+    /// Why not (empty when live).
+    pub why: String,
+    /// What it takes, with the character's values.
+    pub needs: String,
+}
+
+pub fn craft_state(m: &Model, k: u8) -> CraftState {
+    let who = sel_name(m);
+    let sn = &m.snap;
+    let skill = |id: usize, need: i32| {
+        let n = Names::get(&m.names.skills, id);
+        format!("{n} {} of {need}", sn.skills[id].value)
+    };
+    if k == 5 {
+        return CraftState {
+            live: m.shop.may_merge,
+            why: if m.shop.may_merge {
+                String::new()
+            } else {
+                format!("{who} can't work just now.")
+            },
+            needs: "Recipes roll on their own skill; stacks join.".into(),
+        };
+    }
+    let (sid, need) = CRAFT_SKILL[usize::from(k - 1)];
+    let needs = match k {
+        1 => format!("{} · 5 % of VIT", skill(sid, need)),
+        2 | 3 => format!("{} · 2 % of VIT", skill(sid, need)),
+        _ => format!(
+            "{} · {} {} of 32 · 10 % of MAG",
+            skill(sid, need),
+            Names::get(&m.names.attrs, 8),
+            sn.attr_cur[8]
+        ),
+    };
+    let here = craft_stations(k).contains(&m.shop.station);
+    let known = sn.flags >> (23 + u32::from(k)) & 1 != 0;
+    let why = if !here {
+        let at: Vec<&str> = craft_stations(k).iter().map(|&s| station_name(s)).collect();
+        format!("Only at {}.", at.join(" or "))
+    } else if !known {
+        format!("{who} hasn't learnt it.")
+    } else {
+        String::new()
+    };
+    CraftState {
+        live: here && known,
+        why,
+        needs,
+    }
+}
+
+/// `a` and `b` combine: the same item (a stack) or a recipe of either.
+pub fn combines(a: &Thing, b: &Thing) -> bool {
+    a.id == b.id
+        || a.recipes.iter().any(|r| r.partner == b.id)
+        || b.recipes.iter().any(|r| r.partner == a.id)
+}
+
+/// What the Workshop tab knows about the place and the character.
+#[derive(Clone, Debug, Default)]
+pub struct Shop {
+    /// 0 none, 1 forge, 2 hearth, 3 shrine, 4 alchemy bench or cauldron.
+    pub station: u8,
+    /// The game lets the character MERGE (capability 0x1C).
+    pub may_merge: bool,
 }
 
 impl Thing {
@@ -297,6 +446,7 @@ pub struct Model {
     pub spells: Vec<Spell>,
     /// The game's school names, 1..12 at 1..12.
     pub schools: Vec<String>,
+    pub shop: Shop,
 }
 
 /// A known spell, with info's text about it for this caster.
@@ -334,6 +484,12 @@ pub enum Action {
     OpenReview,
     /// Sort the party's items.
     Sort,
+    /// Craft `k` (1 FORGE .. 4 ENCHANT) by the selected character on store slot `slot` (the game's routine).
+    Craft { k: u8, slot: usize },
+    /// MERGE by the selected character: slot `.0` into slot `.1` (the game's routine).
+    Merge(usize, usize),
+    /// Put the item of store slot `slot` on character `ch` (dropped on a roster card).
+    Give { ch: usize, slot: usize },
 }
 
 /// Where an item was picked up from.
@@ -357,6 +513,16 @@ pub struct State {
     pub school: u8,
     pub spell: u8,
     pub filter: Filter,
+    /// The Workshop tab's armed craft (1..5, as [`CRAFTS`]).
+    pub craft: Option<u8>,
+    /// The side bars are there (fit-screen): the roster goes to the left bar, the item and messages to the
+    /// right, and the picture loses its strip and bottom line.
+    pub wide: bool,
+    /// info's text about the item shown (description and comparison), set by lib.rs; one line of it for 4:3.
+    pub item_text: String,
+    pub item_line: String,
+    /// The latest lines said (newest last).
+    pub log: Vec<String>,
 }
 
 impl Default for State {
@@ -371,6 +537,11 @@ impl Default for State {
             school: 0,
             spell: 0,
             filter: Filter::All,
+            craft: None,
+            wide: false,
+            item_text: String::new(),
+            item_line: String::new(),
+            log: Vec::new(),
         }
     }
 }
@@ -393,18 +564,70 @@ impl State {
         let n = TABS.len();
         self.tab = TABS[if back { (i + n - 1) % n } else { (i + 1) % n }].0;
         self.held = None;
+        self.craft = None;
+    }
+
+    /// Shows `line` and keeps it in the log.
+    pub fn say(&mut self, line: String) {
+        if !line.is_empty() {
+            self.log.push(line.clone());
+            let n = self.log.len();
+            if n > 12 {
+                self.log.drain(..n - 12);
+            }
+        }
+        self.message = line;
+    }
+
+    /// The item the bars and the bottom line describe: the one carried, else the one under the pointer.
+    pub fn shown(&self) -> Option<Src> {
+        match (self.held, self.hover) {
+            (Some(src), _) => Some(src),
+            (None, Some(Hit::Cell(i))) => Some(Src::Cell(i)),
+            (None, Some(Hit::Place(p))) => Some(Src::Place(p)),
+            _ => None,
+        }
+    }
+
+    /// A craft is armed on the Workshop tab.
+    fn crafting(&self) -> Option<u8> {
+        self.craft.filter(|_| self.tab == Tab::Workshop)
     }
 
     fn click(&mut self, m: &Model, hit: Hit) -> Option<Action> {
         match hit {
             Hit::Tab(t) => {
+                if t != self.tab {
+                    self.craft = None;
+                }
                 self.tab = t;
                 self.held = None;
                 None
             }
+            Hit::Craft(k) => {
+                self.held = None;
+                let cs = craft_state(m, k);
+                if !cs.live {
+                    self.craft = None;
+                    self.message = cs.why;
+                } else if self.craft == Some(k) {
+                    self.craft = None;
+                } else {
+                    self.craft = Some(k);
+                    self.message.clear();
+                }
+                None
+            }
+            Hit::Member(ch) if matches!(self.held, Some(Src::Cell(_))) => {
+                let Some(Src::Cell(a)) = self.held.take() else {
+                    return None;
+                };
+                Some(Action::Give { ch, slot: a })
+            }
             Hit::Member(ch) => {
                 self.held = None;
                 if ch != m.sel {
+                    self.craft = None;
                     self.school = 0;
                     self.spell = 0;
                 }
@@ -437,6 +660,20 @@ impl State {
             Hit::Worn(ch, _) => {
                 self.tab = Tab::Equipment;
                 (ch != m.sel).then_some(Action::Select(ch))
+            }
+            Hit::Cell(c) if self.crafting().is_some() => {
+                let full = m.store.get(c).is_some_and(|t| t.is_some());
+                match (self.crafting(), self.held.take()) {
+                    (Some(k @ 1..=4), None) if full => Some(Action::Craft { k, slot: c }),
+                    (Some(5), Some(Src::Cell(a))) if a == c => None,
+                    (Some(5), Some(Src::Cell(a))) if full => Some(Action::Merge(a, c)),
+                    (_, Some(Src::Cell(a))) => Some(Action::Swap(a, c)),
+                    (Some(5), None) if full => {
+                        self.held = Some(Src::Cell(c));
+                        None
+                    }
+                    _ => None,
+                }
             }
             Hit::Cell(c) => match self.held.take() {
                 Some(Src::Cell(a)) if a == c => None,
@@ -486,8 +723,17 @@ impl State {
             _ => return None,
         };
         self.held = Some(from);
+        if matches!(self.crafting(), Some(1..=4)) {
+            // A drag with FORGE..ENCHANT armed is a move, not a craft.
+            self.held = None;
+            return match (from, up) {
+                (Src::Cell(a), Hit::Cell(b)) if a != b => Some(Action::Swap(a, b)),
+                _ => None,
+            };
+        }
         match up {
             Hit::Cell(_) | Hit::Place(_) => self.click(m, up),
+            Hit::Member(_) if matches!(from, Src::Cell(_)) => self.click(m, up),
             _ => {
                 self.held = None;
                 None
@@ -499,6 +745,10 @@ impl State {
     /// the pack).
     pub fn right(&mut self, m: &Model, hit: Option<Hit>) -> Option<Action> {
         if self.held.take().is_some() {
+            return None;
+        }
+        if self.crafting().is_some() {
+            self.craft = None;
             return None;
         }
         match hit? {
@@ -522,6 +772,9 @@ impl State {
             0x1B => {
                 if self.held.take().is_some() {
                     None
+                } else if self.crafting().is_some() {
+                    self.craft = None;
+                    None
                 } else {
                     Some(Action::Close)
                 }
@@ -543,6 +796,7 @@ impl State {
                 let ch = m.members.get(k)?.ch;
                 self.held = None;
                 if ch != m.sel {
+                    self.craft = None;
                     self.school = 0;
                     self.spell = 0;
                 }
@@ -583,8 +837,12 @@ pub fn paint(c: &mut dyn Canvas, m: &Model, s: &State) -> Hits {
     let mut hits = Hits::default();
     c.rect(0, 0, W, H, GROUND);
     top(c, s, &mut hits);
-    strip(c, m, &mut hits);
-    let (x, y, w, h) = (12, BODY_Y + 12, W - 24, BODY_H - 24);
+    let (x, y, w, h) = if s.wide {
+        (12, TOP_H + 12, W - 24, H - TOP_H - 24)
+    } else {
+        strip(c, m, &mut hits);
+        (12, BODY_Y + 12, W - 24, BODY_H - 24)
+    };
     match s.tab {
         Tab::Equipment => equipment(c, m, s, &mut hits, x, y, w, h),
         Tab::Stats => stats(c, m, &mut hits, x, y, w, h),
@@ -592,10 +850,154 @@ pub fn paint(c: &mut dyn Canvas, m: &Model, s: &State) -> Hits {
         Tab::Spells => spells(c, m, s, &mut hits, x, y, w, h),
         Tab::Conditions => conditions(c, m, x, y, w, h),
         Tab::Party => party(c, m, &mut hits, x, y, w, h),
-        Tab::Workshop => workshop(c, &mut hits, x, y, w, h),
+        Tab::Workshop => workshop(c, m, s, &mut hits, x, y, w, h),
     }
-    bottom(c, m, s);
+    if !s.wide {
+        bottom(c, m, s);
+    }
     hits
+}
+
+/// The thing `src` points at.
+fn thing_at(m: &Model, src: Src) -> Option<Thing> {
+    match src {
+        Src::Cell(i) => m.store.get(i).cloned().flatten(),
+        Src::Place(p) => m.worn.get(usize::from(p)).cloned().flatten(),
+    }
+}
+
+/// The left bar (`w` × `h` in game pixels): the party, a card each; an item dropped on a card is put on.
+pub fn paint_left(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> Hits {
+    let mut hits = Hits::default();
+    c.rect(0, 0, w, h, GROUND);
+    let carried = s.held.and_then(|src| thing_at(m, src)).filter(|_| matches!(s.held, Some(Src::Cell(_))));
+    let x = 10.max(w / 24);
+    let cw = w - 2 * x;
+    heading(c, x, 12, "PARTY");
+    let hint = if carried.is_some() {
+        "Drop on a card to put it on."
+    } else {
+        "Click a card to select."
+    };
+    c.text(x, 32, hint, Font::Small, DIM);
+    let top = 52;
+    let n = m.members.len().max(1) as i32;
+    let gap = 6;
+    let ch = ((h - top - 10 - gap * (n - 1)) / n).min(104);
+    for (i, mb) in m.members.iter().enumerate() {
+        let y = top + i as i32 * (ch + gap);
+        let sel = mb.ch == m.sel;
+        let can = carried
+            .as_ref()
+            .map(|t| t.place != 0 && t.wearers >> mb.ch & 1 != 0);
+        let edge = match can {
+            Some(true) => SPI,
+            Some(false) => LINE,
+            None if sel => BLUE,
+            None => LINE,
+        };
+        c.boxed(x, y, cw, ch, if can == Some(false) { WELL } else { BAR }, edge);
+        if sel {
+            c.frame(x + 1, y + 1, cw - 2, ch - 2, BLUE);
+        }
+        let faint = can == Some(false);
+        c.text(x + 10, y + 6, &mb.name, Font::Bold, if faint { FAINT } else { BRIGHT });
+        // The class line where it fits beside the name.
+        if c.text_w(&mb.name, Font::Bold) + c.text_w(&mb.line, Font::Small) + 28 <= cw {
+            c.text_r(x + cw - 10, y + 8, &mb.line, Font::Small, DIM);
+        }
+        let labels = [("HPS", HP), ("SPI", SPI), ("VIT", VIT), ("MAG", BLUE)];
+        let step = ((ch - 28) / 4).clamp(11, 16);
+        let rows = ((ch - 26) / step).clamp(0, 4) as usize;
+        for (k, (label, col)) in labels.iter().enumerate().take(rows) {
+            let gy = y + 25 + k as i32 * step;
+            let (cur, max) = mb.vitals[k];
+            c.text(x + 10, gy, label, Font::Small, LABEL);
+            let num = format!("{cur} / {max}");
+            let nw = c.text_w("0000 / 0000", Font::Small);
+            c.gauge(x + 46, gy + 4, (cw - 66 - nw).max(10), 6, pct(cur, max), *col);
+            c.text_r(x + cw - 10, gy, &num, Font::Small, TEXT);
+        }
+        hits.add(x, y, cw, ch, Hit::Member(mb.ch));
+    }
+    hits
+}
+
+/// The right bar: the item carried or pointed at (info's description and comparison, who can wear it), then
+/// the latest lines said and the keys.
+pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> Hits {
+    c.rect(0, 0, w, h, GROUND);
+    let x = 10.max(w / 24);
+    let cw = w - 2 * x;
+    heading(c, x, 12, "ITEM");
+    let mut y = 40;
+    let log_top = h - 200;
+    match s.shown().and_then(|src| thing_at(m, src).map(|t| (src, t))) {
+        Some((src, t)) => {
+            if s.held.is_some() {
+                c.text(x, y, "Carrying", Font::Small, BLUE);
+                y += 16;
+            }
+            for l in wrap(c, &t.name, Font::Title, cw) {
+                c.text(x, y, &l, Font::Title, BRIGHT);
+                y += c.line_h(Font::Title);
+            }
+            if !t.detail.is_empty() {
+                for l in wrap(c, &t.detail, Font::Body, cw) {
+                    c.text(x, y, &l, Font::Body, DIM);
+                    y += c.line_h(Font::Body);
+                }
+            }
+            y += 6;
+            if matches!(src, Src::Cell(_)) && t.place != 0 {
+                let who: Vec<String> = m
+                    .members
+                    .iter()
+                    .filter(|mb| t.wearers >> mb.ch & 1 != 0)
+                    .map(|mb| mb.name.clone())
+                    .collect();
+                let line = if who.is_empty() {
+                    "No one here can wear it.".to_string()
+                } else {
+                    format!("Can wear: {}", who.join(", "))
+                };
+                for l in wrap(c, &line, Font::Small, cw) {
+                    c.text(x, y, &l, Font::Small, LABEL);
+                    y += c.line_h(Font::Small);
+                }
+                y += 6;
+            }
+            if s.tab == Tab::Workshop {
+                c.text(x, y, &craft_line(&t), Font::Small, TEXT);
+                y += c.line_h(Font::Small) + 6;
+            }
+            prose(c, x, y, cw, log_top - 10, &s.item_text);
+        }
+        None => {
+            c.text(x, y, "Point at an item to see it here.", Font::Small, DIM);
+        }
+    }
+    c.rect(x, log_top, cw, 1, LINE);
+    heading(c, x, log_top + 8, "MESSAGES");
+    let lh = c.line_h(Font::Small);
+    let mut ly = h - 14 - lh * 3;
+    for (i, line) in s.log.iter().rev().enumerate() {
+        let lines = wrap(c, line, Font::Small, cw);
+        let need = lh * lines.len() as i32;
+        if ly - need + lh < log_top + 30 {
+            break;
+        }
+        let col = if i == 0 && !s.message.is_empty() { ORANGE } else { DIM };
+        for (k, l) in lines.iter().enumerate() {
+            c.text(x, ly - need + lh + k as i32 * lh, l, Font::Small, col);
+        }
+        ly -= need + 4;
+    }
+    let keys = wrap(c, "Tab: next tab   1-8: character   Esc: close", Font::Small, cw);
+    for (i, l) in keys.iter().enumerate() {
+        c.text(x, h - 8 - lh * (keys.len() - i) as i32, l, Font::Small, DIM);
+    }
+    Hits::default()
 }
 
 fn top(c: &mut dyn Canvas, s: &State, hits: &mut Hits) {
@@ -654,7 +1056,7 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
     let y = H - LINE_H;
     c.rect(0, y, W, LINE_H, STRIP);
     c.rect(0, y, W, 2, EDGE);
-    let hover = if s.tab == Tab::Equipment {
+    let hover = if matches!(s.tab, Tab::Equipment | Tab::Workshop) {
         s.hover
     } else {
         None
@@ -690,6 +1092,12 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
         x += c.text_w(&t.name, Font::Bold) + 8;
         if !t.detail.is_empty() {
             c.text(x, y + 9, &t.detail, Font::Body, DIM);
+        }
+        if line2.is_empty() && s.tab == Tab::Workshop {
+            line2 = craft_line(&t);
+        }
+        if line2.is_empty() && !held && !s.item_line.is_empty() {
+            line2 = s.item_line.clone();
         }
         if line2.is_empty() {
             line2 = match (held, src) {
@@ -774,6 +1182,25 @@ pub fn cell_lines(name: &str, fits: impl Fn(&str) -> bool) -> Vec<String> {
 }
 
 fn item_in(c: &mut dyn Canvas, x: i32, y: i32, size: i32, t: &Thing, font: Font, faint: bool) {
+    if t.pic != 0 && c.picture(x, y, size, size, pic_key(ITEM_SET, t.pic)) {
+        if t.mark != 0 {
+            c.picture(x, y, size, size, pic_key(0, t.mark));
+        }
+        if faint {
+            // Dimmed: a veil of the cell's colour every other pixel.
+            for yy in (y + 1..y + size - 1).step_by(2) {
+                c.rect(x + 1, yy, size - 2, 1, WELL);
+            }
+        }
+        if let Some(n) = t.count() {
+            let s = n.to_string();
+            let w = c.text_w(&s, Font::Small);
+            let lh = c.line_h(Font::Small);
+            c.rect(x + size - w - 4, y + size - lh - 1, w + 3, lh, WELL);
+            c.text_r(x + size - 2, y + size - lh - 1, &s, Font::Small, SPI);
+        }
+        return;
+    }
     let lines = cell_lines(&t.name, |s| c.text_w(s, font) <= size - 4);
     let lh = c.line_h(font);
     let top = y + (size - lh * lines.len() as i32) / 2;
@@ -906,7 +1333,35 @@ fn equipment(
     );
 
     // The party's items.
-    let gx0 = x + lw + 12;
+    let hint = format!(
+        "Grey: {} can't wear it. Right-click: put on, or take off.",
+        sel_name(m)
+    );
+    grid(
+        c,
+        m,
+        s,
+        hits,
+        x + lw + 12,
+        y,
+        h,
+        ["Drag an item, or click it and then click where it goes.", &hint],
+    );
+}
+
+/// The party's 100 items, with the filters and SORT under them, in the panel from `gx0` to the right edge.
+/// `hint`: two lines under the grid.
+#[allow(clippy::too_many_arguments)]
+fn grid(
+    c: &mut dyn Canvas,
+    m: &Model,
+    s: &State,
+    hits: &mut Hits,
+    gx0: i32,
+    y: i32,
+    h: i32,
+    hint: [&str; 2],
+) {
     let gw = W - 12 - gx0;
     panel(c, gx0, y, gw, h);
     heading(c, gx0 + 12, y + 10, "PARTY ITEMS");
@@ -927,8 +1382,18 @@ fn equipment(
         let thing = m.store.get(i).cloned().flatten();
         let held = s.held == Some(Src::Cell(i));
         let hover = s.hover == Some(Hit::Cell(i));
+        let partner = match (s.crafting(), s.held, &thing) {
+            (Some(5), Some(Src::Cell(a)), Some(t)) if a != i => m
+                .store
+                .get(a)
+                .cloned()
+                .flatten()
+                .is_some_and(|h| combines(&h, t)),
+            _ => false,
+        };
         let (fill, edge) = match (&thing, held) {
             (_, true) => (BLUE_BG, BLUE),
+            (Some(_), _) if partner => (CELL, SPI),
             (Some(_), _) if hover => (CELL, GOLD),
             (Some(_), _) => (CELL, LINE),
             (None, _) if hover && s.held.is_some() => (WELL, BLUE),
@@ -936,29 +1401,19 @@ fn equipment(
         };
         c.boxed(cx, cy, GRID_CELL, GRID_CELL, fill, edge);
         if let Some(t) = &thing {
-            let faint = (t.place != 0 && !t.wearable) || !s.filter.keeps(t);
+            let faint = match s.crafting() {
+                Some(k @ 1..=4) => t.identified && t.accepts >> (k - 1) & 1 == 0,
+                Some(_) => false,
+                None if s.tab == Tab::Workshop => false,
+                None => t.place != 0 && !t.wearable,
+            } || !s.filter.keeps(t);
             item_in(c, cx, cy, GRID_CELL, t, Font::Small, faint);
         }
         hits.add(cx, cy, GRID_CELL, GRID_CELL, Hit::Cell(i));
     }
     let ty = gy + 10 * (GRID_CELL + GRID_GAP) + 8;
-    c.text(
-        gx0 + 12,
-        ty,
-        "Drag an item, or click it and then click where it goes.",
-        Font::Small,
-        DIM,
-    );
-    c.text(
-        gx0 + 12,
-        ty + 16,
-        &format!(
-            "Grey: {} can't wear it. Right-click: put on, or take off.",
-            sel_name(m)
-        ),
-        Font::Small,
-        DIM,
-    );
+    c.text(gx0 + 12, ty, hint[0], Font::Small, DIM);
+    c.text(gx0 + 12, ty + 16, hint[1], Font::Small, DIM);
     // Filters (the rest is drawn faint) and SORT.
     let mut fx = gx0 + 12;
     let fy = ty + 42;
@@ -1574,33 +2029,185 @@ fn party(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     }
 }
 
-fn workshop(c: &mut dyn Canvas, hits: &mut Hits, x: i32, y: i32, w: i32, h: i32) {
-    panel(c, x, y, w, h);
-    heading(c, x + 12, y + 10, "WORKSHOP");
-    c.text(
-        x + 12,
-        y + 44,
-        "FORGE, SHARPEN, POISON, ENCHANT and MERGE move to this tab in a later build.",
-        Font::Body,
-        TEXT,
+/// One line about an item's crafts: what it takes and the levels it holds.
+pub fn craft_line(t: &Thing) -> String {
+    if !t.identified {
+        return "Not identified.".into();
+    }
+    let mut takes = Vec::new();
+    for (k, name) in CRAFTS.iter().take(4) {
+        if t.accepts >> (k - 1) & 1 != 0 {
+            takes.push(*name);
+        }
+    }
+    let has = levels_line(t);
+    let a = if takes.is_empty() {
+        "Takes no craft".to_string()
+    } else {
+        format!("Takes {}", takes.join(", "))
+    };
+    if has.is_empty() {
+        a
+    } else {
+        format!("{a} · now {has}")
+    }
+}
+
+/// "sharpened 3, enchanted": the craft levels this copy holds.
+pub fn levels_line(t: &Thing) -> String {
+    let mut has = Vec::new();
+    for (i, what) in ["sharpened", "forged", "poisoned"].iter().enumerate() {
+        if t.levels[i] > 0 {
+            has.push(format!("{what} {}", t.levels[i]));
+        }
+    }
+    if t.enchanted {
+        has.push("enchanted".into());
+    }
+    has.join(", ")
+}
+
+#[allow(clippy::too_many_arguments)]
+fn workshop(
+    c: &mut dyn Canvas,
+    m: &Model,
+    s: &State,
+    hits: &mut Hits,
+    x: i32,
+    y: i32,
+    _w: i32,
+    h: i32,
+) {
+    let lw = 410;
+    panel(c, x, y, lw, h);
+    c.text(x + 12, y + 8, &sel_name(m), Font::Title, BRIGHT);
+    let vit = m.snap.cond[3];
+    let mag = m.snap.cond[4];
+    c.text_r(
+        x + lw - 12,
+        y + 14,
+        &format!("VIT {} / {}   MAG {} / {}", vit.cur, vit.max, mag.cur, mag.max),
+        Font::Small,
+        DIM,
     );
-    c.text(
-        x + 12,
-        y + 68,
-        "Until then the game's own Inventory Workshop opens from here:",
-        Font::Body,
-        TEXT,
-    );
-    let bw = 320;
-    c.boxed(x + 12, y + 100, bw, 44, [0x3a, 0x30, 0x24], SPI);
+    let here = match m.shop.station {
+        0 => "No workbench here: only MERGE.".to_string(),
+        st => format!("At {}.", station_name(st)),
+    };
+    c.text(x + 12, y + 42, &here, Font::Body, TEXT);
+    let mut ry = y + 66;
+    for (k, label) in CRAFTS {
+        let cs = craft_state(m, k);
+        let armed = s.craft == Some(k);
+        let bw = 96;
+        let (fill, edge, fg) = if armed {
+            (BLUE_BG, BLUE, BRIGHT)
+        } else if cs.live {
+            ([0x3a, 0x30, 0x24], SPI, BRIGHT)
+        } else {
+            (WELL, LINE, FAINT)
+        };
+        c.boxed(x + 12, ry, bw, 30, fill, edge);
+        c.text_c(x + 12 + bw / 2, ry + 7, label, Font::Head, fg);
+        hits.add(x + 12, ry, bw, 30, Hit::Craft(k));
+        let tx = x + 12 + bw + 10;
+        c.text(tx, ry, &cs.needs, Font::Small, if cs.live { TEXT } else { DIM });
+        let state = if armed {
+            match k {
+                5 if s.held.is_some() => "Now click the item to merge it with.".to_string(),
+                5 => "Click the first item, then the second.".to_string(),
+                _ => "Click an item to work on it.".to_string(),
+            }
+        } else {
+            cs.why.clone()
+        };
+        c.text(
+            tx,
+            ry + 16,
+            &state,
+            Font::Small,
+            if armed { BLUE } else { FAINT },
+        );
+        ry += 42;
+    }
+    // The item under the pointer (or being merged).
+    let shown = match (s.held, s.hover) {
+        (Some(Src::Cell(i)), _) | (None, Some(Hit::Cell(i))) => m.store.get(i).cloned().flatten(),
+        _ => None,
+    };
+    let iy = ry + 4;
+    c.rect(x + 12, iy, lw - 24, 1, LINE);
+    heading(c, x + 12, iy + 8, "ITEM");
+    let bottom_y = y + h - 48;
+    if let Some(t) = shown {
+        c.text(x + 12, iy + 30, &t.name, Font::Bold, BRIGHT);
+        let mut ly = iy + 48;
+        c.text(x + 12, ly, &craft_line(&t), Font::Small, TEXT);
+        ly += 18;
+        if !t.recipes.is_empty() {
+            c.text(x + 12, ly, "Merges:", Font::Small, LABEL);
+            ly += 16;
+        }
+        for r in &t.recipes {
+            if ly + 14 > bottom_y {
+                break;
+            }
+            let sk = usize::from(r.skill);
+            let (need, able) = if r.skill == 0 || r.need == 0 {
+                ("no skill needed".to_string(), true)
+            } else {
+                (
+                    format!("{} {}", Names::get(&m.names.skills, sk), r.need),
+                    m.snap.skills.get(sk).is_some_and(|v| v.value >= i32::from(r.need)),
+                )
+            };
+            let mut l = format!("+ {}", r.partner_name);
+            while c.text_w(&l, Font::Small) > lw - 190 && l.chars().count() > 4 {
+                l.pop();
+            }
+            c.text(x + 20, ly, &l, Font::Small, if able { TEXT } else { FAINT });
+            c.text_r(x + lw - 12, ly, &need, Font::Small, if able { DIM } else { FAINT });
+            ly += 16;
+        }
+    } else {
+        c.text(
+            x + 12,
+            iy + 30,
+            "Point at an item to see its crafts and merges.",
+            Font::Small,
+            DIM,
+        );
+    }
+    // The game's own workshop, for anything not here (its assay and recipe lists).
+    let bw = lw - 24;
+    c.boxed(x + 12, y + h - 40, bw, 28, [0x2e, 0x27, 0x1e], LINE);
     c.text_c(
         x + 12 + bw / 2,
-        y + 112,
-        "OPEN THE INVENTORY WORKSHOP",
-        Font::Head,
-        BRIGHT,
+        y + h - 34,
+        "THE GAME'S INVENTORY WORKSHOP",
+        Font::Small,
+        TEXT,
     );
-    hits.add(x + 12, y + 100, bw, 44, Hit::OpenWorkshop);
+    hits.add(x + 12, y + h - 40, bw, 28, Hit::OpenWorkshop);
+
+    let hint = match s.crafting() {
+        Some(k @ 1..=4) => format!(
+            "Grey: it takes no {}. Esc or right-click: stop.",
+            CRAFTS[usize::from(k - 1)].1
+        ),
+        Some(_) => "Gold: it merges with the first item. Esc or right-click: stop.".into(),
+        None => "Pick a craft on the left, then click an item.".into(),
+    };
+    grid(
+        c,
+        m,
+        s,
+        hits,
+        x + lw + 12,
+        y,
+        h,
+        [&hint, "Without a craft, items move as on the Equipment tab."],
+    );
 }
 
 #[cfg(test)]
@@ -1636,6 +2243,7 @@ mod tests {
             name: name.into(),
             place,
             wearable: true,
+            identified: true,
             ..Thing::default()
         }
     }
@@ -1889,5 +2497,143 @@ mod tests {
         assert_eq!(cell_lines("Ring of Joy", fits), vec!["Ring", "of Joy"]);
         assert_eq!(cell_lines("Caduceus", fits), vec!["Caduce"]);
         assert_eq!(cell_lines("a b c d e f g h i j k l m n o", fits).len(), 3);
+    }
+
+    fn shop_model(station: u8, flags: u32) -> Model {
+        let mut m = model();
+        m.shop = Shop {
+            station,
+            may_merge: true,
+        };
+        m.snap.flags = flags;
+        m.names.skills = vec![String::new(); 50];
+        m.names.skills[49] = "Metallurgy".into();
+        m.snap.skills[49].value = 30;
+        let mut sword = thing(2, "Long Sword", 6);
+        sword.accepts = 0b0010;
+        m.store[3] = Some(sword);
+        let mut herb = thing(4, "Nightshade", 0);
+        herb.recipes = vec![Recipe {
+            partner: 5,
+            partner_name: "Arsenic".into(),
+            skill: 1,
+            need: 20,
+        }];
+        m.store[10] = Some(herb);
+        m.store[11] = Some(thing(5, "Arsenic", 0));
+        m
+    }
+
+    #[test]
+    fn crafts_follow_station_and_craft_bits() {
+        // At no bench only MERGE; FORGE wants a forge and the craft bit (24).
+        let m = shop_model(0, 1 << 24);
+        assert!(!craft_state(&m, 1).live);
+        assert_eq!(craft_state(&m, 1).why, "Only at a forge.");
+        assert!(craft_state(&m, 5).live);
+        let m = shop_model(1, 0);
+        assert_eq!(craft_state(&m, 1).why, "M0 hasn't learnt it.");
+        let m = shop_model(1, 1 << 24);
+        let cs = craft_state(&m, 1);
+        assert!(cs.live, "{cs:?}");
+        assert!(cs.needs.starts_with("Metallurgy 30 of 12"));
+        assert_eq!(craft_state(&m, 3).why, "Only at a hearth or an alchemy bench or cauldron.");
+    }
+
+    #[test]
+    fn workshop_clicks_craft_and_merge() {
+        let m = shop_model(1, 1 << 25);
+        let mut s = State::on(Tab::Workshop);
+        // A dead button arms nothing and says why.
+        s.left_down(Some(Hit::Craft(1)));
+        assert_eq!(s.left_up(&m, Some(Hit::Craft(1))), None);
+        assert_eq!(s.craft, None);
+        assert_eq!(s.message, "M0 hasn't learnt it.");
+        // SHARPEN armed: a click on an item works it, a drag still moves.
+        s.left_down(Some(Hit::Craft(2)));
+        s.left_up(&m, Some(Hit::Craft(2)));
+        assert_eq!(s.craft, Some(2));
+        s.left_down(Some(Hit::Cell(3)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(3))),
+            Some(Action::Craft { k: 2, slot: 3 })
+        );
+        s.left_down(Some(Hit::Cell(3)));
+        assert_eq!(s.left_up(&m, Some(Hit::Cell(40))), Some(Action::Swap(3, 40)));
+        // MERGE: first item, then the second; a drag does the same.
+        s.left_down(Some(Hit::Craft(5)));
+        s.left_up(&m, Some(Hit::Craft(5)));
+        s.left_down(Some(Hit::Cell(10)));
+        assert_eq!(s.left_up(&m, Some(Hit::Cell(10))), None);
+        assert_eq!(s.held, Some(Src::Cell(10)));
+        s.left_down(Some(Hit::Cell(11)));
+        assert_eq!(s.left_up(&m, Some(Hit::Cell(11))), Some(Action::Merge(10, 11)));
+        s.left_down(Some(Hit::Cell(11)));
+        assert_eq!(s.left_up(&m, Some(Hit::Cell(10))), Some(Action::Merge(11, 10)));
+        assert!(combines(
+            m.store[10].as_ref().unwrap(),
+            m.store[11].as_ref().unwrap()
+        ));
+        // Esc: stop the craft first, then close.
+        assert_eq!(s.key(&m, 0x1B, false), None);
+        assert_eq!(s.craft, None);
+        assert_eq!(s.key(&m, 0x1B, false), Some(Action::Close));
+        // Painted: the buttons are where the clicks go.
+        let h = hits_for(&m, &State::on(Tab::Workshop));
+        let (bx, by) = centre(&h, Hit::Craft(5));
+        assert_eq!(h.at(bx, by), Some(Hit::Craft(5)));
+        assert!(h.0.iter().any(|r| r.4 == Hit::Cell(99)));
+        assert!(h.0.iter().any(|r| r.4 == Hit::OpenWorkshop));
+    }
+
+    #[test]
+    fn wide_layout_and_bars() {
+        let mut m = model();
+        m.store[3].as_mut().unwrap().wearers = 0b0101;
+        // Wide: no strip in the picture, every tab inside it.
+        for (t, _) in TABS {
+            let s = State {
+                tab: t,
+                wide: true,
+                ..State::default()
+            };
+            let mut c = Rec::default();
+            let h = paint(&mut c, &m, &s);
+            assert!(!h.0.iter().any(|r| matches!(r.4, Hit::Member(_))), "{t:?}");
+        }
+        // The left bar: a card per member; carrying an item, a card takes it.
+        let mut s = State {
+            wide: true,
+            held: Some(Src::Cell(3)),
+            ..State::default()
+        };
+        for (w, h) in [(405, 768), (170, 768)] {
+            let mut c = Rec::default();
+            let hits = paint_left(&mut c, &m, &s, w, h);
+            for (x, y, txt) in &c.texts {
+                assert!(*x >= 0 && *x < w && *y >= 0 && *y < h, "{txt} at {x},{y} in {w}");
+            }
+            assert_eq!(hits.0.iter().filter(|r| matches!(r.4, Hit::Member(_))).count(), 4);
+            let mut c = Rec::default();
+            paint_right(&mut c, &m, &s, w, h);
+        }
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Member(2))),
+            None,
+            "no press: nothing"
+        );
+        s.left_down(Some(Hit::Member(2)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Member(2))),
+            Some(Action::Give { ch: 2, slot: 3 })
+        );
+        // A drag from a cell onto a card.
+        s.left_down(Some(Hit::Cell(7)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Member(1))),
+            Some(Action::Give { ch: 1, slot: 7 })
+        );
+        s.say("one".into());
+        assert_eq!(s.log, vec!["one".to_string()]);
     }
 }
