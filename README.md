@@ -164,7 +164,7 @@ running.
     effect found); now it wraps to the first (`item_bar_wrap`, since v1.13.0).
   - Taking a two-handed weapon out of the Prime hand left the Alter hand greyed on the character panel (hatched,
     and a click on it no longer opened the equipment screen) until something one-handed went into the Prime
-    hand; now an empty Prime hand frees it (`alter_hand_unlock`, not yet in a release).
+    hand; now an empty Prime hand frees it (`alter_hand_unlock`, since v2.9.0).
   - Combat and condition fixes (since v1.14.0):
     - Vitality falling below 10 % of its maximum now makes the Constitution check against collapsing; before,
       only 0 did (always on).
@@ -437,7 +437,7 @@ running.
   stays on it, so you can pick something up in the workshop grid and drop it straight onto a character's body or
   slots, or the other way round. Escape or EXIT still closes the screen. Not in combat (the game opens the
   equipment screen only while exploring) and not at a workshop bench. `tab` and `clicks` turn the two ways off.
-- **quick-equip** (on, not yet in a release): equipping without carrying items on the pointer. In the
+- **quick-equip** (on, since v2.9.0): equipping without carrying items on the pointer. In the
   **Inventory Workshop**, right-click an item: a menu offers **EQUIP ON** each party member for an item that can
   be worn (greyed for those who may not wear it), then **LOOK**, **USE** and **ASSAY** by the selected character
   (ASSAY is what a right-click did before; containers still open on a right-click). **Shift + right-click** or a
