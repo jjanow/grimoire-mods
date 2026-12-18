@@ -227,6 +227,12 @@ const USE_ACTION: u32 = 0x0059_25E0;
 const CAP_LOOK: u32 = 1;
 const CAP_USE: u32 = 7;
 const ACTION_LOOK: u32 = 6;
+/// The exploring ASSAY action's capability (0x58FEA0; `assay_item` follows it).
+const CAP_ASSAY: u32 = 8;
+const ACTION_ASSAY: u32 = 5;
+const ACTION_USE: u32 = 11;
+/// `@GUI` 167 "[sub] IN NO SHAPE TO "[tag]"", the refusal NO_SHAPE shows.
+const T_NO_SHAPE: u32 = 167;
 const SOUND_EQUIP: u32 = 0x4D;
 const SOUND_CURSED: u32 = 0x40;
 const SOUND_NO: u32 = 0x2E;
@@ -816,9 +822,6 @@ mod game {
         type HelperFn = unsafe extern "thiscall" fn(usize, u32) -> u32;
         type RectFn = unsafe extern "thiscall" fn(usize, *mut u32, u32);
         type PointFn = unsafe extern "thiscall" fn(*mut u32, *mut i32);
-        type MakeFn =
-            unsafe extern "thiscall" fn(usize, usize, *mut u8, *mut Item, i32, i32, u32) -> usize;
-        type PumpFn = unsafe extern "C" fn();
         // SAFETY: the workshop's fields and the game's routines with the arguments 0x620840 passes.
         unsafe {
             let screen = *((ws + WS_SCREEN) as *const usize);
@@ -853,12 +856,37 @@ mod game {
             f::<RectFn>(0x0050_62A0)(grid, rect.as_mut_ptr(), cell as u32);
             let mut pt = [0i32; 2];
             f::<PointFn>(0x0041_DE80)(rect.as_mut_ptr(), pt.as_mut_ptr());
-            let mut g = GStr::from(&iname);
+            assay_panel(window, item, &iname, pt[0], pt[1], false);
+            ws_redraw(ws);
+            ws_refresh(ws);
+        }
+    }
+
+    /// The ASSAY ITEM window (0x423690: parent window, name, item, x, y, Super ID page allowed) for `item`, kept
+    /// up until a click or a key: the game keeps it only while the pointer rests on it (0x4AA6B0), and here the
+    /// pointer is elsewhere.
+    ///
+    /// # Safety
+    /// `parent` is a game window, `item` a live item record.
+    pub unsafe fn assay_panel(
+        parent: usize,
+        item: *mut Item,
+        iname: &str,
+        x: i32,
+        y: i32,
+        sup: bool,
+    ) {
+        type MakeFn =
+            unsafe extern "thiscall" fn(usize, usize, *mut u8, *mut Item, i32, i32, u32) -> usize;
+        type PumpFn = unsafe extern "C" fn();
+        // SAFETY: the caller's window and item; the game's own constructor, pump and window methods.
+        unsafe {
+            let mut g = GStr::from(iname);
             let obj = f::<NewFn>(NEW)(0xBE);
             if obj == 0 {
                 return;
             }
-            let win = f::<MakeFn>(0x0042_3690)(obj, window, g.ptr(), item, pt[0], pt[1], 0);
+            let win = f::<MakeFn>(0x0042_3690)(obj, parent, g.ptr(), item, x, y, u32::from(sup));
             let vcall = |o: usize, off: usize| {
                 let vt = *(o as *const usize);
                 let m: ThisFn = std::mem::transmute(*((vt + off) as *const usize));
@@ -889,8 +917,42 @@ mod game {
             let del: unsafe extern "thiscall" fn(usize, u32) =
                 std::mem::transmute(*(vt as *const usize));
             del(win, 1);
-            ws_redraw(ws);
-            ws_refresh(ws);
+        }
+    }
+
+    /// ASSAY of `item` by `ch` as the exploring ASSAY action does it (0x58FEA0, the item held): an unidentified
+    /// copy gets the identify test 0x58F710 (no helper skill there) with its sound and the game's "IDENTIFIED" /
+    /// "FAILED TO ID" line, which is returned; an identified one gets the ASSAY ITEM window at (`x`, `y`), the
+    /// Super ID page allowed when the party's Improved Identify (0x5BD9E0 effect 11) reaches the definition's
+    /// +0x19 or the journal already has the item's Super ID entry (0x5F6E20(0, id, id, 2)).
+    pub fn assay_item(screen: usize, ch: usize, item: *mut Item, x: i32, y: i32) -> String {
+        type IdFn = unsafe extern "thiscall" fn(usize, *mut Item, usize, u32) -> u32;
+        type EffectFn = unsafe extern "thiscall" fn(usize, u32, u32) -> i32;
+        type JournalFn = unsafe extern "thiscall" fn(usize, u32, u32, u32, u32) -> i32;
+        // SAFETY: the exploring screen, a live item record and the routines with the arguments 0x58FEA0 passes.
+        unsafe {
+            let id = (*item).id;
+            let raw = f::<DefFn>(ITEM_DEF)(0x13, 0, 0x72, u32::from(id));
+            let parent = *((screen + 0x170) as *const usize);
+            if raw.is_null() || id == 0 || parent == 0 {
+                return String::new();
+            }
+            let iname = item_name(screen, id);
+            let who = name(ch);
+            let mut line = String::new();
+            if (*item).flags >> 25 & 1 == 0 {
+                if f::<IdFn>(0x0058_F710)(screen, item, record(ch), 0) & 0xFF != 1 {
+                    sound(SOUND_NO);
+                    return logic::fill(&general(0x42), &who, &iname);
+                }
+                sound(0x41);
+                line = logic::fill(&general(0x43), &who, &item_name(screen, id));
+            }
+            let need = i32::from(*raw.add(0x19));
+            let sup = f::<EffectFn>(0x005B_D9E0)(screen, 0xB, 0) >= need
+                || f::<JournalFn>(0x005F_6E20)(party(), 0, u32::from(id), u32::from(id), 2) != -1;
+            assay_panel(parent, item, &item_name(screen, id), x, y, sup);
+            line
         }
     }
 
@@ -955,6 +1017,21 @@ mod game {
             if exploring {
                 f::<ButtonsFn>(LOOK_BUTTONS)(screen, 0, 0, 1);
             }
+        }
+    }
+
+    /// The item record worn at `place` (12 bytes, the item record first; game-fixes cells.rs).
+    pub fn worn_item(ch: usize, place: u8) -> *mut Item {
+        (record(ch) + REC_WORN + usize::from(place) * REC_WORN_STRIDE) as *mut Item
+    }
+
+    /// Clears the click and key a game window's own loop leaves behind (as `assay` does).
+    pub fn settle_input() {
+        // SAFETY: the game's input bytes.
+        unsafe {
+            *(va(MOUSE_EVENT) as *mut i32) = 0;
+            *(va(0x006C_3438) as *mut u8) = 0;
+            *(va(EVENT_KIND) as *mut i32) = 0;
         }
     }
 

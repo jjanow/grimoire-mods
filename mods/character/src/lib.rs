@@ -33,7 +33,7 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; drag items onto the figure; the side bars hold the party and item details on a wide screen.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; drag items onto the figure; LOOK, USE, ASSAY and DROP buttons; the side bars hold the party and item details on a wide screen.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
                # I is key-map's Inventory Workshop key (the game has none).\n\
@@ -1095,6 +1095,22 @@ fn overlay_mouse(msg: u32, wp: usize, x: i32, y: i32) {
     unsafe { win::PostThreadMessageW(tid, WM_BAR_MOUSE, msg as usize | (wp & 0xFFFF) << 16, lp) };
 }
 
+/// The message box's show-a-line routine (thiscall: message object; stack: text, four values; `ret 0x14`;
+/// game-fixes attack.rs), heard while an item button's action runs: the game's lines (USE's results, refusals)
+/// go to the exploring screen's box, under this screen, so they are shown here too.
+#[cfg(target_arch = "x86")]
+const MSG_SHOW: u32 = 0x0061_18B0;
+#[cfg(target_arch = "x86")]
+const MSG_SHOW_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x51, 0x56];
+#[cfg(target_arch = "x86")]
+static MSG_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static CATCH: AtomicBool = AtomicBool::new(false);
+static CAUGHT: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Where the game's ASSAY ITEM window opens from the item buttons (game pixels): the picture's middle.
+#[cfg(target_arch = "x86")]
+const ASSAY_AT: (i32, i32) = (512, 300);
+
 #[cfg(target_arch = "x86")]
 static OVERLAY: grim_mod_fit_screen::Overlay = grim_mod_fit_screen::Overlay {
     mouse: overlay_mouse,
@@ -1278,7 +1294,7 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
     let sprite = sprite.unwrap_or_else(|| pointer::arrow(0, 255));
     let mut mouse = pointer::game::pos();
     if let Ok(mut p) = POINTER.lock() {
-        *p = Some(sprite);
+        *p = Some(sprite.clone());
     }
     if let Ok(mut m) = MOUSE.lock() {
         *m = mouse;
@@ -1459,6 +1475,62 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     })
                 }
                 Action::Merge(a, b) => api::merge(game, sel, a, b),
+                Action::Item { act, src } => {
+                    // The game's windows (LOOK's description, ASSAY ITEM) run loops of their own that draw the
+                    // exploring screen's frame: the screen steps aside while they are up, then comes back.
+                    let wide = bars.is_some();
+                    OPEN.store(false, Ordering::Relaxed);
+                    BYPASS.store(true, Ordering::Relaxed);
+                    if wide {
+                        grim_mod_fit_screen::claim(None);
+                    }
+                    if let Ok(mut p) = POINTER.lock() {
+                        *p = None;
+                    }
+                    redraw();
+                    if let Ok(mut c) = CAUGHT.lock() {
+                        c.clear();
+                    }
+                    CATCH.store(true, Ordering::Relaxed);
+                    let r = match src {
+                        ui::Src::Cell(c) => api::item_act(game, sel, act, c, ASSAY_AT),
+                        ui::Src::Place(p) => api::worn_act(game, sel, act, p, ASSAY_AT),
+                    };
+                    CATCH.store(false, Ordering::Relaxed);
+                    let iname = match src {
+                        ui::Src::Cell(c) => model.store.get(c).cloned().flatten(),
+                        ui::Src::Place(p) => model.worn.get(usize::from(p)).cloned().flatten(),
+                    }
+                    .map(|t| t.name)
+                    .unwrap_or_default();
+                    let who = api::char_name(sel);
+                    let caught: Vec<String> = CAUGHT
+                        .lock()
+                        .map(|mut c| std::mem::take(&mut *c))
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|t| game_line(t, &who, &iname))
+                        .filter(|t| !t.is_empty())
+                        .collect();
+                    let own = match &r {
+                        Ok(l) | Err(l) => l.clone(),
+                    };
+                    for l in &caught {
+                        if !l.eq_ignore_ascii_case(&own) {
+                            st.say(l.clone());
+                        }
+                    }
+                    BYPASS.store(false, Ordering::Relaxed);
+                    if wide {
+                        grim_mod_fit_screen::claim(Some(&OVERLAY));
+                    }
+                    pointer::game::set_shape(0);
+                    if let Ok(mut p) = POINTER.lock() {
+                        *p = Some(sprite.clone());
+                    }
+                    OPEN.store(true, Ordering::Relaxed);
+                    r
+                }
                 Action::Give { ch, slot } => {
                     let name = model.store.get(slot).cloned().flatten().map(|t| t.name);
                     api::put_on(game, ch, slot).map(|line| match (line.is_empty(), name) {
@@ -1763,6 +1835,43 @@ unsafe extern "thiscall" fn ws_open_detour(screen: usize, ch: u32) {
     unsafe { then(screen, after) };
 }
 
+/// A line the game showed, as it reads: its `[sub]` and `[itm]` fields filled, spaces tidied.
+#[cfg_attr(not(target_arch = "x86"), allow(dead_code))]
+fn game_line(raw: &str, who: &str, item: &str) -> String {
+    raw.replace("[sub]", who)
+        .replace("[itm]", item)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The message box's show-a-line: heard while an item button's action runs, then on to the game.
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn msg_show_detour(
+    o: usize,
+    text: usize,
+    a: u32,
+    b: u32,
+    c: u32,
+    d: u32,
+) -> u32 {
+    type MsgFn = unsafe extern "thiscall" fn(usize, usize, u32, u32, u32, u32) -> u32;
+    if CATCH.load(Ordering::Relaxed) && text != 0 {
+        // SAFETY: the text the game is about to show (a C string).
+        let t = unsafe { std::ffi::CStr::from_ptr(text as *const std::ffi::c_char) };
+        if let Ok(mut v) = CAUGHT.lock()
+            && v.len() < 16
+        {
+            v.push(t.to_string_lossy().into_owned());
+        }
+    }
+    // SAFETY: the next hook or the original, same arguments.
+    unsafe {
+        let f: MsgFn = std::mem::transmute(MSG_TRAMP.load(Ordering::Relaxed));
+        f(o, text, a, b, c, d)
+    }
+}
+
 /// The text box setter: the craft calls' stand-in box keeps its text, every other box goes on to the game.
 #[cfg(target_arch = "x86")]
 unsafe extern "thiscall" fn line_set_detour(this: usize, gstr: usize) -> u64 {
@@ -1823,6 +1932,12 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
             line_set_detour as *const () as usize,
         )?;
         LINE_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(
+            MSG_SHOW,
+            &MSG_SHOW_PROLOGUE,
+            msg_show_detour as *const () as usize,
+        )?;
+        MSG_TRAMP.store(t, Ordering::Relaxed);
     }
     if TAKE_EQUIP.load(Ordering::Relaxed) {
         grim_mod_inventory_switch::set_equip_screen(equip_for_switch);
@@ -1867,6 +1982,14 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn game_lines_read_as_shown() {
+        assert_eq!(
+            game_line("[sub]  CANNOT USE  [itm]", "FLINT", "Longsword"),
+            "FLINT CANNOT USE Longsword"
+        );
+    }
 
     #[test]
     fn defaults_parse() {

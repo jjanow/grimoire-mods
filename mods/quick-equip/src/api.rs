@@ -210,6 +210,155 @@ pub fn take_off_to(_: usize, _: usize, _: u8, _: Option<usize>) -> Result<String
     Err(String::new())
 }
 
+// ---- LOOK, USE, ASSAY, DROP (the character screen's item buttons, PLAN 2.88) ----
+
+/// An item button of the character screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ItemAct {
+    Look,
+    Use,
+    Assay,
+    Drop,
+}
+
+/// The game's "[sub] IN NO SHAPE TO "[tag]"" for `ch` and the action's name, with the game's own call (which
+/// also writes it to the exploring screen's box).
+#[cfg(target_arch = "x86")]
+fn no_shape(screen: usize, ch: usize, action: u32, tag: &str) -> String {
+    type MsgFn = unsafe extern "thiscall" fn(usize, u32, u32);
+    // SAFETY: the game's refusal, as the actions show it.
+    unsafe { f::<MsgFn>(NO_SHAPE)(screen, action, ch as u32) };
+    logic::fill(&text(GUI, T_NO_SHAPE), &name(ch), "").replace("[tag]", tag)
+}
+
+/// LOOK, USE, ASSAY or DROP of the party's item in store slot `slot` by `ch`, through the exploring screen's own
+/// actions with the item on the pointer (the game's tests, windows, place events and texts); what is left goes
+/// back to its slot; ASSAY as that action does it, its window at game pixel (`x`, `y`) until a click or key.
+/// The game's windows run loops of their own, so the caller lets them show. Ok: a line to show (empty for
+/// none); Err: a refusal.
+#[cfg(target_arch = "x86")]
+pub fn item_act(
+    screen: usize,
+    ch: usize,
+    act: ItemAct,
+    slot: usize,
+    (x, y): (i32, i32),
+) -> Result<String, String> {
+    let it = store_get(slot);
+    if slot >= STORE_SLOTS || it.id == 0 || !in_party(ch) || held(screen).id != 0 {
+        return Err(String::new());
+    }
+    let iname = item_name(screen, it.id);
+    let who = name(ch);
+    let r = match act {
+        ItemAct::Look if !can_act(ch, CAP_LOOK) => Err(no_shape(screen, ch, ACTION_LOOK, "LOOK")),
+        ItemAct::Look => {
+            with_held(screen, slot, || look(screen, ch, true));
+            Ok(String::new())
+        }
+        ItemAct::Use if !can_act(ch, CAP_USE) => Err(no_shape(screen, ch, ACTION_USE, "USE")),
+        ItemAct::Use => {
+            with_held(screen, slot, || use_held(screen, ch));
+            panels(screen);
+            let now = store_get(slot);
+            Ok(if now.id != it.id {
+                format!("{who} used the {iname}; it is gone.")
+            } else if now.charges != it.charges {
+                format!("{who} used the {iname} ({} charges left).", now.charges)
+            } else if now.quantity != it.quantity {
+                format!("{who} used one {iname} ({} left).", now.quantity)
+            } else {
+                String::new()
+            })
+        }
+        ItemAct::Assay if !can_act(ch, CAP_ASSAY) => {
+            Err(no_shape(screen, ch, ACTION_ASSAY, "ASSAY"))
+        }
+        ItemAct::Assay => Ok(assay_item(screen, ch, store_at(slot), x, y)),
+        ItemAct::Drop if drop_refused(it) => {
+            sound(SOUND_CRITICAL);
+            Err(text(GUI, T_CRITICAL))
+        }
+        ItemAct::Drop => {
+            with_held(screen, slot, || floor_drop(screen));
+            if store_get(slot) == it {
+                Ok(String::new())
+            } else {
+                bar(screen);
+                Ok(format!("{iname} DROPPED"))
+            }
+        }
+    };
+    settle_input();
+    grim_runtime::log(&format!(
+        "{ID}: {act:?} {iname} by {who} on the character screen"
+    ));
+    r
+}
+
+/// LOOK, USE, ASSAY or DROP of the item `ch` wears at `place`. LOOK works on a copy on the pointer, ASSAY on the
+/// worn record itself; DROP takes it off first (the game's take-off, its curse
+/// refusal); USE is the game's from the party's items only, so it asks for the item to be taken off.
+#[cfg(target_arch = "x86")]
+pub fn worn_act(
+    screen: usize,
+    ch: usize,
+    act: ItemAct,
+    place: u8,
+    at: (i32, i32),
+) -> Result<String, String> {
+    let id = worn_at(ch, place);
+    if id == 0 || !in_party(ch) || held(screen).id != 0 {
+        return Err(String::new());
+    }
+    let iname = item_name(screen, id);
+    let who = name(ch);
+    let r = match act {
+        ItemAct::Use => Err(format!("Take the {iname} off to use it.")),
+        ItemAct::Drop => {
+            let Some(slot) = store_empty() else {
+                sound(SOUND_NO);
+                return Err(logic::fill(&text(GUI, T_INVENTORY_FULL), &who, &iname));
+            };
+            take_off_to(screen, ch, place, Some(slot))?;
+            return item_act(screen, ch, ItemAct::Drop, slot, at);
+        }
+        ItemAct::Look if !can_act(ch, CAP_LOOK) => Err(no_shape(screen, ch, ACTION_LOOK, "LOOK")),
+        ItemAct::Assay if !can_act(ch, CAP_ASSAY) => {
+            Err(no_shape(screen, ch, ACTION_ASSAY, "ASSAY"))
+        }
+        ItemAct::Assay => Ok(assay_item(screen, ch, worn_item(ch, place), at.0, at.1)),
+        ItemAct::Look => {
+            let w = worn_item(ch, place);
+            // SAFETY: the worn record's item, read and written as 8 bytes.
+            let before = unsafe { w.read_unaligned() };
+            set_held(screen, before);
+            look(screen, ch, true);
+            let after = take_held(screen);
+            if after.id == before.id {
+                // SAFETY: as above; the copy comes back as LOOK left it.
+                unsafe { w.write_unaligned(after) };
+            }
+            Ok(String::new())
+        }
+    };
+    settle_input();
+    grim_runtime::log(&format!(
+        "{ID}: {act:?} worn {iname} by {who} on the character screen"
+    ));
+    r
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn item_act(_: usize, _: usize, _: ItemAct, _: usize, _: (i32, i32)) -> Result<String, String> {
+    Err(String::new())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn worn_act(_: usize, _: usize, _: ItemAct, _: u8, _: (i32, i32)) -> Result<String, String> {
+    Err(String::new())
+}
+
 // ---- the workshop's crafts (the character screen's Workshop tab) ----
 
 /// The item definition's raw 0x72 bytes (craft flags, merge recipes), None for no item.

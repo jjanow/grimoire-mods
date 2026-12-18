@@ -3,6 +3,7 @@
 //! paints it into the frame and carries out the [`Action`]s through quick-equip's routines.
 
 use grim_mod_info::snap::Snap;
+pub use grim_mod_quick_equip::api::ItemAct;
 
 pub const W: i32 = 1024;
 pub const H: i32 = 768;
@@ -141,6 +142,23 @@ pub enum Hit {
     Sort,
     /// A craft button of the Workshop tab (1 FORGE, 2 SHARPEN, 3 POISON, 4 ENCHANT, 5 MERGE).
     Craft(u8),
+    /// An item button of the Equipment tab (LOOK, USE, ASSAY, DROP).
+    Act(ItemAct),
+}
+
+/// The Equipment tab's item buttons, in their order.
+pub const ITEM_ACTS: [(ItemAct, &str); 4] = [
+    (ItemAct::Look, "LOOK"),
+    (ItemAct::Use, "USE"),
+    (ItemAct::Assay, "ASSAY"),
+    (ItemAct::Drop, "DROP"),
+];
+
+fn act_name(a: ItemAct) -> &'static str {
+    ITEM_ACTS
+        .iter()
+        .find(|(x, _)| *x == a)
+        .map_or("", |(_, l)| l)
 }
 
 /// Which of the party's items stand out in the grid; the rest are drawn faint (they keep their cells).
@@ -496,6 +514,11 @@ pub enum Action {
         ch: usize,
         slot: usize,
     },
+    /// LOOK, USE, ASSAY or DROP of an item by the selected character (the game's own actions).
+    Item {
+        act: ItemAct,
+        src: Src,
+    },
 }
 
 /// Where an item was picked up from.
@@ -521,6 +544,8 @@ pub struct State {
     pub filter: Filter,
     /// The Workshop tab's armed craft (1..5, as [`CRAFTS`]).
     pub craft: Option<u8>,
+    /// The Equipment tab's armed item button: the next item clicked gets it.
+    pub arm: Option<ItemAct>,
     /// The side bars are there (fit-screen): the roster goes to the left bar, the item and messages to the
     /// right, and the picture loses its strip and bottom line.
     pub wide: bool,
@@ -544,6 +569,7 @@ impl Default for State {
             spell: 0,
             filter: Filter::All,
             craft: None,
+            arm: None,
             wide: false,
             item_text: String::new(),
             item_line: String::new(),
@@ -571,6 +597,7 @@ impl State {
         self.tab = TABS[if back { (i + n - 1) % n } else { (i + 1) % n }].0;
         self.held = None;
         self.craft = None;
+        self.arm = None;
     }
 
     /// Shows `line` and keeps it in the log.
@@ -600,11 +627,17 @@ impl State {
         self.craft.filter(|_| self.tab == Tab::Workshop)
     }
 
+    /// An item button is armed on the Equipment tab.
+    pub fn arming(&self) -> Option<ItemAct> {
+        self.arm.filter(|_| self.tab == Tab::Equipment)
+    }
+
     fn click(&mut self, m: &Model, hit: Hit) -> Option<Action> {
         match hit {
             Hit::Tab(t) => {
                 if t != self.tab {
                     self.craft = None;
+                    self.arm = None;
                 }
                 self.tab = t;
                 self.held = None;
@@ -623,6 +656,39 @@ impl State {
                     self.message.clear();
                 }
                 None
+            }
+            Hit::Act(a) => {
+                if let Some(src) = self.held.take() {
+                    self.arm = None;
+                    return Some(Action::Item { act: a, src });
+                }
+                if self.arm == Some(a) {
+                    self.arm = None;
+                } else {
+                    self.arm = Some(a);
+                    self.message.clear();
+                }
+                None
+            }
+            Hit::Cell(c) if self.arming().is_some() && self.held.is_none() => {
+                let a = self.arm.take()?;
+                m.store
+                    .get(c)
+                    .is_some_and(|t| t.is_some())
+                    .then_some(Action::Item {
+                        act: a,
+                        src: Src::Cell(c),
+                    })
+            }
+            Hit::Place(p) if self.arming().is_some() && self.held.is_none() => {
+                let a = self.arm.take()?;
+                m.worn
+                    .get(usize::from(p))
+                    .is_some_and(|t| t.is_some())
+                    .then_some(Action::Item {
+                        act: a,
+                        src: Src::Place(p),
+                    })
             }
             Hit::Member(ch) if matches!(self.held, Some(Src::Cell(_))) => {
                 let Some(Src::Cell(a)) = self.held.take() else {
@@ -757,6 +823,9 @@ impl State {
             self.craft = None;
             return None;
         }
+        if self.arm.take().is_some() {
+            return None;
+        }
         match hit? {
             Hit::Cell(c)
                 if m.store
@@ -780,6 +849,8 @@ impl State {
                     None
                 } else if self.crafting().is_some() {
                     self.craft = None;
+                    None
+                } else if self.arm.take().is_some() {
                     None
                 } else {
                     Some(Action::Close)
@@ -1120,6 +1191,15 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
         DIM,
     );
     let mut line2 = s.message.clone();
+    if line2.is_empty()
+        && let Some(a) = s.arming()
+    {
+        line2 = format!(
+            "{} by {}: click the item. Esc or right-click: stop.",
+            act_name(a),
+            sel_name(m)
+        );
+    }
     if let Some((t, held, src)) = thing {
         let mut x = 14;
         if held {
@@ -1369,12 +1449,41 @@ fn equipment(
         Font::Small,
         TEXT,
     );
+    // The item buttons: the game's LOOK, USE, ASSAY and DROP by this character.
+    let by = y + h - 40;
+    let bw = (lw - 24 - 3 * 6) / 4;
+    for (i, (a, label)) in ITEM_ACTS.iter().enumerate() {
+        let bx = x + 12 + i as i32 * (bw + 6);
+        let on = s.arming() == Some(*a);
+        c.boxed(
+            bx,
+            by,
+            bw,
+            28,
+            if on { BLUE_BG } else { [0x2e, 0x27, 0x1e] },
+            if on { BLUE } else { LINE },
+        );
+        c.text_c(
+            bx + bw / 2,
+            by + 6,
+            label,
+            Font::Small,
+            if on { BRIGHT } else { TEXT },
+        );
+        hits.add(bx, by, bw, 28, Hit::Act(*a));
+    }
 
     // The party's items.
-    let hint = format!(
-        "Grey: {} can't wear it. Right-click: put on, or take off.",
-        sel_name(m)
-    );
+    let hint = match s.arming() {
+        Some(a) => format!(
+            "{}: click an item, or the figure. Esc or right-click: stop.",
+            act_name(a)
+        ),
+        None => format!(
+            "Grey: {} can't wear it. Right-click: put on, or take off.",
+            sel_name(m)
+        ),
+    };
     grid(
         c,
         m,
@@ -2356,6 +2465,67 @@ mod tests {
             }
             assert_eq!(hits.at(W - 30, 20), Some(Hit::Close));
         }
+    }
+
+    #[test]
+    fn item_buttons_arm_and_act() {
+        let m = model();
+        let mut s = State::default();
+        for wide in [false, true] {
+            s.wide = wide;
+            let h = hits_for(&m, &s);
+            for (a, _) in ITEM_ACTS {
+                let (x, y) = centre(&h, Hit::Act(a));
+                assert_eq!(h.at(x, y), Some(Hit::Act(a)), "wide {wide}");
+            }
+        }
+        let cell = m.store.iter().position(|t| t.is_some()).expect("an item");
+        let empty = m.store.iter().position(|t| t.is_none()).expect("a gap");
+        // Armed, then a click on an item: the action, and the button lets go.
+        s.left_down(Some(Hit::Act(ItemAct::Assay)));
+        assert_eq!(s.left_up(&m, Some(Hit::Act(ItemAct::Assay))), None);
+        assert_eq!(s.arming(), Some(ItemAct::Assay));
+        s.left_down(Some(Hit::Cell(cell)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(cell))),
+            Some(Action::Item {
+                act: ItemAct::Assay,
+                src: Src::Cell(cell)
+            })
+        );
+        assert_eq!(s.arming(), None);
+        // An empty cell does nothing; right-click and Esc let go; a second click on the button too.
+        s.arm = Some(ItemAct::Look);
+        s.left_down(Some(Hit::Cell(empty)));
+        assert_eq!(s.left_up(&m, Some(Hit::Cell(empty))), None);
+        s.arm = Some(ItemAct::Look);
+        assert_eq!(s.right(&m, Some(Hit::Cell(cell))), None);
+        assert_eq!(s.arm, None);
+        s.arm = Some(ItemAct::Look);
+        assert_eq!(s.key(&m, 0x1B, false), None);
+        assert_eq!(s.arm, None);
+        s.left_down(Some(Hit::Act(ItemAct::Use)));
+        s.left_up(&m, Some(Hit::Act(ItemAct::Use)));
+        s.left_down(Some(Hit::Act(ItemAct::Use)));
+        s.left_up(&m, Some(Hit::Act(ItemAct::Use)));
+        assert_eq!(s.arm, None);
+        // An item carried, then a button: at once.
+        s.left_down(Some(Hit::Cell(cell)));
+        s.left_up(&m, Some(Hit::Cell(cell)));
+        s.left_down(Some(Hit::Act(ItemAct::Drop)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Act(ItemAct::Drop))),
+            Some(Action::Item {
+                act: ItemAct::Drop,
+                src: Src::Cell(cell)
+            })
+        );
+        assert_eq!(s.held, None);
+        // Right-click without an armed button is still the quick move.
+        assert!(matches!(
+            s.right(&m, Some(Hit::Cell(cell))),
+            Some(Action::PutOn { .. }) | None
+        ));
     }
 
     fn hits_for(m: &Model, s: &State) -> Hits {

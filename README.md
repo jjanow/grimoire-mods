@@ -495,7 +495,12 @@ running.
   values, hit points, spirit, vitality, magic and load, beside all 100 of the party's items, in the game's own
   pictures (with its marks for forged, sharpened, poisoned and enchanted items). Drag an item onto
   the figure to put it on or onto a cell to take it off, or click it and then click where it goes; right-click
-  puts a cell's item on or takes a worn one off; items the character can't wear are grey. Filters (wearable,
+  puts a cell's item on or takes a worn one off; items the character can't wear are grey. The **LOOK**, **USE**,
+  **ASSAY** and **DROP** buttons under the figure (since v3.0.1) run the game's own actions for the selected character: click
+  one, then an item (or pick the item up first, then click the button); Escape or right-click lets go. The
+  game's windows (the description, ASSAY ITEM) show over the game's screen until a click, and its messages
+  appear on the character screen. A worn item can be looked at and assayed; DROP takes it off first; USE wants
+  it taken off, as the game uses items from the party's pack. Filters (wearable,
   weapons, armour, magic, other) grey the rest; SORT orders the items (weapons, armour, magic, the rest).
   **STATS** (the review screen's record, vitals and points to spend, each attribute's base and current value),
   **SKILLS** (base, item bonus, value and training progress, and info's text on what the skill does and how it
