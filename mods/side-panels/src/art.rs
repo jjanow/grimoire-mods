@@ -5,7 +5,8 @@
 //! Pieces: the stone wall, the cracked-earth fill and the red leather of the brown window set (GUIWAD2.DAT, the
 //! set the exploring screen and Quest Notes window use), the HPS/SPI/VIT/MAG bar gradients (GUI014.BMP), the
 //! parchment (GUI072.BMP), the palette (TRUERGB.PAL) and the bitmap fonts (*.FGF). Any piece missing or not the
-//! expected size: no art, the panels draw flat colours and GDI text instead.
+//! expected size: no art, the panels draw flat colours and GDI text instead. F3's map icons (MAPPAK.DAT,
+//! MCGPAK.DAT) for the map panel are optional: without them only that panel falls back to plain lines.
 
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -75,7 +76,7 @@ impl Font {
                 '≠' => o.push_str("!="),
                 '±' => o.push_str("+-"),
                 '−' => o.push('-'),
-                '§' => o.push('S'),
+                '\u{A7}' => o.push('S'),
                 c => o.push(c),
             }
         }

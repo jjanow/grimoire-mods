@@ -89,11 +89,8 @@ const MCG_END: u8 = 0xF;
 const MCG_CRUMBS: u8 = 0x11;
 
 const BODY: u32 = 0x3C_2414;
-/// Colours. F3 draws on parchment: visited cells a light tint of it (rig: about 0xDBC3AB on 0xD8B49A), walls as
-/// black icons, the party as a dark red arrow. The panel draws on the game's parchment too (about 0xDAC8A1, s64):
-/// visited cells lighter, only-revealed ones a darker wash, walls in dark ink. Water, the other flat fill and the
-/// only-revealed tint are not yet seen on the rig `[?]` (F3: palette fills 0xD and 0xC, remap table 4; the game
-/// palette is not read).
+/// Colours of the plain drawing (used only when F3's icons can't be read; F3's own colours are read from the game,
+/// `Look`): visited cells lighter than the parchment, only-revealed ones a darker wash, walls in dark ink.
 pub const C_EMPTY: u32 = 0x5A_4632;
 pub const C_WATER: u32 = 0x4A_78A8;
 pub const C_OTHER: u32 = 0xA8_5838;
@@ -721,6 +718,10 @@ impl MapView {
                 continue;
             }
             let (px, py) = (l.ox + x * cs, l.oy + y * cs);
+            // Only cells in view (the area can be wider than the body: zoomed in, or centred on the party).
+            if px + cs <= 0 || py + cs <= 0 || px >= a.w || py >= a.h {
+                continue;
+            }
             if let Some(p) = sc.pics.get(usize::from(nrec[2])) {
                 Clip { c, a }.pic(px, py, cs, p, pal);
             }
@@ -729,6 +730,8 @@ impl MapView {
         for (px, py, text) in labels {
             let w = crate::draw::text_width(size, false, &text);
             let tx = if px + w > a.w { px - w } else { px };
+            // Kept inside the body (a label wider than it starts at its left edge).
+            let tx = tx.min(a.w - w).max(0);
             // Above the cell, as F3 draws it (rig s96: the text's foot on the cell's top edge).
             let (tx, ty) = (a.x + tx, a.y + py - crate::draw::glyph_h(size, false) - 1);
             if ty < a.y || ty + size > a.y + a.h {
