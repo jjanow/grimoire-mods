@@ -485,6 +485,20 @@ running.
   (hitpoints, vitality and magic full, no condition left that a rest wears off; Spirit too on a safe haven);
   a rest started with everyone restored still runs its full length, to pass time. Settings: `right_click_rest`,
   `rest_until_restored`.
+- **character** (on, new in the next release, being built): a character screen of its own, on tabs. Press **I**
+  while exploring (the game's Inventory Workshop key; the screen's WORKSHOP tab opens the game's workshop until
+  its crafts move there). **EQUIPMENT**: the selected character on a figure with all ten places (Head .. Quill),
+  the armour values, hit points, spirit, vitality, magic and load, beside all 100 of the party's items. Drag an
+  item onto the figure to put it on or onto a cell to take it off, or click it and then click where it goes;
+  right-click puts a cell's item on or takes a worn one off; items the character can't wear are grey. **STATS**
+  (the review screen's record, vitals and points to spend, each attribute's base and current value), **SKILLS**
+  (base, item bonus, value and training progress), **CONDITIONS** (all thirty, active ones lit with their
+  strength, and the sixteen resistances), **PARTY** (everyone's worn gear in one table; a click opens that
+  character). The strip of portraits at the top (or **1**..**8**) picks the character; **Tab** / **Shift+Tab**
+  change tabs; **Escape** or **I** closes. Every move goes through the game's own rules (race, class, sex,
+  curses, two-handed weapons, the spell some items cast when put on) and its own messages. Not in a fight.
+  Setting: `key`. Still to come: the SPELLS and WORKSHOP tabs, opening it from the portraits and hand slots,
+  the side bars on wide screens, and the game's item pictures in the grid.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
   LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows

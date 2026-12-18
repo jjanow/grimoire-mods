@@ -1488,6 +1488,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-character"
+version = "2.9.0"
+dependencies = [
+ "grim-mod-guide",
+ "grim-mod-info",
+ "grim-mod-quick-equip",
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-cpu-trim"
 version = "2.9.0"
 dependencies = [
@@ -1701,6 +1712,7 @@ version = "2.9.0"
 dependencies = [
  "grim-mod-action-icon",
  "grim-mod-audio",
+ "grim-mod-character",
  "grim-mod-cpu-trim",
  "grim-mod-escape-back",
  "grim-mod-fast-blit",

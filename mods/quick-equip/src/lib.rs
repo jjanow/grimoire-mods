@@ -36,6 +36,7 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
+pub mod api;
 pub mod logic;
 pub mod marks;
 pub mod pointer;

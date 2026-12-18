@@ -107,6 +107,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     // As notebook (its key, its own loop, its page laid on the frame before fast-blit and fit-screen cut and scale
     // it; before info).
     &grim_mod_guide::MOD,
+    // As guide (its key before key-map's and the game's I, its own loop, its screen laid on the frame before
+    // fast-blit and fit-screen cut and scale it; before info).
+    &grim_mod_character::MOD,
     &grim_mod_portraits::MOD,
     // After fast-blit and fit-screen: it hooks SetDIBitsToDevice too and must see the frame first (the panel is
     // drawn onto a copy that the others then cut and scale).

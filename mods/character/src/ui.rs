@@ -1,0 +1,1397 @@
+//! The character screen without the game: the model it shows, its state, the painting (onto any [`Canvas`]) and
+//! what clicks and keys do. Everything here runs and is tested on the host; lib.rs reads the model from the game,
+//! paints it into the frame and carries out the [`Action`]s through quick-equip's routines.
+
+use grim_mod_info::snap::Snap;
+
+pub const W: i32 = 1024;
+pub const H: i32 = 768;
+
+pub type Rgb = [u8; 3];
+
+pub const GROUND: Rgb = [0x1b, 0x17, 0x12];
+pub const BAR: Rgb = [0x2a, 0x23, 0x1a];
+pub const STRIP: Rgb = [0x21, 0x1b, 0x14];
+pub const PANEL: Rgb = [0x24, 0x1f, 0x18];
+pub const WELL: Rgb = [0x16, 0x13, 0x0f];
+pub const CELL: Rgb = [0x2e, 0x27, 0x1e];
+pub const LINE: Rgb = [0x4a, 0x3d, 0x2a];
+pub const EDGE: Rgb = [0x6b, 0x5a, 0x3e];
+pub const GOLD: Rgb = [0xe6, 0xd3, 0xa0];
+pub const LABEL: Rgb = [0xc9, 0xb7, 0x87];
+pub const TEXT: Rgb = [0xdd, 0xd0, 0xb2];
+pub const BRIGHT: Rgb = [0xf0, 0xe2, 0xbc];
+pub const DIM: Rgb = [0xa7, 0x97, 0x7a];
+pub const FAINT: Rgb = [0x6e, 0x63, 0x50];
+pub const BLUE: Rgb = [0x7f, 0xb2, 0xe5];
+pub const BLUE_BG: Rgb = [0x22, 0x38, 0x4f];
+pub const ORANGE: Rgb = [0xe8, 0x96, 0x4a];
+pub const ORANGE_BG: Rgb = [0x4a, 0x2a, 0x17];
+pub const HP: Rgb = [0xc8, 0x64, 0x3c];
+pub const SPI: Rgb = [0xd4, 0xa8, 0x4c];
+pub const VIT: Rgb = [0x6f, 0xaa, 0x6a];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Font {
+    /// Screen title and the character's name.
+    Title,
+    /// Tab labels and panel headings (capitals).
+    Head,
+    Body,
+    Bold,
+    Small,
+}
+
+/// Where things are drawn: the frame in game pixels (lib.rs), or a test double.
+pub trait Canvas {
+    fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb);
+    fn text(&mut self, x: i32, y: i32, s: &str, f: Font, c: Rgb);
+    fn text_w(&self, s: &str, f: Font) -> i32;
+    fn line_h(&self, f: Font) -> i32;
+
+    fn frame(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb) {
+        self.rect(x, y, w, 1, c);
+        self.rect(x, y + h - 1, w, 1, c);
+        self.rect(x, y, 1, h, c);
+        self.rect(x + w - 1, y, 1, h, c);
+    }
+    fn boxed(&mut self, x: i32, y: i32, w: i32, h: i32, fill: Rgb, edge: Rgb) {
+        self.rect(x, y, w, h, fill);
+        self.frame(x, y, w, h, edge);
+    }
+    /// Text right-aligned to `right`.
+    fn text_r(&mut self, right: i32, y: i32, s: &str, f: Font, c: Rgb) {
+        let w = self.text_w(s, f);
+        self.text(right - w, y, s, f, c);
+    }
+    /// Text centred on `cx`.
+    fn text_c(&mut self, cx: i32, y: i32, s: &str, f: Font, c: Rgb) {
+        let w = self.text_w(s, f);
+        self.text(cx - w / 2, y, s, f, c);
+    }
+    /// A bar `pct` (0..100) full.
+    fn gauge(&mut self, x: i32, y: i32, w: i32, h: i32, pct: i32, c: Rgb) {
+        self.rect(x, y, w, h, CELL);
+        let f = w * pct.clamp(0, 100) / 100;
+        if f > 0 {
+            self.rect(x, y, f, h, c);
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tab {
+    Equipment,
+    Stats,
+    Skills,
+    Spells,
+    Conditions,
+    Party,
+    Workshop,
+}
+
+pub const TABS: [(Tab, &str); 7] = [
+    (Tab::Equipment, "EQUIPMENT"),
+    (Tab::Stats, "STATS"),
+    (Tab::Skills, "SKILLS"),
+    (Tab::Spells, "SPELLS"),
+    (Tab::Conditions, "CONDITIONS"),
+    (Tab::Party, "PARTY"),
+    (Tab::Workshop, "WORKSHOP"),
+];
+
+/// What lies under a point.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hit {
+    Tab(Tab),
+    Member(usize),
+    Close,
+    /// A worn place, 1 Head .. 10 Quill.
+    Place(u8),
+    /// A party item slot 0..99.
+    Cell(usize),
+    /// A skill row (its `@SKILLS` id).
+    Skill(usize),
+    /// A cell of the Party tab: (character, place).
+    Worn(usize, u8),
+    OpenWorkshop,
+}
+
+/// An item as the screen shows it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Thing {
+    pub id: u16,
+    pub name: String,
+    pub quantity: u8,
+    pub charges: u8,
+    /// Its place (1..10), 0 if it can't be worn.
+    pub place: u8,
+    /// The selected character may wear it (the game's check).
+    pub wearable: bool,
+    /// One line about it: kind, damage or armour.
+    pub detail: String,
+}
+
+impl Thing {
+    /// The count shown in its cell, as the game's bar shows it: quantity, else charges.
+    pub fn count(&self) -> Option<u8> {
+        if self.quantity >= 2 {
+            Some(self.quantity)
+        } else if self.charges >= 2 {
+            Some(self.charges)
+        } else {
+            None
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Member {
+    /// Record index 0..7.
+    pub ch: usize,
+    pub name: String,
+    /// "Human Warrior · 7"
+    pub line: String,
+    /// Hit points, Spirit, Vitality, Magic: current, maximum.
+    pub vitals: [(i32, i32); 4],
+}
+
+/// One row of the Party tab.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Row {
+    pub ch: usize,
+    pub name: String,
+    /// Worn item names by place 1..10 (index 0 unused).
+    pub worn: Vec<String>,
+    /// The Prime item is two-handed (the Alter cell says so).
+    pub two_handed: bool,
+    pub tac: i32,
+    pub load_pct: i32,
+}
+
+/// The game's own words for the lists (text groups), filled by lib.rs.
+#[derive(Clone, Debug, Default)]
+pub struct Names {
+    /// `@ATTRIBUTES` 1..11 at 0..10.
+    pub attrs: Vec<String>,
+    /// `@CONDITIONS` 1..30 at 1..30.
+    pub conds: Vec<String>,
+    /// `@RESISTANCES` 1..16 at 1..16.
+    pub resists: Vec<String>,
+    /// `@SKILLS` 1..49 at 1..49.
+    pub skills: Vec<String>,
+    /// `@EQUIP` 1..10 at 1..10.
+    pub places: Vec<String>,
+}
+
+impl Names {
+    fn get(v: &[String], i: usize) -> &str {
+        v.get(i).map_or("", |s| s.as_str())
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Model {
+    pub members: Vec<Member>,
+    /// The selected character's record index.
+    pub sel: usize,
+    pub snap: Snap,
+    /// Race, class, sex of the selected character, in the game's words.
+    pub race: String,
+    pub class: String,
+    pub sex: String,
+    /// Worn items by place 1..10 (index 0 unused).
+    pub worn: Vec<Option<Thing>>,
+    /// The party's 100 items.
+    pub store: Vec<Option<Thing>>,
+    pub rows: Vec<Row>,
+    pub names: Names,
+}
+
+/// What the screen asks lib.rs to do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    Close,
+    Select(usize),
+    /// Put the item of store slot `slot` on the selected character.
+    PutOn {
+        slot: usize,
+    },
+    /// Take the item at `place` off the selected character into `to` (None: the first empty slot).
+    TakeOff {
+        place: u8,
+        to: Option<usize>,
+    },
+    Swap(usize, usize),
+    OpenWorkshop,
+}
+
+/// Where an item was picked up from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Src {
+    Cell(usize),
+    Place(u8),
+}
+
+#[derive(Clone, Debug)]
+pub struct State {
+    pub tab: Tab,
+    pub held: Option<Src>,
+    /// The left press: what it was on.
+    pub press: Option<Hit>,
+    pub hover: Option<Hit>,
+    /// The last result line (a refusal or a curse, in the game's words).
+    pub message: String,
+    pub skill: usize,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        State {
+            tab: Tab::Equipment,
+            held: None,
+            press: None,
+            hover: None,
+            message: String::new(),
+            skill: 0,
+        }
+    }
+}
+
+fn tab_index(t: Tab) -> usize {
+    TABS.iter().position(|(x, _)| *x == t).unwrap_or(0)
+}
+
+impl State {
+    pub fn next_tab(&mut self, back: bool) {
+        let i = tab_index(self.tab);
+        let n = TABS.len();
+        self.tab = TABS[if back { (i + n - 1) % n } else { (i + 1) % n }].0;
+        self.held = None;
+    }
+
+    fn click(&mut self, m: &Model, hit: Hit) -> Option<Action> {
+        match hit {
+            Hit::Tab(t) => {
+                self.tab = t;
+                self.held = None;
+                None
+            }
+            Hit::Member(ch) => {
+                self.held = None;
+                (ch != m.sel).then_some(Action::Select(ch))
+            }
+            Hit::Close => Some(Action::Close),
+            Hit::OpenWorkshop => Some(Action::OpenWorkshop),
+            Hit::Skill(s) => {
+                self.skill = s;
+                None
+            }
+            Hit::Worn(ch, _) => {
+                self.tab = Tab::Equipment;
+                (ch != m.sel).then_some(Action::Select(ch))
+            }
+            Hit::Cell(c) => match self.held.take() {
+                Some(Src::Cell(a)) if a == c => None,
+                Some(Src::Cell(a)) => Some(Action::Swap(a, c)),
+                Some(Src::Place(p)) => Some(Action::TakeOff {
+                    place: p,
+                    to: Some(c),
+                }),
+                None => {
+                    if m.store.get(c).is_some_and(|t| t.is_some()) {
+                        self.held = Some(Src::Cell(c));
+                    }
+                    None
+                }
+            },
+            Hit::Place(p) => match self.held.take() {
+                Some(Src::Cell(a)) => Some(Action::PutOn { slot: a }),
+                Some(Src::Place(q)) if q == p => None,
+                Some(Src::Place(_)) | None => {
+                    if m.worn.get(usize::from(p)).is_some_and(|t| t.is_some()) {
+                        self.held = Some(Src::Place(p));
+                    }
+                    None
+                }
+            },
+        }
+    }
+
+    /// A left press on `hit`.
+    pub fn left_down(&mut self, hit: Option<Hit>) {
+        self.press = hit;
+    }
+
+    /// The left release on `hit`: a click (press and release on the same thing) or a drag from an item to a
+    /// place or cell.
+    pub fn left_up(&mut self, m: &Model, hit: Option<Hit>) -> Option<Action> {
+        let press = self.press.take()?;
+        let up = hit?;
+        if press == up {
+            return self.click(m, up);
+        }
+        let from = match press {
+            Hit::Cell(c) if m.store.get(c).is_some_and(|t| t.is_some()) => Src::Cell(c),
+            Hit::Place(p) if m.worn.get(usize::from(p)).is_some_and(|t| t.is_some()) => {
+                Src::Place(p)
+            }
+            _ => return None,
+        };
+        self.held = Some(from);
+        match up {
+            Hit::Cell(_) | Hit::Place(_) => self.click(m, up),
+            _ => {
+                self.held = None;
+                None
+            }
+        }
+    }
+
+    /// A right click: drops what is held; else a quick move (a cell's item onto the character, a worn item into
+    /// the pack).
+    pub fn right(&mut self, m: &Model, hit: Option<Hit>) -> Option<Action> {
+        if self.held.take().is_some() {
+            return None;
+        }
+        match hit? {
+            Hit::Cell(c)
+                if m.store
+                    .get(c)
+                    .is_some_and(|t| t.as_ref().is_some_and(|t| t.place != 0)) =>
+            {
+                Some(Action::PutOn { slot: c })
+            }
+            Hit::Place(p) if m.worn.get(usize::from(p)).is_some_and(|t| t.is_some()) => {
+                Some(Action::TakeOff { place: p, to: None })
+            }
+            _ => None,
+        }
+    }
+
+    /// A key (virtual key code). `shift`: Shift is down.
+    pub fn key(&mut self, m: &Model, vk: u32, shift: bool) -> Option<Action> {
+        match vk {
+            0x1B => {
+                if self.held.take().is_some() {
+                    None
+                } else {
+                    Some(Action::Close)
+                }
+            }
+            0x09 => {
+                self.next_tab(shift);
+                None
+            }
+            0x25 => {
+                self.next_tab(true);
+                None
+            }
+            0x27 => {
+                self.next_tab(false);
+                None
+            }
+            0x31..=0x38 => {
+                let k = (vk - 0x31) as usize;
+                let ch = m.members.get(k)?.ch;
+                self.held = None;
+                (ch != m.sel).then_some(Action::Select(ch))
+            }
+            _ => None,
+        }
+    }
+}
+
+// ---- painting ----
+
+/// Hit rectangles, in paint order (the last that holds a point wins).
+#[derive(Default)]
+pub struct Hits(Vec<(i32, i32, i32, i32, Hit)>);
+
+impl Hits {
+    fn add(&mut self, x: i32, y: i32, w: i32, h: i32, hit: Hit) {
+        self.0.push((x, y, w, h, hit));
+    }
+    pub fn at(&self, px: i32, py: i32) -> Option<Hit> {
+        self.0
+            .iter()
+            .rev()
+            .find(|(x, y, w, h, _)| px >= *x && px < x + w && py >= *y && py < y + h)
+            .map(|r| r.4)
+    }
+}
+
+pub const TOP_H: i32 = 44;
+pub const STRIP_H: i32 = 64;
+pub const LINE_H: i32 = 56;
+pub const BODY_Y: i32 = TOP_H + STRIP_H;
+pub const BODY_H: i32 = H - BODY_Y - LINE_H;
+
+/// Paints the whole screen; returns where things are.
+pub fn paint(c: &mut dyn Canvas, m: &Model, s: &State) -> Hits {
+    let mut hits = Hits::default();
+    c.rect(0, 0, W, H, GROUND);
+    top(c, s, &mut hits);
+    strip(c, m, &mut hits);
+    let (x, y, w, h) = (12, BODY_Y + 12, W - 24, BODY_H - 24);
+    match s.tab {
+        Tab::Equipment => equipment(c, m, s, &mut hits, x, y, w, h),
+        Tab::Stats => stats(c, m, x, y, w, h),
+        Tab::Skills => skills(c, m, s, &mut hits, x, y, w, h),
+        Tab::Spells => later(
+            c,
+            x,
+            y,
+            w,
+            h,
+            "SPELLS",
+            "The spell book by school, with power and cost, comes in the next build.",
+        ),
+        Tab::Conditions => conditions(c, m, x, y, w, h),
+        Tab::Party => party(c, m, &mut hits, x, y, w, h),
+        Tab::Workshop => workshop(c, &mut hits, x, y, w, h),
+    }
+    bottom(c, m, s);
+    hits
+}
+
+fn top(c: &mut dyn Canvas, s: &State, hits: &mut Hits) {
+    c.rect(0, 0, W, TOP_H, BAR);
+    c.rect(0, TOP_H - 2, W, 2, EDGE);
+    c.text(12, 10, "CHARACTER", Font::Title, GOLD);
+    let mut x = 12 + c.text_w("CHARACTER", Font::Title) + 18;
+    for (t, label) in TABS {
+        let w = c.text_w(label, Font::Head) + 22;
+        let on = t == s.tab;
+        let (bg, fg, edge) = if on {
+            (GROUND, BRIGHT, SPI)
+        } else {
+            ([0x33, 0x29, 0x1e], LABEL, LINE)
+        };
+        c.boxed(x, 8, w, TOP_H - 8, bg, edge);
+        if on {
+            c.rect(x + 1, TOP_H - 2, w - 2, 2, GROUND);
+        }
+        c.text(x + 11, 17, label, Font::Head, fg);
+        hits.add(x, 8, w, TOP_H - 8, Hit::Tab(t));
+        x += w + 4;
+    }
+    c.boxed(W - 44, 6, 32, 32, [0x3a, 0x30, 0x24], LINE);
+    c.text_c(W - 28, 13, "X", Font::Bold, GOLD);
+    hits.add(W - 44, 6, 32, 32, Hit::Close);
+}
+
+fn strip(c: &mut dyn Canvas, m: &Model, hits: &mut Hits) {
+    c.rect(0, TOP_H, W, STRIP_H, STRIP);
+    c.rect(0, BODY_Y - 1, W, 1, LINE);
+    let n = m.members.len().max(1) as i32;
+    let gap = 6;
+    let w = (W - 20 - gap * (n - 1)) / n;
+    for (i, mb) in m.members.iter().enumerate() {
+        let x = 10 + i as i32 * (w + gap);
+        let y = TOP_H + 6;
+        let sel = mb.ch == m.sel;
+        c.boxed(x, y, w, STRIP_H - 12, BAR, if sel { BLUE } else { LINE });
+        if sel {
+            c.frame(x + 1, y + 1, w - 2, STRIP_H - 14, BLUE);
+        }
+        c.text(x + 8, y + 4, &mb.name, Font::Bold, BRIGHT);
+        c.text(x + 8, y + 21, &mb.line, Font::Small, DIM);
+        let (cur, max) = mb.vitals[0];
+        c.gauge(x + 8, y + 40, w - 16, 5, pct(cur, max), HP);
+        hits.add(x, y, w, STRIP_H - 12, Hit::Member(mb.ch));
+    }
+}
+
+fn pct(cur: i32, max: i32) -> i32 {
+    if max <= 0 { 0 } else { cur * 100 / max }
+}
+
+fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
+    let y = H - LINE_H;
+    c.rect(0, y, W, LINE_H, STRIP);
+    c.rect(0, y, W, 2, EDGE);
+    let hover = if s.tab == Tab::Equipment {
+        s.hover
+    } else {
+        None
+    };
+    let shown = match (s.held, hover) {
+        (Some(src), _) => Some((src, true)),
+        (None, Some(Hit::Cell(i))) => Some((Src::Cell(i), false)),
+        (None, Some(Hit::Place(p))) => Some((Src::Place(p), false)),
+        _ => None,
+    };
+    let thing = shown.and_then(|(src, held)| {
+        let t = match src {
+            Src::Cell(i) => m.store.get(i).cloned().flatten(),
+            Src::Place(p) => m.worn.get(usize::from(p)).cloned().flatten(),
+        }?;
+        Some((t, held, src))
+    });
+    c.text_r(
+        W - 14,
+        y + 9,
+        "Tab: next tab   1-8: character   Esc: close",
+        Font::Small,
+        DIM,
+    );
+    let mut line2 = s.message.clone();
+    if let Some((t, held, src)) = thing {
+        let mut x = 14;
+        if held {
+            c.text(x, y + 9, "Carrying:", Font::Body, BLUE);
+            x += c.text_w("Carrying:", Font::Body) + 6;
+        }
+        c.text(x, y + 9, &t.name, Font::Bold, BRIGHT);
+        x += c.text_w(&t.name, Font::Bold) + 8;
+        if !t.detail.is_empty() {
+            c.text(x, y + 9, &t.detail, Font::Body, DIM);
+        }
+        if line2.is_empty() {
+            line2 = match (held, src) {
+                (true, Src::Cell(_)) => {
+                    "Click a place on the figure to put it on, or a cell to move it. Right-click or Esc lets go."
+                        .into()
+                }
+                (true, Src::Place(_)) => {
+                    "Click a cell to take it off into it. Right-click or Esc lets go.".into()
+                }
+                (false, Src::Cell(_)) if t.place != 0 && !t.wearable => {
+                    format!("{} can't wear it.", sel_name(m))
+                }
+                (false, Src::Cell(_)) if t.place != 0 => {
+                    "Drag it to the figure, or right-click to put it on.".into()
+                }
+                (false, Src::Place(_)) => "Drag it to a cell, or right-click to take it off.".into(),
+                _ => String::new(),
+            };
+        }
+    }
+    c.text(
+        14,
+        y + 31,
+        &line2,
+        Font::Body,
+        if s.message.is_empty() { DIM } else { ORANGE },
+    );
+}
+
+fn sel_name(m: &Model) -> String {
+    m.members
+        .iter()
+        .find(|mb| mb.ch == m.sel)
+        .map_or(String::new(), |mb| mb.name.clone())
+}
+
+fn heading(c: &mut dyn Canvas, x: i32, y: i32, s: &str) {
+    c.text(x, y, s, Font::Head, GOLD);
+}
+
+fn panel(c: &mut dyn Canvas, x: i32, y: i32, w: i32, h: i32) {
+    c.boxed(x, y, w, h, PANEL, LINE);
+}
+
+/// The paperdoll's places (left, top) inside its area, by `@EQUIP` id.
+pub const DOLL: [(u8, i32, i32); 10] = [
+    (1, 158, 0),
+    (9, 300, 0),
+    (2, 16, 86),
+    (3, 158, 86),
+    (8, 300, 86),
+    (6, 16, 178),
+    (4, 158, 178),
+    (7, 300, 178),
+    (10, 16, 262),
+    (5, 158, 262),
+];
+pub const SLOT: i32 = 60;
+pub const GRID_CELL: i32 = 40;
+pub const GRID_GAP: i32 = 3;
+
+/// Up to three short lines of an item's name for a small cell.
+pub fn cell_lines(name: &str, fits: impl Fn(&str) -> bool) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in name.split_whitespace() {
+        if let Some(last) = lines.last_mut() {
+            let joined = format!("{last} {word}");
+            if fits(&joined) {
+                *last = joined;
+                continue;
+            }
+        }
+        let mut w = word.to_string();
+        while !fits(&w) && w.chars().count() > 1 {
+            w.pop();
+        }
+        lines.push(w);
+    }
+    lines.truncate(3);
+    lines
+}
+
+fn item_in(c: &mut dyn Canvas, x: i32, y: i32, size: i32, t: &Thing, font: Font, faint: bool) {
+    let lines = cell_lines(&t.name, |s| c.text_w(s, font) <= size - 4);
+    let lh = c.line_h(font);
+    let top = y + (size - lh * lines.len() as i32) / 2;
+    for (i, l) in lines.iter().enumerate() {
+        c.text_c(
+            x + size / 2,
+            top + i as i32 * lh,
+            l,
+            font,
+            if faint { FAINT } else { BRIGHT },
+        );
+    }
+    if let Some(n) = t.count() {
+        c.text_r(
+            x + size - 2,
+            y + size - lh,
+            &n.to_string(),
+            Font::Small,
+            SPI,
+        );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn equipment(
+    c: &mut dyn Canvas,
+    m: &Model,
+    s: &State,
+    hits: &mut Hits,
+    x: i32,
+    y: i32,
+    _w: i32,
+    h: i32,
+) {
+    let lw = 410;
+    panel(c, x, y, lw, h);
+    c.text(x + 12, y + 8, &sel_name(m), Font::Title, BRIGHT);
+    let who = format!("{} {} · level {}", m.race, m.class, m.snap.level);
+    c.text_r(x + lw - 12, y + 14, &who, Font::Body, DIM);
+    let (dx, dy) = (x + 12, y + 44);
+    for (place, px, py) in DOLL {
+        let (sx, sy) = (dx + px, dy + py);
+        let thing = m.worn.get(usize::from(place)).cloned().flatten();
+        let held_here = s.held == Some(Src::Place(place));
+        let target = matches!(s.held, Some(Src::Cell(i)) if m.store.get(i).cloned().flatten().is_some_and(|t| t.place == place));
+        let edge = if held_here || target {
+            BLUE
+        } else if thing.is_some() {
+            EDGE
+        } else {
+            LINE
+        };
+        c.boxed(sx, sy, SLOT, SLOT, WELL, edge);
+        if held_here || target {
+            c.frame(sx + 1, sy + 1, SLOT - 2, SLOT - 2, BLUE);
+        }
+        if let Some(t) = &thing {
+            item_in(c, sx, sy, SLOT, t, Font::Small, false);
+        } else if place == 7
+            && m.worn
+                .get(6)
+                .cloned()
+                .flatten()
+                .is_some_and(|t| t.detail.contains("two-handed"))
+        {
+            c.text_c(sx + SLOT / 2, sy + 22, "(both hands)", Font::Small, FAINT);
+        }
+        c.text_c(
+            sx + SLOT / 2,
+            sy + SLOT + 2,
+            Names::get(&m.names.places, usize::from(place)),
+            Font::Small,
+            LABEL,
+        );
+        hits.add(sx, sy, SLOT, SLOT, Hit::Place(place));
+    }
+    // Armour values, as the review screen names them.
+    let ay = dy + 344;
+    let labels = ["TAC", "DAC", "NAC", "BAC", "CAC", "MAC"];
+    let bw = (lw - 24 - 5 * 4) / 6;
+    for (i, l) in labels.iter().enumerate() {
+        let bx = x + 12 + i as i32 * (bw + 4);
+        c.boxed(bx, ay, bw, 40, WELL, LINE);
+        c.text_c(bx + bw / 2, ay + 3, l, Font::Small, LABEL);
+        c.text_c(
+            bx + bw / 2,
+            ay + 18,
+            &m.snap.armour[i].to_string(),
+            Font::Bold,
+            TEXT,
+        );
+    }
+    // Vitals and load.
+    let mut vy = ay + 52;
+    let vit = [
+        ("HPS", 1, HP),
+        ("SPI", 2, SPI),
+        ("VIT", 3, VIT),
+        ("MAG", 4, BLUE),
+    ];
+    for (label, n, col) in vit {
+        let cd = m.snap.cond[n];
+        c.text(x + 12, vy, label, Font::Small, LABEL);
+        c.gauge(x + 52, vy + 4, lw - 150, 7, pct(cd.cur, cd.max), col);
+        c.text_r(
+            x + lw - 12,
+            vy,
+            &format!("{} / {}", cd.cur, cd.max),
+            Font::Small,
+            TEXT,
+        );
+        vy += 17;
+    }
+    let lp = pct(m.snap.load, m.snap.max_load.max(1));
+    c.text(x + 12, vy + 2, "LOAD", Font::Small, LABEL);
+    c.gauge(
+        x + 52,
+        vy + 6,
+        lw - 150,
+        7,
+        lp,
+        if lp > 100 { ORANGE } else { SPI },
+    );
+    c.text_r(
+        x + lw - 12,
+        vy + 2,
+        &format!("{} / {} lb", m.snap.load, m.snap.max_load),
+        Font::Small,
+        TEXT,
+    );
+
+    // The party's items.
+    let gx0 = x + lw + 12;
+    let gw = W - 12 - gx0;
+    panel(c, gx0, y, gw, h);
+    heading(c, gx0 + 12, y + 10, "PARTY ITEMS");
+    let used = m.store.iter().filter(|t| t.is_some()).count();
+    c.text_r(
+        gx0 + gw - 12,
+        y + 10,
+        &format!("{used} of 100 slots used"),
+        Font::Small,
+        DIM,
+    );
+    let grid_w = 10 * GRID_CELL + 9 * GRID_GAP;
+    let gx = gx0 + (gw - grid_w) / 2;
+    let gy = y + 38;
+    for i in 0..100usize {
+        let cx = gx + (i % 10) as i32 * (GRID_CELL + GRID_GAP);
+        let cy = gy + (i / 10) as i32 * (GRID_CELL + GRID_GAP);
+        let thing = m.store.get(i).cloned().flatten();
+        let held = s.held == Some(Src::Cell(i));
+        let hover = s.hover == Some(Hit::Cell(i));
+        let (fill, edge) = match (&thing, held) {
+            (_, true) => (BLUE_BG, BLUE),
+            (Some(_), _) if hover => (CELL, GOLD),
+            (Some(_), _) => (CELL, LINE),
+            (None, _) if hover && s.held.is_some() => (WELL, BLUE),
+            (None, _) => (WELL, [0x2a, 0x24, 0x1b]),
+        };
+        c.boxed(cx, cy, GRID_CELL, GRID_CELL, fill, edge);
+        if let Some(t) = &thing {
+            let faint = t.place != 0 && !t.wearable;
+            item_in(c, cx, cy, GRID_CELL, t, Font::Small, faint);
+        }
+        hits.add(cx, cy, GRID_CELL, GRID_CELL, Hit::Cell(i));
+    }
+    let ty = gy + 10 * (GRID_CELL + GRID_GAP) + 8;
+    c.text(
+        gx0 + 12,
+        ty,
+        "Drag an item, or click it and then click where it goes.",
+        Font::Small,
+        DIM,
+    );
+    c.text(
+        gx0 + 12,
+        ty + 16,
+        &format!(
+            "Grey: {} can't wear it. Right-click: put on, or take off.",
+            sel_name(m)
+        ),
+        Font::Small,
+        DIM,
+    );
+}
+
+fn stats(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
+    let sn = &m.snap;
+    let pw = 300;
+    panel(c, x, y, pw, h);
+    heading(c, x + 12, y + 10, "RECORD");
+    let rows: Vec<(&str, String)> = vec![
+        ("Name", sel_name(m)),
+        ("Race", m.race.clone()),
+        ("Class", m.class.clone()),
+        ("Sex", m.sex.clone()),
+        ("Level", sn.level.to_string()),
+        ("Life / Age", format!("{} / {}", sn.life, sn.age)),
+        ("Experience", sn.exp.to_string()),
+        ("Next Level", sn.next.to_string()),
+        ("Max Load", format!("{} of {} lbs", sn.load, sn.max_load)),
+        ("Killed #", sn.kills.to_string()),
+        (
+            "Killed %",
+            (sn.kills * 100)
+                .checked_div(sn.party_kills)
+                .unwrap_or(0)
+                .to_string(),
+        ),
+    ];
+    let mut ry = y + 40;
+    for (k, v) in rows {
+        c.text(x + 12, ry, k, Font::Body, DIM);
+        c.text_r(x + pw - 12, ry, &v, Font::Body, TEXT);
+        c.rect(x + 12, ry + 20, pw - 24, 1, [0x3a, 0x30, 0x24]);
+        ry += 25;
+    }
+    let x2 = x + pw + 12;
+    panel(c, x2, y, pw, h);
+    heading(c, x2 + 12, y + 10, "VITALS");
+    let mut vy = y + 40;
+    for (n, col) in [(1usize, HP), (2, SPI), (3, VIT), (4, BLUE)] {
+        let cd = sn.cond[n];
+        c.text(x2 + 12, vy, Names::get(&m.names.conds, n), Font::Body, TEXT);
+        c.text_r(
+            x2 + pw - 12,
+            vy,
+            &format!("{} / {}", cd.cur, cd.max),
+            Font::Body,
+            TEXT,
+        );
+        c.gauge(x2 + 12, vy + 21, pw - 24, 9, pct(cd.cur, cd.max), col);
+        vy += 44;
+    }
+    let pools = sn.pools;
+    let skill_pts: i32 = pools[1..].iter().map(|&p| i32::from(p)).sum();
+    if pools[0] > 0 || skill_pts > 0 || sn.scribe > 0 {
+        c.boxed(x2 + 12, vy + 8, pw - 24, 76, WELL, SPI);
+        c.text(x2 + 22, vy + 14, "TO SPEND", Font::Head, SPI);
+        c.text(
+            x2 + 22,
+            vy + 36,
+            &format!("{skill_pts} skill points · {} bonus points", pools[0]),
+            Font::Body,
+            TEXT,
+        );
+        if sn.scribe > 0 {
+            c.text(
+                x2 + 22,
+                vy + 56,
+                &format!("{} spells to scribe", sn.scribe),
+                Font::Body,
+                TEXT,
+            );
+        }
+    }
+    let x3 = x2 + pw + 12;
+    let w3 = x + w - x3;
+    panel(c, x3, y, w3, h);
+    heading(c, x3 + 12, y + 10, "ATTRIBUTES");
+    c.text_r(x3 + w3 - 64, y + 12, "base", Font::Small, DIM);
+    c.text_r(x3 + w3 - 12, y + 12, "now", Font::Small, DIM);
+    let mut ay = y + 40;
+    for i in 0..11 {
+        let (b, n) = (i32::from(sn.attr_base[i]), sn.attr_cur[i]);
+        c.text(x3 + 12, ay, Names::get(&m.names.attrs, i), Font::Body, TEXT);
+        c.text_r(x3 + w3 - 64, ay, &b.to_string(), Font::Body, TEXT);
+        let col = if n < b {
+            ORANGE
+        } else if n > b {
+            BLUE
+        } else {
+            TEXT
+        };
+        c.text_r(x3 + w3 - 12, ay, &n.to_string(), Font::Bold, col);
+        c.rect(x3 + 12, ay + 20, w3 - 24, 1, [0x3a, 0x30, 0x24]);
+        ay += 26;
+    }
+    c.text(
+        x3 + 12,
+        ay + 6,
+        "The game's review screen shows the base.",
+        Font::Small,
+        DIM,
+    );
+    c.text(
+        x3 + 12,
+        ay + 22,
+        "Now: with items, spells and conditions.",
+        Font::Small,
+        DIM,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn skills(
+    c: &mut dyn Canvas,
+    m: &Model,
+    s: &State,
+    hits: &mut Hits,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+) {
+    let sn = &m.snap;
+    let known: Vec<usize> = (1..50).filter(|&i| sn.skills[i].known()).collect();
+    let lw = 520;
+    panel(c, x, y, lw, h);
+    heading(c, x + 12, y + 10, "SKILLS");
+    let cols = [
+        (x + lw - 250, "base"),
+        (x + lw - 190, "items"),
+        (x + lw - 130, "value"),
+    ];
+    for (cx, l) in cols {
+        c.text_r(cx, y + 12, l, Font::Small, DIM);
+    }
+    c.text(x + lw - 112, y + 12, "training", Font::Small, DIM);
+    let sel = if known.contains(&s.skill) {
+        s.skill
+    } else {
+        known.first().copied().unwrap_or(0)
+    };
+    let row_h = ((h - 44) / known.len().max(1) as i32).clamp(16, 24);
+    let font = if row_h < 20 { Font::Small } else { Font::Body };
+    let mut ry = y + 36;
+    for &i in &known {
+        let k = sn.skills[i];
+        if i == sel {
+            c.rect(x + 4, ry - 2, lw - 8, row_h, BLUE_BG);
+        }
+        c.text(x + 12, ry, Names::get(&m.names.skills, i), font, TEXT);
+        c.text_r(cols[0].0, ry, &k.base.to_string(), font, TEXT);
+        if k.item > 0 {
+            c.text_r(cols[1].0, ry, &format!("+{}", k.item), font, BLUE);
+        }
+        c.text_r(cols[2].0, ry, &k.value.to_string(), Font::Bold, BRIGHT);
+        if k.threshold > 0 {
+            c.gauge(
+                x + lw - 112,
+                ry + 6,
+                96,
+                6,
+                i32::from(k.points()) * 100 / i32::from(k.threshold),
+                SPI,
+            );
+        }
+        hits.add(x + 4, ry - 2, lw - 8, row_h, Hit::Skill(i));
+        ry += row_h;
+    }
+    let x2 = x + lw + 12;
+    let w2 = x + w - x2;
+    panel(c, x2, y, w2, h);
+    if sel == 0 {
+        c.text(x2 + 14, y + 14, "No skills known.", Font::Body, DIM);
+        return;
+    }
+    let k = sn.skills[sel];
+    c.text(
+        x2 + 14,
+        y + 12,
+        Names::get(&m.names.skills, sel),
+        Font::Title,
+        BRIGHT,
+    );
+    let parts = [
+        ("base", k.base.to_string()),
+        ("items", format!("+{}", k.item)),
+        ("other", format!("{:+}", k.other)),
+        ("value", k.value.to_string()),
+    ];
+    let bw = (w2 - 28 - 18) / 4;
+    for (i, (l, v)) in parts.iter().enumerate() {
+        let bx = x2 + 14 + i as i32 * (bw + 6);
+        c.boxed(bx, y + 46, bw, 46, WELL, LINE);
+        c.text_c(bx + bw / 2, y + 50, l, Font::Small, DIM);
+        c.text_c(bx + bw / 2, y + 66, v, Font::Bold, TEXT);
+    }
+    let train = if k.threshold == 0 {
+        "Training: this class never trains it by use.".to_string()
+    } else {
+        format!(
+            "Training: {} of {} points toward +1.",
+            k.points(),
+            k.threshold
+        )
+    };
+    c.text(x2 + 14, y + 106, &train, Font::Body, TEXT);
+    c.text(
+        x2 + 14,
+        y + 130,
+        "What it does and how it trains: the info panel",
+        Font::Small,
+        DIM,
+    );
+    c.text(
+        x2 + 14,
+        y + 146,
+        "texts come here in the next build.",
+        Font::Small,
+        DIM,
+    );
+}
+
+#[allow(clippy::needless_range_loop)]
+fn conditions(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
+    let sn = &m.snap;
+    let lw = 500;
+    panel(c, x, y, lw, h);
+    heading(c, x + 12, y + 10, "CONDITIONS");
+    c.text_r(
+        x + lw - 12,
+        y + 12,
+        "lit: active, with its strength",
+        Font::Small,
+        DIM,
+    );
+    let cw = (lw - 24 - 8) / 3;
+    for n in 1..=30usize {
+        let i = (n - 1) as i32;
+        let cx = x + 12 + (i % 3) * (cw + 4);
+        let cy = y + 38 + (i / 3) * 34;
+        let cd = sn.cond[n];
+        let vital = n <= 4;
+        let active = !vital && cd.cur > 0;
+        let good = matches!(n, 25 | 26 | 28 | 29);
+        let (bg, edge, fg) = if active && good {
+            (BLUE_BG, BLUE, BRIGHT)
+        } else if active {
+            (ORANGE_BG, ORANGE, BRIGHT)
+        } else if vital {
+            (WELL, LINE, TEXT)
+        } else {
+            (WELL, [0x3a, 0x30, 0x24], DIM)
+        };
+        c.boxed(cx, cy, cw, 30, bg, edge);
+        c.text(
+            cx + 8,
+            cy + 7,
+            Names::get(&m.names.conds, n),
+            Font::Small,
+            fg,
+        );
+        if vital || active {
+            c.text_r(cx + cw - 8, cy + 7, &cd.cur.to_string(), Font::Bold, fg);
+        }
+    }
+    let x2 = x + lw + 12;
+    let w2 = x + w - x2;
+    panel(c, x2, y, w2, h);
+    heading(c, x2 + 12, y + 10, "RESISTANCES");
+    c.text_r(x2 + w2 - 12, y + 12, "raised by", Font::Small, DIM);
+    let mut ry = y + 38;
+    for n in 1..=16usize {
+        let v = sn.resist[n];
+        c.text(
+            x2 + 12,
+            ry,
+            Names::get(&m.names.resists, n),
+            Font::Body,
+            TEXT,
+        );
+        c.text_r(x2 + 132, ry, &v.to_string(), Font::Bold, BRIGHT);
+        c.gauge(x2 + 142, ry + 6, w2 - 290, 7, v * 100 / 240, BLUE);
+        let by = match n {
+            4..=6 => "x Meditation",
+            7 => "x Astral Vision",
+            8 => "x Mephistics",
+            _ => "",
+        };
+        c.text_r(x2 + w2 - 12, ry, by, Font::Small, DIM);
+        ry += 32;
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn party(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32, h: i32) {
+    panel(c, x, y, w, h);
+    heading(c, x + 12, y + 10, "WORN BY THE PARTY");
+    c.text(
+        x + 220,
+        y + 12,
+        "Click a cell to open that character's Equipment tab.",
+        Font::Small,
+        DIM,
+    );
+    let order: [u8; 10] = [1, 3, 2, 4, 5, 9, 6, 7, 8, 10];
+    let name_w = 100;
+    let tail = 110;
+    let cw = (w - 24 - name_w - tail) / 10;
+    let hy = y + 40;
+    for (i, p) in order.iter().enumerate() {
+        let label = Names::get(&m.names.places, usize::from(*p)).to_ascii_uppercase();
+        c.text(
+            x + 12 + name_w + i as i32 * cw,
+            hy,
+            &label,
+            Font::Small,
+            LABEL,
+        );
+    }
+    c.text(x + w - 12 - tail + 8, hy, "TAC", Font::Small, LABEL);
+    c.text(x + w - 12 - 50, hy, "LOAD", Font::Small, LABEL);
+    let rh = ((h - 70) / m.rows.len().max(1) as i32).min(58);
+    for (r, row) in m.rows.iter().enumerate() {
+        let ry = hy + 22 + r as i32 * rh;
+        c.rect(x + 12, ry - 4, w - 24, 1, LINE);
+        c.text(x + 12, ry + 4, &row.name, Font::Bold, BRIGHT);
+        for (i, p) in order.iter().enumerate() {
+            let cx = x + 12 + name_w + i as i32 * cw;
+            let name = row.worn.get(usize::from(*p)).cloned().unwrap_or_default();
+            let (txt, col) = if name.is_empty() && *p == 7 && row.two_handed {
+                ("(both hands)".to_string(), ORANGE)
+            } else if name.is_empty() {
+                ("-".to_string(), FAINT)
+            } else {
+                (name, TEXT)
+            };
+            let lines = cell_lines(&txt, |s| c.text_w(s, Font::Small) <= cw - 6);
+            for (k, l) in lines.iter().take(2).enumerate() {
+                c.text(cx, ry + 4 + k as i32 * 15, l, Font::Small, col);
+            }
+            hits.add(cx - 2, ry - 3, cw, rh - 2, Hit::Worn(row.ch, *p));
+        }
+        c.text(
+            x + w - 12 - tail + 8,
+            ry + 4,
+            &row.tac.to_string(),
+            Font::Body,
+            TEXT,
+        );
+        c.text(
+            x + w - 12 - 50,
+            ry + 4,
+            &format!("{} %", row.load_pct),
+            Font::Body,
+            if row.load_pct > 100 { ORANGE } else { TEXT },
+        );
+    }
+}
+
+fn workshop(c: &mut dyn Canvas, hits: &mut Hits, x: i32, y: i32, w: i32, h: i32) {
+    panel(c, x, y, w, h);
+    heading(c, x + 12, y + 10, "WORKSHOP");
+    c.text(
+        x + 12,
+        y + 44,
+        "FORGE, SHARPEN, POISON, ENCHANT and MERGE move to this tab in a later build.",
+        Font::Body,
+        TEXT,
+    );
+    c.text(
+        x + 12,
+        y + 68,
+        "Until then the game's own Inventory Workshop opens from here:",
+        Font::Body,
+        TEXT,
+    );
+    let bw = 320;
+    c.boxed(x + 12, y + 100, bw, 44, [0x3a, 0x30, 0x24], SPI);
+    c.text_c(
+        x + 12 + bw / 2,
+        y + 112,
+        "OPEN THE INVENTORY WORKSHOP",
+        Font::Head,
+        BRIGHT,
+    );
+    hits.add(x + 12, y + 100, bw, 44, Hit::OpenWorkshop);
+}
+
+fn later(c: &mut dyn Canvas, x: i32, y: i32, w: i32, h: i32, title: &str, text: &str) {
+    panel(c, x, y, w, h);
+    heading(c, x + 12, y + 10, title);
+    c.text(x + 12, y + 44, text, Font::Body, TEXT);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A canvas that records text and uses 7 px per character.
+    #[derive(Default)]
+    struct Rec {
+        texts: Vec<(i32, i32, String)>,
+        rects: usize,
+    }
+
+    impl Canvas for Rec {
+        fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, _: Rgb) {
+            assert!(w >= 0 && h >= 0, "negative size at {x},{y}");
+            self.rects += 1;
+        }
+        fn text(&mut self, x: i32, y: i32, s: &str, _: Font, _: Rgb) {
+            self.texts.push((x, y, s.to_string()));
+        }
+        fn text_w(&self, s: &str, _: Font) -> i32 {
+            7 * s.chars().count() as i32
+        }
+        fn line_h(&self, _: Font) -> i32 {
+            14
+        }
+    }
+
+    fn thing(id: u16, name: &str, place: u8) -> Thing {
+        Thing {
+            id,
+            name: name.into(),
+            place,
+            wearable: true,
+            ..Thing::default()
+        }
+    }
+
+    fn model() -> Model {
+        let mut m = Model {
+            members: (0..4)
+                .map(|ch| Member {
+                    ch,
+                    name: format!("M{ch}"),
+                    line: "Human Warrior · 1".into(),
+                    vitals: [(5, 10); 4],
+                })
+                .collect(),
+            sel: 0,
+            worn: vec![None; 11],
+            store: vec![None; 100],
+            ..Model::default()
+        };
+        m.worn[6] = Some(thing(1, "Short Sword", 6));
+        m.store[3] = Some(thing(2, "Long Sword", 6));
+        m.store[7] = Some(thing(3, "Torch", 0));
+        m.rows = vec![Row {
+            ch: 0,
+            name: "M0".into(),
+            worn: vec![String::new(); 11],
+            ..Row::default()
+        }];
+        m
+    }
+
+    #[test]
+    fn every_tab_paints_inside_the_screen() {
+        let m = model();
+        for (t, _) in TABS {
+            let mut c = Rec::default();
+            let s = State {
+                tab: t,
+                ..State::default()
+            };
+            let hits = paint(&mut c, &m, &s);
+            assert!(c.rects > 10);
+            for (x, y, txt) in &c.texts {
+                assert!(
+                    *x >= 0 && *x < W && *y >= 0 && *y < H,
+                    "{t:?}: {txt} at {x},{y}"
+                );
+            }
+            assert_eq!(hits.at(W - 30, 20), Some(Hit::Close));
+        }
+    }
+
+    fn hits_for(m: &Model, s: &State) -> Hits {
+        let mut c = Rec::default();
+        paint(&mut c, m, s)
+    }
+
+    fn centre(h: &Hits, want: Hit) -> (i32, i32) {
+        let r = h.0.iter().find(|r| r.4 == want).expect("hit");
+        (r.0 + r.2 / 2, r.1 + r.3 / 2)
+    }
+
+    #[test]
+    fn click_then_click_puts_on() {
+        let m = model();
+        let mut s = State::default();
+        let h = hits_for(&m, &s);
+        let (cx, cy) = centre(&h, Hit::Cell(3));
+        let (px, py) = centre(&h, Hit::Place(6));
+        s.left_down(h.at(cx, cy));
+        assert_eq!(s.left_up(&m, h.at(cx, cy)), None);
+        assert_eq!(s.held, Some(Src::Cell(3)));
+        s.left_down(h.at(px, py));
+        assert_eq!(s.left_up(&m, h.at(px, py)), Some(Action::PutOn { slot: 3 }));
+        assert_eq!(s.held, None);
+    }
+
+    #[test]
+    fn drag_moves_and_takes_off() {
+        let m = model();
+        let mut s = State::default();
+        s.left_down(Some(Hit::Cell(3)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Place(6))),
+            Some(Action::PutOn { slot: 3 })
+        );
+        s.left_down(Some(Hit::Cell(7)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(50))),
+            Some(Action::Swap(7, 50))
+        );
+        s.left_down(Some(Hit::Place(6)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(9))),
+            Some(Action::TakeOff {
+                place: 6,
+                to: Some(9)
+            })
+        );
+        // From an empty cell or place: nothing.
+        s.left_down(Some(Hit::Cell(1)));
+        assert_eq!(s.left_up(&m, Some(Hit::Place(6))), None);
+        s.left_down(Some(Hit::Place(1)));
+        assert_eq!(s.left_up(&m, Some(Hit::Cell(2))), None);
+        // Released off any target: nothing held.
+        s.left_down(Some(Hit::Cell(3)));
+        assert_eq!(s.left_up(&m, Some(Hit::Tab(Tab::Stats))), None);
+        assert_eq!(s.held, None);
+        assert_eq!(s.tab, Tab::Equipment);
+    }
+
+    #[test]
+    fn right_click_and_keys() {
+        let m = model();
+        let mut s = State::default();
+        assert_eq!(
+            s.right(&m, Some(Hit::Cell(3))),
+            Some(Action::PutOn { slot: 3 })
+        );
+        assert_eq!(
+            s.right(&m, Some(Hit::Cell(7))),
+            None,
+            "a torch can't be worn"
+        );
+        assert_eq!(
+            s.right(&m, Some(Hit::Place(6))),
+            Some(Action::TakeOff { place: 6, to: None })
+        );
+        s.held = Some(Src::Cell(3));
+        assert_eq!(s.right(&m, Some(Hit::Place(6))), None, "lets go first");
+        assert_eq!(s.held, None);
+        s.held = Some(Src::Cell(3));
+        assert_eq!(s.key(&m, 0x1B, false), None);
+        assert_eq!(s.key(&m, 0x1B, false), Some(Action::Close));
+        s.key(&m, 0x09, false);
+        assert_eq!(s.tab, Tab::Stats);
+        s.key(&m, 0x09, true);
+        s.key(&m, 0x09, true);
+        assert_eq!(s.tab, Tab::Workshop);
+        assert_eq!(s.key(&m, 0x32, false), Some(Action::Select(1)));
+        assert_eq!(s.key(&m, 0x31, false), None, "already selected");
+        assert_eq!(s.key(&m, 0x38, false), None, "no eighth member");
+    }
+
+    #[test]
+    fn cell_lines_wrap_and_cut() {
+        let fits = |s: &str| s.chars().count() <= 6;
+        assert_eq!(cell_lines("Long Sword", fits), vec!["Long", "Sword"]);
+        assert_eq!(cell_lines("Ring of Joy", fits), vec!["Ring", "of Joy"]);
+        assert_eq!(cell_lines("Caduceus", fits), vec!["Caduce"]);
+        assert_eq!(cell_lines("a b c d e f g h i j k l m n o", fits).len(), 3);
+    }
+}
