@@ -22,7 +22,8 @@
 //! double-click puts the item on that character.
 //!
 //! **Marks** (`grid_marks`): in the workshop grid and on the bar, cells with an item the character on screen can't
-//! wear are dimmed (while exploring: items nobody in the party can wear). The info mod's item panel ends with who
+//! wear are dimmed (while exploring: items nobody in the party can wear); the game's pointer stays bright over
+//! them ([`pointer`]). The info mod's item panel ends with who
 //! in the party may wear the item ([`wearers`]).
 //!
 //! Everything goes through the game's own routines: its equip check (race, class, sex, a cursed item in the
@@ -33,6 +34,7 @@
 
 pub mod logic;
 pub mod marks;
+pub mod pointer;
 
 use grim_runtime::{ModCtx, ModDef, guard};
 use logic::Def;

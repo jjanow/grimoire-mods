@@ -4,7 +4,8 @@
 //! frame after they no longer apply.
 //!
 //! The screens' passes name the rectangles each pass ([`set`]); a set not renewed within [`TTL_MS`] expires (the
-//! screen closed, or one of the game's windows runs its own loop over it).
+//! screen closed, or one of the game's windows runs its own loop over it). The game's pointer, drawn into the
+//! frame before it is presented, stays bright over a dimmed cell ([`crate::pointer`], PLAN 2.83).
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -212,6 +213,9 @@ fn compose(
     }
     // SAFETY: the game's DIB holds `height` scan lines of `stride` bytes from scan line 0 (checked above).
     unsafe { std::ptr::copy_nonoverlapping(bits as *const u8, frame.as_mut_ptr(), total) };
+    // The game's pointer is already in the frame (it draws its sprite before presenting); leave its pixels
+    // bright so a dimmed cell does not darken the pointer (PLAN 2.83).
+    let ptr = crate::pointer::mask();
     // Game pixel (gx, gy) is window (gx, gy): memory row = sy + (h - 1) - (gy - y), column = sx + (gx - x).
     for r in &rects {
         for gy in r[1].max(y)..(r[1] + r[3]).min(y + h as i32) {
@@ -223,6 +227,9 @@ fn compose(
             for gx in r[0].max(x)..(r[0] + r[2]).min(x + w as i32) {
                 let mc = sx + (gx - x);
                 if mc < 0 || mc as usize >= width {
+                    continue;
+                }
+                if ptr.as_ref().is_some_and(|p| p.covers(gx, gy)) {
                     continue;
                 }
                 let p = &mut frame[row + mc as usize];

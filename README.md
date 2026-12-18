@@ -445,7 +445,7 @@ running.
   same right-click menu (EQUIP ON, LOOK, USE) while exploring (USE asks who uses the item) and on the equipment
   screen, where Shift + right-click or a double-click equips that screen's character. Items the character on
   screen can't wear are **dimmed** in the workshop grid and on the bar (while exploring: items nobody in the party
-  can wear), and an item's info panel says who in the party can wear it. The game's own rules all apply (race,
+  can wear; the game's pointer stays bright over them), and an item's info panel says who in the party can wear it. The game's own rules all apply (race,
   class, sex, curses, the spell some items cast when put on, what LOOK and USE do). Settings: `grid_menu`,
   `bar_menu`, `double_click`, `grid_marks`, `drop_on_portrait`, `right_click_take_off`, `slot_picker`, and
   `equip_best` (off): an EQUIP BEST line at the top of that list fills every empty place that has an armour or
