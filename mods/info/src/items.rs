@@ -46,13 +46,13 @@ const ATTR3: [&str; 12] = [
 ];
 
 impl Item {
-    fn b(&self, o: usize) -> u8 {
+    pub(crate) fn b(&self, o: usize) -> u8 {
         self.def.get(o).copied().unwrap_or(0)
     }
-    fn w(&self, o: usize) -> u16 {
+    pub(crate) fn w(&self, o: usize) -> u16 {
         u16::from(self.b(o)) | u16::from(self.b(o + 1)) << 8
     }
-    fn sw(&self, o: usize) -> i16 {
+    pub(crate) fn sw(&self, o: usize) -> i16 {
         self.w(o) as i16
     }
     pub fn flags(&self) -> u32 {
@@ -64,12 +64,12 @@ impl Item {
     pub fn id(&self) -> u16 {
         u16::from_le_bytes([self.copy[0], self.copy[1]])
     }
-    fn level(&self, bit: u32) -> u32 {
+    pub(crate) fn level(&self, bit: u32) -> u32 {
         self.flags() >> bit & 7
     }
 }
 
-fn avg_dice(n: i32, s: i32) -> f64 {
+pub(crate) fn avg_dice(n: i32, s: i32) -> f64 {
     f64::from(n) * f64::from(s + 1) / 2.0
 }
 

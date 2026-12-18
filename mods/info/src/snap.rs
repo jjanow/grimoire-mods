@@ -59,6 +59,8 @@ pub struct Snap {
     pub eff_str: i32,
     pub load: i32,
     pub max_load: i32,
+    /// The worn items' weight in tenths of a pound (record +0x26, summed by 0x5F3B40).
+    pub load_tenths: i32,
     /// Unspent pools: BONUS, Martial, Physical, Mental.
     pub pools: [i16; 4],
     /// Resistances 1..16 (index 0 unused): the value the game saves with (0x5F0DC0).
@@ -99,6 +101,7 @@ impl Default for Snap {
             eff_str: 0,
             load: 0,
             max_load: 0,
+            load_tenths: 0,
             pools: [0; 4],
             resist: [0; 17],
             armour: [0; 6],
@@ -256,6 +259,7 @@ pub mod read {
             s.max_load = f::<Get0>(MAX_LOAD)(rec);
             s.load = f::<Get0>(LOAD)(rec);
         }
+        s.load_tenths = i32::from(u16_at(rec + 0x26));
         s.exp = u32_at(rec + 0x404);
         s.choice = u8_at(rec + 0x3F0);
         s.scribe = i16_at(rec + 0x3F8);

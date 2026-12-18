@@ -401,6 +401,15 @@ running.
     attacks, armour and its defence per kind of blow, weight, value, skill, crafted levels (sharpened, forged,
     poisoned, enchanted). Only for identified items, as ASSAY; the bonus lines (attribute, resistance and skill
     bonuses, to-hit, banes, curse) only when ASSAY would show its Super ID page.
+  - Gear comparison (new in the next release): the item panel also says how the item compares with what is worn
+    in its place. In the Inventory Workshop and on the equipment screen it compares with that screen's character
+    (armour and IAC after, average damage, to-hit when Super ID shows it, weight and the load after, with the
+    encumbrance if it goes over); while exploring, on the item bar, one line for each member who can wear it, and
+    on a hand slot (or a worn place on the equipment screen) the item against what the others wear. "Better" or
+    "Worse" only where armour (armour, shields) or damage (weapons, missiles) decides and neither item has special
+    effects (spells, magic, enchantment, bonuses); rings, adornments and the rest show the numbers alone. A
+    two-handed weapon doesn't take a shield out of the Alter hand in this game: the panel says the shield stays
+    and still adds its armour. Unidentified items compare with nothing.
   The panel is drawn over the picture as it goes to the screen, so it changes nothing in the game itself.
 - **party-orders** (on, since v1.11.0): the whole party's combat orders on one screen. On the
   combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn

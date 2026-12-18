@@ -397,6 +397,29 @@ pub fn wearers(_: u16) -> Option<String> {
     None
 }
 
+/// For the info mod's comparison: member `ch` (0..7) is in the party and may wear item `id` (the game's own
+/// check 0x5F48B0: race, class, sex, no cursed item in that place). Works with this mod's options off too.
+#[cfg(target_arch = "x86")]
+pub fn can_wear(ch: usize, id: u16) -> bool {
+    in_party(ch) && game::can_equip(ch, id)
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn can_wear(_: usize, _: u16) -> bool {
+    false
+}
+
+/// Member `ch` (0..7) is in the party.
+#[cfg(target_arch = "x86")]
+pub fn member(ch: usize) -> bool {
+    in_party(ch)
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn member(_: usize) -> bool {
+    false
+}
+
 /// An item (8 bytes): id, charges, quantity, flags.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(C)]
