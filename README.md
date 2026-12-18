@@ -102,6 +102,7 @@ running.
   spell; in combat, the first one without an order yet. Exploring and combat are remembered separately. Without
   enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
   yet it opens as SPELL does (`cast_last_spell`, `""` = off).
+  **F** runs the fix mod's FIX (new in the next release; `fix`, `""` = off).
   **Pause** (or Scroll Lock) saves a screenshot (since v2.0.0): the game's picture at its own 1024x768, as on
   screen (info panels and the notebook page included, without the scaling), as a PNG in the `screenshots` folder
   next to `Grimoire.exe`, named by date and time. It works on every screen. In a text box (the console, the
@@ -331,6 +332,11 @@ running.
     set as before (`music_volume`, since v1.6.0).
   - Moving the SOUND EFFECTS slider changed only sounds started afterwards; now sounds already playing change
     too (`effects_volume`, since v1.6.0).
+  - A two-handed weapon put into the Prime hand left the shield (or whatever was in the Alter hand) worn beside
+    it, still adding its armour, and a shield could even be put on beside one. Now the Alter hand's item goes
+    into the party's pack; with the pack full, or that item cursed, the weapon is refused ("INVENTORY FULL!",
+    "... IS CURSED!"), and nothing goes into the Alter hand beside a two-handed weapon. A saved game that has both
+    moves the Alter item into the pack when it loads (always on; new in the next release).
 - **lethal-blow** (on, since v2.5.0): balance for Lethal Blow, the skill that kills a foe outright. After each
   hit with a *LETHAL* weapon (or an Assassin's or Jester's bare hands at 75+), a roll of 1..Lethal Blow above the
   foe's hit point % left forces a System save, and a failed save kills. Nothing in that depends on DIFFICULTY
@@ -407,9 +413,9 @@ running.
     encumbrance if it goes over); while exploring, on the item bar, one line for each member who can wear it, and
     on a hand slot (or a worn place on the equipment screen) the item against what the others wear. "Better" or
     "Worse" only where armour (armour, shields) or damage (weapons, missiles) decides and neither item has special
-    effects (spells, magic, enchantment, bonuses); rings, adornments and the rest show the numbers alone. A
-    two-handed weapon doesn't take a shield out of the Alter hand in this game: the panel says the shield stays
-    and still adds its armour. Unidentified items compare with nothing.
+    effects (spells, magic, enchantment, bonuses); rings, adornments and the rest show the numbers alone. For a
+    two-handed weapon the shield (or other Alter item) going into the pack is counted in, and the panel says so.
+    Unidentified items compare with nothing.
   The panel is drawn over the picture as it goes to the screen, so it changes nothing in the game itself.
 - **party-orders** (on, since v1.11.0): the whole party's combat orders on one screen. On the
   combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn
@@ -467,6 +473,18 @@ running.
   `right_click_take_off`, `slot_picker`, and
   `equip_best` (off): an EQUIP BEST line at the top of that list fills every empty place that has an armour or
   damage number with the best item the character may wear; unidentified items may be cursed, hence off.
+- **fix** (on, new in the next release): **FIX** heals the party in one command, as in the Gold Box games. Press
+  **F** while exploring, or right-click the moon (REST PARTY): every member who can cast cures and heals the
+  party (Cure Light Cond, Neutralize Poison, Cure Disease, Sound Mind, Cure Paralysis, Stone To Flesh first, then
+  Cure Light Wounds and Cure Heavy Wounds, then Refresh), each time with the cheapest spell and power that
+  covers the need, until no more can be cast; no magic is kept back and no potion or other item is ever used.
+  Then the party rests, only until the casters' magic is full again, and it starts over until everyone is
+  restored. It stops when the rest is interrupted (a key, a click, a wandering monster, a timed event) or the
+  party can't rest there, and says what it did ("FIX: 7 SPELLS CAST, 3 RESTS. ALL RESTORED."). Miracle and
+  Resurrection are left to you. Also, a rest started with someone hurt now ends once everyone is restored
+  (hitpoints, vitality and magic full, no condition left that a rest wears off; Spirit too on a safe haven);
+  a rest started with everyone restored still runs its full length, to pass time. Settings: `right_click_rest`,
+  `rest_until_restored`.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
   LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows

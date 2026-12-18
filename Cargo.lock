@@ -1535,6 +1535,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-mod-fix"
+version = "2.9.0"
+dependencies = [
+ "grim-runtime",
+ "toml",
+]
+
+[[package]]
 name = "grim-mod-game-fixes"
 version = "2.9.0"
 dependencies = [
@@ -1554,6 +1562,7 @@ dependencies = [
 name = "grim-mod-info"
 version = "2.9.0"
 dependencies = [
+ "grim-mod-fix",
  "grim-mod-game-fixes",
  "grim-mod-lethal-blow",
  "grim-mod-quick-equip",
@@ -1573,6 +1582,7 @@ dependencies = [
 name = "grim-mod-key-map"
 version = "2.9.0"
 dependencies = [
+ "grim-mod-fix",
  "grim-runtime",
  "png",
  "toml",
@@ -1622,6 +1632,7 @@ dependencies = [
 name = "grim-mod-quick-equip"
 version = "2.9.0"
 dependencies = [
+ "grim-mod-game-fixes",
  "grim-runtime",
  "toml",
 ]
@@ -1696,6 +1707,7 @@ dependencies = [
  "grim-mod-fast-combat",
  "grim-mod-fast-load",
  "grim-mod-fit-screen",
+ "grim-mod-fix",
  "grim-mod-game-fixes",
  "grim-mod-guide",
  "grim-mod-info",

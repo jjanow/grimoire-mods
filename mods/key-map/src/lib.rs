@@ -19,6 +19,8 @@
 //!
 //! `cast_last_spell` (B): casts a character's last spell again, exploring and in combat (`cast_last.rs`).
 //!
+//! `fix` (F): the fix mod's FIX, exploring only (healers cure and heal, rest until their magic is back, repeat).
+//!
 //! `screenshot` (Pause, Scroll Lock): saves the game's picture as a PNG in `screenshots`, on every screen
 //! (`screenshot.rs`).
 //!
@@ -30,6 +32,8 @@
 // The hooks are built for the 32-bit game only; host builds (tests) leave their constants unused.
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
+#[cfg(not(target_arch = "x86"))]
+use grim_mod_fix as _;
 use grim_runtime::addr::{
     ACTION_LISTS, EXPLORE_PASS, EXPLORE_PASS_PROLOGUE, EXPLORE_READY, ICON_ACTION, ICON_WORKSHOP,
     KEY_BYTE, KEY_KIND, KEY_LPARAM, KEY_TRANSLATE, KEY_TRANSLATE_PROLOGUE, KEY_VK, PANEL_MODE,
@@ -96,6 +100,9 @@ pub static MOD: ModDef = ModDef {
                # enough spell points for that power: the spell window opens on the spell to pick a lower power. No\n\
                # last spell yet: the spell window opens. Exploring and on the combat orders screen.\n\
                cast_last_spell = \"B\"\n\
+               # FIX (the fix mod): every member who can cast cures and heals the party until no more can be cast,\n\
+               # the party rests until the casters' magic is back, and again until everyone is restored. Exploring.\n\
+               fix = \"F\"\n\
                # Saves the game's picture (1024x768, as on screen without the scaling) as a PNG in the folder\n\
                # screenshots next to the game's exe, named by date and time. On every screen, the notebook too. A\n\
                # key a text box uses (letters, digits, arrows, ...) types while a text box has the focus; Pause and\n\
@@ -286,10 +293,18 @@ const ACTIONS: &[Action] = &[
         game_keys: &[],
         icon: ICON_CAST_LAST,
     },
+    Action {
+        name: "fix",
+        byte: 0,
+        game_keys: &[],
+        icon: ICON_FIX,
+    },
 ];
 
 /// `icon` of `cast_last_spell`: SPELL with the last spell (not an action id; those are 1..16).
 const ICON_CAST_LAST: u8 = 0x80;
+/// `icon` of `fix`: the fix mod's FIX.
+const ICON_FIX: u8 = 0x81;
 
 /// Key names and their virtual keys. Escape, Enter, Tab and Backspace are left out: the game's windows use them
 /// everywhere (escape-back too), and Tab carries event codes. F10 is a menu key in Windows (`WM_SYSKEYDOWN`), which
@@ -666,6 +681,8 @@ mod detours {
         // SAFETY: as above.
         if id == ICON_CAST_LAST && unsafe { *game.add(EXPLORE_READY) } == 1 {
             guard::call_or(ID, || cast_last::game::run(game), || ());
+        } else if id == ICON_FIX {
+            grim_mod_fix::run(game as usize);
         } else if id != 0 && unsafe { *game.add(EXPLORE_READY) } == 1 {
             guard::call_or(ID, || icon_action(game, id), || ());
         }
@@ -1010,7 +1027,8 @@ mod tests {
         assert_eq!(map[b'H' as usize], action("action_autoheal"));
         // Unbound by default.
         let icons: Vec<u8> = ACTIONS.iter().map(|a| a.icon).filter(|&i| i != 0).collect();
-        assert_eq!(icons, [4, 6, 5, 7, 11, 10, 9, ICON_CAST_LAST]);
+        assert_eq!(icons, [4, 6, 5, 7, 11, 10, 9, ICON_CAST_LAST, ICON_FIX]);
+        assert_eq!(map[b'F' as usize], action("fix"));
         let party = [true, true, false, true, false, false, false, false];
         assert_eq!(icon_key_character(party, Some(3)), Some(3));
         // Pointer on an empty slot or off the panels: the first character.

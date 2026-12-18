@@ -40,6 +40,8 @@ pub mod logic;
 pub mod marks;
 pub mod pointer;
 
+#[cfg(not(target_arch = "x86"))]
+use grim_mod_game_fixes as _;
 use grim_runtime::{ModCtx, ModDef, guard};
 use logic::Def;
 use std::sync::Mutex;
@@ -1027,6 +1029,45 @@ mod game {
 #[cfg(target_arch = "x86")]
 use game::*;
 
+/// The refusal for an item the equip check turned down: the two-handed rule's reason (game-fixes, PLAN 2.87)
+/// or the game's "[sub] CANNOT EQUIP THIS ITEM": (text group, id, the `[itm]` name).
+#[cfg(target_arch = "x86")]
+fn refused(screen: usize, ch: usize, id: u16, iname: &str) -> (u32, u32, String) {
+    use grim_mod_game_fixes::twohand::{Refusal, refusal};
+    match refusal(record(ch), id) {
+        Some(Refusal::PackFull) => (GUI, T_INVENTORY_FULL, iname.to_string()),
+        Some(Refusal::AlterCursed(a)) => (GENERAL, T_CURSED, item_name(screen, a)),
+        Some(Refusal::HandsFull) => (GENERAL, T_NOT_WEARABLE, iname.to_string()),
+        None => (GENERAL, T_CANNOT, iname.to_string()),
+    }
+}
+
+/// The refusal on the workshop's line.
+#[cfg(target_arch = "x86")]
+fn refuse_line(ws: usize, screen: usize, ch: usize, id: u16, iname: &str) {
+    let (g, t, itm) = refused(screen, ch, id, iname);
+    ws_line(ws, &logic::fill(&text(g, t), &name(ch), &itm));
+}
+
+/// The refusal in the exploring screen's box.
+#[cfg(target_arch = "x86")]
+fn refuse_box(screen: usize, ch: usize, id: u16, iname: &str) {
+    let (g, t, itm) = refused(screen, ch, id, iname);
+    box_msg(screen, g, t, &name(ch), &itm);
+}
+
+/// The item that was worn goes back into pack slot `slot`, the one the new item came from; if game-fixes put
+/// the Alter hand's item there (a two-handed weapon, PLAN 2.87), into the first empty slot.
+fn put_back(slot: usize, old: Item) {
+    if store_get(slot).id == 0 {
+        store_set(slot, old);
+    } else if let Some(s) = store_empty() {
+        store_set(s, old);
+    } else {
+        grim_runtime::log(&format!("{ID}: no room in the pack for item {}", old.id));
+    }
+}
+
 // ---- the workshop ----
 
 /// Equips store slot `slot` on `ch` in the workshop: the old item takes the slot. A refusal goes to the line.
@@ -1042,7 +1083,7 @@ fn ws_equip(ws: usize, screen: usize, ch: usize, slot: usize) {
     }
     if !can_equip(ch, it.id) {
         sound(SOUND_NO);
-        ws_line(ws, &logic::fill(&general(T_CANNOT), &name(ch), &iname));
+        refuse_line(ws, screen, ch, it.id, &iname);
         return;
     }
     store_set(slot, Item::default());
@@ -1054,7 +1095,7 @@ fn ws_equip(ws: usize, screen: usize, ch: usize, slot: usize) {
     match r {
         Equipped::On { old, cursed } => {
             if let Some(o) = old {
-                store_set(slot, o);
+                put_back(slot, o);
             }
             let msg = if cursed {
                 logic::fill(&general(T_CURSED), &name(ch), &iname)
@@ -1272,7 +1313,7 @@ fn portrait_drop(ws: usize, ch: usize) -> bool {
     }
     if !can_equip(ch, h.id) {
         sound(SOUND_NO);
-        ws_line(ws, &logic::fill(&general(T_CANNOT), &name(ch), &iname));
+        refuse_line(ws, screen, ch, h.id, &iname);
         return true;
     }
     let it = take_held(screen);
@@ -1398,7 +1439,7 @@ fn eq_picker(eq: usize, screen: usize, ch: usize, place: u8) {
             store_set(*s, Item::default());
             if let Equipped::On { old, cursed } = equip(screen, ch, it) {
                 if let Some(o) = old {
-                    store_set(*s, o);
+                    put_back(*s, o);
                 }
                 if cursed {
                     box_msg(
@@ -1425,14 +1466,14 @@ fn eq_picker(eq: usize, screen: usize, ch: usize, place: u8) {
         let iname = item_name(screen, it.id);
         if !can_equip(ch, it.id) {
             sound(SOUND_NO);
-            box_msg(screen, GENERAL, T_CANNOT, &name(ch), &iname);
+            refuse_box(screen, ch, it.id, &iname);
             return;
         }
         store_set(s, Item::default());
         match equip(screen, ch, it) {
             Equipped::On { old, cursed } => {
                 if let Some(o) = old {
-                    store_set(s, o);
+                    put_back(s, o);
                 }
                 if cursed {
                     box_msg(screen, GENERAL, T_CURSED, &name(ch), &iname);
@@ -1625,14 +1666,14 @@ fn bar_equip(screen: usize, slot: usize, ch: usize) {
     }
     if !can_equip(ch, it.id) {
         sound(SOUND_NO);
-        box_msg(screen, GENERAL, T_CANNOT, &name(ch), &iname);
+        refuse_box(screen, ch, it.id, &iname);
         return;
     }
     store_set(slot, Item::default());
     match equip(screen, ch, it) {
         Equipped::On { old, cursed } => {
             if let Some(o) = old {
-                store_set(slot, o);
+                put_back(slot, o);
             }
             if cursed {
                 box_msg(screen, GENERAL, T_CURSED, &name(ch), &iname);

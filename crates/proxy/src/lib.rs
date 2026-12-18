@@ -98,6 +98,7 @@ static MODS: &[&grim_runtime::ModDef] = &[
     // and looks at the result after inventory-switch has.
     &grim_mod_quick_equip::MOD,
     &grim_mod_action_icon::MOD,
+    &grim_mod_fix::MOD,
     &grim_mod_party_orders::MOD,
     &grim_mod_audio::MOD,
     // After key-map (its key is taken before key-map's translation) and fast-blit / fit-screen (its page is laid

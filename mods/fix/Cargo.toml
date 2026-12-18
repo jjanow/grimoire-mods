@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-fix"
+description = "FIX: one command heals the party with the healers' spells, resting only as long as their magic needs; rests end once everyone is restored"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

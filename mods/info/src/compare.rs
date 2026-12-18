@@ -1,8 +1,8 @@
 //! Gear comparison (PLAN 2.86): an item against what a character wears in its place. The numbers follow the
 //! recompute 0x5F3B40 (docs/re/item-stats.md "Comparison"): a place adds armour + forged levels (clamped to
 //! -125..125) to IAC, every worn item's to-hit (definition +0x27) adds up, and the load is the worn items' weight
-//! x quantity. The equip routine 0x5F4A30 swaps the item into its place only: a two-handed weapon leaves the
-//! Alter hand's item worn, and its armour keeps counting.
+//! x quantity. A two-handed weapon for the Prime hand sends the Alter hand's item into the pack (game-fixes
+//! `twohand`, PLAN 2.87; the game alone left it worn), so its armour, to-hit and weight leave with it.
 //!
 //! Shown only for an identified item, and only what the game would show for both items: to-hit (and the bonuses
 //! that make an item "special") come from the Super ID page. A better / worse verdict only where armour (armour,
@@ -89,8 +89,8 @@ pub struct Cmp {
     pub max_load: i32,
     /// What decides and how it comes out.
     pub verdict: Option<(&'static str, Verdict)>,
-    /// A two-handed weapon for the Prime hand while the Alter hand holds this.
-    pub alter_kept: Option<String>,
+    /// A two-handed weapon for the Prime hand while the Alter hand holds this (it goes into the pack).
+    pub alter_off: Option<String>,
 }
 
 /// Why there is no comparison.
@@ -117,12 +117,23 @@ pub fn compare(it: &Item, s: &Snap) -> Result<Cmp, No> {
     }
     let new = stats(it);
     let old = worn.map(stats);
-    let armour = new.armour - old.as_ref().map_or(0, |o| o.armour);
-    let weight = new.weight - old.as_ref().map_or(0, |o| o.weight);
+    let alter = (place == 6 && it.w(0) & 4 != 0)
+        .then(|| s.worn.get(7).and_then(|w| w.as_ref()))
+        .flatten();
+    let off = alter.map(stats);
+    let armour =
+        new.armour - old.as_ref().map_or(0, |o| o.armour) - off.as_ref().map_or(0, |o| o.armour);
+    let weight =
+        new.weight - old.as_ref().map_or(0, |o| o.weight) - off.as_ref().map_or(0, |o| o.weight);
     let enchant = new.enchant - old.as_ref().map_or(0, |o| o.enchant);
-    let to_hit = match (&new.to_hit, old.as_ref().map(|o| o.to_hit)) {
-        (Some(a), None) => Some(a + enchant),
-        (Some(a), Some(Some(b))) => Some(a - b + enchant),
+    // The Alter item's to-hit leaves too; unknown without Super ID (enchantment counts only for the weapon used).
+    let off_hit = match &off {
+        None => Some(0),
+        Some(o) => o.to_hit,
+    };
+    let to_hit = match (&new.to_hit, old.as_ref().map(|o| o.to_hit), off_hit) {
+        (Some(a), None, Some(c)) => Some(a - c + enchant),
+        (Some(a), Some(Some(b)), Some(c)) => Some(a - b - c + enchant),
         _ => None,
     };
     let old_avg = old.as_ref().and_then(|o| o.avg);
@@ -142,14 +153,6 @@ pub fn compare(it: &Item, s: &Snap) -> Result<Cmp, No> {
     } else {
         None
     };
-    let alter_kept = (place == 6 && it.w(0) & 4 != 0)
-        .then(|| {
-            s.worn
-                .get(7)
-                .and_then(|w| w.as_ref())
-                .map(|w| w.name.clone())
-        })
-        .flatten();
     Ok(Cmp {
         who: s.name.clone(),
         place,
@@ -163,7 +166,7 @@ pub fn compare(it: &Item, s: &Snap) -> Result<Cmp, No> {
         load_after: s.load_tenths + weight,
         max_load: s.max_load,
         verdict,
-        alter_kept,
+        alter_off: alter.map(|w| w.name.clone()),
     })
 }
 
@@ -257,10 +260,8 @@ pub fn block(r: &Result<Cmp, No>, who: &str) -> String {
         Some(e) => format!(", Encumbrance {e}%.\n"),
         None => ".\n".to_string(),
     };
-    if let Some(n) = &c.alter_kept {
-        b += &format!(
-            "Two-handed: {n} stays in the Alter hand (the game doesn't take it off), its armour still counts.\n"
-        );
+    if let Some(n) = &c.alter_off {
+        b += &format!("Two-handed: {n} goes from the Alter hand into the pack (counted above).\n");
     }
     if let Some(v) = verdict_text(c) {
         b += &format!("!{v}\n");
@@ -297,6 +298,9 @@ pub fn line(r: &Result<Cmp, No>, who: &str) -> Option<String> {
         c.max_load,
         over(c).map_or(String::new(), |e| format!(", Enc {e}%"))
     ));
+    if let Some(n) = &c.alter_off {
+        parts.push(format!("{n} to the pack"));
+    }
     let worn = c.worn.as_deref().unwrap_or("nothing");
     let mut l = format!("{} ({worn}): {}", c.who, parts.join(", "));
     l += match c.verdict {
@@ -445,16 +449,17 @@ mod tests {
     }
 
     #[test]
-    fn two_handed_keeps_the_shield() {
+    fn two_handed_sends_the_shield_to_the_pack() {
         let mut s = flint();
         s.worn[7] = Some(item("Buckler", 3, 7, 2, (0, 0), 30));
         let mut big = item("Claymore", 2, 6, 0, (3, 6), 80);
         big.def[0] = 4;
         let r = compare(&big, &s);
         let c = r.as_ref().unwrap();
-        assert_eq!(c.alter_kept.as_deref(), Some("Buckler"));
-        assert_eq!(c.armour, 0);
-        assert!(block(&r, "Flint").contains("Buckler stays in the Alter hand"));
+        assert_eq!(c.alter_off.as_deref(), Some("Buckler"));
+        assert_eq!(c.armour, -2);
+        assert!(block(&r, "Flint").contains("Buckler goes from the Alter hand into the pack"));
+        assert!(line(&r, "Flint").unwrap().contains("Buckler to the pack"));
     }
 
     #[test]

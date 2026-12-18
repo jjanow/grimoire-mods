@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 grim-runtime.workspace = true
+grim-mod-fix.workspace = true
 png = "0.18"
 
 [dev-dependencies]

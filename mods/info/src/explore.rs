@@ -288,7 +288,12 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
             if p.terrain == 2 || p.terrain == 3 || p.no_sleep {
                 b += "!Not here: PARTY CANNOT SLEEP HERE (water, harmful ground or a no-sleep place).\n";
             }
-            b += "Rests up to 21 h 20 min of game time (1280 one-minute steps, at least ~19 s); Escape, Space, Enter or a click ends it early. It does not stop when everyone is healed.\n";
+            b += "Rests up to 21 h 20 min of game time (1280 one-minute steps, at least ~19 s); Escape, Space, Enter or a click ends it early.";
+            b += if grim_mod_fix::rest_stops() {
+                " A rest started with someone hurt ends once everyone is restored (hitpoints, vitality, magic, conditions a rest wears off); started with everyone restored it runs its full length.\n"
+            } else {
+                " It does not stop when everyone is healed.\n"
+            };
             b += "Each step: Hitpoints and Magic regain max(10%, 2) once per their period; Vitality rises instead of falling; other conditions wear off as usual. No food is used.\n";
             if p.haven {
                 b += "!You are on a found safe haven: Spirit regenerates here.\n";
@@ -298,6 +303,9 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
             b += "Wandering monsters: a check every 10 minutes; one roll per ~17 h (NEVER), 3 h 40 min (RARE), 2 h (FREQUENT) or 50 min (ONSLAUGHT).\n";
             b += "On waking each sleeper makes a Mesmeric save (Sleep left - Vitality%) or sleeps on. A character below the race's minimum CON gains 1 CON per rest.\n";
             b += "- F2 rests too.";
+            if grim_mod_fix::moon_runs_fix() {
+                b += "\n- Right-click (or F): FIX. Every healer cures and heals until its magic runs out (no potions or items), the party rests only until their magic is back, and again until everyone is restored.";
+            }
             ("REST PARTY", b)
         }
         Ctl::Map => ("ORIENTEER", "The automap of this area (F3).".into()),
