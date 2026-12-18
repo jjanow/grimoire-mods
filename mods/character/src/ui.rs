@@ -115,6 +115,77 @@ pub enum Hit {
     /// A cell of the Party tab: (character, place).
     Worn(usize, u8),
     OpenWorkshop,
+    /// The Stats tab's button to the game's own review screen.
+    OpenReview,
+    /// A school button of the Spells tab (its number 1..12).
+    School(u8),
+    /// A spell row (its id).
+    Spell(u8),
+    /// A filter button of the party's items.
+    Filter(Filter),
+    /// The SORT button of the party's items.
+    Sort,
+}
+
+/// Which of the party's items stand out in the grid; the rest are drawn faint (they keep their cells).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Filter {
+    All,
+    /// The selected character may wear it.
+    Wearable,
+    Weapons,
+    Armour,
+    Magic,
+    Other,
+}
+
+pub const FILTERS: [(Filter, &str); 6] = [
+    (Filter::All, "ALL"),
+    (Filter::Wearable, "WEARABLE"),
+    (Filter::Weapons, "WEAPONS"),
+    (Filter::Armour, "ARMOUR"),
+    (Filter::Magic, "MAGIC"),
+    (Filter::Other, "OTHER"),
+];
+
+impl Filter {
+    pub fn keeps(self, t: &Thing) -> bool {
+        match self {
+            Filter::All => true,
+            Filter::Wearable => t.place != 0 && t.wearable,
+            Filter::Weapons => t.group() == 0,
+            Filter::Armour => t.group() == 1,
+            Filter::Magic => t.group() == 2,
+            Filter::Other => t.group() == 3,
+        }
+    }
+}
+
+/// The order SORT puts the party's items in: weapons, armour, magic, the rest (`Thing::group`); within a group
+/// by kind, then place on the body, then name; empty cells last.
+fn sort_key(t: &Thing) -> (u8, u8, u8, String, u16) {
+    (t.group(), t.kind, t.place, t.name.to_lowercase(), t.id)
+}
+
+/// The swaps of two store slots that sort the party's items (each swap is one move the game's store makes).
+pub fn sort_swaps(store: &[Option<Thing>]) -> Vec<(usize, usize)> {
+    let mut want: Vec<usize> = (0..store.len()).filter(|&i| store[i].is_some()).collect();
+    want.sort_by_key(|&i| store[i].as_ref().map(sort_key));
+    // pos[item] = where the item first in slot `item` is now; at[slot] = which item is in it.
+    let mut pos: Vec<usize> = (0..store.len()).collect();
+    let mut at: Vec<usize> = (0..store.len()).collect();
+    let mut swaps = Vec::new();
+    for (target, &item) in want.iter().enumerate() {
+        let from = pos[item];
+        if from != target {
+            swaps.push((target, from));
+            let other = at[target];
+            at.swap(target, from);
+            pos[item] = target;
+            pos[other] = from;
+        }
+    }
+    swaps
 }
 
 /// An item as the screen shows it.
@@ -130,9 +201,23 @@ pub struct Thing {
     pub wearable: bool,
     /// One line about it: kind, damage or armour.
     pub detail: String,
+    /// The definition's kind (1 armour, 2 weapon, 3 shield, 4 missile, 5 magic item, 6 scroll, 7 musical).
+    pub kind: u8,
 }
 
 impl Thing {
+    /// 0 weapons (kinds weapon and missile, or worn in Prime), 1 armour (kinds armour and shield, or worn on
+    /// Head, Arms, Upper, Lower, Feet or Alter: clothes have no kind), 2 magic (magic items, scrolls, musical
+    /// items, or worn as Ring, Adorn or Quill), 3 the rest.
+    pub fn group(&self) -> u8 {
+        match (self.kind, self.place) {
+            (2 | 4, _) | (0, 6) => 0,
+            (1 | 3, _) | (0, 1..=5 | 7) => 1,
+            (5..=7, _) | (0, 8..=10) => 2,
+            _ => 3,
+        }
+    }
+
     /// The count shown in its cell, as the game's bar shows it: quantity, else charges.
     pub fn count(&self) -> Option<u8> {
         if self.quantity >= 2 {
@@ -206,6 +291,27 @@ pub struct Model {
     pub store: Vec<Option<Thing>>,
     pub rows: Vec<Row>,
     pub names: Names,
+    /// info's text for each skill of the selected character (title, body), by `@SKILLS` id (0 unused).
+    pub skill_texts: Vec<(String, String)>,
+    /// The selected character's known spells.
+    pub spells: Vec<Spell>,
+    /// The game's school names, 1..12 at 1..12.
+    pub schools: Vec<String>,
+}
+
+/// A known spell, with info's text about it for this caster.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Spell {
+    pub id: u8,
+    pub name: String,
+    /// 1..12.
+    pub school: u8,
+    /// Spell points per power.
+    pub cost: u8,
+    /// "explore", "combat", "both" or "" (where it can be cast).
+    pub when: &'static str,
+    pub title: String,
+    pub body: String,
 }
 
 /// What the screen asks lib.rs to do.
@@ -224,6 +330,10 @@ pub enum Action {
     },
     Swap(usize, usize),
     OpenWorkshop,
+    /// The game's review screen for the selected character.
+    OpenReview,
+    /// Sort the party's items.
+    Sort,
 }
 
 /// Where an item was picked up from.
@@ -243,6 +353,10 @@ pub struct State {
     /// The last result line (a refusal or a curse, in the game's words).
     pub message: String,
     pub skill: usize,
+    /// The Spells tab's school (0: the first the character knows a spell of) and spell (0: the first listed).
+    pub school: u8,
+    pub spell: u8,
+    pub filter: Filter,
 }
 
 impl Default for State {
@@ -254,6 +368,9 @@ impl Default for State {
             hover: None,
             message: String::new(),
             skill: 0,
+            school: 0,
+            spell: 0,
+            filter: Filter::All,
         }
     }
 }
@@ -263,6 +380,14 @@ fn tab_index(t: Tab) -> usize {
 }
 
 impl State {
+    /// A fresh screen on tab `tab`.
+    pub fn on(tab: Tab) -> Self {
+        State {
+            tab,
+            ..State::default()
+        }
+    }
+
     pub fn next_tab(&mut self, back: bool) {
         let i = tab_index(self.tab);
         let n = TABS.len();
@@ -279,10 +404,32 @@ impl State {
             }
             Hit::Member(ch) => {
                 self.held = None;
+                if ch != m.sel {
+                    self.school = 0;
+                    self.spell = 0;
+                }
                 (ch != m.sel).then_some(Action::Select(ch))
             }
             Hit::Close => Some(Action::Close),
             Hit::OpenWorkshop => Some(Action::OpenWorkshop),
+            Hit::OpenReview => Some(Action::OpenReview),
+            Hit::School(k) => {
+                self.school = k;
+                self.spell = 0;
+                None
+            }
+            Hit::Spell(id) => {
+                self.spell = id;
+                None
+            }
+            Hit::Filter(f) => {
+                self.filter = f;
+                None
+            }
+            Hit::Sort => {
+                self.held = None;
+                Some(Action::Sort)
+            }
             Hit::Skill(s) => {
                 self.skill = s;
                 None
@@ -395,6 +542,10 @@ impl State {
                 let k = (vk - 0x31) as usize;
                 let ch = m.members.get(k)?.ch;
                 self.held = None;
+                if ch != m.sel {
+                    self.school = 0;
+                    self.spell = 0;
+                }
                 (ch != m.sel).then_some(Action::Select(ch))
             }
             _ => None,
@@ -436,17 +587,9 @@ pub fn paint(c: &mut dyn Canvas, m: &Model, s: &State) -> Hits {
     let (x, y, w, h) = (12, BODY_Y + 12, W - 24, BODY_H - 24);
     match s.tab {
         Tab::Equipment => equipment(c, m, s, &mut hits, x, y, w, h),
-        Tab::Stats => stats(c, m, x, y, w, h),
+        Tab::Stats => stats(c, m, &mut hits, x, y, w, h),
         Tab::Skills => skills(c, m, s, &mut hits, x, y, w, h),
-        Tab::Spells => later(
-            c,
-            x,
-            y,
-            w,
-            h,
-            "SPELLS",
-            "The spell book by school, with power and cost, comes in the next build.",
-        ),
+        Tab::Spells => spells(c, m, s, &mut hits, x, y, w, h),
         Tab::Conditions => conditions(c, m, x, y, w, h),
         Tab::Party => party(c, m, &mut hits, x, y, w, h),
         Tab::Workshop => workshop(c, &mut hits, x, y, w, h),
@@ -793,7 +936,7 @@ fn equipment(
         };
         c.boxed(cx, cy, GRID_CELL, GRID_CELL, fill, edge);
         if let Some(t) = &thing {
-            let faint = t.place != 0 && !t.wearable;
+            let faint = (t.place != 0 && !t.wearable) || !s.filter.keeps(t);
             item_in(c, cx, cy, GRID_CELL, t, Font::Small, faint);
         }
         hits.add(cx, cy, GRID_CELL, GRID_CELL, Hit::Cell(i));
@@ -816,9 +959,39 @@ fn equipment(
         Font::Small,
         DIM,
     );
+    // Filters (the rest is drawn faint) and SORT.
+    let mut fx = gx0 + 12;
+    let fy = ty + 42;
+    for (f, label) in FILTERS {
+        let bw = c.text_w(label, Font::Small) + 14;
+        let on = f == s.filter;
+        c.boxed(
+            fx,
+            fy,
+            bw,
+            24,
+            if on { BLUE_BG } else { [0x2e, 0x27, 0x1e] },
+            if on { BLUE } else { LINE },
+        );
+        c.text(
+            fx + 7,
+            fy + 5,
+            label,
+            Font::Small,
+            if on { BRIGHT } else { TEXT },
+        );
+        hits.add(fx, fy, bw, 24, Hit::Filter(f));
+        fx += bw + 4;
+    }
+    let sw = c.text_w("SORT", Font::Small) + 20;
+    let sx = gx0 + gw - 12 - sw;
+    c.boxed(sx, fy, sw, 24, [0x3a, 0x30, 0x24], SPI);
+    c.text(sx + 10, fy + 5, "SORT", Font::Small, BRIGHT);
+    hits.add(sx, fy, sw, 24, Hit::Sort);
 }
 
-fn stats(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
+#[allow(clippy::too_many_arguments)]
+fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32, h: i32) {
     let sn = &m.snap;
     let pw = 300;
     panel(c, x, y, pw, h);
@@ -868,7 +1041,34 @@ fn stats(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
     }
     let pools = sn.pools;
     let skill_pts: i32 = pools[1..].iter().map(|&p| i32::from(p)).sum();
-    if pools[0] > 0 || skill_pts > 0 || sn.scribe > 0 {
+    let owed = pools[0] > 0 || skill_pts > 0 || sn.scribe > 0;
+    // The game's review screen: points are spent and spells scribed there.
+    let (bx, by, bw, bh) = (x2 + 12, y + h - 56, pw - 24, 42);
+    c.boxed(
+        bx,
+        by,
+        bw,
+        bh,
+        [0x3a, 0x30, 0x24],
+        if owed { SPI } else { LINE },
+    );
+    c.text_c(bx + bw / 2, by + 12, "REVIEW SCREEN", Font::Head, BRIGHT);
+    hits.add(bx, by, bw, bh, Hit::OpenReview);
+    c.text(
+        x2 + 12,
+        by - 36,
+        "Spend points and scribe spells on",
+        Font::Small,
+        DIM,
+    );
+    c.text(
+        x2 + 12,
+        by - 20,
+        "the game's own review screen.",
+        Font::Small,
+        DIM,
+    );
+    if owed {
         c.boxed(x2 + 12, vy + 8, pw - 24, 76, WELL, SPI);
         c.text(x2 + 22, vy + 14, "TO SPEND", Font::Head, SPI);
         c.text(
@@ -1020,21 +1220,221 @@ fn skills(
             k.threshold
         )
     };
-    c.text(x2 + 14, y + 106, &train, Font::Body, TEXT);
-    c.text(
-        x2 + 14,
-        y + 130,
-        "What it does and how it trains: the info panel",
+    match m.skill_texts.get(sel).filter(|t| !t.1.is_empty()) {
+        // info's text names the training too.
+        Some((_, body)) => {
+            prose(c, x2 + 14, y + 106, w2 - 28, y + h - 8, body);
+        }
+        None => c.text(x2 + 14, y + 106, &train, Font::Body, TEXT),
+    }
+}
+
+/// Splits `text` into lines that fit `w` in `font` (words longer than a line are cut).
+pub fn wrap(c: &dyn Canvas, text: &str, font: Font, w: i32) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut line = String::new();
+    for word in text.split_whitespace() {
+        let joined = if line.is_empty() {
+            word.to_string()
+        } else {
+            format!("{line} {word}")
+        };
+        if c.text_w(&joined, font) <= w || line.is_empty() {
+            line = joined;
+            while c.text_w(&line, font) > w && line.chars().count() > 1 {
+                line.pop();
+            }
+        } else {
+            out.push(std::mem::take(&mut line));
+            line = word.to_string();
+        }
+    }
+    if !line.is_empty() {
+        out.push(line);
+    }
+    out
+}
+
+/// info's panel text in a box: one paragraph a line; `!` lines stand out, `-` lines are notes. Stops at `bottom`
+/// (a last line "..." says there is more). Returns where it ended.
+pub fn prose(c: &mut dyn Canvas, x: i32, y: i32, w: i32, bottom: i32, body: &str) -> i32 {
+    let mut y = y;
+    for para in body.lines() {
+        let (text, font, col) = if let Some(r) = para.strip_prefix('!') {
+            (r, Font::Small, BLUE)
+        } else if let Some(r) = para.strip_prefix('-') {
+            (r.trim_start(), Font::Small, DIM)
+        } else {
+            (para, Font::Small, TEXT)
+        };
+        let lh = c.line_h(font) + 1;
+        for l in wrap(c, text, font, w) {
+            if y + 2 * lh > bottom {
+                c.text(x, y, "...", Font::Small, DIM);
+                return y + lh;
+            }
+            c.text(x, y, &l, font, col);
+            y += lh;
+        }
+        y += 3;
+    }
+    y
+}
+
+/// The schools the character knows a spell of, in the game's order.
+fn known_schools(m: &Model) -> Vec<u8> {
+    let mut v: Vec<u8> = m.spells.iter().map(|s| s.school).collect();
+    v.sort_unstable();
+    v.dedup();
+    v
+}
+
+impl State {
+    /// The school the Spells tab shows: the chosen one if the character knows a spell of it, else the first.
+    pub fn shown_school(&self, m: &Model) -> u8 {
+        let k = known_schools(m);
+        if k.contains(&self.school) {
+            self.school
+        } else {
+            k.first().copied().unwrap_or(0)
+        }
+    }
+    /// The spell the Spells tab describes.
+    pub fn shown_spell<'a>(&self, m: &'a Model) -> Option<&'a Spell> {
+        let school = self.shown_school(m);
+        let mut list = m.spells.iter().filter(|s| s.school == school);
+        m.spells
+            .iter()
+            .find(|s| s.id == self.spell && s.school == school)
+            .or_else(|| list.next())
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn spells(
+    c: &mut dyn Canvas,
+    m: &Model,
+    s: &State,
+    hits: &mut Hits,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+) {
+    let lw = 470;
+    panel(c, x, y, lw, h);
+    heading(c, x + 12, y + 10, &format!("SPELLS · {}", sel_name(m)));
+    let mag = m.snap.cond[4];
+    c.text_r(
+        x + lw - 12,
+        y + 12,
+        &format!("magic {} / {}", mag.cur, mag.max),
         Font::Small,
         DIM,
     );
-    c.text(
-        x2 + 14,
-        y + 146,
-        "texts come here in the next build.",
-        Font::Small,
-        DIM,
-    );
+    if m.spells.is_empty() {
+        c.text(x + 12, y + 44, "Knows no spells.", Font::Body, DIM);
+        panel(c, x + lw + 12, y, w - lw - 12, h);
+        return;
+    }
+    let school = s.shown_school(m);
+    // School buttons, wrapped to the panel.
+    let (mut bx, mut by) = (x + 12, y + 38);
+    for k in known_schools(m) {
+        let label = Names::get(&m.schools, usize::from(k)).to_ascii_uppercase();
+        let bw = c.text_w(&label, Font::Small) + 16;
+        if bx + bw > x + lw - 12 {
+            bx = x + 12;
+            by += 28;
+        }
+        let on = k == school;
+        c.boxed(
+            bx,
+            by,
+            bw,
+            24,
+            if on { BLUE_BG } else { [0x2e, 0x27, 0x1e] },
+            if on { BLUE } else { LINE },
+        );
+        c.text(
+            bx + 8,
+            by + 5,
+            &label,
+            Font::Small,
+            if on { BRIGHT } else { TEXT },
+        );
+        hits.add(bx, by, bw, 24, Hit::School(k));
+        bx += bw + 6;
+    }
+    let hy = by + 36;
+    c.text(x + 12, hy, "spell", Font::Small, DIM);
+    c.text(x + 250, hy, "cast", Font::Small, DIM);
+    c.text_r(x + lw - 12, hy, "magic", Font::Small, DIM);
+    let shown = s.shown_spell(m).map(|sp| sp.id);
+    let rows: Vec<&Spell> = m.spells.iter().filter(|sp| sp.school == school).collect();
+    let row_h = 24;
+    let room = ((y + h - 8 - (hy + 20)) / row_h).max(1) as usize;
+    let mut ry = hy + 20;
+    for sp in rows.iter().take(room) {
+        if Some(sp.id) == shown {
+            c.rect(x + 4, ry - 3, lw - 8, row_h, BLUE_BG);
+        }
+        c.text(x + 12, ry, &sp.name, Font::Body, TEXT);
+        let when = match sp.when {
+            "both" => "exploring, combat",
+            "explore" => "exploring",
+            "combat" => "combat",
+            _ => "-",
+        };
+        c.text(x + 250, ry, when, Font::Small, DIM);
+        c.text_r(
+            x + lw - 12,
+            ry,
+            &format!("{}/power", sp.cost),
+            Font::Small,
+            if i32::from(sp.cost) > mag.cur {
+                ORANGE
+            } else {
+                TEXT
+            },
+        );
+        hits.add(x + 4, ry - 3, lw - 8, row_h, Hit::Spell(sp.id));
+        ry += row_h;
+    }
+    if rows.len() > room {
+        c.text(
+            x + 12,
+            y + h - 20,
+            &format!("{} more not shown", rows.len() - room),
+            Font::Small,
+            DIM,
+        );
+    }
+    let x2 = x + lw + 12;
+    let w2 = x + w - x2;
+    panel(c, x2, y, w2, h);
+    if let Some(sp) = s.shown_spell(m) {
+        c.text(x2 + 14, y + 12, &sp.name, Font::Title, BRIGHT);
+        let mut ty = y + 46;
+        if sp.cost > 0 {
+            let afford = (mag.cur / i32::from(sp.cost)).clamp(0, 7);
+            c.text(
+                x2 + 14,
+                ty,
+                &format!(
+                    "Power 1..7 costs {}..{} magic; {} can cast it up to power {} now.",
+                    sp.cost,
+                    7 * i32::from(sp.cost),
+                    sel_name(m),
+                    afford
+                ),
+                Font::Small,
+                LABEL,
+            );
+            ty += 22;
+        }
+        prose(c, x2 + 14, ty, w2 - 28, y + h - 8, &sp.body);
+    }
 }
 
 #[allow(clippy::needless_range_loop)]
@@ -1201,12 +1601,6 @@ fn workshop(c: &mut dyn Canvas, hits: &mut Hits, x: i32, y: i32, w: i32, h: i32)
         BRIGHT,
     );
     hits.add(x + 12, y + 100, bw, 44, Hit::OpenWorkshop);
-}
-
-fn later(c: &mut dyn Canvas, x: i32, y: i32, w: i32, h: i32, title: &str, text: &str) {
-    panel(c, x, y, w, h);
-    heading(c, x + 12, y + 10, title);
-    c.text(x + 12, y + 44, text, Font::Body, TEXT);
 }
 
 #[cfg(test)]
@@ -1384,6 +1778,108 @@ mod tests {
         assert_eq!(s.key(&m, 0x32, false), Some(Action::Select(1)));
         assert_eq!(s.key(&m, 0x31, false), None, "already selected");
         assert_eq!(s.key(&m, 0x38, false), None, "no eighth member");
+    }
+
+    #[test]
+    fn sort_swaps_sort() {
+        let mut store: Vec<Option<Thing>> = vec![None; 10];
+        let mk = |id, name: &str, kind| {
+            Some(Thing {
+                id,
+                name: name.into(),
+                kind,
+                ..Thing::default()
+            })
+        };
+        store[1] = mk(1, "Torch", 0);
+        store[2] = Some(Thing {
+            id: 5,
+            name: "Hunting Shirt".into(),
+            place: 3,
+            ..Thing::default()
+        });
+        store[4] = mk(2, "Shirt", 1);
+        store[5] = mk(3, "Axe", 2);
+        store[9] = mk(4, "Bow", 4);
+        let mut s = store.clone();
+        for (a, b) in sort_swaps(&store) {
+            s.swap(a, b);
+        }
+        let ids: Vec<u16> = s.iter().map(|t| t.as_ref().map_or(0, |t| t.id)).collect();
+        assert_eq!(ids, vec![3, 4, 5, 2, 1, 0, 0, 0, 0, 0]);
+        assert!(sort_swaps(&s).is_empty(), "sorted stays put");
+    }
+
+    #[test]
+    fn filters_keep() {
+        let mut t = thing(1, "Axe", 6);
+        t.kind = 2;
+        assert!(Filter::Weapons.keeps(&t) && Filter::Wearable.keeps(&t));
+        assert!(!Filter::Armour.keeps(&t) && !Filter::Other.keeps(&t));
+        t.wearable = false;
+        assert!(!Filter::Wearable.keeps(&t));
+        let shirt = thing(2, "Shirt", 3);
+        assert!(Filter::Armour.keeps(&shirt));
+        assert!(Filter::Other.keeps(&thing(3, "Owl", 0)));
+    }
+
+    #[test]
+    fn spells_tab_picks_school_and_spell() {
+        let mut m = model();
+        m.schools = (0..13).map(|i| format!("S{i}")).collect();
+        let sp = |id, school| Spell {
+            id,
+            name: format!("Spell {id}"),
+            school,
+            cost: 3,
+            when: "both",
+            title: String::new(),
+            body: "Text.\n!Accent line.\n- A note.".into(),
+        };
+        m.spells = vec![sp(10, 4), sp(11, 2), sp(12, 4)];
+        let mut s = State::on(Tab::Spells);
+        assert_eq!(s.shown_school(&m), 2);
+        assert_eq!(s.shown_spell(&m).map(|x| x.id), Some(11));
+        let h = hits_for(&m, &s);
+        let (x, y) = centre(&h, Hit::School(4));
+        s.left_down(h.at(x, y));
+        s.left_up(&m, h.at(x, y));
+        assert_eq!(s.shown_spell(&m).map(|x| x.id), Some(10));
+        let h = hits_for(&m, &s);
+        let (x, y) = centre(&h, Hit::Spell(12));
+        s.left_down(h.at(x, y));
+        s.left_up(&m, h.at(x, y));
+        assert_eq!(s.shown_spell(&m).map(|x| x.id), Some(12));
+        // A new character starts at its first school again.
+        s.key(&m, 0x32, false);
+        assert_eq!(s.school, 0);
+    }
+
+    #[test]
+    fn stats_review_and_grid_buttons() {
+        let m = model();
+        let h = hits_for(&m, &State::on(Tab::Stats));
+        let (x, y) = centre(&h, Hit::OpenReview);
+        let mut s = State::on(Tab::Stats);
+        s.left_down(h.at(x, y));
+        assert_eq!(s.left_up(&m, h.at(x, y)), Some(Action::OpenReview));
+        let mut s = State::default();
+        let h = hits_for(&m, &s);
+        let (x, y) = centre(&h, Hit::Sort);
+        s.left_down(h.at(x, y));
+        assert_eq!(s.left_up(&m, h.at(x, y)), Some(Action::Sort));
+        let (x, y) = centre(&h, Hit::Filter(Filter::Magic));
+        s.left_down(h.at(x, y));
+        s.left_up(&m, h.at(x, y));
+        assert_eq!(s.filter, Filter::Magic);
+    }
+
+    #[test]
+    fn wrap_fits() {
+        let c = Rec::default();
+        let l = wrap(&c, "one two three four five six", Font::Small, 70);
+        assert!(l.iter().all(|x| x.chars().count() <= 10), "{l:?}");
+        assert_eq!(l.join(" "), "one two three four five six");
     }
 
     #[test]

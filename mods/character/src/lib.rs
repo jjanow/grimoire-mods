@@ -1,6 +1,7 @@
 //! character: the character screen (PLAN 2.84, user s88/s91).
 //!
-//! Press **I** while exploring (the setting `key`) and a screen of tabs opens over the picture: Equipment (the
+//! Press **I** while exploring (the setting `key`), a hand slot or EQUIP (Equipment tab), or a portrait (Stats tab)
+//! and a screen of tabs opens over the picture: Equipment (the
 //! figure with the ten places beside the party's 100 items), Stats, Skills, Spells, Conditions (and the
 //! resistances), Party (everyone's worn gear) and Workshop. Items move by drag and drop or by click and click;
 //! a right-click puts an item on or takes it off. Every move goes through the game's own routines (quick-equip's
@@ -13,8 +14,11 @@
 
 pub mod ui;
 
+// Used by the hooks only (32-bit game builds).
+use grim_mod_inventory_switch as _;
+
 use grim_runtime::addr::{
-    EXPLORE_PASS, EXPLORE_PASS_PROLOGUE, EXPLORE_READY, KEY_LPARAM, KEY_TRANSLATE,
+    EXPLORE_PASS, EXPLORE_PASS_PROLOGUE, EXPLORE_READY, KEY_BYTE, KEY_LPARAM, KEY_TRANSLATE,
     KEY_TRANSLATE_PROLOGUE, KEY_VK, PARTY_PTR,
 };
 use grim_runtime::{ModCtx, ModDef, guard};
@@ -25,18 +29,35 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I while exploring opens equipment, stats, skills, conditions and the party's gear on one tabbed screen; drag items onto the figure.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats; skills, spells, conditions and the party's gear on the same tabbed screen; drag items onto the figure.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
-               # I is the game's own Inventory Workshop key; the screen's WORKSHOP tab opens the game's workshop.\n\
+               # I is key-map's Inventory Workshop key (the game has none); the screen's WORKSHOP tab opens the game's workshop.\n\
                # Escape (or the key again) closes it. The key is taken before key-map's, so don't list it there.\n\
-               key = \"I\"",
+               key = \"I\"\n\
+               # The game's own ways into its equipment screen (a hand slot, EQUIP, key-map's action_equip, Tab or a\n\
+               # hand slot in the workshop with inventory-switch) open this screen on the Equipment tab instead.\n\
+               equipment_screen = true\n\
+               # A portrait click (and side-panels' party rows) opens the Stats tab in place of the review screen,\n\
+               # except when the character has points to spend or spells to scribe; the Stats tab's REVIEW SCREEN\n\
+               # button opens the game's own.\n\
+               review_screen = true",
     init,
 };
 
 const PARTY_COMBAT: usize = 0x4C10;
 /// The Inventory Workshop (thiscall: the exploring screen, character to select; `ret 4`).
 const WORKSHOP: u32 = 0x0059_7210;
+/// The game's equipment screen (thiscall: the exploring screen, character; `ret 4`; returns EDX:EAX): hand
+/// slots (0x597840 → 0x594930), EQUIP (0x5912B0), key-map's `action_equip`.
+const EQ_OPEN: u32 = 0x0059_15A0;
+/// The review screen (thiscall: the exploring screen, character; `ret 4`): a portrait click (0x597840 event 0),
+/// side-panels' party rows, the small icon when points are owed (0x594980).
+const REVIEW: u32 = 0x0059_39E0;
+/// Both start `push ebp; mov ebp, esp; push -1`.
+const OPEN_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
+/// The mouse event byte (2 left down, 4 left up, 0 none).
+const MOUSE_EVENT: u32 = 0x006C_3428;
 
 static OPEN_VK: AtomicU32 = AtomicU32::new(0x49);
 static KEY_VK_VA: AtomicUsize = AtomicUsize::new(0);
@@ -44,6 +65,13 @@ static KEY_LPARAM_VA: AtomicUsize = AtomicUsize::new(0);
 static PARTY_VA: AtomicUsize = AtomicUsize::new(0);
 static TRANSLATE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static EQ_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static REVIEW_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// Set while this mod opens a game screen itself: its hooks let that one through.
+static BYPASS: AtomicBool = AtomicBool::new(false);
+/// The settings `equipment_screen` and `review_screen`.
+static TAKE_EQUIP: AtomicBool = AtomicBool::new(true);
+static TAKE_REVIEW: AtomicBool = AtomicBool::new(true);
 static SET_DIB_ORIG: AtomicUsize = AtomicUsize::new(0);
 static ARMED: AtomicBool = AtomicBool::new(false);
 static GAME: AtomicUsize = AtomicUsize::new(0);
@@ -547,7 +575,7 @@ mod gdi {
 
 #[cfg(target_arch = "x86")]
 mod read {
-    use super::ui::{Member, Model, Names, Row, Thing};
+    use super::ui::{Member, Model, Names, Row, Spell, Thing};
     use grim_mod_info::snap::{Snap, read::snap};
     use grim_mod_quick_equip::api;
 
@@ -596,8 +624,10 @@ mod read {
         let d = api::definition(t.id);
         let mut detail = Vec::new();
         let mut place = 0;
+        let mut kind = 0;
         if let Some(d) = d {
             place = d.location;
+            kind = d.kind;
             if let Some(k) = KINDS.get(usize::from(d.kind)).filter(|k| !k.is_empty()) {
                 detail.push(k.to_string());
             }
@@ -627,11 +657,12 @@ mod read {
             place,
             wearable: place != 0 && api::may_wear(sel, t.id),
             detail: detail.join(" · "),
+            kind,
         })
     }
 
     /// "ROBIN HOOD" -> "Robin Hood" (the records hold names in capitals).
-    fn display_name(n: &str) -> String {
+    pub fn display_name(n: &str) -> String {
         n.split(' ')
             .map(|w| {
                 let mut c = w.chars();
@@ -645,6 +676,53 @@ mod read {
             })
             .collect::<Vec<String>>()
             .join(" ")
+    }
+
+    /// The caster's known spells (the set at record +0x35D, ids 1..199), with info's text for each.
+    fn spells(rec: usize, s: &Snap) -> Vec<Spell> {
+        use grim_mod_info::spells as sp;
+        let mut set = [0u8; 32];
+        for (i, b) in set.iter_mut().enumerate() {
+            *b = super::read(rec + sp::KNOWN_SET + i);
+        }
+        let k = usize::from(s.casting_skill).min(49);
+        let caster = sp::Caster {
+            snap: s,
+            skill: s.skills[k].value,
+            skill_name: grim_mod_info::skills::SKILL_NAMES[k],
+        };
+        let win = sp::Win {
+            points: s.cond[4].cur,
+            ..sp::Win::default()
+        };
+        let mut v = Vec::new();
+        for id in 1..200u8 {
+            if set[usize::from(id >> 3)] >> (id & 7) & 1 == 0 {
+                continue;
+            }
+            let Some(d) = grim_mod_info::spell_dat(id) else {
+                continue;
+            };
+            let name = grim_mod_info::spell_name(id);
+            let (lines, fixed) = grim_mod_info::spell_lines(id);
+            let (title, body) = sp::spell(id, &name, &d, &win, Some(&caster), &lines, fixed);
+            let m = d.flags & 0x3F;
+            v.push(Spell {
+                id,
+                name: super::read::display_name(&name),
+                school: d.school,
+                cost: d.cost,
+                when: match (m & 1 != 0, m & 4 != 0) {
+                    (true, true) => "both",
+                    (true, false) => "explore",
+                    (false, true) => "combat",
+                    _ => "",
+                },
+                title,
+                body,
+            });
+        }
+        v
     }
 
     fn member(ch: usize, s: &Snap) -> Member {
@@ -697,6 +775,17 @@ mod read {
         m.race = api::game_text(7, u32::from(m.snap.race));
         m.class = api::game_text(0x10, u32::from(m.snap.class));
         m.sex = api::game_text(0x21, u32::from(m.snap.sex));
+        m.skill_texts = (0..50)
+            .map(|n| {
+                if n > 0 && m.snap.skills[n].known() {
+                    grim_mod_info::skills::describe(n, &m.snap).unwrap_or_default()
+                } else {
+                    Default::default()
+                }
+            })
+            .collect();
+        m.spells = spells(api::record_of(sel), &m.snap);
+        m.schools = group(0x25, 12);
         m.worn = (0..=10u8)
             .map(|p| {
                 if p == 0 {
@@ -785,13 +874,15 @@ mod win {
 enum After {
     Nothing,
     Workshop(usize),
+    Review(usize),
 }
 
 /// The character the screen opens on: the one last shown, else the first in the party.
 static LAST_SEL: AtomicUsize = AtomicUsize::new(0);
 
+/// Runs the screen on `tab`, with character `ch` selected (None: the one last shown).
 #[cfg(target_arch = "x86")]
-fn run(game: usize) -> After {
+fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
     use grim_mod_guide::pointer;
     use grim_mod_quick_equip::api;
     use ui::{Action, State};
@@ -805,10 +896,10 @@ fn run(game: usize) -> After {
         return After::Nothing;
     };
     let names = read::names();
-    let mut sel = LAST_SEL.load(Ordering::Relaxed);
+    let mut sel = ch.unwrap_or_else(|| LAST_SEL.load(Ordering::Relaxed));
     let mut model = read::model(game, sel, &names);
     sel = model.sel;
-    let mut st = State::default();
+    let mut st = State::on(tab);
     let mut hits = ui::Hits::default();
     let render = |m: &ui::Model, st: &State, hits: &mut ui::Hits, g: &mut gdi::Gdi| {
         let Some(pal) = palette() else { return };
@@ -951,6 +1042,21 @@ fn run(game: usize) -> After {
                     after = After::Workshop(sel);
                     break 'outer;
                 }
+                Action::OpenReview => {
+                    after = After::Review(sel);
+                    break 'outer;
+                }
+                Action::Sort => {
+                    let swaps = ui::sort_swaps(&model.store);
+                    for &(a, b) in &swaps {
+                        api::swap_store(a, b);
+                    }
+                    Ok(if swaps.is_empty() {
+                        "The party's items are in order.".to_string()
+                    } else {
+                        String::new()
+                    })
+                }
                 Action::Select(ch) => {
                     sel = ch;
                     st.message.clear();
@@ -1013,7 +1119,7 @@ fn run(game: usize) -> After {
 }
 
 #[cfg(not(target_arch = "x86"))]
-fn run(_: usize) -> After {
+fn run(_: usize, _: ui::Tab, _: Option<usize>) -> After {
     After::Nothing
 }
 
@@ -1064,18 +1170,154 @@ unsafe extern "thiscall" fn explore_detour(game: *mut u8) -> u64 {
     ARMED.store(false, Ordering::Relaxed);
     // SAFETY: a byte of the game object the pass just used.
     if PENDING.swap(false, Ordering::Relaxed) && unsafe { *game.add(EXPLORE_READY) } == 1 {
-        let after = guard::call_or(ID, || run(game as usize), || After::Nothing);
+        let after = guard::call_or(
+            ID,
+            || run(game as usize, ui::Tab::Equipment, None),
+            || After::Nothing,
+        );
         OPEN.store(false, Ordering::Relaxed);
-        if let After::Workshop(ch) = after {
+        // SAFETY: the exploring screen the pass ran on.
+        unsafe { then(game as usize, after) };
+    }
+    r
+}
+
+/// Opens what the screen asked for once it closed: the game's own workshop or review screen.
+#[cfg(target_arch = "x86")]
+unsafe fn then(screen: usize, after: After) {
+    match after {
+        After::Nothing => {}
+        After::Workshop(ch) => {
             type WsFn = unsafe extern "thiscall" fn(usize, u32);
             // SAFETY: the game's Inventory Workshop on the exploring screen, as its icon and key open it.
             unsafe {
                 let ws: WsFn = std::mem::transmute(grim_runtime::va(WORKSHOP));
-                ws(game as usize, ch as u32);
+                ws(screen, ch as u32);
             }
         }
+        After::Review(ch) => {
+            type ReviewFn = unsafe extern "thiscall" fn(usize, u32) -> u64;
+            // SAFETY: the game's review screen, as a portrait click opens it; the hook lets it through.
+            BYPASS.store(true, Ordering::Relaxed);
+            unsafe {
+                let f: ReviewFn = std::mem::transmute(grim_runtime::va(REVIEW));
+                f(screen, ch as u32);
+            }
+            BYPASS.store(false, Ordering::Relaxed);
+        }
     }
-    r
+}
+
+/// The character has points to spend or spells to scribe: the review screen is where that is done.
+fn owes(ch: usize) -> bool {
+    let rec = grim_mod_quick_equip::api::record_of(ch);
+    let s = |o: usize| read::<i16>(rec + o) > 0;
+    s(0x414) || s(0x418) || s(0x41A) || s(0x41C) || s(0x3F8)
+}
+
+/// May a game screen's entry open this screen instead? Exploring, not already open, not let through.
+fn may_take(on: &AtomicBool) -> bool {
+    on.load(Ordering::Relaxed)
+        && !BYPASS.load(Ordering::Relaxed)
+        && !OPEN.load(Ordering::Relaxed)
+        && grim_mod_quick_equip::api::ready()
+        && !in_combat()
+}
+
+/// After the screen ran inside one of the game's passes: the key and click that opened it are used up.
+fn consume_input() {
+    // SAFETY: the game's key byte and mouse event, which every pump pass rewrites.
+    unsafe {
+        *(grim_runtime::va(KEY_BYTE) as *mut u8) = 0;
+        *(grim_runtime::va(MOUSE_EVENT) as *mut u8) = 0;
+    }
+}
+
+/// The screen in place of the game's equipment screen (a hand slot, EQUIP, key-map's `action_equip`).
+#[cfg(target_arch = "x86")]
+fn equipment_screen(screen: usize, ch: u32) -> After {
+    let after = guard::call_or(
+        ID,
+        || run(screen, ui::Tab::Equipment, Some(ch as usize)),
+        || After::Nothing,
+    );
+    OPEN.store(false, Ordering::Relaxed);
+    consume_input();
+    after
+}
+
+/// inventory-switch's stand-in for the equipment screen: its Tab and hand-slot switches from the workshop land
+/// here; the WORKSHOP tab goes back through its switch.
+#[cfg(target_arch = "x86")]
+extern "C" fn equip_for_switch(screen: usize, ch: u32) -> u32 {
+    if !may_take(&TAKE_EQUIP) {
+        // SAFETY: the game's own equipment screen, past every hook (as inventory-switch would run it).
+        BYPASS.store(true, Ordering::Relaxed);
+        unsafe {
+            type EqFn = unsafe extern "thiscall" fn(usize, u32) -> u64;
+            let f: EqFn = std::mem::transmute(grim_runtime::va(EQ_OPEN));
+            f(screen, ch);
+        }
+        BYPASS.store(false, Ordering::Relaxed);
+        return 0;
+    }
+    match equipment_screen(screen, ch) {
+        After::Workshop(c) => c as u32 + 1,
+        // SAFETY: the exploring screen the equipment screen was opened on.
+        a => {
+            unsafe { then(screen, a) };
+            0
+        }
+    }
+}
+
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn eq_open_detour(screen: usize, ch: u32) -> u64 {
+    type EqFn = unsafe extern "thiscall" fn(usize, u32) -> u64;
+    // SAFETY: the next hook or the original, same arguments.
+    let next = || unsafe {
+        let f: EqFn = std::mem::transmute(EQ_TRAMP.load(Ordering::Relaxed));
+        f(screen, ch)
+    };
+    // With inventory-switch's switches on, its chain runs the screen (and calls `equip_for_switch`).
+    if BYPASS.load(Ordering::Relaxed)
+        || grim_mod_inventory_switch::active()
+        || !guard::call_or(ID, || may_take(&TAKE_EQUIP), || false)
+    {
+        return next();
+    }
+    let after = equipment_screen(screen, ch);
+    // SAFETY: as above.
+    unsafe { then(screen, after) };
+    0
+}
+
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn review_detour(screen: usize, ch: u32) -> u64 {
+    type ReviewFn = unsafe extern "thiscall" fn(usize, u32) -> u64;
+    // SAFETY: the next hook or the original, same arguments.
+    let next = || unsafe {
+        let f: ReviewFn = std::mem::transmute(REVIEW_TRAMP.load(Ordering::Relaxed));
+        f(screen, ch)
+    };
+    let take = guard::call_or(
+        ID,
+        || may_take(&TAKE_REVIEW) && ch < 8 && !owes(ch as usize),
+        || false,
+    );
+    if !take {
+        return next();
+    }
+    let after = guard::call_or(
+        ID,
+        || run(screen, ui::Tab::Stats, Some(ch as usize)),
+        || After::Nothing,
+    );
+    OPEN.store(false, Ordering::Relaxed);
+    consume_input();
+    // SAFETY: the exploring screen the portrait was clicked on.
+    unsafe { then(screen, after) };
+    0
 }
 
 #[cfg(target_arch = "x86")]
@@ -1100,6 +1342,17 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
             explore_detour as *const () as usize,
         )?;
         EXPLORE_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(
+            EQ_OPEN,
+            &OPEN_PROLOGUE,
+            eq_open_detour as *const () as usize,
+        )?;
+        EQ_TRAMP.store(t, Ordering::Relaxed);
+        let t = ctx.hook(REVIEW, &OPEN_PROLOGUE, review_detour as *const () as usize)?;
+        REVIEW_TRAMP.store(t, Ordering::Relaxed);
+    }
+    if TAKE_EQUIP.load(Ordering::Relaxed) {
+        grim_mod_inventory_switch::set_equip_screen(equip_for_switch);
     }
     Ok(())
 }
@@ -1124,6 +1377,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         }
     };
     OPEN_VK.store(vk, Ordering::Relaxed);
+    TAKE_EQUIP.store(ctx.bool("equipment_screen"), Ordering::Relaxed);
+    TAKE_REVIEW.store(ctx.bool("review_screen"), Ordering::Relaxed);
     KEY_VK_VA.store(ctx.va(KEY_VK), Ordering::Relaxed);
     KEY_LPARAM_VA.store(ctx.va(KEY_LPARAM), Ordering::Relaxed);
     PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);
@@ -1143,6 +1398,8 @@ mod tests {
     fn defaults_parse() {
         let t: toml::Table = MOD.defaults.parse().unwrap();
         assert_eq!(t["key"].as_str(), Some("I"));
+        assert_eq!(t["equipment_screen"].as_bool(), Some(true));
+        assert_eq!(t["review_screen"].as_bool(), Some(true));
         assert_eq!(grim_mod_guide::parse_key("I"), Some(0x49));
     }
 }

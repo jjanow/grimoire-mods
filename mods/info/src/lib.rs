@@ -375,24 +375,24 @@ fn spell_caster(win: usize) -> Option<usize> {
 }
 
 #[cfg(target_arch = "x86")]
-fn spell_dat(id: u8) -> Option<spells::Dat> {
+pub fn spell_dat(id: u8) -> Option<spells::Dat> {
     snap::read::spelldat(id).map(|r| spells::Dat::from(&r))
 }
 #[cfg(not(target_arch = "x86"))]
-fn spell_dat(_: u8) -> Option<spells::Dat> {
+pub fn spell_dat(_: u8) -> Option<spells::Dat> {
     None
 }
 #[cfg(target_arch = "x86")]
-fn spell_name(id: u8) -> String {
+pub fn spell_name(id: u8) -> String {
     snap::read::spell_name(id)
 }
 #[cfg(not(target_arch = "x86"))]
-fn spell_name(_: u8) -> String {
+pub fn spell_name(_: u8) -> String {
     String::new()
 }
 #[cfg(target_arch = "x86")]
 /// The script's lines, and whether they are game-fixes' corrected copy (as the game then runs it).
-fn spell_lines(id: u8) -> (Vec<String>, bool) {
+pub fn spell_lines(id: u8) -> (Vec<String>, bool) {
     let Some(t) = snap::read::script(id) else {
         return (Vec::new(), false);
     };
@@ -404,7 +404,7 @@ fn spell_lines(id: u8) -> (Vec<String>, bool) {
     (script::lines(&t), false)
 }
 #[cfg(not(target_arch = "x86"))]
-fn spell_lines(_: u8) -> (Vec<String>, bool) {
+pub fn spell_lines(_: u8) -> (Vec<String>, bool) {
     (Vec::new(), false)
 }
 

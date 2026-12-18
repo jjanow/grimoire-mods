@@ -1493,6 +1493,7 @@ version = "2.9.0"
 dependencies = [
  "grim-mod-guide",
  "grim-mod-info",
+ "grim-mod-inventory-switch",
  "grim-mod-quick-equip",
  "grim-runtime",
  "toml",

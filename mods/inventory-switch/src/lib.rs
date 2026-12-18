@@ -88,6 +88,21 @@ const KEY_TAB: u8 = 0x0F;
 const EVENT_LEFT_UP: u8 = 4;
 
 static WS_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// Set once the hooks are in: the switches run.
+static HOOKED: AtomicU8 = AtomicU8::new(0);
+/// A screen that stands in for the game's equipment screen (the character mod's): `fn(screen, character) -> u32`,
+/// which returns a character + 1 when the workshop should open next for that character, else 0. 0: none.
+static EQUIP_SCREEN: AtomicUsize = AtomicUsize::new(0);
+
+/// The switches run (the hooks are in).
+pub fn active() -> bool {
+    HOOKED.load(Ordering::Relaxed) != 0
+}
+
+/// Puts `f` in place of the game's equipment screen wherever a switch opens it (the character mod, PLAN 2.84).
+pub fn set_equip_screen(f: extern "C" fn(usize, u32) -> u32) {
+    EQUIP_SCREEN.store(f as usize, Ordering::Relaxed);
+}
 static EQ_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static EQ_UPDATE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static WS_PASS_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -277,10 +292,20 @@ mod detours {
                     f(screen, ch);
                     0
                 }
-                Screen::Equip => {
-                    let f: EqOpenFn = std::mem::transmute(EQ_TRAMP.load(Ordering::Relaxed));
-                    f(screen, ch)
-                }
+                Screen::Equip => match EQUIP_SCREEN.load(Ordering::Relaxed) {
+                    0 => {
+                        let f: EqOpenFn = std::mem::transmute(EQ_TRAMP.load(Ordering::Relaxed));
+                        f(screen, ch)
+                    }
+                    p => {
+                        let f: extern "C" fn(usize, u32) -> u32 = std::mem::transmute(p);
+                        let next = f(screen as usize, ch);
+                        if next > 0 {
+                            request(Screen::Work, next - 1);
+                        }
+                        0
+                    }
+                },
             }
         };
         pop();
@@ -451,6 +476,7 @@ fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
             PANEL_TRAMP.store(t, Ordering::Relaxed);
         }
     }
+    HOOKED.store(1, Ordering::Relaxed);
     Ok(())
 }
 
