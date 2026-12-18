@@ -18,6 +18,7 @@
 pub mod ui;
 
 // Used by the hooks only (32-bit game builds).
+use grim_mod_fit_screen as _;
 use grim_mod_inventory_switch as _;
 
 use grim_runtime::addr::{
@@ -711,9 +712,9 @@ mod gdi {
 #[cfg(target_arch = "x86")]
 mod read {
     use super::ui::{Member, Model, Names, Recipe, Row, Shop, Spell, Thing};
-    use std::collections::HashMap;
     use grim_mod_info::snap::{Snap, read::snap};
     use grim_mod_quick_equip::api;
+    use std::collections::HashMap;
 
     const KINDS: [&str; 8] = [
         "",
@@ -1162,7 +1163,10 @@ impl Bars {
             let gy = (y - l.dy) * ui::H / l.dh;
             (Some((gx, gy)), hits.at(gx, gy))
         } else if x < l.dx {
-            let (bx, by) = ((x as f32 / self.scale) as i32, (y as f32 / self.scale) as i32);
+            let (bx, by) = (
+                (x as f32 / self.scale) as i32,
+                (y as f32 / self.scale) as i32,
+            );
             (None, self.lhits.at(bx, by))
         } else {
             (None, None)
@@ -1305,9 +1309,7 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
             let (message, mpos, mhit) = if msg.message == WM_BAR_MOUSE {
                 let lp = msg.lparam;
                 let (x, y) = pos(lp);
-                let (gp, h) = bars
-                    .as_ref()
-                    .map_or((None, None), |b| b.at(x, y, &hits));
+                let (gp, h) = bars.as_ref().map_or((None, None), |b| b.at(x, y, &hits));
                 (
                     (msg.wparam & 0xFFFF) as u32,
                     gp.unwrap_or((i32::MAX, i32::MAX)),
@@ -1488,7 +1490,8 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
         }
         if st.shown() != shown {
             shown = st.shown();
-            (st.item_text, st.item_line) = shown.map_or_else(Default::default, |src| item_info(&model, src));
+            (st.item_text, st.item_line) =
+                shown.map_or_else(Default::default, |src| item_info(&model, src));
             changed = true;
         }
         if changed {
@@ -1808,9 +1811,17 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
         EQ_TRAMP.store(t, Ordering::Relaxed);
         let t = ctx.hook(REVIEW, &OPEN_PROLOGUE, review_detour as *const () as usize)?;
         REVIEW_TRAMP.store(t, Ordering::Relaxed);
-        let t = ctx.hook(WORKSHOP, &OPEN_PROLOGUE, ws_open_detour as *const () as usize)?;
+        let t = ctx.hook(
+            WORKSHOP,
+            &OPEN_PROLOGUE,
+            ws_open_detour as *const () as usize,
+        )?;
         WS_TRAMP.store(t, Ordering::Relaxed);
-        let t = ctx.hook(LINE_SET, &OPEN_PROLOGUE, line_set_detour as *const () as usize)?;
+        let t = ctx.hook(
+            LINE_SET,
+            &OPEN_PROLOGUE,
+            line_set_detour as *const () as usize,
+        )?;
         LINE_TRAMP.store(t, Ordering::Relaxed);
     }
     if TAKE_EQUIP.load(Ordering::Relaxed) {

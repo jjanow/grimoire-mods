@@ -102,7 +102,7 @@ running.
   spell; in combat, the first one without an order yet. Exploring and combat are remembered separately. Without
   enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
   yet it opens as SPELL does (`cast_last_spell`, `""` = off).
-  **F** runs the fix mod's FIX (new in the next release; `fix`, `""` = off).
+  **F** runs the fix mod's FIX (since v3.0.0; `fix`, `""` = off).
   **Pause** (or Scroll Lock) saves a screenshot (since v2.0.0): the game's picture at its own 1024x768, as on
   screen (info panels and the notebook page included, without the scaling), as a PNG in the `screenshots` folder
   next to `Grimoire.exe`, named by date and time. It works on every screen. In a text box (the console, the
@@ -336,7 +336,7 @@ running.
     it, still adding its armour, and a shield could even be put on beside one. Now the Alter hand's item goes
     into the party's pack; with the pack full, or that item cursed, the weapon is refused ("INVENTORY FULL!",
     "... IS CURSED!"), and nothing goes into the Alter hand beside a two-handed weapon. A saved game that has both
-    moves the Alter item into the pack when it loads (always on; new in the next release).
+    moves the Alter item into the pack when it loads (always on; since v3.0.0).
 - **lethal-blow** (on, since v2.5.0): balance for Lethal Blow, the skill that kills a foe outright. After each
   hit with a *LETHAL* weapon (or an Assassin's or Jester's bare hands at 75+), a roll of 1..Lethal Blow above the
   foe's hit point % left forces a System save, and a failed save kills. Nothing in that depends on DIFFICULTY
@@ -407,7 +407,7 @@ running.
     attacks, armour and its defence per kind of blow, weight, value, skill, crafted levels (sharpened, forged,
     poisoned, enchanted). Only for identified items, as ASSAY; the bonus lines (attribute, resistance and skill
     bonuses, to-hit, banes, curse) only when ASSAY would show its Super ID page.
-  - Gear comparison (new in the next release): the item panel also says how the item compares with what is worn
+  - Gear comparison (since v3.0.0): the item panel also says how the item compares with what is worn
     in its place. In the Inventory Workshop and on the equipment screen it compares with that screen's character
     (armour and IAC after, average damage, to-hit when Super ID shows it, weight and the load after, with the
     encumbrance if it goes over); while exploring, on the item bar, one line for each member who can wear it, and
@@ -473,7 +473,7 @@ running.
   `right_click_take_off`, `slot_picker`, and
   `equip_best` (off): an EQUIP BEST line at the top of that list fills every empty place that has an armour or
   damage number with the best item the character may wear; unidentified items may be cursed, hence off.
-- **fix** (on, new in the next release): **FIX** heals the party in one command, as in the Gold Box games. Press
+- **fix** (on, since v3.0.0): **FIX** heals the party in one command, as in the Gold Box games. Press
   **F** while exploring, or right-click the moon (REST PARTY): every member who can cast cures and heals the
   party (Cure Light Cond, Neutralize Poison, Cure Disease, Sound Mind, Cure Paralysis, Stone To Flesh first, then
   Cure Light Wounds and Cure Heavy Wounds, then Refresh), each time with the cheapest spell and power that
@@ -485,7 +485,7 @@ running.
   (hitpoints, vitality and magic full, no condition left that a rest wears off; Spirit too on a safe haven);
   a rest started with everyone restored still runs its full length, to pass time. Settings: `right_click_rest`,
   `rest_until_restored`.
-- **character** (on, new in the next release): a character screen of its own, on tabs. It opens
+- **character** (on, since v3.0.0): a character screen of its own, on tabs. It opens
   wherever the game opens a character: **I** while exploring and a character's hand slot or EQUIP (also
   key-map's `action_equip` key, and Tab or a hand slot in the Inventory Workshop) on **EQUIPMENT**, a portrait
   (or a party row in side-panels) on **STATS**, the backpack icon (also key-map's `inventory` key and the

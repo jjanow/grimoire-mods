@@ -220,7 +220,14 @@ pub fn definition_bytes(id: u16) -> Option<Vec<u8>> {
     }
     type DefFn = unsafe extern "C" fn(u32, u32, u32, u32) -> *const u8;
     // SAFETY: the data pack's record lookup for item definitions (type 0x13, 0x72 bytes each).
-    let p = unsafe { std::mem::transmute::<usize, DefFn>(grim_runtime::va(ITEM_DEF))(0x13, 0, 0x72, u32::from(id)) };
+    let p = unsafe {
+        std::mem::transmute::<usize, DefFn>(grim_runtime::va(ITEM_DEF))(
+            0x13,
+            0,
+            0x72,
+            u32::from(id),
+        )
+    };
     if p.is_null() {
         return None;
     }

@@ -27,7 +27,8 @@ use grim_runtime::{ModCtx, ModDef, guard};
 mod bars;
 mod xbr;
 pub use bars::{
-    BarHooks, Overlay, TICK_MS, WM_MOUSELEAVE, active, claim, claimed, current, generation, put, set_hooks,
+    BarHooks, Overlay, TICK_MS, WM_MOUSELEAVE, active, claim, claimed, current, generation, put,
+    set_hooks,
 };
 
 pub static MOD: ModDef = ModDef {

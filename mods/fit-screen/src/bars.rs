@@ -295,9 +295,8 @@ pub(crate) fn mouse(hwnd: isize, msg: u32, wp: usize, lp: isize) -> Route {
     if let Some(o) = overlay() {
         // Everything to the overlay; the arrow only where the pointer is over a bar.
         if !is_wheel(msg) {
-            let in_bar = current().is_some_and(|l| {
-                x < l.dx || x >= l.dx + l.dw || y < l.dy || y >= l.dy + l.dh
-            });
+            let in_bar = current()
+                .is_some_and(|l| x < l.dx || x >= l.dx + l.dw || y < l.dy || y >= l.dy + l.dh);
             cursor(in_bar);
         }
         (o.mouse)(msg, wp, x, y);

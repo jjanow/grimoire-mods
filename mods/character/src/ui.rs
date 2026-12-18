@@ -485,11 +485,17 @@ pub enum Action {
     /// Sort the party's items.
     Sort,
     /// Craft `k` (1 FORGE .. 4 ENCHANT) by the selected character on store slot `slot` (the game's routine).
-    Craft { k: u8, slot: usize },
+    Craft {
+        k: u8,
+        slot: usize,
+    },
     /// MERGE by the selected character: slot `.0` into slot `.1` (the game's routine).
     Merge(usize, usize),
     /// Put the item of store slot `slot` on character `ch` (dropped on a roster card).
-    Give { ch: usize, slot: usize },
+    Give {
+        ch: usize,
+        slot: usize,
+    },
 }
 
 /// Where an item was picked up from.
@@ -870,7 +876,10 @@ fn thing_at(m: &Model, src: Src) -> Option<Thing> {
 pub fn paint_left(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> Hits {
     let mut hits = Hits::default();
     c.rect(0, 0, w, h, GROUND);
-    let carried = s.held.and_then(|src| thing_at(m, src)).filter(|_| matches!(s.held, Some(Src::Cell(_))));
+    let carried = s
+        .held
+        .and_then(|src| thing_at(m, src))
+        .filter(|_| matches!(s.held, Some(Src::Cell(_))));
     let x = 10.max(w / 24);
     let cw = w - 2 * x;
     heading(c, x, 12, "PARTY");
@@ -896,12 +905,25 @@ pub fn paint_left(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> H
             None if sel => BLUE,
             None => LINE,
         };
-        c.boxed(x, y, cw, ch, if can == Some(false) { WELL } else { BAR }, edge);
+        c.boxed(
+            x,
+            y,
+            cw,
+            ch,
+            if can == Some(false) { WELL } else { BAR },
+            edge,
+        );
         if sel {
             c.frame(x + 1, y + 1, cw - 2, ch - 2, BLUE);
         }
         let faint = can == Some(false);
-        c.text(x + 10, y + 6, &mb.name, Font::Bold, if faint { FAINT } else { BRIGHT });
+        c.text(
+            x + 10,
+            y + 6,
+            &mb.name,
+            Font::Bold,
+            if faint { FAINT } else { BRIGHT },
+        );
         // The class line where it fits beside the name.
         if c.text_w(&mb.name, Font::Bold) + c.text_w(&mb.line, Font::Small) + 28 <= cw {
             c.text_r(x + cw - 10, y + 8, &mb.line, Font::Small, DIM);
@@ -915,7 +937,14 @@ pub fn paint_left(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> H
             c.text(x + 10, gy, label, Font::Small, LABEL);
             let num = format!("{cur} / {max}");
             let nw = c.text_w("0000 / 0000", Font::Small);
-            c.gauge(x + 46, gy + 4, (cw - 66 - nw).max(10), 6, pct(cur, max), *col);
+            c.gauge(
+                x + 46,
+                gy + 4,
+                (cw - 66 - nw).max(10),
+                6,
+                pct(cur, max),
+                *col,
+            );
             c.text_r(x + cw - 10, gy, &num, Font::Small, TEXT);
         }
         hits.add(x, y, cw, ch, Hit::Member(mb.ch));
@@ -987,13 +1016,22 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
         if ly - need + lh < log_top + 30 {
             break;
         }
-        let col = if i == 0 && !s.message.is_empty() { ORANGE } else { DIM };
+        let col = if i == 0 && !s.message.is_empty() {
+            ORANGE
+        } else {
+            DIM
+        };
         for (k, l) in lines.iter().enumerate() {
             c.text(x, ly - need + lh + k as i32 * lh, l, Font::Small, col);
         }
         ly -= need + 4;
     }
-    let keys = wrap(c, "Tab: next tab   1-8: character   Esc: close", Font::Small, cw);
+    let keys = wrap(
+        c,
+        "Tab: next tab   1-8: character   Esc: close",
+        Font::Small,
+        cw,
+    );
     for (i, l) in keys.iter().enumerate() {
         c.text(x, h - 8 - lh * (keys.len() - i) as i32, l, Font::Small, DIM);
     }
@@ -1345,7 +1383,10 @@ fn equipment(
         x + lw + 12,
         y,
         h,
-        ["Drag an item, or click it and then click where it goes.", &hint],
+        [
+            "Drag an item, or click it and then click where it goes.",
+            &hint,
+        ],
     );
 }
 
@@ -2086,7 +2127,10 @@ fn workshop(
     c.text_r(
         x + lw - 12,
         y + 14,
-        &format!("VIT {} / {}   MAG {} / {}", vit.cur, vit.max, mag.cur, mag.max),
+        &format!(
+            "VIT {} / {}   MAG {} / {}",
+            vit.cur, vit.max, mag.cur, mag.max
+        ),
         Font::Small,
         DIM,
     );
@@ -2111,7 +2155,13 @@ fn workshop(
         c.text_c(x + 12 + bw / 2, ry + 7, label, Font::Head, fg);
         hits.add(x + 12, ry, bw, 30, Hit::Craft(k));
         let tx = x + 12 + bw + 10;
-        c.text(tx, ry, &cs.needs, Font::Small, if cs.live { TEXT } else { DIM });
+        c.text(
+            tx,
+            ry,
+            &cs.needs,
+            Font::Small,
+            if cs.live { TEXT } else { DIM },
+        );
         let state = if armed {
             match k {
                 5 if s.held.is_some() => "Now click the item to merge it with.".to_string(),
@@ -2158,7 +2208,10 @@ fn workshop(
             } else {
                 (
                     format!("{} {}", Names::get(&m.names.skills, sk), r.need),
-                    m.snap.skills.get(sk).is_some_and(|v| v.value >= i32::from(r.need)),
+                    m.snap
+                        .skills
+                        .get(sk)
+                        .is_some_and(|v| v.value >= i32::from(r.need)),
                 )
             };
             let mut l = format!("+ {}", r.partner_name);
@@ -2166,7 +2219,13 @@ fn workshop(
                 l.pop();
             }
             c.text(x + 20, ly, &l, Font::Small, if able { TEXT } else { FAINT });
-            c.text_r(x + lw - 12, ly, &need, Font::Small, if able { DIM } else { FAINT });
+            c.text_r(
+                x + lw - 12,
+                ly,
+                &need,
+                Font::Small,
+                if able { DIM } else { FAINT },
+            );
             ly += 16;
         }
     } else {
@@ -2206,7 +2265,10 @@ fn workshop(
         x + lw + 12,
         y,
         h,
-        [&hint, "Without a craft, items move as on the Equipment tab."],
+        [
+            &hint,
+            "Without a craft, items move as on the Equipment tab.",
+        ],
     );
 }
 
@@ -2537,7 +2599,10 @@ mod tests {
         let cs = craft_state(&m, 1);
         assert!(cs.live, "{cs:?}");
         assert!(cs.needs.starts_with("Metallurgy 30 of 12"));
-        assert_eq!(craft_state(&m, 3).why, "Only at a hearth or an alchemy bench or cauldron.");
+        assert_eq!(
+            craft_state(&m, 3).why,
+            "Only at a hearth or an alchemy bench or cauldron."
+        );
     }
 
     #[test]
@@ -2559,7 +2624,10 @@ mod tests {
             Some(Action::Craft { k: 2, slot: 3 })
         );
         s.left_down(Some(Hit::Cell(3)));
-        assert_eq!(s.left_up(&m, Some(Hit::Cell(40))), Some(Action::Swap(3, 40)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(40))),
+            Some(Action::Swap(3, 40))
+        );
         // MERGE: first item, then the second; a drag does the same.
         s.left_down(Some(Hit::Craft(5)));
         s.left_up(&m, Some(Hit::Craft(5)));
@@ -2567,9 +2635,15 @@ mod tests {
         assert_eq!(s.left_up(&m, Some(Hit::Cell(10))), None);
         assert_eq!(s.held, Some(Src::Cell(10)));
         s.left_down(Some(Hit::Cell(11)));
-        assert_eq!(s.left_up(&m, Some(Hit::Cell(11))), Some(Action::Merge(10, 11)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(11))),
+            Some(Action::Merge(10, 11))
+        );
         s.left_down(Some(Hit::Cell(11)));
-        assert_eq!(s.left_up(&m, Some(Hit::Cell(10))), Some(Action::Merge(11, 10)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(10))),
+            Some(Action::Merge(11, 10))
+        );
         assert!(combines(
             m.store[10].as_ref().unwrap(),
             m.store[11].as_ref().unwrap()
@@ -2611,9 +2685,18 @@ mod tests {
             let mut c = Rec::default();
             let hits = paint_left(&mut c, &m, &s, w, h);
             for (x, y, txt) in &c.texts {
-                assert!(*x >= 0 && *x < w && *y >= 0 && *y < h, "{txt} at {x},{y} in {w}");
+                assert!(
+                    *x >= 0 && *x < w && *y >= 0 && *y < h,
+                    "{txt} at {x},{y} in {w}"
+                );
             }
-            assert_eq!(hits.0.iter().filter(|r| matches!(r.4, Hit::Member(_))).count(), 4);
+            assert_eq!(
+                hits.0
+                    .iter()
+                    .filter(|r| matches!(r.4, Hit::Member(_)))
+                    .count(),
+                4
+            );
             let mut c = Rec::default();
             paint_right(&mut c, &m, &s, w, h);
         }
