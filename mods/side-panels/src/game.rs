@@ -1,4 +1,4 @@
-//! The game-thread side (docs/re/side-panels-data.md §1): which exploring screen is alive, and requests from the
+//! The game-thread side (docs/re/side-panels-data.md section 1): which exploring screen is alive, and requests from the
 //! panels that must run on the game thread.
 //!
 //! - **The exploring screen `S`** is made per adventure and deleted when the adventure loop 0x5A4140 returns; no
@@ -39,9 +39,9 @@ pub fn adventure() -> u32 {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Request {
     /// Open the review screen for the character in record `k` (0..8): the panel dispatcher 0x597840(S, panel, 0)
-    /// as a click on that character's portrait would (party panel; side-panels-data.md §2).
+    /// as a click on that character's portrait would (party panel; side-panels-data.md section 2).
     Review(usize),
-    /// Open the game's own F3 map for the party's area (map panel; side-panels-data.md §4).
+    /// Open the game's own F3 map for the party's area (map panel; side-panels-data.md section 4).
     Map,
     /// Look up area `a`'s name (`@CHKPOINTS`) for the map panel's title.
     AreaName(u8),
@@ -143,6 +143,7 @@ mod detours {
         ADVENTURES.fetch_add(1, Ordering::AcqRel);
         grim_runtime::log(&format!("{ID}: adventure loop left"));
         REQUESTS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        crate::panels::map::clear_route();
         r
     }
 
@@ -160,6 +161,7 @@ mod detours {
         let now = now_ms();
         let prev = PASS_MS.swap(now, Ordering::Relaxed);
         crate::panels::info::on_pass();
+        crate::panels::map::on_pass(s);
         let todo: Vec<Request> =
             std::mem::take(&mut *REQUESTS.lock().unwrap_or_else(|e| e.into_inner()));
         // A long pass ran a modal window (or a fight): clicks made before it are stale. Lookups still run: the map

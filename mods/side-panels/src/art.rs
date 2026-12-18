@@ -147,6 +147,54 @@ pub struct Art {
     pub text: Font,
     pub data: Font,
     pub parchf: Font,
+    /// The game palette (TRUERGB.PAL, 8-bit RGB).
+    pub pal: [u32; 256],
+    /// F3's map icons; None if they can't be read (the map panel then draws plain lines).
+    pub map: Option<MapIcons>,
+}
+
+/// F3's map icons (docs/re/side-panels-data.md section 4, "Icons"): MAPPAK.DAT, 16 × 16 one-bit masks drawn in one
+/// colour (walls, doors, stairs, the cell markers; record 0x29 bytes, 0x5337F0), and MCGPAK.DAT, 16 × 16 pictures
+/// in palette indices, 0 clear (the party arrow, the route, the breadcrumbs, footnotes, havens; record 0x109 bytes,
+/// 0x4B4BC0). Both stored with a 9-byte header and the rows bottom-up; kept here top row first.
+pub struct MapIcons {
+    /// Bit 15 - x of row y: ink.
+    pub masks: Vec<[u16; 16]>,
+    /// Palette index of (x, y) at `16·y + x`; 0 clear.
+    pub pics: Vec<[u8; 256]>,
+}
+
+pub const ICON: usize = 16;
+
+impl MapIcons {
+    pub fn parse(mappak: &[u8], mcgpak: &[u8]) -> Option<MapIcons> {
+        let head =
+            |r: &[u8], bpp: u8| r[0] == 16 && r[1] == 0 && r[2] == 16 && r[3] == 0 && r[8] == bpp;
+        let mut masks = Vec::new();
+        for r in mappak.as_chunks::<0x29>().0 {
+            if !head(r, 1) {
+                return None;
+            }
+            let mut m = [0u16; 16];
+            for (y, row) in m.iter_mut().enumerate() {
+                let o = 9 + (15 - y) * 2;
+                *row = u16::from_be_bytes([r[o], r[o + 1]]);
+            }
+            masks.push(m);
+        }
+        let mut pics = Vec::new();
+        for r in mcgpak.as_chunks::<0x109>().0 {
+            if !head(r, 0) {
+                return None;
+            }
+            let mut p = [0u8; 256];
+            for y in 0..16 {
+                p[y * 16..y * 16 + 16].copy_from_slice(&r[9 + (15 - y) * 16..9 + (16 - y) * 16]);
+            }
+            pics.push(p);
+        }
+        (!masks.is_empty() && !pics.is_empty()).then_some(MapIcons { masks, pics })
+    }
 }
 
 impl Art {
@@ -323,8 +371,20 @@ fn load(dir: &Path) -> Result<Art, String> {
     let wall = set.swap_remove(0);
     let bars = pic(&read("GUI014.BMP")?, 46, 32, "GUI014.BMP")?;
     let parch = pic(&read("GUI072.BMP")?, 640, 480, "GUI072.BMP")?;
+    let map = match (read("MAPPAK.DAT"), read("MCGPAK.DAT")) {
+        (Ok(a), Ok(b)) => MapIcons::parse(&a, &b),
+        _ => None,
+    };
+    if map.is_none() {
+        grim_runtime::log(&format!(
+            "{}: F3's map icons could not be read; the map panel draws plain lines",
+            crate::ID
+        ));
+    }
     let mut font = |n: &str| Font::parse(&read(n)?).ok_or_else(|| format!("{n}: not a font"));
     Ok(Art {
+        pal,
+        map,
         wall,
         earth,
         leather,
@@ -390,5 +450,17 @@ mod tests {
         // The bars' second row is a bright red.
         assert_eq!(a.bars.at(20, 1) >> 16, 255);
         assert_eq!(a.text.h, 17);
+        // F3's icons: 85 masks, 60 pictures; the party arrow for north (7) points up: its head (the widest row)
+        // lies in the upper half.
+        let m = a.map.as_ref().unwrap();
+        assert_eq!((m.masks.len(), m.pics.len()), (85, 60));
+        let width = |y: usize| {
+            m.pics[7][y * 16..y * 16 + 16]
+                .iter()
+                .filter(|&&v| v != 0)
+                .count()
+        };
+        let widest = (0..16).max_by_key(|&y| (width(y), 16 - y)).unwrap();
+        assert!(widest < 8, "north arrow upside down (widest row {widest})");
     }
 }

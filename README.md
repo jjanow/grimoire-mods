@@ -523,9 +523,11 @@ running.
   Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
-  LEVEL UP marker; click a character to open their review screen), **map** (the area as the game's own map shows
-  it, with the party's place and facing, the area's name and explored %; the mouse wheel zooms, a click opens the
-  game's map), **messages** (a scrollable history of the message area, fights included) and **info** (the info
+  LEVEL UP marker; click a character to open their review screen), **map** (the area drawn the way the game's own
+  map (F3, or M with key-map) draws it, with the game's own symbols: walls, doors, stairs and the other markings,
+  the party's arrow, your F7 breadcrumbs, your footnotes with their text, and the route while the party walks one
+  (EXIT & WALK, or F8 back to the breadcrumbs); the area's name and explored %; the mouse wheel zooms, a click
+  opens the game's map), **messages** (a scrollable history of the message area, fights included) and **info** (the info
   mod's description of what's under the pointer, otherwise your Quest Notes for the area) and **guide** (the
   guide's page for the area the party is in, following it from area to area; the wheel scrolls, a click opens a
   spoiler or follows a link, a right click goes back to your area; not in the default bars). Choose which panels go
