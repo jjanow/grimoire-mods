@@ -28,6 +28,8 @@ pub struct Def {
     pub equip_power: u8,
     /// Sound of that spell (+0x6A).
     pub equip_sound: u8,
+    /// Two-handed (word +0 bit 2): worn in the Prime hand, it greys the Alter hand on the panel.
+    pub two_handed: bool,
 }
 
 impl Def {
@@ -47,6 +49,7 @@ impl Def {
             equip_spell: d[0x5F],
             equip_power: d[0x64],
             equip_sound: d[0x6A],
+            two_handed: d[0] >> 2 & 1 == 1,
         })
     }
 
@@ -102,6 +105,18 @@ impl Def {
 }
 
 /// The game's placeholders: `[sub]` (a character's name) and `[itm]` (an item's name).
+/// The place a character panel's hand element stands for (PLAN 2.82): e7 the Prime hand, e8 the Alter hand
+/// (rig s34, the info mod). The Alter hand is greyed while a two-handed item is in the Prime hand, which then
+/// comes off from either. `alter_worn`: something is in the Alter hand.
+pub fn hand_place(element: usize, prime_two_handed: bool, alter_worn: bool) -> Option<u8> {
+    match element {
+        7 => Some(LOC_PRIME),
+        8 if !alter_worn && prime_two_handed => Some(LOC_PRIME),
+        8 => Some(LOC_ALTER),
+        _ => None,
+    }
+}
+
 pub fn fill(text: &str, sub: &str, itm: &str) -> String {
     text.replace("[sub]", sub).replace("[itm]", itm)
 }
@@ -246,7 +261,9 @@ mod tests {
         d[0x1B] = 5;
         d[0x5F] = 9;
         d[0x64] = 2;
+        d[0] = 0b100;
         let p = Def::parse(&d).unwrap();
+        assert!(p.two_handed);
         assert_eq!(
             (p.location, p.kind, p.ac, p.to_hit, p.dice),
             (6, 2, 3, -1, (2, 6))
@@ -255,6 +272,16 @@ mod tests {
         assert!(p.casts_on_equip(1));
         assert!(!p.casts_on_equip(0));
         assert!(Def::parse(&d[..0x40]).is_none());
+    }
+
+    #[test]
+    fn hand_places() {
+        assert_eq!(hand_place(7, false, true), Some(LOC_PRIME));
+        assert_eq!(hand_place(8, false, true), Some(LOC_ALTER));
+        assert_eq!(hand_place(8, false, false), Some(LOC_ALTER));
+        assert_eq!(hand_place(8, true, false), Some(LOC_PRIME));
+        assert_eq!(hand_place(8, true, true), Some(LOC_ALTER));
+        assert_eq!(hand_place(2, false, false), None);
     }
 
     #[test]

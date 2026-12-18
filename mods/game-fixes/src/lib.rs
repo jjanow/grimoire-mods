@@ -89,6 +89,7 @@ mod crashes;
 pub mod destiny;
 pub mod difficulty;
 pub mod fountains;
+mod hands;
 mod itembar;
 mod leave;
 pub mod leftover;
@@ -313,6 +314,10 @@ pub static MOD: ModDef = ModDef {
                # NONE a quest item left goes to the floor (pick it up again there; other left items are gone, as\n\
                # before); ALWAYS and ADAPTIVE still refuse. Selling still refuses quest items whatever the setting.\n\
                leave_follows_lock = true\n\
+               # Taking a two-handed weapon out of the Prime hand left the Alter hand greyed on the character\n\
+               # panel (hatched, and a click on it no longer opened the equipment screen) until something one-handed\n\
+               # went into the Prime hand. true = an empty Prime hand frees it.\n\
+               alter_hand_unlock = true\n\
                # Leave all (not a bug, a convenience): in the TAKE/LEAVE window, Shift + click on LEAVE ITEM leaves\n\
                # every item still offered, one by one, each as a single LEAVE would (quest items are kept or go to\n\
                # the floor as above). Select an item first: LEAVE ITEM is grey until one is. false = no shortcut.\n\
@@ -914,6 +919,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("leave_follows_lock") {
         leave::install(ctx)?;
     }
+    if ctx.bool("alter_hand_unlock") {
+        hands::install(ctx)?;
+    }
     if ctx.bool("leave_all") {
         leave::install_leave_all(ctx)?;
     }
@@ -997,6 +1005,7 @@ mod tests {
             "npc_return",
             "quest_bags",
             "leave_follows_lock",
+            "alter_hand_unlock",
             "leave_all",
             "boondoggle_joins",
             "nefarge_joins",

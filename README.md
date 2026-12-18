@@ -162,6 +162,9 @@ running.
     (`concealment`, since v1.13.0).
   - The item bar's double-right arrow on the last page stored a position one past the last cell (no visible
     effect found); now it wraps to the first (`item_bar_wrap`, since v1.13.0).
+  - Taking a two-handed weapon out of the Prime hand left the Alter hand greyed on the character panel (hatched,
+    and a click on it no longer opened the equipment screen) until something one-handed went into the Prime
+    hand; now an empty Prime hand frees it (`alter_hand_unlock`, not yet in a release).
   - Combat and condition fixes (since v1.14.0):
     - Vitality falling below 10 % of its maximum now makes the Constitution check against collapsing; before,
       only 0 did (always on).
@@ -443,11 +446,16 @@ running.
   On the **equipment screen**, right-click a worn item to take it off into the party's pack; click (or
   right-click) an empty place to pick from the party's items that fit there, best first. The **item bar** has the
   same right-click menu (EQUIP ON, LOOK, USE) while exploring (USE asks who uses the item) and on the equipment
-  screen, where Shift + right-click or a double-click equips that screen's character. Items the character on
+  screen, where Shift + right-click or a double-click equips that screen's character. Both menus also offer
+  **DROP**: the item goes on the floor of the party's square, as the floor button drops it (a quest item only with
+  SETTINGS > CRITICAL ITEM LOCK at NONE). On the **main screen**, right-click the item in a character's **hand
+  slot** to take it off into the party's pack (a two-handed weapon comes off from either hand; a full pack keeps
+  it on, "INVENTORY FULL!"; not in combat). Items the character on
   screen can't wear are **dimmed** in the workshop grid and on the bar (while exploring: items nobody in the party
   can wear; the game's pointer stays bright over them), and an item's info panel says who in the party can wear it. The game's own rules all apply (race,
   class, sex, curses, the spell some items cast when put on, what LOOK and USE do). Settings: `grid_menu`,
-  `bar_menu`, `double_click`, `grid_marks`, `drop_on_portrait`, `right_click_take_off`, `slot_picker`, and
+  `bar_menu`, `menu_drop`, `hand_take_off`, `double_click`, `grid_marks`, `drop_on_portrait`,
+  `right_click_take_off`, `slot_picker`, and
   `equip_best` (off): an EQUIP BEST line at the top of that list fills every empty place that has an armour or
   damage number with the best item the character may wear; unidentified items may be cursed, hence off.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the

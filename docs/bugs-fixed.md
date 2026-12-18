@@ -101,6 +101,7 @@ not listed here; see the release notes for those.
 | Classes that have a skill but 0 points per +1 for it, so it never improved: Berserking (Jester, Pirate, Assassin), Lethal Blow (Thief), Nature Lore (Bard, Assassin), Alchemistry (Wizard, who casts with Sorcery; now learns from merges). Now they train slowly (rig: a Wizard's merges, 90 -> 91; a Ranger's merge gave nothing) | `training`, `train_berserking_classes`, `train_lethal_blow_thief`, `train_nature_lore_classes`, `train_alchemistry_wizard` | 2.8.0 |
 | Drak Serat's paid Evasion lesson did nothing: every class already has the skill, and Evasion's list lacks "Tutored By NPC". Now 4 points (checked in the code, not in play) | `training`, `train_evasion` | 2.8.0 |
 | Barter changed no shop price and could never improve, though its description promises the "fairest price in commerce". Now up to 10 % off and 10 % more at Barter 100, and each trade trains it (rig: Chiang's Soothing Stone 168 -> 152, his offer for a knife 92 -> 101) | `training`, `barter_shops`, `train_barter` | 2.8.0 |
+| Taking a two-handed weapon out of the Prime hand left the Alter hand greyed on the character panel: its picture hatched, and a click on it no longer opened the equipment screen, until something one-handed went into the Prime hand. An empty Prime hand now frees it | `game-fixes`, `alter_hand_unlock` | 2.9.0 |
 
 ## Wine / Proton problems
 

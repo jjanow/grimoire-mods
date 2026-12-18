@@ -5,7 +5,8 @@
 //! LOOK, USE and ASSAY by the selected character (ASSAY is the game's own right-click, which a plain right-click
 //! opened before). Shift + right-click, or a double-click, puts the item on the selected character at once.
 //! Containers keep the game's right-click (it opens them). Whatever the character wore in that place goes back
-//! into the grid cell the new item came from.
+//! into the grid cell the new item came from. DROP (`menu_drop`, in this menu and the bar's) puts the item on the
+//! floor of the party's square through the game's own floor drop (critical items follow CRITICAL ITEM LOCK).
 //!
 //! With an item on the pointer, a click on a character's **portrait** in the workshop puts it on that character
 //! (`drop_on_portrait`); the old item goes into the party's pack (onto the pointer if the pack is full).
@@ -16,8 +17,11 @@
 //! list starts with EQUIP BEST, which fills every empty place that has an armour or damage number with the best
 //! item the character may wear.
 //!
+//! On the **main screen** (exploring) a right-click on a character panel's hand slot takes that item off into the
+//! party's pack (`hand_take_off`).
+//!
 //! On the **item bar** (exploring and on the equipment screen) a right-click on an item opens the same menu
-//! (`bar_menu`): EQUIP ON, LOOK, USE. While exploring LOOK is done by the first character able to, and USE asks
+//! (`bar_menu`): EQUIP ON, LOOK, USE, DROP. While exploring LOOK is done by the first character able to, and USE asks
 //! who uses the item; on the equipment screen both are that screen's character, and Shift + right-click or a
 //! double-click puts the item on that character.
 //!
@@ -46,7 +50,7 @@ const ID: &str = "quick-equip";
 
 pub static MOD: ModDef = ModDef {
     id: "quick-equip",
-    about: "Equip without the pointer: right-click an item in the Inventory Workshop or on the bar for EQUIP ON, LOOK, USE and ASSAY, double-click to put it on, right-click a worn item to take it off, click an empty place on the equipment screen to pick what goes there; items a character can't wear are dimmed.",
+    about: "Equip without the pointer: right-click an item in the Inventory Workshop or on the bar for EQUIP ON, LOOK, USE, ASSAY and DROP, double-click to put it on, right-click a worn item (or a hand slot on the main screen) to take it off, click an empty place on the equipment screen to pick what goes there; items a character can't wear are dimmed.",
     enabled: true,
     defaults: "# Inventory Workshop: a right-click on an item opens a menu (EQUIP ON each party member for an item that\n\
                # can be worn, then LOOK, USE and ASSAY by the selected character); Shift + right-click puts it on the\n\
@@ -56,6 +60,12 @@ pub static MOD: ModDef = ModDef {
                # Item bar (exploring and on the equipment screen): a right-click on an item opens a menu (EQUIP ON,\n\
                # LOOK, USE); on the equipment screen Shift + right-click puts it on that screen's character at once.\n\
                bar_menu = true\n\
+               # Adds DROP to those two menus: the item goes on the floor of the party's square, as the game's floor\n\
+               # button drops it (a critical item only with CRITICAL ITEM LOCK at NONE).\n\
+               menu_drop = true\n\
+               # Main screen (exploring): a right-click on an item in a character's hand slot takes it off into the\n\
+               # party's pack (a two-handed item comes off from either hand).\n\
+               hand_take_off = true\n\
                # Inventory Workshop and the equipment screen's bar: a double-click on an item that can be worn puts it\n\
                # on the selected character (the workshop) or that screen's character.\n\
                double_click = true\n\
@@ -247,6 +257,29 @@ const ID_SLOT: i32 = 0x300; // + store slot
 const ID_LOOK: i32 = 0x202;
 const ID_USE: i32 = 0x203;
 const ID_USER: i32 = 0x400; // + character
+const ID_DROP: i32 = 0x204;
+
+/// The exploring screen's floor button click (thiscall: screen; plain `ret`): holding an item, it drops it on the
+/// party's square (0x5710C0), unless it is critical while CRITICAL ITEM LOCK is not NONE; then the floor button is
+/// refreshed (0x58ABB0). Empty-handed it picks up the top floor item (not used here).
+const FLOOR_DROP: u32 = 0x0059_9E90;
+/// CRITICAL ITEM LOCK (0 ALWAYS, 1 NONE, 2 ADAPTIVE; docs/re/critical-items.md).
+const CRIT_LOCK: u32 = 0x006C_34E4;
+/// Item flags bit 24: a critical (quest) item.
+const FLAG_CRITICAL: u32 = 1 << 24;
+const GUI: u32 = 0x20;
+const T_CRITICAL: u32 = 30;
+const T_INVENTORY_FULL: u32 = 100;
+const SOUND_CRITICAL: u32 = 0x41;
+
+/// The exploring screen's character panels (one per record index) and a panel's element widgets.
+const SCR_PANELS: usize = 0x178;
+const PANEL_ELEMENTS: usize = 0xD1;
+/// A record's dirty bits (+0x1C, one per panel element: 0x5570E0 redraws those set) and the panel refresh.
+const REC_DIRTY: usize = 0x1C;
+const PANEL_REFRESH: u32 = 0x0055_71B0;
+/// The party block's panel mode (0 = no sub-screen up).
+const PANEL_MODE: usize = 0x4C10;
 
 static ON_GRID: AtomicBool = AtomicBool::new(false);
 static ON_PORTRAIT: AtomicBool = AtomicBool::new(false);
@@ -256,6 +289,8 @@ static ON_BEST: AtomicBool = AtomicBool::new(false);
 static ON_BAR: AtomicBool = AtomicBool::new(false);
 static ON_DOUBLE: AtomicBool = AtomicBool::new(false);
 static ON_MARKS: AtomicBool = AtomicBool::new(false);
+static ON_DROP: AtomicBool = AtomicBool::new(false);
+static ON_HAND: AtomicBool = AtomicBool::new(false);
 static WS_RUN_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static BAR_CLICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 /// The first click of a possible double-click, in the workshop grid and on the bar.
@@ -903,6 +938,35 @@ mod game {
         unsafe { f::<ActFn>(USE_ACTION)(screen, ch as u32) };
     }
 
+    /// A critical item the game's floor drop would refuse (CRITICAL ITEM LOCK at ALWAYS or ADAPTIVE).
+    pub fn drop_refused(it: Item) -> bool {
+        // SAFETY: the options record's CRITICAL ITEM LOCK.
+        it.flags & FLAG_CRITICAL != 0 && unsafe { *(va(CRIT_LOCK) as *const u32) } != 1
+    }
+
+    /// The game's floor drop of the item on the pointer (the floor button's click): onto the party's square, or
+    /// the game's "CRITICAL!" refusal in the message box, the item kept on the pointer.
+    pub fn floor_drop(screen: usize) {
+        // SAFETY: the floor button's handler on the exploring screen, as its widget calls it.
+        unsafe { f::<ThisFn>(FLOOR_DROP)(screen) }
+    }
+
+    /// Redraws character `ch`'s two hand slots on the exploring screen's panel: element 7 (the Prime hand,
+    /// 0x556120, which also greys or frees the Alter slot for a two-handed item) and 8 (Alter, 0x555DE0). The
+    /// game's take-off leaves them as they were.
+    pub fn panel_hands(screen: usize, ch: usize) {
+        // SAFETY: the record's dirty bits (as 0x5EFF70 sets them) and the panel's refresh (fastcall: panel).
+        unsafe {
+            let panel = *((screen + SCR_PANELS + 4 * ch) as *const usize);
+            if panel == 0 {
+                return;
+            }
+            *((record(ch) + REC_DIRTY) as *mut u32) |= 1 << 7 | 1 << 8;
+            let refresh: unsafe extern "fastcall" fn(usize) = f(PANEL_REFRESH);
+            refresh(panel);
+        }
+    }
+
     /// A grid cell's rectangle (game pixels), from its widget.
     pub fn cell_rect(grid: usize, cell: usize) -> Option<[i32; 4]> {
         // SAFETY: the grid's cell widget pointers (100) and the widget's rectangle.
@@ -1031,10 +1095,14 @@ fn grid_right_click(ws: usize, cell: usize) -> bool {
     entries.push(("LOOK".into(), ID_LOOK, free && can_act(sel, CAP_LOOK)));
     entries.push(("USE".into(), ID_USE, free && can_act(sel, CAP_USE)));
     entries.push(("ASSAY".into(), ID_ASSAY, true));
+    if ON_DROP.load(Ordering::Relaxed) {
+        entries.push(("DROP".into(), ID_DROP, free));
+    }
     let iname = item_name(screen, it.id);
     let r = pick(screen, &iname, &entries);
     match r {
         ID_ASSAY => assay(ws, cell),
+        ID_DROP => ws_drop(ws, screen, cell, &iname),
         ID_LOOK => {
             with_held(screen, cell, || look(screen, sel, false));
             ws_redraw(ws);
@@ -1053,6 +1121,30 @@ fn grid_right_click(ws: usize, cell: usize) -> bool {
         _ => {}
     }
     true
+}
+
+/// DROP from the workshop: the game's floor drop with the item on the pointer. The game would show a critical
+/// item's refusal in the exploring screen's box, under the workshop: the same test is made first and the refusal
+/// goes to the workshop's line instead.
+#[cfg(target_arch = "x86")]
+fn ws_drop(ws: usize, screen: usize, cell: usize, iname: &str) {
+    let it = store_get(cell);
+    if drop_refused(it) {
+        sound(SOUND_CRITICAL);
+        ws_line(ws, &text(GUI, T_CRITICAL));
+        return;
+    }
+    with_held(screen, cell, || floor_drop(screen));
+    if store_get(cell) == it {
+        return;
+    }
+    ws_line(ws, &format!("{iname} DROPPED"));
+    grim_runtime::log(&format!(
+        "{ID}: dropped {iname} ({}) from the workshop",
+        it.id
+    ));
+    ws_redraw(ws);
+    ws_refresh(ws);
 }
 
 /// The marks for the workshop grid: cells whose item the selected character can't wear.
@@ -1208,6 +1300,7 @@ fn eq_take_off(eq: usize, screen: usize, ch: usize, place: u8) {
     match take_off(ch, place) {
         Some(it) => {
             store_set(slot, it);
+            panel_hands(screen, ch);
             eq_redraw(eq);
             panels(screen);
             bar(screen);
@@ -1371,8 +1464,17 @@ fn bar_right_click(screen: usize, cell: usize, screen_char: Option<usize>) -> bo
     };
     entries.push(("LOOK".into(), ID_LOOK, able(CAP_LOOK)));
     entries.push(("USE".into(), ID_USE, able(CAP_USE)));
+    if ON_DROP.load(Ordering::Relaxed) {
+        entries.push(("DROP".into(), ID_DROP, true));
+    }
     let r = pick(screen, &iname, &entries);
     match r {
+        ID_DROP => {
+            with_held(screen, slot, || floor_drop(screen));
+            if store_get(slot) != it {
+                grim_runtime::log(&format!("{ID}: dropped {iname} ({}) from the bar", it.id));
+            }
+        }
         ID_LOOK => {
             let Some(c) = screen_char.or_else(|| first_able(CAP_LOOK)) else {
                 return true;
@@ -1406,6 +1508,76 @@ fn bar_right_click(screen: usize, cell: usize, screen_char: Option<usize>) -> bo
     }
     bar(screen);
     true
+}
+
+/// The hand slot (character, element 7 or 8) under this pass's right release on the main screen, if one is fresh.
+#[cfg(target_arch = "x86")]
+fn right_release_hand(screen: usize) -> Option<(usize, usize)> {
+    // SAFETY: the mouse event globals, the screen's panels and their element widgets' rectangles.
+    unsafe {
+        if *(va(MOUSE_EVENT) as *const i32) != MOUSE_RIGHT_UP || RIGHT_DONE.load(Ordering::Relaxed)
+        {
+            return None;
+        }
+        let (x, y) = (*(va(MOUSE_X) as *const i32), *(va(MOUSE_Y) as *const i32));
+        for ch in (0..8).filter(|&c| in_party(c)) {
+            let panel = *((screen + SCR_PANELS + 4 * ch) as *const usize);
+            if panel == 0 {
+                continue;
+            }
+            for e in [7usize, 8] {
+                let w = *((panel + PANEL_ELEMENTS + 4 * e) as *const usize);
+                if w == 0 {
+                    continue;
+                }
+                let r = (w + WIDGET_RECT) as *const i32;
+                let (rx, ry, rw, rh) = (*r, *r.add(1), *r.add(2), *r.add(3));
+                if x >= rx && x < rx + rw && y >= ry && y < ry + rh {
+                    return Some((ch, e));
+                }
+            }
+        }
+        None
+    }
+}
+
+/// A right-click on character `ch`'s hand element `e` (7 Prime, 8 Alter) on the main screen: the item comes off
+/// into the party's pack, as the equipment screen's right-click takes it off (the game's take-off: sound, load,
+/// the hands' attack lists). Cursed: the game's "IS CURSED!"; a full pack keeps it on ("INVENTORY FULL!").
+#[cfg(target_arch = "x86")]
+fn hand_take_off(screen: usize, ch: usize, e: usize) {
+    let prime = worn(ch, logic::LOC_PRIME);
+    let two = def(prime).is_some_and(|d| d.two_handed);
+    let Some(place) = logic::hand_place(e, two, worn(ch, logic::LOC_ALTER) != 0) else {
+        return;
+    };
+    let id = worn(ch, place);
+    if id == 0 {
+        return;
+    }
+    let iname = item_name(screen, id);
+    let Some(slot) = store_empty() else {
+        sound(SOUND_NO);
+        box_msg(screen, GUI, T_INVENTORY_FULL, &name(ch), &iname);
+        return;
+    };
+    match take_off(ch, place) {
+        Some(it) => {
+            store_set(slot, it);
+            panel_hands(screen, ch);
+            panels(screen);
+            bar(screen);
+            grim_runtime::log(&format!(
+                "{ID}: {} took off {} from the main screen",
+                name(ch),
+                iname
+            ));
+        }
+        None => {
+            sound(SOUND_NO);
+            box_msg(screen, GENERAL, T_CURSED, &name(ch), &iname);
+        }
+    }
 }
 
 /// The party slot a bar cell shows.
@@ -1663,13 +1835,26 @@ mod detours {
                     let members: Vec<usize> = (0..8).filter(|&c| in_party(c)).collect();
                     bar_marks(&members);
                 }
-                if !ON_BAR.load(Ordering::Relaxed) || held(screen).id != 0 {
+                if held(screen).id != 0 {
                     return;
                 }
+                // The fresh-release latch is reset by `right_release_bar` once the button event is gone.
                 if let Some(cell) = right_release_bar() {
+                    if ON_BAR.load(Ordering::Relaxed) {
+                        RIGHT_DONE.store(true, Ordering::Relaxed);
+                        SCREEN.store(screen, Ordering::Relaxed);
+                        bar_right_click(screen, cell, None);
+                    }
+                    return;
+                }
+                // SAFETY: the party block's panel mode: the hand slots act only with no sub-screen up, as their
+                // left click does (0x594930).
+                if ON_HAND.load(Ordering::Relaxed)
+                    && unsafe { *((party() + PANEL_MODE) as *const i16) } == 0
+                    && let Some((ch, e)) = right_release_hand(screen)
+                {
                     RIGHT_DONE.store(true, Ordering::Relaxed);
-                    SCREEN.store(screen, Ordering::Relaxed);
-                    bar_right_click(screen, cell, None);
+                    hand_take_off(screen, ch, e);
                 }
             },
             || (),
@@ -1861,7 +2046,7 @@ fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
             )?;
             BAR_CLICK_TRAMP.store(t, Ordering::Relaxed);
         }
-        if ON_BAR.load(Ordering::Relaxed) || marks_on {
+        if ON_BAR.load(Ordering::Relaxed) || marks_on || ON_HAND.load(Ordering::Relaxed) {
             let t = ctx.hook(
                 EXPLORE_PASS,
                 &EXPLORE_PASS_PROLOGUE,
@@ -1912,13 +2097,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         ("bar_menu", &ON_BAR),
         ("double_click", &ON_DOUBLE),
         ("grid_marks", &ON_MARKS),
+        ("menu_drop", &ON_DROP),
+        ("hand_take_off", &ON_HAND),
     ];
     let set: Vec<&str> = names
         .iter()
         .filter(|(k, a)| on(k, a))
         .map(|(k, _)| *k)
         .collect();
-    if set.iter().all(|k| *k == "equip_best") {
+    if set.iter().all(|k| matches!(*k, "equip_best" | "menu_drop")) {
         ctx.log("all options off");
         return Ok(());
     }
@@ -1943,6 +2130,8 @@ mod tests {
             "slot_picker",
             "double_click",
             "grid_marks",
+            "menu_drop",
+            "hand_take_off",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
