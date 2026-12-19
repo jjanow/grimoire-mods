@@ -1,0 +1,14 @@
+[package]
+name = "grim-mod-translation"
+description = "Plays the game in another language: translated text from mods\\translation, drawn in a Unicode font where the game's fonts lack the letters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+grim-text.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

@@ -196,15 +196,16 @@ impl Default for Ring {
     }
 }
 
-/// The game's single-byte text as a string: each byte its own character (Latin-1); CR dropped, tabs and other
-/// control bytes as spaces, LF kept.
-pub fn latin1(b: &[u8]) -> String {
-    b.iter()
-        .filter(|&&c| c != b'\r')
-        .map(|&c| match c {
-            b'\n' => '\n',
-            0..0x20 => ' ',
-            _ => c as char,
+/// The game's text as a string (`grim_runtime::text::decode`: a translation's code page or UTF-8, else each
+/// byte its own character); CR dropped, tabs and other control characters as spaces, LF kept.
+pub fn game_str(b: &[u8]) -> String {
+    grim_runtime::text::decode(b)
+        .chars()
+        .filter(|&c| c != '\r')
+        .map(|c| match c {
+            '\n' => '\n',
+            '\0'..' ' => ' ',
+            c => c,
         })
         .collect()
 }
@@ -272,7 +273,7 @@ fn now_ms() -> u64 {
 
 /// Adds a line from the game (game thread).
 fn record(text: &[u8]) {
-    let s = latin1(text);
+    let s = game_str(text);
     // SAFETY: the party block is allocated once and never moved; a two-byte field.
     let combat = game::party_block().is_some_and(|g| unsafe { game::rd::<u16>(g + 0x4C10) } == 2);
     let adv = game::adventure();
@@ -553,7 +554,7 @@ mod detours {
             let (a, b, c) = args;
             grim_runtime::log(&format!(
                 "{ID}: log {how} ({a:#x} {b:#x} {c:#x}): {}",
-                latin1(t)
+                game_str(t)
             ));
         }
     }
@@ -807,10 +808,11 @@ mod tests {
     }
 
     #[test]
-    fn latin1_maps_each_byte() {
-        assert_eq!(latin1(b"Caf\xe9 \xd7 2"), "Caf\u{e9} \u{d7} 2");
-        assert_eq!(latin1(b"a\r\nb\tc"), "a\nb c");
-        assert_eq!(latin1(&[0xFF]), "\u{ff}");
+    fn game_str_maps_each_byte() {
+        assert_eq!(game_str("Привет".as_bytes()), "Привет");
+        assert_eq!(game_str(b"Caf\xe9 \xd7 2"), "Caf\u{e9} \u{d7} 2");
+        assert_eq!(game_str(b"a\r\nb\tc"), "a\nb c");
+        assert_eq!(game_str(&[0xFF]), "\u{ff}");
     }
 
     #[test]

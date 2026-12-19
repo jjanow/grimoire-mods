@@ -373,6 +373,46 @@ pub fn to_pointer(_: usize, _: usize) -> bool {
     false
 }
 
+/// The item on the game's pointer (the exploring screen's held item, screen +0x28); id 0 when none.
+#[cfg(target_arch = "x86")]
+pub fn pointer(screen: usize) -> Thing {
+    if screen == 0 {
+        return Thing::default();
+    }
+    held(screen).into()
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn pointer(_: usize) -> Thing {
+    Thing::default()
+}
+
+/// Takes the item on the game's pointer into the empty store slot `slot` through the game's take-off-the-pointer
+/// 0x56D630 (which restores the normal pointer), as a click on an empty bar cell does (PLAN 2.109: the character
+/// screen carries it from there). False when nothing is held or the slot is not empty.
+#[cfg(target_arch = "x86")]
+pub fn from_pointer(screen: usize, slot: usize) -> bool {
+    if screen == 0 || slot >= STORE_SLOTS || held(screen).id == 0 || store_get(slot).id != 0 {
+        return false;
+    }
+    let it = take_held(screen);
+    if it.id == 0 {
+        return false;
+    }
+    store_set(slot, it);
+    bar(screen);
+    grim_runtime::log(&format!(
+        "{ID}: {} taken off the pointer into the character screen",
+        item_name(screen, it.id)
+    ));
+    true
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn from_pointer(_: usize, _: usize) -> bool {
+    false
+}
+
 /// The game's "[sub] IN NO SHAPE TO "[tag]"" for `ch` and the action's name, with the game's own call (which
 /// also writes it to the exploring screen's box).
 #[cfg(target_arch = "x86")]

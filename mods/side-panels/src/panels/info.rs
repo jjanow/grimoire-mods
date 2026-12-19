@@ -184,14 +184,15 @@ fn journal_text(id: u16) -> Option<String> {
             if p.is_null() {
                 continue;
             }
-            let mut s = String::new();
+            let mut b = Vec::new();
             for k in 0..MAX_LINE {
-                let b = *p.add(k);
-                if b == 0 {
+                let c = *p.add(k);
+                if c == 0 {
                     break;
                 }
-                s.push(char::from(b));
+                b.push(c);
             }
+            let s = grim_runtime::text::decode(&b);
             if !out.is_empty() {
                 out.push(' ');
             }
@@ -250,9 +251,8 @@ fn area_name(area: u8) -> String {
         let out = if buf == 0 {
             String::new()
         } else {
-            std::slice::from_raw_parts(buf as *const u8, len)
-                .iter()
-                .map(|&b| char::from(b))
+            grim_runtime::text::decode(std::slice::from_raw_parts(buf as *const u8, len))
+                .chars()
                 .filter(|c| !c.is_control())
                 .collect()
         };

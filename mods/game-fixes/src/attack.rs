@@ -144,7 +144,7 @@ fn name_of(rec: usize) -> String {
     // SAFETY: a live character record.
     let b = unsafe { std::slice::from_raw_parts((rec + 4) as *const u8, 16) };
     let n = b.iter().position(|&c| c == 0).unwrap_or(16);
-    String::from_utf8_lossy(&b[..n]).into_owned()
+    grim_runtime::text::decode(&b[..n])
 }
 
 /// Condition 8 (Sleep) of a record (+0x40 + 11 * 8, a word).

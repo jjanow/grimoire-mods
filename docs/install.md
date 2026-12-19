@@ -196,12 +196,20 @@ bottle's `version` override can stay too, or remove it in the bottle's Wine conf
 
 `grimoire-mods export-text` (or **Export game text** under Translate in the manager) writes the game's text, read
 from your own copy, into UTF-8 gettext files (`.po`, one per text file of the game, the NPC dialogue in `npc/`) in
-`mods/translation/export` in the game folder (`--output DIR` for another, empty folder). Each string has a fixed
-id, the English, and an empty translation to fill in with any PO editor (Poedit, Lokalize, Weblate) or a text
-editor; strings the game uses as labels or compares with typed words are marked "DO NOT TRANSLATE". A
-`README.txt` in that folder explains the format and the line lengths. Translate in a copy outside the game folder: the next
-export rewrites the export folder (it stops if a file there holds translations), and `uninstall --purge` clears
-`mods`. The game can't load translations yet; that part is planned.
+`mods/translation/export` in the game folder (`--output DIR` for another, empty folder): the text files, the NPC
+dialogue in `npc/`, the topics NPCs answer to (`NPCWORDS.MLB.po`) and the labels built into the exe (`EXE.po`).
+Each string has a fixed id, the English, and an empty translation to fill in with any PO editor (Poedit, Lokalize,
+Weblate) or a text editor; strings the game uses as labels are marked "DO NOT TRANSLATE". A `README.txt` in that
+folder explains the format and the line lengths. Translate in a copy outside the game folder: the next export
+rewrites the export folder (it stops if a file there holds translations), and `uninstall --purge` clears `mods`.
+
+To play a translation, put its `.po` files in `mods/translation/<language>/` (e.g. `mods/translation/Deutsch/`) and
+pick the language on the **translation** mod's page (setting `language`). The game then shows the translated text,
+messages wrapped again to their boxes, translated topic words and password answers accepted beside the English
+ones; letters the game's fonts lack (accents, Cyrillic, Greek, Chinese, Japanese, Korean, Hebrew, Arabic ...) are
+drawn in a font of Windows or of the Proton prefix (setting `font`, Georgia by default, with fallbacks for other
+scripts). `grimoire-mods check-text FOLDER` shows what a translation folder changes, what is still untranslated and
+which `[codes]` differ from the English, without starting the game; the loader log lists the same when it loads.
 
 ## Reporting a problem
 

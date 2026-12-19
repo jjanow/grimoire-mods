@@ -77,9 +77,9 @@ pub fn line_set(this: usize, gstr: usize) -> bool {
         if b == 0 {
             String::new()
         } else {
-            std::ffi::CStr::from_ptr(b as *const std::ffi::c_char)
-                .to_string_lossy()
-                .into_owned()
+            grim_runtime::text::decode(
+                std::ffi::CStr::from_ptr(b as *const std::ffi::c_char).to_bytes(),
+            )
         }
     };
     if let Ok(mut t) = TEXT.lock() {

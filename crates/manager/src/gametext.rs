@@ -15,6 +15,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use crate::{install, paths, status, tr};
+use grim_text::mlb::{self, Mlb};
 
 pub const PACK: &str = "BUNDLE-Z.RSF";
 /// Pointer table of the four XOR keys in the supported build's exe.
@@ -68,6 +69,66 @@ pub fn exe_keys(exe: &[u8]) -> Result<[Vec<u8>; 4], String> {
         *k = exe[p..p + end].to_vec();
     }
     Ok(keys)
+}
+
+/// The C string at `va` (preferred base) in the exe file.
+pub fn exe_string(exe: &[u8], va: u32) -> Option<Vec<u8>> {
+    let u16_at = |o: usize| exe.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
+    let u32_at = |o: usize| {
+        exe.get(o..o + 4)
+            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    };
+    let pe = u32_at(0x3C)? as usize;
+    let nsec = u16_at(pe + 6)? as usize;
+    let opt = u16_at(pe + 20)? as usize;
+    let off = (0..nsec).find_map(|i| {
+        let o = pe + 24 + opt + i * 40;
+        let (vs, v, raw) = (
+            u32_at(o + 8)?,
+            u32_at(o + 12)?.wrapping_add(0x40_0000),
+            u32_at(o + 20)?,
+        );
+        (v <= va && va < v + vs).then(|| (va - v + raw) as usize)
+    })?;
+    let end = exe.get(off..)?.iter().position(|&b| b == 0)?;
+    Some(exe[off..off + end].to_vec())
+}
+
+/// The PO file for the exe's labels (`grim_text::exe::UI`, read from the player's exe; ids `EXE:<index>`).
+pub fn exe_po(exe: &[u8], build: &str) -> (String, usize) {
+    let mut o = format!(
+        "# Grimoire's own labels: buttons, headings and screen names built into Grimoire.exe, read from the\n\
+         # player's copy by grimoire-mods {}. They are replaced where the game draws them; a label ending in a\n\
+         # space or ( is also replaced at the start of a longer string (LEVEL  in LEVEL 3): keep that ending.\n\
+         msgid \"\"\nmsgstr \"\"\n",
+        env!("CARGO_PKG_VERSION")
+    );
+    for h in [
+        "Project-Id-Version: Grimoire EXE\\n".to_string(),
+        "Language: \\n".into(),
+        "MIME-Version: 1.0\\n".into(),
+        "Content-Type: text/plain; charset=UTF-8\\n".into(),
+        "Content-Transfer-Encoding: 8bit\\n".into(),
+        "X-Grimoire-Entry: EXE\\n".into(),
+        format!("X-Grimoire-Build: {build}\\n"),
+        "X-Grimoire-Kind: labels\\n".into(),
+    ] {
+        o.push_str(&format!("\"{h}\"\n"));
+    }
+    let mut n = 0;
+    for (i, &va) in grim_text::exe::UI.iter().enumerate() {
+        let Some(s) = exe_string(exe, va).filter(|s| grim_text::exe::plausible(s)) else {
+            continue;
+        };
+        o.push_str(&format!("\n#. at {va:#X} in Grimoire.exe\n"));
+        o.push_str(&format!(
+            "msgctxt {}\nmsgid {}\nmsgstr \"\"\n",
+            po_quote(&format!("{}:{i}", grim_text::exe::NAME)),
+            po_quote(&text(&s))
+        ));
+        n += 1;
+    }
+    (o, n)
 }
 
 /// One entry of the pack's entry table.
@@ -216,75 +277,9 @@ fn text(b: &[u8]) -> String {
     b.iter().map(|&c| c as char).collect()
 }
 
-/// Why a string is marked do-not-translate (`None`: translate it).
-pub fn no_translate(
-    entry: &str,
-    group: Option<&str>,
-    is_group_name: bool,
-    s: &str,
-) -> Option<&'static str> {
-    if is_group_name {
-        return Some("a group label the game looks text up by");
-    }
-    if group.is_none() || is_end_label(s) {
-        return Some("the file's own label");
-    }
-    if is_markup(s) {
-        return Some("a layout code (page break, spacing)");
-    }
-    if s.starts_with("<I>") {
-        return Some("a picture's file name");
-    }
-    if entry == "MASTER.TXT" {
-        match group {
-            Some("@CHEATS") => {
-                return Some(
-                    "compared with what the player types (console cheats, stored reversed)",
-                );
-            }
-            Some("@PASSWORDS") => {
-                return Some(
-                    "compared with what the player types (passwords and answers, comma-separated)",
-                );
-            }
-            Some("@NPCTRIGS") => {
-                return Some("[?] dialogue trigger words, not traced whether shown or typed");
-            }
-            Some("@GLOBALS" | "@SCENES" | "@SEFX" | "@LIGHTING" | "@LOGICFLAGS") => {
-                return Some(
-                    "[?] reads like an internal name, not shown to the player as far as known",
-                );
-            }
-            _ => {}
-        }
-    }
-    None
-}
-
-/// Entries whose groups are messages wrapped by hand over several strings (the
-/// import joins and re-wraps them); the others are tables of standalone strings.
-pub fn is_messages(entry: &str) -> bool {
-    matches!(
-        entry,
-        "GAMETEXT.TXT" | "ID.TXT" | "SUPERID.TXT" | "RACEDESC.TXT" | "RACEENCY.TXT"
-    ) || entry.starts_with("NPC")
-}
-
-/// `*GAMETEXT`, `*ENDTEXT`: the files' start and end labels.
-fn is_end_label(s: &str) -> bool {
-    s.len() > 1 && s.starts_with('*') && s[1..].bytes().all(|b| b.is_ascii_uppercase())
-}
-
-/// A string that is only a layout code: `[pag]`, `[new]`, `<S>`, ...
-fn is_markup(s: &str) -> bool {
-    let b = s.as_bytes();
-    (b.len() == 5 && b[0] == b'[' && b[4] == b']' && b[1..4].iter().all(u8::is_ascii_lowercase))
-        || (b.len() >= 3
-            && b.len() <= 4
-            && b[0] == b'<'
-            && b[b.len() - 1] == b'>'
-            && b[1..b.len() - 1].iter().all(u8::is_ascii_uppercase))
-}
+#[cfg(test)]
+use grim_text::rules::{is_end_label, is_markup};
+pub use grim_text::rules::{is_messages, no_translate};
 
 /// Quotes a string for a PO file.
 fn po_quote(s: &str) -> String {
@@ -321,9 +316,9 @@ pub fn po_file(entry: &str, t: &TextEntry, build: &str) -> String {
     ));
     let messages = is_messages(entry);
     o.push_str(if messages {
-        "# Kind: messages (each group is one message, wrapped by hand). An empty msgstr keeps the English,\n\
-         # except in a message where some line not marked DO NOT TRANSLATE has a msgstr: there an empty\n\
-         # msgstr is an empty line, so a message translated into fewer lines leaves the rest empty.\n"
+        "# Kind: messages (each group is one message, wrapped by hand; the translation mod wraps it again\n\
+         # where a paragraph doesn't fit). An empty msgstr keeps the English, except in a message where some\n\
+         # line not marked DO NOT TRANSLATE has a msgstr: there an empty msgstr is left out.\n"
     } else {
         "# Kind: table (each string stands on its own). An empty msgstr keeps the English.\n"
     });
@@ -375,6 +370,12 @@ pub fn po_file(entry: &str, t: &TextEntry, build: &str) -> String {
         let why = no_translate(entry, group.as_deref(), is_name, &s);
         // Sure ones hold the English already; guesses stay empty, so a wrong guess stays visible.
         let keep = why.filter(|w| !w.starts_with("[?]"));
+        if entry == "MASTER.TXT" && group.as_deref() == Some("@PASSWORDS") && !is_name {
+            o.push_str(
+                "#. Typed answers (comma-separated): yours are accepted as well as the English ones, also typed\n\
+                 #. without accents.\n",
+            );
+        }
         match (why, keep) {
             (Some(w), Some(_)) => o.push_str(&format!("#. DO NOT TRANSLATE: {w}\n")),
             (Some(w), None) => o.push_str(&format!("#. PROBABLY DO NOT TRANSLATE: {w}\n")),
@@ -448,7 +449,197 @@ pub fn export(game: &Path, out: Option<&Path>) -> Result<Summary, String> {
         let t = read_text(&mut f, &e, &keys)?;
         items.push((e, t));
     }
-    write_export(&out, &build, &items)
+    // The topic table is stored plain (the game reads it straight from the pack).
+    let mlb = match parse_tables(|off, len| read_at(&mut f, off, len))?
+        .into_iter()
+        .find(|e| e.name == mlb::NAME)
+    {
+        Some(e) => Some(
+            Mlb::parse(&read_at(&mut f, e.offset as u64, e.size as usize)?)
+                .ok_or_else(|| format!("{}: layout not understood", mlb::NAME))?,
+        ),
+        None => None,
+    };
+    let labels = exe_po(&exe, &build);
+    write_export(&out, &build, &items, mlb.as_ref(), Some(labels))
+}
+
+/// The PO file for the topic table `NPCWORDS.MLB`: each topic's SYNONYMS, VERBOSE and BRIEF (when not empty), ids
+/// `NPCWORDS.MLB:<record × fields + field>`; CR LF line breaks as `\n`.
+pub fn mlb_po(m: &Mlb, build: &str) -> (String, usize) {
+    let mut o = String::new();
+    o.push_str(&format!(
+        "# Grimoire topics: {} from {PACK}, exported by grimoire-mods {} from the player's own copy.\n\
+         # Each topic has the words the player types to ask about it (SYNONYMS, comma-separated: yours are added\n\
+         # to the English ones, and also without accents, so both are understood) and what an NPC who knows it\n\
+         # says (VERBOSE, BRIEF: messages, lines broken by hand, wrapped again like the other messages).\n",
+        mlb::NAME,
+        env!("CARGO_PKG_VERSION")
+    ));
+    o.push_str("msgid \"\"\nmsgstr \"\"\n");
+    for h in [
+        format!("Project-Id-Version: Grimoire {}\\n", mlb::NAME),
+        "Language: \\n".into(),
+        "MIME-Version: 1.0\\n".into(),
+        "Content-Type: text/plain; charset=UTF-8\\n".into(),
+        "Content-Transfer-Encoding: 8bit\\n".into(),
+        format!("X-Grimoire-Entry: {}\\n", mlb::NAME),
+        format!("X-Grimoire-Build: {build}\\n"),
+        "X-Grimoire-Kind: topics\\n".into(),
+    ] {
+        o.push_str(&format!("\"{h}\"\n"));
+    }
+    let tag = m.field("TAG");
+    let mut n = 0;
+    for (r, (_, vals)) in m.records.iter().enumerate() {
+        let name = tag.map_or(String::new(), |t| text(&vals[t]));
+        for f in mlb::TEXT_FIELDS {
+            let Some(fi) = m.field(f) else { continue };
+            let v = text(&vals[fi]).replace("\r\n", "\n");
+            let v = v.trim_end_matches('\n');
+            if v.is_empty() {
+                continue;
+            }
+            o.push_str(&format!("\n#. topic {name}: {f}\n"));
+            o.push_str(&format!(
+                "msgctxt {}\n",
+                po_quote(&format!("{}:{}", mlb::NAME, m.index(r, fi)))
+            ));
+            o.push_str(&format!("msgid {}\nmsgstr \"\"\n", po_quote(v)));
+            n += 1;
+        }
+    }
+    (o, n)
+}
+
+/// Checks a translation folder against the player's game, as the translation mod would load it (wrapping by
+/// columns here, by the drawn width in the game): per file what it changes, and what looks wrong. Lines to print.
+pub fn check(game: &Path, dir: &Path) -> Result<Vec<String>, String> {
+    use grim_text::{build, catalog::Catalog, entry, wrap};
+    if !dir.is_dir() {
+        return Err(format!("{}: no such folder", dir.display()));
+    }
+    let exe = std::fs::read(game.join(paths::GAME_EXE))
+        .map_err(|e| format!("{}: {e}", paths::GAME_EXE))?;
+    let keys = exe_keys(&exe)?;
+    let pack_path = game.join(PACK);
+    let mut f = File::open(&pack_path).map_err(|e| format!("{}: {e}", pack_path.display()))?;
+    let entries = parse_tables(|off, len| read_at(&mut f, off, len))?;
+    let cat = Catalog::read(dir);
+    let mut out = cat.notes.clone();
+    out.push(match &cat.page {
+        Some(p) => format!(
+            "letters outside ASCII: {} (the game gets one byte each, code page {})",
+            p.len(),
+            p.name
+        ),
+        None => "letters outside ASCII: more than 127, the game gets UTF-8 (byte-counting screens may cut letters)".into(),
+    });
+    let few = |name: &str, v: &[usize]| {
+        let s: Vec<String> = v.iter().take(10).map(|i| format!("{name}:{i}")).collect();
+        format!("{}{}", s.join(" "), if v.len() > 10 { " ..." } else { "" })
+    };
+    let mut names: Vec<&String> = cat.entries.keys().collect();
+    names.sort();
+    for name in names {
+        let tr = &cat.entries[name];
+        let mut line = |rep: &build::Report, total: usize, done: usize| {
+            out.push(format!(
+                "{name}: {done} of {total} translatable strings translated; {} changed, {} re-wrapped, {} moved",
+                rep.translated, rep.rewrapped, rep.moved
+            ));
+            if !rep.kept_english.is_empty() {
+                out.push(format!(
+                    "  do-not-translate, English kept: {}",
+                    few(name, &rep.kept_english)
+                ));
+            }
+            if !rep.codes_differ.is_empty() {
+                out.push(format!(
+                    "  [codes] differ from the English: {}",
+                    few(name, &rep.codes_differ)
+                ));
+            }
+            if !rep.partial.is_empty() {
+                out.push(format!(
+                    "  messages translated in part (lines without a msgstr are left out): {}",
+                    few(name, &rep.partial)
+                ));
+            }
+            if !rep.unknown.is_empty() {
+                out.push(format!(
+                    "  ids not in the game: {}",
+                    few(name, &rep.unknown)
+                ));
+            }
+        };
+        if name == mlb::NAME {
+            let e = entries
+                .iter()
+                .find(|e| e.name == mlb::NAME)
+                .ok_or("no topic table")?;
+            let m = Mlb::parse(&read_at(&mut f, e.offset as u64, e.size as usize)?)
+                .ok_or("topic table: layout not understood")?;
+            let (_, rep) = build::apply_mlb(&m, tr, &wrap::columns);
+            let total = m
+                .records
+                .iter()
+                .flat_map(|(_, v)| {
+                    mlb::TEXT_FIELDS
+                        .iter()
+                        .filter_map(|f| m.field(f))
+                        .map(move |i| &v[i])
+                })
+                .filter(|v| !v.is_empty())
+                .count();
+            line(
+                &rep,
+                total,
+                tr.values().filter(|t| !t.trim().is_empty()).count(),
+            );
+            continue;
+        }
+        if name == grim_text::exe::NAME {
+            let total = grim_text::exe::UI.len();
+            let done = tr
+                .iter()
+                .filter(|(i, t)| **i < total && !t.trim().is_empty())
+                .count();
+            out.push(format!("{name}: {done} of {total} labels translated"));
+            continue;
+        }
+        let Some(e) = entries.iter().find(|e| e.name.eq_ignore_ascii_case(name)) else {
+            out.push(format!("{name}: not a text file of this game"));
+            continue;
+        };
+        let t = read_text(&mut f, e, &keys)?;
+        let en = entry::Entry {
+            longest: t.longest,
+            strings: t.strings.clone(),
+            groups: t.groups.clone(),
+        };
+        let (_, rep) = build::apply(&e.name, &en, tr, &wrap::columns);
+        let gof = en.group_of();
+        let translatable: Vec<usize> = (0..en.strings.len())
+            .filter(|&i| !en.strings[i].is_empty())
+            .filter(|&i| {
+                let s = text(&en.strings[i]);
+                let why = match gof[i] {
+                    Some((_, first)) => {
+                        no_translate(&e.name, Some(&text(&en.strings[first])), i == first, &s)
+                    }
+                    None => no_translate(&e.name, None, false, &s),
+                };
+                why.is_none()
+            })
+            .collect();
+        let done = translatable
+            .iter()
+            .filter(|i| tr.get(i).is_some_and(|t| !t.trim().is_empty()))
+            .count();
+        line(&rep, translatable.len(), done);
+    }
+    Ok(out)
 }
 
 /// Writes the decoded entries into `out`: refuses a foreign folder, and a file
@@ -457,9 +648,15 @@ pub fn write_export(
     out: &Path,
     build: &str,
     items: &[(Entry, TextEntry)],
+    topics: Option<&Mlb>,
+    labels: Option<(String, usize)>,
 ) -> Result<Summary, String> {
     check_out_dir(out)?;
-    let mut files = Vec::with_capacity(items.len());
+    let mut files = Vec::with_capacity(items.len() + 1);
+    let mut counts: Vec<usize> = items
+        .iter()
+        .map(|(_, t)| t.strings.iter().filter(|s| !s.is_empty()).count())
+        .collect();
     for (e, t) in items {
         // The PO quoting handles \n, \r, \t only; the game's text has no control bytes.
         if let Some(i) = t
@@ -479,6 +676,27 @@ pub fn write_export(
         }
         files.push((path, po));
     }
+    if let Some(m) = topics {
+        let path = out.join(format!("{}.po", mlb::NAME));
+        let (po, n) = mlb_po(m, build);
+        if let Ok(old) = std::fs::read(&path)
+            && has_translations(&String::from_utf8_lossy(&old), &po)
+        {
+            return Err(tr!("err_text_translated", path.display()));
+        }
+        files.push((path, po));
+        counts.push(n);
+    }
+    if let Some((po, n)) = labels {
+        let path = out.join(format!("{}.po", grim_text::exe::NAME));
+        if let Ok(old) = std::fs::read(&path)
+            && has_translations(&String::from_utf8_lossy(&old), &po)
+        {
+            return Err(tr!("err_text_translated", path.display()));
+        }
+        files.push((path, po));
+        counts.push(n);
+    }
     std::fs::create_dir_all(out).map_err(|e| tr!("err_write", out.display(), e))?;
     install::write_atomic(
         &out.join(MARKER),
@@ -488,74 +706,21 @@ pub fn write_export(
         dir: out.to_path_buf(),
         ..Default::default()
     };
-    for ((path, po), (_, t)) in files.iter().zip(items) {
+    for ((path, po), n) in files.iter().zip(counts) {
         install::write_atomic(path, po.as_bytes())?;
         sum.files += 1;
-        sum.strings += t.strings.iter().filter(|s| !s.is_empty()).count();
+        sum.strings += n;
     }
     install::write_atomic(&out.join("README.txt"), readme().as_bytes())?;
     Ok(sum)
 }
 
-/// The (msgctxt, msgid, msgstr) triples of a PO text, unquoted; continuation lines joined.
+/// The (msgctxt, msgid, msgstr) triples of a PO text (units with a context).
 fn po_pairs(po: &str) -> Vec<(String, String, String)> {
-    let unq = |q: &str| {
-        let q = q.trim();
-        let q = q
-            .strip_prefix('"')
-            .and_then(|q| q.strip_suffix('"'))
-            .unwrap_or(q);
-        let mut o = String::new();
-        let mut it = q.chars();
-        while let Some(c) = it.next() {
-            if c == '\\' {
-                match it.next() {
-                    Some('n') => o.push('\n'),
-                    Some('t') => o.push('\t'),
-                    Some('r') => o.push('\r'),
-                    Some(x) => o.push(x),
-                    None => {}
-                }
-            } else {
-                o.push(c);
-            }
-        }
-        o
-    };
-    let mut out = Vec::new();
-    let (mut ctx, mut id, mut field): (Option<String>, String, Option<(&str, String)>) =
-        (None, String::new(), None);
-    let mut flush =
-        |ctx: &mut Option<String>, id: &mut String, field: &mut Option<(&str, String)>| {
-            if let Some((name, v)) = field.take() {
-                match name {
-                    "msgctxt" => *ctx = Some(v),
-                    "msgid" => *id = v,
-                    _ => {
-                        if let Some(c) = ctx.take() {
-                            out.push((c, std::mem::take(id), v));
-                        }
-                    }
-                }
-            }
-        };
-    for line in po.lines() {
-        let l = line.trim_start();
-        if l.starts_with('"') {
-            if let Some((_, v)) = field.as_mut() {
-                v.push_str(&unq(l));
-            }
-            continue;
-        }
-        flush(&mut ctx, &mut id, &mut field);
-        for name in ["msgctxt", "msgid", "msgstr"] {
-            if let Some(rest) = l.strip_prefix(name).filter(|r| r.starts_with([' ', '"'])) {
-                field = Some((name, unq(rest)));
-            }
-        }
-    }
-    flush(&mut ctx, &mut id, &mut field);
-    out
+    grim_text::po::parse(po)
+        .into_iter()
+        .filter_map(|u| Some((u.ctx?, u.id, u.text)))
+        .collect()
 }
 
 /// Whether `old` (a file of an earlier export, maybe edited) holds a msgstr
@@ -589,6 +754,9 @@ UTF-8 gettext files (.po), one file per text file of the game:
   CREDITS.LST.po, STORY.LST.po, HELP.LST.po, REGO.LST.po   the front-end pages
   LOGFLAGS.TXT.po    [?] reads like the script editor's notes
   npc/NPC000.TXT.po .. npc/NPC063.TXT.po   the NPCs' dialogue
+  NPCWORDS.MLB.po    the topics you can ask NPCs about: the words typed
+                     for each, and what an NPC who knows it says
+  EXE.po             the labels built into Grimoire.exe (buttons, headings)
 
 Translate in a copy: copy the files to a folder of your own outside the
 game folder (uninstalling with --purge clears the mods folder). The next
@@ -618,21 +786,28 @@ saving UTF-8. Every script is welcome.
 Do not translate
 ----------------
 Entries marked \"DO NOT TRANSLATE\" already hold the English in msgstr; leave
-them so. They are group labels, layout codes, picture file names, the
-console cheat words (@CHEATS) and passwords (@PASSWORDS: the game compares
-them with what you type).
+them so. They are group labels, layout codes, picture file names and the
+console cheat words (@CHEATS).
+
+Typed answers (MASTER.TXT @PASSWORDS, comma-separated): your msgstr adds
+answers; the English ones stay accepted. Each of yours is also accepted
+typed without its accents (EPEE for ÉPÉE).
 
 Entries marked \"PROBABLY DO NOT TRANSLATE\" with [?] are a best guess
 (MASTER.TXT @NPCTRIGS: WHO, WHAT, WHERE, ...; and names that look internal:
 @GLOBALS, @SCENES, @SEFX, @LIGHTING, @LOGICFLAGS). Their msgstr is empty
 so they stay visible; leave them empty unless you see one in the game.
 
-The words an NPC answers to when you type a topic are not known yet [?]:
-they are not in the npc files. Until that is worked out, keep the words a
-dialogue line offers as a topic recognisable.
+Topics (NPCWORDS.MLB.po): SYNONYMS are the words a player types to ask
+about a topic, comma-separated, lower case. Yours are added to the English
+ones (and also understood without accents), so both work; use the words
+your dialogue lines offer as topics. VERBOSE and BRIEF are what an NPC who
+knows the topic says: messages like the others (see Line length).
 
-Not in this export: the few labels built into Grimoire.exe itself (some
-upper-case menu words); they come later with the loader.
+Labels (EXE.po): replaced where the game draws them; a label ending in a
+space or ( (LEVEL , QTY , QUANTITY () is also replaced at the start of a
+longer one (LEVEL 3): keep that ending. A few screens build labels from
+pieces the export doesn't hold [?].
 
 Inside strings, keep the codes as they are: [pag] (page break), [new],
 [npc], [des], [itm], [sub], [tgt], [num], [val], [act], [tag], [sal], [gpc]
@@ -646,18 +821,35 @@ by hand: each string is one line of a message box, at most 41 characters
 in GAMETEXT and 38-39 in the NPC files. One message is the run of strings
 after a group label. The message files (header X-Grimoire-Kind: messages)
 are GAMETEXT, ID, SUPERID, RACEDESC, RACEENCY and the npc files; the others
-are tables of strings that stand on their own. The planned loader is meant
-to join a message's lines and wrap them again to the box, so you may move
-words between the lines of one message. An empty msgstr means \"keep the
-English\", but once any line of a message that is not marked DO NOT
-TRANSLATE has a msgstr, that message's empty lines count as empty: so a
-message translated into fewer lines simply leaves the rest empty.
-Messages longer than the box may not fit.
+are tables of strings that stand on their own.
+
+The translation mod rebuilds every message you translate: a paragraph whose
+lines all fit the box is kept as you wrote it; otherwise its lines are
+joined and wrapped again to the box, so you may write a whole paragraph
+into its first line and leave the rest empty. An empty msgstr means \"keep
+the English\", but once any line of a message that is not marked DO NOT
+TRANSLATE has a msgstr, that message's empty lines are left out (and end a
+paragraph; check-text and the loader log list such messages). A line marked
+fuzzy by your PO editor counts as its English. \\n inside a msgstr starts a new line; [pag] lines stay page
+breaks. A message may get more lines than the English: the box shows six a
+page and pages on.
 
 Using a translation
 -------------------
-The game can't load these files yet: the loading half (a translation mod,
-item 2.79) is planned. Your translated .po files will be the input.
+1. Put the translated .po files in a folder named for the language in the
+   game's mods\\translation folder, e.g. mods\\translation\\Deutsch\\
+   (the npc folder may stay a subfolder; any .po file name works).
+2. Pick the language: the app's translation mod, Language (or the settings
+   file: [translation] language = \"Deutsch\").
+3. Start the game. The loader log (mods\\loader.log) lists what was loaded
+   and any string ids or [codes] that look wrong; grimoire-mods check-text
+   FOLDER shows the same without starting the game.
+
+Letters outside ASCII (accents, Cyrillic, Greek, Chinese ...) are drawn in
+a font of Windows or of the Proton prefix (Georgia by default, with
+fallbacks for other scripts); settings font, size, bold, own_font. Right-to-
+left lines are laid out by Windows; typing letters outside Latin-1 under
+Proton is not possible [?].
 ",
         ver = env!("CARGO_PKG_VERSION")
     )
@@ -884,7 +1076,7 @@ mod tests {
         ];
         let d = tempfile::tempdir().unwrap();
         let out = d.path().join("export");
-        let sum = write_export(&out, "abc", &items).unwrap();
+        let sum = write_export(&out, "abc", &items, None, None).unwrap();
         assert_eq!((sum.files, sum.strings), (2, 5));
         assert!(out.join(MARKER).is_file() && out.join("README.txt").is_file());
         let npc = out.join("npc/NPC001.TXT.po");
@@ -892,14 +1084,14 @@ mod tests {
         assert!(text.contains("msgctxt \"NPC001.TXT:1\"\nmsgid \"Hello.\"\nmsgstr \"\"\n"));
         // an untouched (or only reflowed) earlier export is rewritten
         std::fs::write(&npc, text.replace("msgstr \"\"\n", "msgstr \"\"\n\"\"\n")).unwrap();
-        write_export(&out, "abc", &items).unwrap();
+        write_export(&out, "abc", &items, None, None).unwrap();
         // a translation in place stops the export, the file kept as it was
         let tr = text.replace(
             "msgid \"Hello.\"\nmsgstr \"\"",
             "msgid \"Hello.\"\nmsgstr \"\"\n\"Hallo.\"",
         );
         std::fs::write(&npc, &tr).unwrap();
-        assert!(write_export(&out, "abc", &items).is_err());
+        assert!(write_export(&out, "abc", &items, None, None).is_err());
         assert_eq!(std::fs::read_to_string(&npc).unwrap(), tr);
         // a pre-filled label is no translation
         let g = std::fs::read_to_string(out.join("GAMETEXT.TXT.po")).unwrap();
@@ -915,7 +1107,7 @@ mod tests {
         let at = latin.windows(2).position(|w| w == [0xC3, 0xBC]).unwrap();
         latin.splice(at..at + 2, [0xFC]);
         std::fs::write(&npc, &latin).unwrap();
-        assert!(write_export(&out, "abc", &items).is_err());
+        assert!(write_export(&out, "abc", &items, None, None).is_err());
         // the English copied into msgstr (an older export's pre-fill) is no translation
         std::fs::write(
             &npc,
@@ -925,7 +1117,7 @@ mod tests {
             ),
         )
         .unwrap();
-        write_export(&out, "abc", &items).unwrap();
+        write_export(&out, "abc", &items, None, None).unwrap();
         assert!(text.contains("X-Grimoire-Kind: messages"));
         assert!(
             std::fs::read_to_string(out.join("GAMETEXT.TXT.po"))
@@ -934,7 +1126,7 @@ mod tests {
         );
         // control bytes are refused
         let bad = vec![(entry("X.TXT", "TXT"), mk(&["@1", "a\u{1}b"], &[(0, 2)]))];
-        assert!(write_export(&d.path().join("other"), "abc", &bad).is_err());
+        assert!(write_export(&d.path().join("other"), "abc", &bad, None, None).is_err());
     }
 
     #[test]

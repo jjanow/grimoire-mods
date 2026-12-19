@@ -268,7 +268,8 @@ pub enum Kind {
 
 /// Sorts a line by the game's template (the `[..]` fields not yet filled in).
 pub fn classify(text: &[u8]) -> Kind {
-    let t = String::from_utf8_lossy(text).to_ascii_uppercase();
+    // A translated template sorts as its English (grim_runtime::text::english).
+    let t = String::from_utf8_lossy(&grim_runtime::text::english(text)).to_ascii_uppercase();
     const MAJOR: [&str; 15] = [
         "DESTROYED",
         "SHATTERED",
@@ -649,11 +650,8 @@ fn danger() -> Option<String> {
     let (hit, keep) = compare(&seen, &now, &mut stopped);
     *seen = keep;
     let (name, lvl) = hit?;
-    let n: String = name
-        .iter()
-        .take_while(|&&b| b != 0)
-        .map(|&b| char::from(b))
-        .collect();
+    let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
+    let n = grim_runtime::text::decode(&name[..end]);
     Some(danger_line(&n.to_ascii_uppercase(), lvl >= 2))
 }
 

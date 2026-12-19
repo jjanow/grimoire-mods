@@ -589,7 +589,7 @@ mod game {
         // SAFETY: the record's name field, NAME_LEN bytes.
         let b = unsafe { std::slice::from_raw_parts(r.add(R_NAME), NAME_LEN) };
         let end = b.iter().position(|&x| x == 0).unwrap_or(NAME_LEN);
-        String::from_utf8_lossy(&b[..end]).trim().to_string()
+        grim_runtime::text::decode(&b[..end]).trim().to_string()
     }
 
     pub fn id(c: usize) -> u32 {
@@ -687,9 +687,7 @@ mod game {
                 return String::new();
             }
             // SAFETY: the GString's buffer, NUL-terminated.
-            unsafe { std::ffi::CStr::from_ptr(p) }
-                .to_string_lossy()
-                .into_owned()
+            grim_runtime::text::decode(unsafe { std::ffi::CStr::from_ptr(p) }.to_bytes())
         }
     }
 

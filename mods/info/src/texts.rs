@@ -25,7 +25,7 @@ impl Record {
             .map(|i| self.u8(4 + i))
             .take_while(|&c| c != 0)
             .collect();
-        String::from_utf8_lossy(&b).into_owned()
+        grim_runtime::text::decode(&b)
     }
 }
 

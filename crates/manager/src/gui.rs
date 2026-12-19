@@ -1968,6 +1968,34 @@ fn setting_widget(
         SettingKind::Text if panel_list(id, &s.key).is_some() => {
             panel_picker(ui, cfg, id, s, width)
         }
+        SettingKind::Text if id == "translation" && s.key == "language" => {
+            let cur = user.map(config::show_value).unwrap_or_default();
+            let mut items = vec![String::new()];
+            items.extend(translation_languages(&cfg.path));
+            if !items.contains(&cur) {
+                items.push(cur.clone());
+            }
+            let show = |v: &str| {
+                if v.is_empty() {
+                    tr!("gui_lang_english")
+                } else {
+                    v.to_string()
+                }
+            };
+            let mut pick: Option<String> = None;
+            egui::ComboBox::from_id_salt(("lang", id, &s.key))
+                .width(width)
+                .selected_text(RichText::new(show(&cur)).strong())
+                .show_ui(ui, |ui| {
+                    for v in items {
+                        if ui.selectable_label(v == cur, show(&v)).clicked() && v != cur {
+                            pick = Some(v);
+                        }
+                    }
+                });
+            ui.label(RichText::new(tr!("gui_lang_hint")).small().weak());
+            pick.map(|v| SettingChange::Set(v.into()))
+        }
         SettingKind::Text => {
             let cur = user
                 .map(config::show_value)
@@ -2019,6 +2047,23 @@ fn panel_names(v: &str) -> Vec<String> {
 }
 
 /// A bar's panels, top to bottom: each with up, down and remove buttons, then a box to add one.
+/// The language folders in `mods\\translation` beside the settings file (not the export, not hidden ones), sorted.
+fn translation_languages(settings: &std::path::Path) -> Vec<String> {
+    let Some(dir) = settings.parent().map(|d| d.join("translation")) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.path().is_dir())
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|n| n != "export" && !n.starts_with('.'))
+        .collect();
+    out.sort();
+    out
+}
+
 fn panel_picker(
     ui: &mut egui::Ui,
     cfg: &ConfigFile,

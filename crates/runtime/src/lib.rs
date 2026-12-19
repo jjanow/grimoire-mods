@@ -26,6 +26,7 @@ pub mod mem;
 pub mod pace;
 pub mod pe;
 pub mod shot;
+pub mod text;
 pub mod x86;
 
 pub use toml;

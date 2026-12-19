@@ -87,6 +87,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     // their page and panel, and is not yet cut or scaled.
     &grim_mod_key_map::MOD,
     &grim_mod_quick_text::MOD,
+    // Hooks the data pack's loader (translated text) and Fastgraph/Fonts' print (letters outside ASCII); no other
+    // mod hooks those.
+    &grim_mod_translation::MOD,
     &grim_mod_smooth_turn::MOD,
     &grim_mod_fast_combat::MOD,
     &grim_mod_game_fixes::MOD,

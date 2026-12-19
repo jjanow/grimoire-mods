@@ -203,7 +203,7 @@ mod imp {
             .map(|i| rd8(ch + 4 + i))
             .take_while(|&c| c != 0)
             .collect();
-        String::from_utf8_lossy(&b).into_owned()
+        grim_runtime::text::decode(&b)
     }
 
     /// Skill `sk`'s base and training counter (+0x209 + 4·sk; counter in bits 2..6 of +0x20C + 4·sk).

@@ -101,10 +101,13 @@ pub struct Row {
 
 impl Row {
     fn name(&self) -> String {
-        self.name
+        let end = self
+            .name
             .iter()
-            .take_while(|&&b| b != 0)
-            .map(|&b| char::from(b))
+            .position(|&b| b == 0)
+            .unwrap_or(self.name.len());
+        grim_runtime::text::decode(&self.name[..end])
+            .chars()
             .filter(|c| !c.is_control())
             .collect()
     }

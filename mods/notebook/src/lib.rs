@@ -181,13 +181,12 @@ fn area_name(area: u8) -> String {
         get(mgr, TEXT_AREAS, u32::from(area), p);
         let buf = g[1] as usize;
         let len = (g[3] as usize).min(80);
-        // The game's text is single-byte: each byte is kept as its Latin-1 character.
+        // The game's text (a translation's letters through grim_runtime::text).
         let out = if buf == 0 {
             String::new()
         } else {
-            std::slice::from_raw_parts(buf as *const u8, len)
-                .iter()
-                .map(|&b| char::from(b))
+            grim_runtime::text::decode(std::slice::from_raw_parts(buf as *const u8, len))
+                .chars()
                 .filter(|c| !c.is_control())
                 .collect()
         };

@@ -34,6 +34,7 @@ grim-mod-notebook.workspace = true
 grim-mod-guide.workspace = true
 grim-mod-character.workspace = true
 grim-mod-portraits.workspace = true
+grim-mod-translation.workspace = true
 grim-mod-side-panels.workspace = true
 grim-mod-lethal-blow.workspace = true
 grim-mod-training.workspace = true

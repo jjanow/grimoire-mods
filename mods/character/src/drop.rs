@@ -24,7 +24,7 @@ const IDENTIFIED: u32 = 1 << 25;
 /// Copy flags bits 11..19 (sharpen, forge, poison) and 23 (enchanted): docs/re/item-stats.md.
 const ENCHANTS: u32 = 0x000F_F800 | 1 << 23;
 /// What a floor record doesn't keep and the game's pick-up doesn't rebuild: enchantments and the junk and lock
-/// marks (bits 26, 27).
+/// marks (bits 26, 27). game-fixes' floor fix (2.108) keeps them.
 const KEPT_ONLY_BY_UNDO: u32 = ENCHANTS | 0x0C00_0000;
 /// Definition word +0 bit 1: *MAGICAL*.
 const DEF_MAGICAL: u16 = 1 << 1;
@@ -397,8 +397,10 @@ mod imp {
             at.area,
             cell_records(at.list, at.cell)
         ));
-        // The hint where taking it back matters: what the floor would lose (docs/re/item-marks.md).
-        if flags & ENCHANTS != 0 {
+        // The hint where taking it back matters: what the floor would lose (docs/re/item-marks.md); with
+        // game-fixes' floor fix (2.108) the floor keeps the flags, so only the plain hint.
+        let floor_keeps = grim_mod_game_fixes::floor::ON.load(Ordering::Relaxed);
+        if flags & ENCHANTS != 0 && !floor_keeps {
             crate::marks::say(
                 screen,
                 &[
@@ -406,7 +408,7 @@ mod imp {
                     "CTRL+Z TAKES IT BACK AS IT WAS.",
                 ],
             );
-        } else if flags & KEPT_ONLY_BY_UNDO != 0 || asked {
+        } else if (flags & KEPT_ONLY_BY_UNDO != 0 && !floor_keeps) || asked {
             crate::marks::say(screen, &["CTRL+Z: TAKE IT BACK."]);
         }
     }

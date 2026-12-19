@@ -384,7 +384,7 @@ fn plain_name(ch: usize) -> String {
     // SAFETY: the record's name, a C string of at most 0x13 bytes.
     let b = unsafe { std::slice::from_raw_parts((record(ch) + REC_NAME) as *const u8, 0x14) };
     let end = b.iter().position(|&c| c == 0).unwrap_or(b.len());
-    String::from_utf8_lossy(&b[..end]).into_owned()
+    grim_runtime::text::decode(&b[..end])
 }
 
 fn name(ch: usize) -> String {
@@ -551,9 +551,9 @@ mod game {
                 return String::new();
             }
             // SAFETY: the GString's buffer is a C string.
-            unsafe { std::ffi::CStr::from_ptr(p as *const std::ffi::c_char) }
-                .to_string_lossy()
-                .into_owned()
+            grim_runtime::text::decode(
+                unsafe { std::ffi::CStr::from_ptr(p as *const std::ffi::c_char) }.to_bytes(),
+            )
         }
     }
 

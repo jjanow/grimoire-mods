@@ -1,0 +1,9 @@
+[package]
+name = "grim-text"
+description = "The game's text entries and their translations: the decoded entry layout, gettext (.po) reading, and building a translated entry (shared by the translation mod and the manager)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

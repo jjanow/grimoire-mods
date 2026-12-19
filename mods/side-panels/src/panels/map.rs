@@ -1072,9 +1072,8 @@ pub fn look_up_name(area: u8) {
             let out = if buf == 0 {
                 String::new()
             } else {
-                std::slice::from_raw_parts(buf as *const u8, len)
-                    .iter()
-                    .map(|&b| char::from(b))
+                grim_runtime::text::decode(std::slice::from_raw_parts(buf as *const u8, len))
+                    .chars()
                     .filter(|c| !c.is_control())
                     .collect::<String>()
             };

@@ -47,7 +47,7 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; every drop of a valuable item (a quest item, an enchanted or unidentified copy, a magical item, or base value × quantity of 100 gold or more; junk never) asks first in the game's yes / no box, and Ctrl+Z (exploring or on the screen) takes the last dropped item back exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends it); inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen; the LOAD line shows the load and Encumbrance an item carried or pointed at would give (warning colour when it crosses a step: encumbered, 60 % turns lost, above 90 % most actions refused); the screen opens as it was left (tab, category, search and filters, page; the game's hand slots, EQUIP, portraits and backpack still pick their tab), across restarts with remember.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; an item already on the pointer (picked up from the floor or the item bar) comes in carried, ready to put in a cell, on the figure or on a character, and goes back on the pointer if the screen closes with it still carried; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; every drop of a valuable item (a quest item, an enchanted or unidentified copy, a magical item, or base value × quantity of 100 gold or more; junk never) asks first in the game's yes / no box, and Ctrl+Z (exploring or on the screen) takes the last dropped item back exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends it); inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen; the LOAD line shows the load and Encumbrance an item carried or pointed at would give (warning colour when it crosses a step: encumbered, 60 % turns lost, above 90 % most actions refused); the screen opens as it was left (tab, category, search and filters, page; the game's hand slots, EQUIP, portraits and backpack still pick their tab), across restarts with remember.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
                # I is key-map's Inventory Workshop key (the game has none).\n\
@@ -1753,6 +1753,8 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
     };
     let names = read::names();
     let mut sel = ch.unwrap_or_else(|| LAST_SEL.load(Ordering::Relaxed));
+    // An item already on the game's pointer (picked up from the floor, a chest, the bar) is carried in (2.109).
+    let adopted = adopt(game);
     let t0 = std::time::Instant::now();
     let mut model = read::model(game, sel, &names);
     note_once(
@@ -1766,6 +1768,28 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
     let mut st = State::default();
     let kept = LAST.lock().ok().and_then(|l| l.clone()).unwrap_or_default();
     kept.apply(&mut st, tab, &model.store);
+    match &adopted {
+        Some(Ok(ad)) => {
+            // Carried as if picked up on the screen, on a tab with the party's items.
+            if !matches!(st.tab, ui::Tab::Equipment | ui::Tab::Workshop) {
+                st.tab = ui::Tab::Equipment;
+            }
+            st.held = Some(ui::Src::Cell(ad.slot));
+            let made_room = match ad.evicted {
+                Some(r) => format!(
+                    " (the {} went to the pages to make room)",
+                    api::label(game, r.id)
+                ),
+                None => String::new(),
+            };
+            st.say(format!(
+                "Carrying the {}: put it in a cell, on the figure or on a character{made_room}.",
+                api::label(game, ad.thing.id)
+            ));
+        }
+        Some(Err(line)) => st.say(line.clone()),
+        None => {}
+    }
     let mut hits = ui::Hits::default();
     let render = |m: &ui::Model, st: &State, hits: &mut ui::Hits, g: &mut Surface| {
         let Some(pal) = palette() else { return };
@@ -1977,6 +2001,22 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
         }
         let _ = first_key;
         for a in act {
+            // An item the screen had no room for is still on the game's pointer (2.109): the game's actions,
+            // MERGE and Ctrl+Z use that pointer, so nothing that moves items runs until it is put down.
+            if api::pointer(game).id != 0
+                && !matches!(
+                    a,
+                    Action::Close
+                        | Action::Select(_)
+                        | Action::OpenWorkshop
+                        | Action::OpenReview
+                        | Action::Mark { .. }
+                )
+            {
+                st.say(put_down_first(game));
+                changed = true;
+                continue;
+            }
             // An action on a page item (2.94): the item comes to page 1 first, then the game's routines run.
             let a = match page_first(a) {
                 Ok((a, brought)) => {
@@ -2324,6 +2364,14 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
     if let Some(old) = old_shape {
         pointer::game::set_shape(old);
     }
+    // Still carried, untouched, and the screen closed (its key, CLOSE, WORKSHOP, REVIEW): back on the pointer.
+    if let Some(Ok(ad)) = adopted
+        && quit.is_none()
+        && !matches!(after, After::Take(_))
+        && st.held == Some(ui::Src::Cell(ad.slot))
+    {
+        put_back(game, &ad);
+    }
     if quit.is_none() {
         let lp = ((mouse.1 as u32 & 0xFFFF) << 16 | (mouse.0 as u32 & 0xFFFF)) as i32 as isize;
         // SAFETY: a message posted to this (the game's) thread, as the window's procedure posts mouse moves.
@@ -2335,6 +2383,104 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
         return After::Nothing;
     }
     after
+}
+
+/// An item that was on the game's pointer when the screen opened (PLAN 2.109), taken into store slot `slot`
+/// so the screen carries it as its own; `evicted`, the page-1 item that went to the pages to make room.
+#[cfg_attr(not(target_arch = "x86"), allow(dead_code))]
+struct Adopted {
+    slot: usize,
+    thing: grim_mod_quick_equip::api::Thing,
+    evicted: Option<pages::Rec>,
+}
+
+/// The game's pointer item into the first empty page-1 cell, else into the cell the pages make room in (the
+/// item that leaves goes to the end of the pages, as on a pickup). None: nothing held; Err: no room (the item
+/// stays on the pointer).
+#[cfg(target_arch = "x86")]
+fn adopt(game: usize) -> Option<Result<Adopted, String>> {
+    use grim_mod_quick_equip::api;
+    let thing = api::pointer(game);
+    if thing.id == 0 {
+        return None;
+    }
+    let name = api::label(game, thing.id);
+    let full = format!("No room for the {name} in the party's items: it stays on the pointer.");
+    let mut evicted = None;
+    let slot = match api::empty_slot() {
+        Some(s) => s,
+        None => {
+            let room = if pages::ON.load(Ordering::Relaxed) {
+                pages::room()
+            } else {
+                None
+            };
+            let Some(c) = room else {
+                return Some(Err(full));
+            };
+            let Some(r) = pages::slots().map(|s| s[c]) else {
+                return Some(Err(full));
+            };
+            if pages::send(c, None).is_err() {
+                return Some(Err(full));
+            }
+            evicted = Some(r);
+            c
+        }
+    };
+    if !api::from_pointer(game, slot) {
+        if let Some(r) = evicted {
+            bring_back(r, slot);
+        }
+        return Some(Err(full));
+    }
+    Some(Ok(Adopted {
+        slot,
+        thing,
+        evicted,
+    }))
+}
+
+#[cfg(not(target_arch = "x86"))]
+fn adopt(_: usize) -> Option<Result<Adopted, String>> {
+    None
+}
+
+/// The adopted item back on the game's pointer if its cell still holds it as it came, and the item that made
+/// room for it back from the pages into that cell: opening and closing the screen changes nothing.
+#[cfg(target_arch = "x86")]
+fn put_back(game: usize, ad: &Adopted) {
+    use grim_mod_quick_equip::api;
+    if api::store(ad.slot) != ad.thing || !api::to_pointer(game, ad.slot) {
+        grim_runtime::log(&format!(
+            "{ID}: the item carried in stays in the party's items"
+        ));
+        return;
+    }
+    if let Some(r) = ad.evicted {
+        bring_back(r, ad.slot);
+    }
+}
+
+/// Page item `r` (the last copy equal to it) back into empty page-1 cell `slot`.
+#[cfg(target_arch = "x86")]
+fn bring_back(r: pages::Rec, slot: usize) {
+    let Some(pos) = pages::items().iter().rposition(|x| *x == r.unpaged()) else {
+        return;
+    };
+    if pages::bring(pos, Some(slot)).is_ok() {
+        grim_mod_quick_equip::api::refresh_bar(pages::screen());
+    }
+}
+
+/// The refusal while the game's pointer holds an item the screen could not take in.
+#[cfg(target_arch = "x86")]
+fn put_down_first(game: usize) -> String {
+    use grim_mod_quick_equip::api;
+    format!(
+        "Put the {} on the pointer down first (close the screen).",
+        api::label(game, api::pointer(game).id)
+    )
 }
 
 #[cfg(not(target_arch = "x86"))]
@@ -2620,7 +2766,7 @@ unsafe extern "thiscall" fn msg_show_detour(
         if let Ok(mut v) = CAUGHT.lock()
             && v.len() < 16
         {
-            v.push(t.to_string_lossy().into_owned());
+            v.push(grim_runtime::text::decode(t.to_bytes()));
         }
     }
     // SAFETY: the next hook or the original, same arguments.

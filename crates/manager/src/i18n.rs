@@ -119,6 +119,8 @@ Commands:
   export-text [--output DIR]  write the game's text into UTF-8 .po files for
                               translators (default: <game>/mods/translation/export;
                               read from your own copy, overwrites only that folder)
+  check-text DIR              check a translation folder (.po files) against your
+                              game: what it changes, what is left, broken [codes]
   default-config              print the default settings file
   gui                         open the app
 
@@ -662,6 +664,15 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
         "Set in mods/grimoire-mods.toml; the mod's default is not used",
     ),
     ("gui_empty", "empty"),
+    (
+        "err_check_text_dir",
+        "check-text: name the translation folder (check-text DIR)",
+    ),
+    ("gui_lang_english", "English (the game's own text)"),
+    (
+        "gui_lang_hint",
+        "Folders in mods\\translation holding a translation's .po files. Make one from a text export (Export game text, or the export-text command), translate it, and put it there in a folder named for the language.",
+    ),
     ("gui_panel_add", "Add a panel…"),
     ("gui_panel_remove", "Take this panel out of the bar"),
     ("gui_panel_up", "Move up"),

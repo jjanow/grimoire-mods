@@ -70,7 +70,8 @@ Most of these are single broken lines in a spell's script: a misspelt word, a wr
 | The workshop's ENCHANT said it needs Devotion 32 and then enchanted anyway. | game-fixes enchant_devotion
 | The Locksmith's Key opened only the nine locks made for it, though its own text promises many. | game-fixes locksmith_key
 | The Quest Locker and Quest Pouch refused quest items, and quests couldn't see items inside containers. | game-fixes quest_bags
-With the spellbook fix, a book bought before you installed the mods is put right the first time you use it. Without it, drop the book, pick it up again and ASSAY it before scribing: the picked-up copy comes back unnamed, and a character's own identify then records the kind of book for the party. With the Locksmith's Key fix the key opens any lock except vault doors and the locks no one can pick, without setting off the trap, and is used up as before.
+| An item put on the floor and picked up again lost its enchantment, its identification and its junk or lock mark. | game-fixes (always on)
+With the spellbook fix, a book bought before you installed the mods is put right the first time you use it. Without the mods, drop the book, pick it up again and ASSAY it before scribing: the picked-up copy comes back unnamed, and a character's own identify then records the kind of book for the party. With the Locksmith's Key fix the key opens any lock except vault doors and the locks no one can pick, without setting off the trap, and is used up as before.
 ## {people} People
 |! Bug | Fixed by
 | Mistral, Medea (both raised from their bones) and Kroondergraf could never be met again after a talk that ended without them joining, or after a dismissal. | game-fixes npc_return

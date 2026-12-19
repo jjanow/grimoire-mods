@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 grim-runtime.workspace = true
+grim-text.workspace = true
 cab = "0.6"
 dirs = "7.0.0"
 serde = { version = "1.0.229", features = ["derive"] }

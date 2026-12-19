@@ -357,7 +357,7 @@ pub mod read {
             let len = (g[3] as usize).min(200);
             let out = if buf != 0 {
                 let b = std::slice::from_raw_parts(buf as *const u8, len);
-                String::from_utf8_lossy(b).into_owned()
+                grim_runtime::text::decode(b)
             } else {
                 String::new()
             };

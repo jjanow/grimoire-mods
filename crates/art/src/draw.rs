@@ -167,7 +167,11 @@ impl Canvas {
     pub fn text(&mut self, items: &[Text]) {
         if game_text() {
             for t in items {
-                gfont::text(self, t);
+                if game_font_has(t.s) {
+                    gfont::text(self, t);
+                } else {
+                    gdi::text(self, std::slice::from_ref(t));
+                }
             }
         } else {
             gdi::text(self, items);
@@ -346,6 +350,16 @@ pub fn game_text() -> bool {
     GAME_TEXT.load(std::sync::atomic::Ordering::Relaxed) && crate::art::get().is_some()
 }
 
+/// Whether the game's fonts can draw `s` (ASCII, and the few signs `Font::ascii` spells out or `Font::index` maps). Other
+/// text (a translation's letters, through `grim_runtime::text::decode`) goes through GDI.
+pub fn game_font_has(s: &str) -> bool {
+    use crate::art::Font;
+    let q = Font::index('?');
+    Font::ascii(s)
+        .chars()
+        .all(|c| c == '?' || Font::index(c) != q)
+}
+
 /// Off: GDI text even with the art (tests of the old path).
 pub static GAME_TEXT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
@@ -355,7 +369,7 @@ pub fn text_width(size: i32, bold: bool, s: &str) -> i32 {
 }
 
 pub fn text_width_in(face: Option<Face>, size: i32, bold: bool, s: &str) -> i32 {
-    if game_text() {
+    if game_text() && game_font_has(s) {
         gfont::width(gfont::face(face, bold), size, s)
     } else {
         gdi::width(size, bold, s)
@@ -384,7 +398,7 @@ pub fn shadow_of(col: u32) -> u32 {
 
 /// Height in pixels `s` takes word-wrapped to `w` at `size`.
 pub fn wrapped_height(size: i32, bold: bool, w: i32, s: &str) -> i32 {
-    if game_text() {
+    if game_text() && game_font_has(s) {
         wrap_lines(size, bold, w, s).len() as i32 * gfont::line_h(size)
     } else {
         gdi::wrapped_height(size, bold, w, s)

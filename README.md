@@ -344,6 +344,11 @@ running.
     into the party's pack; with the pack full, or that item cursed, the weapon is refused ("INVENTORY FULL!",
     "... IS CURSED!"), and nothing goes into the Alter hand beside a two-handed weapon. A saved game that has both
     moves the Alter item into the pack when it loads (always on; since v3.0.0).
+  - An item put on the floor (the floor button, DROP, TAKE ALL ITEMS with the pack full, a quest item left with
+    CRITICAL ITEM LOCK at NONE) and picked up again lost its enchantment, its identification and its junk or lock
+    mark: the game's floor keeps only an item's kind, number and charges. Now it comes back as it was put down.
+    The flags are kept in the saved game's container list, so they last through saves; items already lying on
+    the floor before this version pick up as before (always on; since v3.3.0).
 - **lethal-blow** (on, since v2.5.0): balance for Lethal Blow, the skill that kills a foe outright. After each
   hit with a *LETHAL* weapon (or an Assassin's or Jester's bare hands at 75+), a roll of 1..Lethal Blow above the
   foe's hit point % left forces a System save, and a failed save kills. Nothing in that depends on DIFFICULTY
@@ -541,7 +546,7 @@ running.
   Before uninstalling, `grimoire-mods pages-back` (or the manager's button) moves page items back into a save's
   free slots as far as they go; the manager warns you at uninstall. `page_weight` (off) adds a share of the
   pages' weight to each character's load (the game counts only worn items).
-  **JUNK** and **LOCK** (next release; keys **J** and **L** on the item under the pointer): a J or a padlock
+  **JUNK** and **LOCK** (since v3.2.0; keys **J** and **L** on the item under the pointer): a J or a padlock
   in the item's cell, kept in the save. A locked item is left in place by SORT and AUTO-STACK and can't be
   dropped (also from quick-equip's menu or the game's floor button); AUTO-STACK stacks junk only with junk. In a
   shop, SELL asks "SELL ALL JUNK" first when you carry junk: every junk item, from any page, is sold through the
@@ -581,8 +586,9 @@ running.
   `drop_confirm_value` gold or more (100) asks first in the game's own box, from the screen's DROP, quick-equip's
   DROP or the floor button; junk never asks. **Ctrl+Z** (exploring or on the screen) takes the last drop back
   exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends
-  it). The game's floor keeps only an item's kind, number and charges, so an item picked up from the floor the
-  normal way comes back without its enchantment, identification or marks; Ctrl+Z avoids that.
+  it). Without game-fixes the game's floor keeps only an item's kind, number and charges, so an item picked up
+  from the floor the normal way comes back without its enchantment, identification or marks; game-fixes keeps
+  them (since v3.3.0), and Ctrl+Z still puts the item back into the cell it came from.
   Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`, `pages`, `page_weight`, `remember`,
   `drop_confirm`, `drop_confirm_value`, `drop_undo`.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
@@ -634,6 +640,15 @@ running.
   when you click the portrait on the character review screen. Up to 40; the choice is saved with the game, and
   `mods\portraits\slots.txt` keeps each file on its number. A picture added while the game runs shows the next
   time the window opens, the first one included. If a file goes missing, the character shows a stock portrait.
+- **translation** (on, since v3.3.0; does nothing until a language is picked): plays the game in another
+  language. Put a translation's `.po` files (made from **Export game text**, below) in
+  `mods\translation\<language>\` and pick that language on the mod's page. The game's text, the NPCs' dialogue and
+  topics and the exe's own labels are replaced; messages are wrapped again to their boxes; translated topic words
+  and password answers work beside the English ones (also typed without accents). Letters the game's fonts lack
+  (accents, Cyrillic, Greek, Chinese, Japanese, Korean, Hebrew, Arabic ...) are drawn in a font of Windows or of the
+  Proton prefix (`font`, Georgia by default, with fallbacks for other scripts; `size`, `bold`), and
+  `own_font = "all"` draws every text in it for one look throughout. Typing letters outside Latin-1 under Proton
+  isn't possible. `grimoire-mods check-text FOLDER` checks a translation without starting the game.
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was
   over in under 20 ms and the view jumped. Now a turn takes about a quarter second, like a step forward
@@ -687,8 +702,8 @@ option (or the bottle's DLL override), and checks for a new release each time it
 nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
 command line (`grimoire-mods --help`), for example `grimoire-mods update --check`. For translators (since v3.2.0),
-`grimoire-mods export-text` writes the game's text from your own copy into UTF-8 `.po` files (see
-[docs/install.md](docs/install.md)); loading translations into the game is planned; started without a command it
+`grimoire-mods export-text` writes the game's text from your own copy into UTF-8 `.po` files and the
+**translation** mod plays a translation in the game (see [docs/install.md](docs/install.md)); started without a command it
 opens its window (in development builds; the released manager does so only outside a terminal on Linux).
 
 ## Why the game crawls under Proton/Wine

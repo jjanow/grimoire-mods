@@ -38,6 +38,7 @@ pub const COMMANDS: &[(&str, &[&str])] = &[
     ("report", &["--game", "--output", "--stdout"]),
     ("update", &["--game", "--yes", "--check"]),
     ("export-text", &["--game", "--output"]),
+    ("check-text", &["--game"]),
     ("default-config", &[]),
     ("gui", &["--game"]),
 ];
@@ -181,6 +182,7 @@ pub fn run(a: Args) -> ExitCode {
         "report" => cmd_report(&a),
         "update" => cmd_update(&a),
         "export-text" => cmd_export_text(&a),
+        "check-text" => cmd_check_text(&a),
         "default-config" => {
             print!("{}", mods::default_settings_text());
             Ok(())
@@ -712,6 +714,19 @@ fn cmd_export_text(a: &Args) -> Result<(), String> {
             sum.dir.display()
         )
     );
+    Ok(())
+}
+
+fn cmd_check_text(a: &Args) -> Result<(), String> {
+    let g = pick_game(a)?;
+    let dir = a
+        .pos
+        .first()
+        .map(PathBuf::from)
+        .ok_or_else(|| tr!("err_check_text_dir"))?;
+    for l in crate::gametext::check(&g.dir, &dir)? {
+        println!("{l}");
+    }
     Ok(())
 }
 
