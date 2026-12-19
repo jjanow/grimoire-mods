@@ -15,4 +15,11 @@ for p in /proc/[0-9]*; do
   { tr "\0" "\n" <"$p/environ"; } 2>/dev/null | grep -qx "XDG_RUNTIME_DIR=$R" && { echo "stopping ${p#/proc/} $(cat $p/comm)"; stop "${p#/proc/}"; }
 done
 mount | grep -q "/run/user/$(id -u)/doc" || { echo "doc portal mount missing: restarting xdg-document-portal"; systemctl --user restart xdg-document-portal; }
+# Report only, after all cleanup (never aborts a teardown): crashes since this rig started. coredumpctl is
+# user-wide, so a line here can be another session's; the rig's own are kwin, Xwayland, metacity, portals, ksecretd.
+T0=$(stat -c %Y "$S/kwin-$N.pid" 2>/dev/null)
+if [ -n "$T0" ] && command -v coredumpctl >/dev/null; then
+  C=$(coredumpctl list --since "@$T0" --no-legend --no-pager 2>/dev/null | grep -v "^No coredumps")
+  [ -n "$C" ] && { echo "note: coredumps since the rig started (check they are not the rig's):"; echo "$C"; }
+fi
 echo "teardown of :$N done"

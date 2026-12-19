@@ -3,6 +3,10 @@
 S=${GRIM_TEST_DIR:?set GRIM_TEST_DIR to a scratch folder holding game/, compat/, tools/}
 N=${1:?usage: kwin.sh DISPLAY_NUMBER}
 RIG_SIZE=${GRIM_RIG_SIZE:-3440x1440}; RIG_W=${RIG_SIZE%x*}; RIG_H=${RIG_SIZE#*x}
+# Never the user's desktop (item 11 of agent-efficiency): rigs use :10 and up, and never the session's own display.
+case $N in ""|*[!0-9]*) echo "display must be a number"; exit 1;; esac
+[ "$N" -ge 10 ] || { echo "display :$N refused: rigs use :10 and up"; exit 1; }
+D0=${DISPLAY#*:}; D0=${D0%%.*}; [ -n "$D0" ] && [ "$D0" = "$N" ] && { echo "display :$N is this session's own display: refused"; exit 1; }
 # Private XDG_RUNTIME_DIR: the private bus activates its own xdg-document-portal, which must not mount over the
 # real /run/user/UID/doc (stopping it unmounted that and broke every Flatpak app, Steam included, 2026-12-06).
 R=$S/xdg-run-$N; mkdir -p "$R"; chmod 700 "$R"

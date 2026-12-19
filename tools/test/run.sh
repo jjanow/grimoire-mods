@@ -2,6 +2,9 @@
 # usage: run.sh DISPLAYNUM SECONDS LABEL [extra env...]  -- runs scratch Grimoire under Proton Hotfix on its own Xvfb
 S=${GRIM_TEST_DIR:?set GRIM_TEST_DIR to a scratch folder holding game/, compat/, tools/}
 N=$1; SECS=$2; LABEL=$3; shift 3
+case $N in ""|*[!0-9]*) echo "display must be a number"; exit 1;; esac
+[ "$N" -ge 10 ] || { echo "display :$N refused: rigs use :10 and up"; exit 1; }
+D0=${DISPLAY#*:}; D0=${D0%%.*}; [ -n "$D0" ] && [ "$D0" = "$N" ] && { echo "display :$N is this session's own display: refused"; exit 1; }
 OUT=$S/runs/$LABEL; mkdir -p $OUT
 [ -e /tmp/.X11-unix/X$N ] && { echo "display :$N busy"; exit 1; }
 nice -n 19 Xvfb :$N -screen 0 ${GEOM:-3440x1440x24} -nolisten tcp >$OUT/xvfb.log 2>&1 & XPID=$!

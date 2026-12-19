@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.5.0 released** (SPLIT on the character screen, GOG copies found, one item from a stack) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.6.0 released** (helpful fountains fill you up in one drink, fights stop when gear is destroyed) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -347,6 +347,11 @@ running.
     the mod, or with `more_stacks = false`, stacks stay stacks; they just no longer merge, and a recipe or Raise Dead
     then takes a whole stack again (`more_stacks`; `false` = as the game has it). An NPC or a trap takes one of any
     stack either way, the game's own stacks too (a hungry NPC no longer eats a whole stack of rations).
+  - New, not in the original game (on by default, since v3.6.0): one drink fills you up. Fountains and magic pools
+    whose water only helps (hit points, vitality, magic, cures) gave a few points a drink, so a badly hurt or
+    poisoned character had to drink dozens of times. Now one drink (or one step into a pool) keeps drinking until
+    the water no longer changes anything; water with any harmful effect works one drink at a time as before
+    (`fountain_fill`; `false` = as the game has it).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
@@ -715,6 +720,8 @@ running.
   instantly. `stop_on_danger` (on): when one of your characters dies, falls unconscious or drops below
   `danger_hp_percent` (25 by default; 0 = only when someone falls) of their hit points, the fight waits for Enter
   ("FLINT IS DOWN! (ENTER)" or "FLINT IS BADLY HURT! (ENTER)"), at every speed and with the hold key down too.
+  `stop_on_lost_gear` (on, since v3.6.0): when Armor Rot or Weapon Rot destroys a worn weapon, shield or armour of
+  one of your characters, the fight waits for Enter ("AGATHA LOST EQUIPMENT! (ENTER)"), so you can change tactics.
   `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and the "new spell" and "level up"
   notices come at the combat speed (no pauses at INSTANT: about 0.4 s instead of 3 to 5 s); the item window still
   waits for you. `skip_spell_animations` (off by default) leaves out the animation of a spell being cast; its sound

@@ -70,6 +70,9 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
 
 - `qstart.sh N SECS LABEL` — launch (the game is killed after SECS), wait for the main menu, Quick Start. Then
   `keys.sh Return` ×8 clears the opening messages.
+- `look.sh OUT.png [--region NAME|X,Y,W,H] [--ref FULL.png] [--save-full FULL.png] [--scale S]` — fewer image
+  tokens: only a region (names in its header), or only what changed against a reference (`same` writes nothing).
+  Uses `look` from agent-efficiency (on PATH) with the fit-screen calibration.
 - (display `GRIM_DISPLAY`, default 41) `fsclick.sh GX GY [BUTTON]` — held click at game pixel (GX, GY); `fsshot.sh OUT.png` — the picture at 1024×768;
   `keys.sh KEY...` — held key presses. F keys sent this way do not reach the game (s53): use raw keycodes,
   `DISPLAY=:N python3 tools/xk.py k 75` (F9; F1..F8 = 67..74, Escape 9).

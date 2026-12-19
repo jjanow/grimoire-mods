@@ -35,6 +35,13 @@
 //!   compared with the last look: a character who died, fell unconscious or dropped below `danger_hp_percent` of
 //!   their hit points makes that pause wait for Enter (auto-repeats and the first 0.4 s ignored, the hold key doesn't end it); one stop per character and
 //!   level a round (badly hurt, then down; a death changes the record over more than one line).
+//! - **Stop on lost gear** (`stop_on_lost_gear`): Armor Rot and Weapon Rot (ROTARMOR, ROTWEAPONS in the spell
+//!   scripts) destroy worn items and then print "ARMOR WAS DESTROYED!" / "WEAPONS WERE DESTROYED!". After such a
+//!   line, the pause compares each party member's worn slots (+0x2DD + 12·slot, slots 0..10, item id word; by
+//!   name) with the last pause's: a slot that held an item and now holds another or none makes that pause a
+//!   danger-style stop, "NAME LOST EQUIPMENT! (ENTER)". A monster's loss never stops. The items are already gone
+//!   when the spell's first line ("EFFECTED BY RUST MAGIC!") shows, so that line's pause keeps the old picture
+//!   (rig s106: the first build refreshed it there and never stopped).
 //! - `fast_rewards`: after a won fight the game shows VICTORY, the experience and the gold with a 1 s pause after
 //!   each (their `push 1000` become `push 1001`, which the pause hook recognises), then the notices 0x576A30,
 //!   0x576D40, 0x5789F0, 0x578DC0 with their own pauses (called through wrappers). All divided by the speed
@@ -52,7 +59,7 @@ const ID: &str = "fast-combat";
 
 pub static MOD: ModDef = ModDef {
     id: "fast-combat",
-    about: "One combat speed from the game's own pace to instant, also in the game's Configuration screen (COMBAT SPEED); misses go by quicker than kills; a held key plays a round out at once; the fight can stop when a character falls.",
+    about: "One combat speed from the game's own pace to instant, also in the game's Configuration screen (COMBAT SPEED); misses go by quicker than kills; a held key plays a round out at once; the fight can stop when a character falls or loses equipment.",
     enabled: true,
     defaults: "# How fast a fight plays out: \"normal\" (the game's own pace, about 38 s a round), \"fast\" (about twice as\n\
                # fast), \"faster\" (about four times), \"fastest\" (about eight times) or \"instant\" (as fast as the\n\
@@ -67,6 +74,9 @@ pub static MOD: ModDef = ModDef {
                stop_on_danger = true\n\
                # The hit point share for stop_on_danger, in percent; 0 = only when a character falls (0 to 90).\n\
                danger_hp_percent = 25\n\
+               # Stop the fight until you press Enter when a party member's worn armour, weapon or shield is\n\
+               # destroyed (Armor Rot, Weapon Rot), at every speed.\n\
+               stop_on_lost_gear = true\n\
                # After a won fight: VICTORY, experience, gold and the new spell/skill and level notices at the\n\
                # combat speed (no pauses at instant). The item window waits for you as before.\n\
                fast_rewards = true\n\
@@ -165,6 +175,10 @@ const MAJOR_FLOOR_MS: u32 = 600;
 const REC_SIZE: usize = 0x43C;
 const REC_FLAGS: usize = 0x18;
 const REC_NAME: usize = 4;
+/// Worn slots: 11 of 12 bytes from +0x2DD, the first word the item id (0 = empty).
+const REC_WORN: usize = 0x2DD;
+const WORN_SLOTS: usize = 11;
+const WORN_SIZE: usize = 12;
 /// Condition n's current value: short at +0x40 + 0xB·n (1 hit points, 7 unconscious); its maximum at +4.
 const fn cond_at(n: usize) -> usize {
     0x40 + 0xB * n
@@ -373,6 +387,10 @@ static SPEED_CODE: AtomicU32 = AtomicU32::new(0);
 static HOLD_VK: AtomicU32 = AtomicU32::new(0);
 static STOP_ON_DANGER: AtomicBool = AtomicBool::new(false);
 static DANGER_PCT: AtomicU32 = AtomicU32::new(25);
+static STOP_ON_GEAR: AtomicBool = AtomicBool::new(false);
+/// The strongest line since the round's last pause: 0 other, 1 "EFFECTED BY RUST MAGIC" (the spell has already
+/// destroyed what it destroys, its verdict line follows), 2 "... DESTROYED!".
+static GEAR_LINE: AtomicU32 = AtomicU32::new(0);
 static FAST_REWARDS: AtomicBool = AtomicBool::new(false);
 /// Inside the round routine.
 static IN_ROUND: AtomicU32 = AtomicU32::new(0);
@@ -630,6 +648,87 @@ fn look_at_party() {
             st.clear();
         }
     }
+    GEAR_LINE.store(0, Ordering::Relaxed);
+    if let (Some(now), Ok(mut seen)) = (gear_now(), GEAR_SEEN.lock()) {
+        *seen = now;
+    }
+}
+
+// ---- stop on lost gear ----
+
+/// Worn item ids per slot.
+pub type Worn = [u16; WORN_SLOTS];
+/// The party's worn items at the last pause of the round, by name.
+static GEAR_SEEN: Mutex<Vec<(Name, Worn)>> = Mutex::new(Vec::new());
+
+/// 2 for the lines that follow a destroyed item (`@SPELLTEXT` 62, 63), 1 for the rust line before them (61),
+/// 0 otherwise; by their English when translated.
+pub fn gear_line_kind(text: &[u8]) -> u32 {
+    let t = String::from_utf8_lossy(&grim_runtime::text::english(text)).to_ascii_uppercase();
+    if t.contains("WAS DESTROYED") || t.contains("WERE DESTROYED") {
+        2
+    } else if t.contains("RUST MAGIC") {
+        1
+    } else {
+        0
+    }
+}
+
+/// The party's worn items now.
+fn gear_now() -> Option<Vec<(Name, Worn)>> {
+    let g = game()?;
+    let mut v = Vec::with_capacity(8);
+    for i in 0..8 {
+        let r = g + i * REC_SIZE;
+        let flags: u32 = rd(r + REC_FLAGS);
+        if flags & 2 == 0 {
+            continue;
+        }
+        let mut w = [0u16; WORN_SLOTS];
+        for (s, id) in w.iter_mut().enumerate() {
+            *id = rd(r + REC_WORN + WORN_SIZE * s);
+        }
+        v.push((rd::<Name>(r + REC_NAME), w));
+    }
+    Some(v)
+}
+
+/// The first character (by key) with a slot that held an item before and holds another or none now.
+pub fn gear_lost<K: PartialEq + Clone>(seen: &[(K, Worn)], now: &[(K, Worn)]) -> Option<K> {
+    now.iter().find_map(|(k, w)| {
+        let (_, old) = seen.iter().find(|(n, _)| n == k)?;
+        old.iter()
+            .zip(w)
+            .any(|(a, b)| *a != 0 && a != b)
+            .then(|| k.clone())
+    })
+}
+
+/// The stop's line for a character whose gear was destroyed.
+pub fn gear_line(name: &str) -> String {
+    format!("{name} LOST EQUIPMENT! (ENTER)")
+}
+
+/// At a pause of the round: remembers the worn items, and after a "destroyed" line names a party member who lost
+/// one since. The rust line's pause keeps the old picture: the items are gone before that line shows.
+fn gear_check() -> Option<String> {
+    // The strongest kind of line since the last pause (a later plain line can't hide a rust or DESTROYED one).
+    let line = GEAR_LINE.swap(0, Ordering::Relaxed);
+    if line == 1 {
+        return None;
+    }
+    let now = gear_now()?;
+    let mut seen = GEAR_SEEN.lock().ok()?;
+    let hit = if line == 2 && STOP_ON_GEAR.load(Ordering::Relaxed) {
+        gear_lost(&seen, &now)
+    } else {
+        None
+    };
+    *seen = now;
+    let name = hit?;
+    let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
+    let n = grim_runtime::text::decode(&name[..end]);
+    Some(gear_line(&n.to_ascii_uppercase()))
 }
 
 /// The stop's line for a character who fell or was badly hurt.
@@ -784,7 +883,8 @@ struct PausePlan {
     ms: u32,
     unpaced: bool,
     held: bool,
-    danger: Option<String>,
+    /// Lines of a stop that waits for Enter (none = no stop).
+    danger: Vec<String>,
 }
 
 fn plan_pause(ms: u32) -> PausePlan {
@@ -792,7 +892,7 @@ fn plan_pause(ms: u32) -> PausePlan {
         ms,
         unpaced: false,
         held: false,
-        danger: None,
+        danger: Vec::new(),
     };
     if IN_ROUND.load(Ordering::Relaxed) != 0 {
         let kind = match LINE_KIND.swap(0, Ordering::Relaxed) {
@@ -800,14 +900,21 @@ fn plan_pause(ms: u32) -> PausePlan {
             3 => Kind::Major,
             _ => Kind::Routine,
         };
+        let mut stops = Vec::new();
         if STOP_ON_DANGER.load(Ordering::Relaxed)
             && let Some(who) = danger()
         {
+            stops.push(who);
+        }
+        if let Some(who) = gear_check() {
+            stops.push(who);
+        }
+        if !stops.is_empty() {
             return PausePlan {
                 ms: DANGER_MS,
                 unpaced: false,
                 held: false,
-                danger: Some(who),
+                danger: stops,
             };
         }
         let pct = round_pct();
@@ -817,7 +924,7 @@ fn plan_pause(ms: u32) -> PausePlan {
             ms: out,
             unpaced: out == 0,
             held: out != 0,
-            danger: None,
+            danger: Vec::new(),
         };
     }
     if ms == REWARD_MARK && FAST_REWARDS.load(Ordering::Relaxed) {
@@ -859,14 +966,16 @@ unsafe extern "thiscall" fn pause_detour(this: usize, ms: u32) -> u64 {
             ms: if ms == REWARD_MARK { 1000 } else { ms },
             unpaced: false,
             held: false,
-            danger: None,
+            danger: Vec::new(),
         },
     );
     let _unpaced = plan.unpaced.then(grim_runtime::pace::unpace);
-    if let Some(who) = &plan.danger {
+    if !plan.danger.is_empty() {
         guard::call(ID, || {
-            grim_runtime::log(&format!("{ID}: stopped: {who}"));
-            say(who);
+            for who in &plan.danger {
+                grim_runtime::log(&format!("{ID}: stopped: {who}"));
+                say(who);
+            }
             // The mod's own line doesn't count for the next pause.
             LINE_KIND.store(0, Ordering::Relaxed);
         });
@@ -882,7 +991,7 @@ unsafe extern "thiscall" fn pause_detour(this: usize, ms: u32) -> u64 {
     if plan.held {
         IN_HELD_PAUSE.fetch_sub(1, Ordering::Relaxed);
     }
-    if plan.danger.is_some() {
+    if !plan.danger.is_empty() {
         DANGER_SINCE.store(0, Ordering::Relaxed);
     }
     r
@@ -1031,6 +1140,7 @@ unsafe extern "thiscall" fn line_detour(
             }
             let k = classify(&v);
             LINE_KIND.fetch_max(k as u32, Ordering::Relaxed);
+            GEAR_LINE.fetch_max(gear_line_kind(&v), Ordering::Relaxed);
             PANE.store(this, Ordering::Relaxed);
             trace(&format!("line {:?}: {}", k, String::from_utf8_lossy(&v)));
         });
@@ -1250,6 +1360,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         .to_string();
     HOLD_VK.store(hold_vk(&hold)?, Ordering::Relaxed);
     STOP_ON_DANGER.store(ctx.bool("stop_on_danger"), Ordering::Relaxed);
+    STOP_ON_GEAR.store(ctx.bool("stop_on_lost_gear"), Ordering::Relaxed);
     DANGER_PCT.store(
         ctx.int("danger_hp_percent").unwrap_or(25).clamp(0, 90) as u32,
         Ordering::Relaxed,
@@ -1335,14 +1446,15 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         }
     }
     ctx.log(&format!(
-        "combat speed {} (COMBAT SPEED in the Configuration screen); hold key {}; stop on danger {}",
+        "combat speed {} (COMBAT SPEED in the Configuration screen); hold key {}; stop on danger {}; stop on lost gear {}",
         s.name,
         if hold.is_empty() { "none" } else { &hold },
         if STOP_ON_DANGER.load(Ordering::Relaxed) {
             format!("on, below {}%", DANGER_PCT.load(Ordering::Relaxed))
         } else {
             "off".into()
-        }
+        },
+        if STOP_ON_GEAR.load(Ordering::Relaxed) { "on" } else { "off" }
     ));
     #[cfg(target_arch = "x86")]
     if rewards {
@@ -1402,6 +1514,7 @@ mod tests {
         assert_eq!(t["hold_key"].as_str(), Some("shift"));
         assert_eq!(t["stop_on_danger"].as_bool(), Some(true));
         assert_eq!(t["danger_hp_percent"].as_integer(), Some(25));
+        assert_eq!(t["stop_on_lost_gear"].as_bool(), Some(true));
         assert_eq!(t["skip_spell_animations"].as_bool(), Some(false));
         assert_eq!(t["fast_rewards"].as_bool(), Some(true));
         assert!(!t.contains_key("instant"));
@@ -1491,6 +1604,34 @@ mod tests {
         // Someone who joined mid-round: no event.
         let (h, _) = compare(&[("a", 0)], &[("a", 0), ("c", 2)], &mut Vec::new());
         assert_eq!(h, None);
+    }
+
+    #[test]
+    fn lost_gear() {
+        assert_eq!(gear_line_kind(b"ARMOR WAS DESTROYED!"), 2);
+        assert_eq!(gear_line_kind(b"WEAPONS WERE DESTROYED!"), 2);
+        assert_eq!(gear_line_kind(b"[tgt] EFFECTED BY RUST MAGIC!"), 1);
+        assert_eq!(gear_line_kind(b"NO EFFECT!"), 0);
+        let mut w = [0u16; WORN_SLOTS];
+        w[0] = 12;
+        w[6] = 40;
+        let seen = vec![("A", w), ("B", w)];
+        assert_eq!(gear_lost(&seen, &seen), None);
+        // A slot that was empty and now holds something: not a loss.
+        let mut more = w;
+        more[1] = 5;
+        assert_eq!(gear_lost(&seen, &[("A", more), ("B", w)]), None);
+        let mut lost = w;
+        lost[0] = 0;
+        assert_eq!(gear_lost(&seen, &[("A", w), ("B", lost)]), Some("B"));
+        // Records change places: by name.
+        assert_eq!(gear_lost(&seen, &[("B", lost), ("A", w)]), Some("B"));
+        // Someone not seen before (joined mid-fight): nothing to compare.
+        assert_eq!(gear_lost(&seen, &[("C", lost)]), None);
+        let mut swapped = w;
+        swapped[6] = 41;
+        assert_eq!(gear_lost(&seen, &[("A", swapped)]), Some("A"));
+        assert_eq!(gear_line("FLINT"), "FLINT LOST EQUIPMENT! (ENTER)");
     }
 
     #[test]
