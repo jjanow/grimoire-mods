@@ -109,6 +109,9 @@ Commands:
                               list a mod's settings, show one, or change one
   uninstall [--yes] [--force] [--purge]
                               remove what install added (asks first)
+  pages-back [SAVE...]        the character mod's inventory pages: move the items
+                              kept on pages into the save's free slots (all saves
+                              without names), as far as 100 slots allow
   report [--output FILE | --stdout]
                               write a text report to attach to a bug report
   update [--yes] [--check]    update grimoire-mods and the loader from GitHub
@@ -345,6 +348,32 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
         "Your settings (mods/grimoire-mods.toml) are kept for a reinstall.",
     ),
     ("done_uninstalled", "grimoire-mods is uninstalled."),
+    (
+        "warn_pages",
+        "{} items on the character mod's inventory pages in {} saves stay in those saves, unseen by the game without the mod (reinstalling brings them back). To have them in the game's own 100 slots, run `grimoire-mods pages-back` first.",
+    ),
+    (
+        "gui_pages_warn",
+        "{} items on the character mod's inventory pages in {} saves stay in those saves, unseen by the game without the mod; reinstalling brings them back.",
+    ),
+    (
+        "gui_pages_back",
+        "Move page items into the saves' free slots",
+    ),
+    (
+        "gui_pages_done",
+        "Page items moved into free slots: {}; left on the pages (no room): {}.",
+    ),
+    ("pages_none", "No save holds items on inventory pages."),
+    (
+        "pages_not_save",
+        "{}: not a save of this game build, left alone.",
+    ),
+    ("pages_empty", "{}: no items on pages."),
+    (
+        "pages_moved",
+        "{}: {} moved into free slots, {} left on the pages (no room).",
+    ),
     (
         "done_report",
         "Report written to {}. Attach it to your issue on GitHub.",

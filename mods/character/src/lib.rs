@@ -16,9 +16,12 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
+pub mod assay;
 pub mod find;
 pub mod help;
 pub mod look;
+pub mod marks;
+pub mod pages;
 pub mod stack;
 pub mod tabs;
 pub mod ui;
@@ -41,7 +44,7 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; LOOK, USE, ASSAY and DROP buttons; the side bars hold the party and item details on a wide screen.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
                # I is key-map's Inventory Workshop key (the game has none).\n\
@@ -57,7 +60,15 @@ pub static MOD: ModDef = ModDef {
                # The backpack icon (and key-map's inventory key) opens the Workshop tab in place of the game's\n\
                # Inventory Workshop: FORGE, SHARPEN, POISON, ENCHANT and MERGE by the game's own rules (benches\n\
                # included). The tab's button still opens the game's own.\n\
-               workshop_screen = true",
+               workshop_screen = true\n\
+               # Inventory pages: items past the game's 100 slots go to further pages (PgUp / PgDn and the page\n\
+               # tabs on the screen; PgUp / PgDn on the item bar while the game asks for an item, as when selling).\n\
+               # Kept in the save itself, and kept by the game when the mod is off. Quest items, keys and bags\n\
+               # stay on page 1. Off: the game's 100 slots only (items already on pages stay there, unseen).\n\
+               pages = true\n\
+               # The items on pages count toward the party's load: an equal share on each character's. The game\n\
+               # counts only what is worn (page 1 weighs nothing), so this is off by default.\n\
+               page_weight = false",
     init,
 };
 
@@ -795,6 +806,7 @@ mod read {
     use grim_mod_info::snap::{Snap, read::snap};
     use grim_mod_quick_equip::api;
     use std::collections::HashMap;
+    use std::sync::atomic::Ordering;
 
     const KINDS: [&str; 8] = [
         "",
@@ -924,6 +936,8 @@ mod read {
             enchanted: t.flags >> 23 & 1 != 0,
             identified,
             recipes,
+            junk: crate::marks::is_junk(t.flags),
+            locked: crate::marks::is_locked(t.flags),
             pic: api::definition_bytes(t.id).map_or(0, |d| u16::from(d[0x6D])),
             mark: match () {
                 _ if t.flags >> 14 & 7 != 0 => 99,
@@ -958,13 +972,13 @@ mod read {
 
     /// What the find filters (2.95) need about party item `slot` for character record `rec`, by the game's own
     /// tests (docs/re/character-screen.md "Search and filters").
-    fn facts(rec: usize, s: &Snap, slot: usize, t: &Thing) -> crate::find::Facts {
+    /// `at`: the copy's 8-byte record (a party slot, or a page record in the container list).
+    fn facts(rec: usize, s: &Snap, at: usize, t: &Thing) -> crate::find::Facts {
         let party = super::party();
         let Some(d) = api::definition_bytes(t.id) else {
             return Default::default();
         };
         let b = |o: usize| d.get(o).copied().unwrap_or(0);
-        let at = party + 0x48F0 + 8 * slot;
         let flags: u32 = super::read(at + 4);
         let quantity: u8 = super::read(at + 3);
         let charges: u8 = super::read(at + 2);
@@ -1192,6 +1206,7 @@ mod read {
                 if p == 0 {
                     None
                 } else {
+                    let w = api::worn_thing(sel, p);
                     thing(
                         screen,
                         sel,
@@ -1201,21 +1216,46 @@ mod read {
                         },
                         &mut labels,
                     )
+                    .map(|t| Thing {
+                        junk: crate::marks::is_junk(w.flags),
+                        locked: crate::marks::is_locked(w.flags),
+                        ..t
+                    })
                 }
             })
             .collect();
         m.store = (0..api::SLOTS)
             .map(|i| thing(screen, sel, api::store(i), &mut labels))
             .collect();
+        // The inventory pages (2.94) follow page 1: store slot 100 + k is page item k.
+        let mut addrs: Vec<usize> = (0..api::SLOTS)
+            .map(|i| super::party() + 0x48F0 + 8 * i)
+            .collect();
+        if crate::pages::ON.load(Ordering::Relaxed) {
+            for (r, a) in crate::pages::items()
+                .into_iter()
+                .zip(crate::pages::item_addrs())
+            {
+                let t = api::Thing {
+                    id: r.id,
+                    charges: r.charges,
+                    quantity: r.quantity,
+                    flags: r.flags,
+                };
+                m.store.push(thing(screen, sel, t, &mut labels));
+                addrs.push(a);
+            }
+        }
         let rec = api::record_of(sel);
         for i in 0..m.store.len() {
             if let Some(t) = m.store[i].as_ref() {
-                let f = facts(rec, &m.snap, i, t);
+                let f = facts(rec, &m.snap, addrs[i], t);
                 if let Some(t) = m.store[i].as_mut() {
                     t.facts = f;
                 }
             }
         }
+        m.unknown = api::unidentified();
         m
     }
 }
@@ -1418,7 +1458,13 @@ fn item_info(m: &ui::Model, src: ui::Src) -> (String, String) {
             if party == 0 {
                 return Default::default();
             }
-            snap::read::item(party + 0x48F0 + 8 * i)
+            if i < 100 {
+                snap::read::item(party + 0x48F0 + 8 * i)
+            } else {
+                pages::item_addrs()
+                    .get(i - 100)
+                    .and_then(|&a| snap::read::item(a))
+            }
         }
         ui::Src::Place(p) => m.snap.worn.get(usize::from(p)).cloned().flatten(),
     };
@@ -1455,6 +1501,152 @@ fn tip_info(m: &ui::Model, t: Tip) -> help::Help {
         }
         _ => help::text(t, m, &m.snap),
     }
+}
+
+/// A store slot of the screen: page 1 (0..99), or page item `k` at 100 + k (2.94).
+#[cfg(target_arch = "x86")]
+fn page_item(slot: usize) -> Option<usize> {
+    slot.checked_sub(pages::PAGE)
+}
+
+/// An action on a page item: the item comes to page 1 first (a free cell, else in place of the last item that
+/// may leave). Returns the action on its page-1 slot and whether anything moved.
+#[cfg(target_arch = "x86")]
+fn page_first(a: ui::Action) -> Result<(ui::Action, bool), String> {
+    use ui::{Action, Src};
+    let mut moved = false;
+    let mut up = |s: usize, keep: Option<usize>| -> Result<usize, String> {
+        let Some(k) = page_item(s) else { return Ok(s) };
+        let empty = pages::slots().is_some_and(|sl| sl.iter().any(pages::Rec::empty));
+        if !empty && keep.is_some() && pages::room() == keep {
+            return Err("Make room on page 1 first.".into());
+        }
+        moved = true;
+        pages::bring(k, None).map_err(String::from)
+    };
+    let a = match a {
+        Action::PutOn { slot } => Action::PutOn {
+            slot: up(slot, None)?,
+        },
+        Action::Craft { k, slot } => Action::Craft {
+            k,
+            slot: up(slot, None)?,
+        },
+        Action::Give { ch, slot } => Action::Give {
+            ch,
+            slot: up(slot, None)?,
+        },
+        Action::Item {
+            act,
+            src: Src::Cell(c),
+        } => Action::Item {
+            act,
+            src: Src::Cell(up(c, None)?),
+        },
+        Action::Merge(a, b) if page_item(a).is_some() && page_item(b).is_some() => {
+            return Err("MERGE: put one of the two on page 1 first.".into());
+        }
+        Action::Merge(a, b) => {
+            let a2 = up(a, Some(b))?;
+            let b2 = up(b, Some(a2))?;
+            Action::Merge(a2, b2)
+        }
+        other => other,
+    };
+    Ok((a, moved))
+}
+
+/// A move between two store slots of the screen (either may be a page item, or past the last one: the end).
+#[cfg(target_arch = "x86")]
+fn swap(a: usize, b: usize) -> Result<String, String> {
+    use grim_mod_quick_equip::api;
+    let n = pages::items().len();
+    let r = match (page_item(a), page_item(b)) {
+        (None, None) => {
+            api::swap_store(a, b);
+            Ok(())
+        }
+        (None, Some(k)) if k < n => pages::exchange(a, k),
+        (None, Some(_)) => pages::send(a, None),
+        (Some(k), None) => pages::exchange(b, k),
+        (Some(j), Some(k)) => {
+            pages::swap_items(j, k);
+            Ok(())
+        }
+    };
+    api::refresh_bar(pages::screen());
+    r.map(|_| String::new()).map_err(String::from)
+}
+
+/// An item dropped on a page tab (0 = page 1).
+#[cfg(target_arch = "x86")]
+fn to_page(from: usize, page: usize) -> Result<String, String> {
+    let r = match (page_item(from), page) {
+        (None, 0) => Ok(()),
+        (Some(k), 0) => match pages::slots().and_then(|s| s.iter().position(pages::Rec::empty)) {
+            Some(e) => pages::bring(k, Some(e)).map(|_| ()),
+            None => Err("Page 1 is full."),
+        },
+        (None, p) => pages::send(from, Some(pages::insert_at(p, pages::items().len()))),
+        (Some(k), p) => {
+            pages::to_page(k, p);
+            Ok(())
+        }
+    };
+    grim_mod_quick_equip::api::refresh_bar(pages::screen());
+    r.map(|_| String::new()).map_err(String::from)
+}
+
+/// Taking off with page 1 full makes room first (the last item that may leave goes to the pages); dropped on a
+/// page cell, the item then goes there.
+#[cfg(target_arch = "x86")]
+fn take_off(game: usize, sel: usize, place: u8, to: Option<usize>) -> Result<String, String> {
+    use grim_mod_quick_equip::api;
+    let on = pages::ON.load(Ordering::Relaxed);
+    if on
+        && api::empty_slot().is_none()
+        && let Some(c) = pages::room()
+    {
+        let _ = pages::send(c, None);
+    }
+    match to.and_then(page_item) {
+        Some(k) if on => {
+            let e = api::empty_slot();
+            let r = api::take_off_to(game, sel, place, e)?;
+            if let Some(e) = e {
+                let _ = pages::send(e, Some(k));
+            }
+            Ok(r)
+        }
+        _ => api::take_off_to(game, sel, place, to),
+    }
+}
+
+/// SORT on the pages: the page items the view keeps, in the same order as page 1's sort, in their own places; a
+/// locked item (2.98) stays where it is.
+#[cfg(target_arch = "x86")]
+fn sort_pages(things: &[Option<ui::Thing>], view: tabs::View) -> bool {
+    let at: Vec<usize> = (0..things.len())
+        .filter(|&i| {
+            things[i]
+                .as_ref()
+                .is_some_and(|t| view.keeps(t) && !t.locked)
+        })
+        .collect();
+    let mut by = at.clone();
+    by.sort_by_key(|&i| things[i].as_ref().map(tabs::sort_key));
+    if by == at {
+        return false;
+    }
+    let old = pages::items();
+    if old.len() != things.len() {
+        return false;
+    }
+    let mut v = old.clone();
+    for (&to, &from) in at.iter().zip(&by) {
+        v[to] = old[from];
+    }
+    pages::set_items(&v)
 }
 
 /// What to do once the screen is closed.
@@ -1710,6 +1902,21 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
         }
         let _ = first_key;
         for a in act {
+            // An action on a page item (2.94): the item comes to page 1 first, then the game's routines run.
+            let a = match page_first(a) {
+                Ok((a, brought)) => {
+                    if brought {
+                        model = read::model(game, sel, &names);
+                    }
+                    a
+                }
+                Err(e) => {
+                    st.say(e);
+                    model = read::model(game, sel, &names);
+                    changed = true;
+                    continue;
+                }
+            };
             let r = match a {
                 Action::Close => break 'outer,
                 Action::OpenWorkshop => {
@@ -1721,11 +1928,13 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     break 'outer;
                 }
                 Action::Sort => {
-                    let swaps = crate::tabs::sort_swaps(&model.store, st.view);
+                    let n = model.store.len().min(api::SLOTS);
+                    let swaps = crate::tabs::sort_swaps(&model.store[..n], st.view);
                     for &(a, b) in &swaps {
                         api::swap_store(a, b);
                     }
-                    Ok(if swaps.is_empty() {
+                    let paged = sort_pages(&model.store[n..], st.view);
+                    Ok(if swaps.is_empty() && !paged {
                         "The party's items are in order.".to_string()
                     } else {
                         String::new()
@@ -1747,17 +1956,44 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     grim_runtime::log(&format!("{ID}: AUTO-STACK merged {n} stacks"));
                     Ok(stack::line(n))
                 }
+                Action::AssayAll => {
+                    // ASSAY ALL (2.99): the game's identify test per item, no windows, one summary line.
+                    if in_combat() {
+                        Err("Not in a fight.".to_string())
+                    } else {
+                        let who = read::display_name(&api::char_name(sel));
+                        let skilled = model.snap.skills[assay::ASSAYING].value > 0;
+                        // Lines the game sends to the exploring box meanwhile (its refusal, a skill
+                        // event) are heard and logged; the summary stands for them on the screen.
+                        if let Ok(mut c) = CAUGHT.lock() {
+                            c.clear();
+                        }
+                        CATCH.store(true, Ordering::Relaxed);
+                        let r = api::assay_all(game, sel)
+                            .map(|(done, tried)| assay::line(&who, &done, tried, skilled));
+                        CATCH.store(false, Ordering::Relaxed);
+                        let caught = CAUGHT
+                            .lock()
+                            .map(|mut c| std::mem::take(&mut *c))
+                            .unwrap_or_default();
+                        if !caught.is_empty() {
+                            grim_runtime::log(&format!(
+                                "{ID}: ASSAY ALL, the game's lines: {}",
+                                caught.join(" | ")
+                            ));
+                        }
+                        r
+                    }
+                }
                 Action::Select(ch) => {
                     sel = ch;
                     st.message.clear();
                     Ok(String::new())
                 }
                 Action::PutOn { slot } => api::put_on(game, sel, slot),
-                Action::TakeOff { place, to } => api::take_off_to(game, sel, place, to),
-                Action::Swap(a, b) => {
-                    api::swap_store(a, b);
-                    Ok(String::new())
-                }
+                Action::TakeOff { place, to } => take_off(game, sel, place, to),
+                Action::Swap(a, b) => swap(a, b),
+                Action::ToPage { from, page } => to_page(from, page),
                 Action::Craft { k, slot } => {
                     let before = model.store.get(slot).cloned().flatten();
                     api::craft(game, sel, k, slot).map(|line| {
@@ -1775,6 +2011,53 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     })
                 }
                 Action::Merge(a, b) => api::merge(game, sel, a, b),
+                Action::Mark { mark, src } => {
+                    let t = match src {
+                        // A page item (2.94) is marked where it is.
+                        ui::Src::Cell(c) if c >= pages::PAGE => pages::items()
+                            .get(c - pages::PAGE)
+                            .map(|r| api::Thing {
+                                id: r.id,
+                                charges: r.charges,
+                                quantity: r.quantity,
+                                flags: r.flags,
+                            })
+                            .unwrap_or_default(),
+                        ui::Src::Cell(c) => api::store(c),
+                        ui::Src::Place(p) => api::worn_thing(sel, p),
+                    };
+                    let name = api::label(game, t.id);
+                    match crate::marks::toggle(
+                        t.flags,
+                        mark,
+                        crate::marks::critical_type(t.id),
+                        &name,
+                    ) {
+                        Ok((f, line)) if t.id != 0 => {
+                            match src {
+                                ui::Src::Cell(c) if c >= pages::PAGE => {
+                                    pages::set_flags(c - pages::PAGE, f)
+                                }
+                                ui::Src::Cell(c) => api::set_store_flags(c, f),
+                                ui::Src::Place(p) => api::set_worn_flags(sel, p, f),
+                            }
+                            grim_runtime::log(&format!("{ID}: {line}"));
+                            Ok(line)
+                        }
+                        Ok(_) => Ok(String::new()),
+                        Err(l) => Err(l),
+                    }
+                }
+                Action::Item {
+                    act: api::ItemAct::Drop,
+                    src,
+                } if crate::marks::is_locked(match src {
+                    ui::Src::Cell(c) => api::store(c).flags,
+                    ui::Src::Place(p) => api::worn_thing(sel, p).flags,
+                }) =>
+                {
+                    Err("LOCKED: unlock it (L) to drop it.".to_string())
+                }
                 Action::Item {
                     act: api::ItemAct::Take,
                     src,
@@ -2302,8 +2585,13 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
         )?;
         MSG_TRAMP.store(t, Ordering::Relaxed);
     }
+    // Junk and lock marks (2.97, 2.98): the floor drop's lock test and SELL JUNK.
+    crate::marks::install(ctx);
     if TAKE_EQUIP.load(Ordering::Relaxed) {
         grim_mod_inventory_switch::set_equip_screen(equip_for_switch);
+    }
+    if pages::ON.load(Ordering::Relaxed) {
+        pages::install(ctx)?;
     }
     Ok(())
 }
@@ -2341,6 +2629,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     KEY_VK_VA.store(ctx.va(KEY_VK), Ordering::Relaxed);
     KEY_LPARAM_VA.store(ctx.va(KEY_LPARAM), Ordering::Relaxed);
     PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);
+    pages::ON.store(ctx.bool("pages"), Ordering::Relaxed);
+    pages::WEIGHT.store(ctx.bool("page_weight"), Ordering::Relaxed);
     install(ctx)?;
     ctx.log(&format!(
         "character screen on key {}",

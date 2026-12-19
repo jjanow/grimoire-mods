@@ -74,6 +74,44 @@ pub fn swap_store(a: usize, b: usize) {
     }
 }
 
+/// Sets the flags of the item in store slot `slot` (the character screen's junk and lock marks, PLAN 2.97/2.98,
+/// copy flags bits 26 and 27: docs/re/item-marks.md). An empty slot is left alone.
+pub fn set_store_flags(slot: usize, flags: u32) {
+    if slot < STORE_SLOTS && store_get(slot).id != 0 {
+        let mut it = store_get(slot);
+        it.flags = flags;
+        store_set(slot, it);
+    }
+}
+
+/// The item `ch` wears at `place` (1..10), the whole record; empty when none.
+#[cfg(target_arch = "x86")]
+pub fn worn_thing(ch: usize, place: u8) -> Thing {
+    if !present(ch) || place == 0 || place > logic::LOCATIONS {
+        return Thing::default();
+    }
+    // SAFETY: the record's worn item at its place, 8 bytes.
+    unsafe { worn_item(ch, place).read_unaligned() }.into()
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn worn_thing(_: usize, _: u8) -> Thing {
+    Thing::default()
+}
+
+/// Sets the flags of the item `ch` wears at `place` (as [`set_store_flags`]).
+#[cfg(target_arch = "x86")]
+pub fn set_worn_flags(ch: usize, place: u8, flags: u32) {
+    if worn_thing(ch, place).id != 0 {
+        let p = worn_item(ch, place);
+        // SAFETY: as in `worn_thing`; only the flags dword (+4) is written.
+        unsafe { std::ptr::addr_of_mut!((*p).flags).write_unaligned(flags) };
+    }
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn set_worn_flags(_: usize, _: u8, _: u32) {}
+
 /// An item's definition fields (None for no item or an unknown id).
 #[cfg(target_arch = "x86")]
 pub fn definition(id: u16) -> Option<Def> {
@@ -556,4 +594,92 @@ pub fn craft_line(this: usize, gstr: usize) -> bool {
 #[cfg(not(target_arch = "x86"))]
 pub fn craft_line(_: usize, _: usize) -> bool {
     false
+}
+
+// ---- ASSAY ALL (the character screen, PLAN 2.99) ----
+
+/// The party's items whose copy is not identified (flags bit 25 clear, what the game's ASSAY tests): the store
+/// slots in order, then what each member wears (places 1..10).
+#[cfg(target_arch = "x86")]
+fn unidentified_items() -> Vec<*mut Item> {
+    let mut v = Vec::new();
+    if !ready() {
+        return v;
+    }
+    let open = |p: *mut Item| {
+        // SAFETY: a store record or a worn record's leading item, read as 8 bytes (worn ones are unaligned).
+        let it = unsafe { p.read_unaligned() };
+        it.id != 0 && it.flags >> 25 & 1 == 0
+    };
+    v.extend((0..STORE_SLOTS).map(store_at).filter(|&p| open(p)));
+    for ch in (0..8).filter(|&ch| in_party(ch)) {
+        for place in 1..=logic::LOCATIONS {
+            if worn(ch, place) != 0 && open(worn_item(ch, place)) {
+                v.push(worn_item(ch, place));
+            }
+        }
+    }
+    v
+}
+
+/// How many of the party's items (pack and worn) are not identified.
+#[cfg(target_arch = "x86")]
+pub fn unidentified() -> usize {
+    unidentified_items().len()
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn unidentified() -> usize {
+    0
+}
+
+/// ASSAY ALL by `ch`: the game's identify test 0x58F710 (thiscall: screen; item, record, 0 — what the
+/// exploring ASSAY 0x58FEA0 passes) on every item [`unidentified`] counts, in turn, with no ASSAY ITEM window
+/// (the game opens it after a success only to show the item; the screen's grid shows the new names). The test
+/// has no roll: Assaying (+8 for the item's skill) + the party's Identify value against the definition's +0x19,
+/// or free for a known type, the character's own item or Magic Moth (docs/re/skills.md); each success teaches
+/// Assaying a point, sets the type bit (later copies of it follow) and uses up a plain Identify, as one ASSAY
+/// at a time would. Refused, as the game's ASSAY, when the character can't (capability 8). One sound at the
+/// end: 0x41 if anything was identified, else the game's failure sound. Ok: (identified names, tried).
+#[cfg(target_arch = "x86")]
+pub fn assay_all(screen: usize, ch: usize) -> Result<(Vec<String>, usize), String> {
+    if screen == 0 || !in_party(ch) || held(screen).id != 0 {
+        return Err(String::new());
+    }
+    if !can_act(ch, CAP_ASSAY) {
+        return Err(no_shape(screen, ch, ACTION_ASSAY, "ASSAY"));
+    }
+    type IdFn = unsafe extern "thiscall" fn(usize, *mut Item, usize, u32) -> u32;
+    let items = unidentified_items();
+    let mut done = Vec::new();
+    for &p in &items {
+        // SAFETY: the exploring screen, a live item record of the party and the character's record, the
+        // arguments 0x58FEA0 passes; the routine writes only the copy's flags, the party's type bits, the
+        // Identify effect, the journal and the character's Assaying.
+        let ok = unsafe { f::<IdFn>(0x0058_F710)(screen, p, record(ch), 0) } & 0xFF == 1;
+        if ok {
+            // SAFETY: as above.
+            done.push(item_name(screen, unsafe { p.read_unaligned() }.id));
+        }
+    }
+    if !items.is_empty() {
+        sound(if done.is_empty() { SOUND_NO } else { 0x41 });
+    }
+    if !done.is_empty() {
+        bar(screen);
+    }
+    settle_input();
+    grim_runtime::log(&format!(
+        "{ID}: ASSAY ALL by {}: {} of {} identified ({})",
+        name(ch),
+        done.len(),
+        items.len(),
+        done.join(", ")
+    ));
+    Ok((done, items.len()))
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn assay_all(_: usize, _: usize) -> Result<(Vec<String>, usize), String> {
+    Err(String::new())
 }

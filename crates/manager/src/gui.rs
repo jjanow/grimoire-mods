@@ -606,6 +606,29 @@ impl App {
         self.refresh();
     }
 
+    /// Moves the page items of these saves into their free slots (`grimoire-mods pages-back`).
+    fn pages_back(&mut self, saves: &[(PathBuf, usize)]) {
+        if process::game_running() {
+            self.set_msg(tr!("err_game_running"), true);
+            return;
+        }
+        let (mut moved, mut left) = (0, 0);
+        for (p, _) in saves {
+            let Ok(mut b) = std::fs::read(p) else {
+                continue;
+            };
+            if let Some((m, l)) = crate::pages::bring_back(&mut b) {
+                if m > 0 && std::fs::write(p, &b).is_err() {
+                    left += m + l;
+                    continue;
+                }
+                moved += m;
+                left += l;
+            }
+        }
+        self.set_msg(tr!("gui_pages_done", moved, left), left > 0);
+    }
+
     fn do_uninstall(&mut self) {
         let Some(g) = self.game.clone() else { return };
         if process::game_running() {
@@ -1530,6 +1553,20 @@ impl App {
             ui.add_space(6.0);
             ui.label(tr!("gui_uninstall_keeps"));
             ui.add_space(4.0);
+            // The character mod's inventory pages (2.94): their items stay in the saves, unseen without the mod.
+            let paged = self
+                .game
+                .as_ref()
+                .map(|g| crate::pages::saves_with_pages(&g.dir))
+                .unwrap_or_default();
+            if !paged.is_empty() {
+                let n: usize = paged.iter().map(|(_, c)| c).sum();
+                ui.label(RichText::new(tr!("gui_pages_warn", n, paged.len())).color(BAD_RED));
+                if ui.button(tr!("gui_pages_back")).clicked() {
+                    self.pages_back(&paged);
+                }
+                ui.add_space(4.0);
+            }
             ui.checkbox(&mut self.purge, tr!("gui_purge"));
             ui.add_space(10.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {

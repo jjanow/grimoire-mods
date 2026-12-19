@@ -260,7 +260,7 @@ pub fn kit() -> Option<&'static Kit> {
 }
 
 /// A picture in the pack's format with its index-0 pixels clear.
-fn sprite(d: &[u8], pal: &[u32; 256]) -> Option<(Sprite, usize)> {
+pub(crate) fn sprite(d: &[u8], pal: &[u32; 256]) -> Option<(Sprite, usize)> {
     let (img, n) = picture(d, pal)?;
     let (w, h) = (img.w as usize, img.h as usize);
     let mut mask = vec![0u8; w * h];
@@ -333,14 +333,14 @@ pub fn get() -> Option<&'static Art> {
 }
 
 /// The data pack beside the exe: its entry table and the XOR keys from the exe.
-struct Pack {
+pub(crate) struct Pack {
     f: std::fs::File,
     keys: Vec<Vec<u8>>,
     list: Vec<(String, u32, u32)>,
 }
 
 impl Pack {
-    fn open(dir: &Path) -> Result<Pack, String> {
+    pub(crate) fn open(dir: &Path) -> Result<Pack, String> {
         let exe =
             std::fs::read(dir.join("Grimoire.exe")).map_err(|e| format!("Grimoire.exe: {e}"))?;
         let keys = exe_keys(&exe).ok_or("no pack keys in the exe")?;
@@ -351,7 +351,7 @@ impl Pack {
     }
 
     /// An entry's bytes, decoded.
-    fn read(&mut self, name: &str) -> Result<Vec<u8>, String> {
+    pub(crate) fn read(&mut self, name: &str) -> Result<Vec<u8>, String> {
         let &(_, size, offs) = self
             .list
             .iter()
@@ -371,7 +371,7 @@ impl Pack {
 }
 
 /// TRUERGB.PAL: 256 entries of 6-bit RGB, as 8-bit 0x00RRGGBB.
-fn palette(raw: &[u8]) -> Result<[u32; 256], String> {
+pub(crate) fn palette(raw: &[u8]) -> Result<[u32; 256], String> {
     if raw.len() != 768 {
         return Err("TRUERGB.PAL: not 768 bytes".into());
     }

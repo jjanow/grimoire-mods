@@ -131,12 +131,17 @@ pub fn sort_key(t: &Thing) -> (Category, u8, u8, String, u16) {
 /// The swaps of two store slots that sort a view. ALL sorts everything to the front (empty cells last); a
 /// category sorts its items among the slots they already hold, so the other tabs' items stay where they are.
 pub fn sort_swaps(store: &[Option<Thing>], view: View) -> Vec<(usize, usize)> {
+    // A locked item (2.98) stays in its cell; the others sort around it.
+    let fixed = |i: usize| store[i].as_ref().is_some_and(|t| t.locked);
     let mut want: Vec<usize> = (0..store.len())
-        .filter(|&i| store[i].as_ref().is_some_and(|t| view.keeps(t)))
+        .filter(|&i| !fixed(i) && store[i].as_ref().is_some_and(|t| view.keeps(t)))
         .collect();
-    // Where they go: the front for ALL, else their own slots (ascending).
+    // Where they go: the front for ALL (skipping locked cells), else their own slots (ascending).
     let targets: Vec<usize> = match view {
-        View::All => (0..want.len()).collect(),
+        View::All => (0..store.len())
+            .filter(|&i| !fixed(i))
+            .take(want.len())
+            .collect(),
         View::Only(_) => want.clone(),
     };
     want.sort_by_key(|&i| store[i].as_ref().map(sort_key));
@@ -269,6 +274,29 @@ mod tests {
                 "Axe", "Antidote", "Cure", "Healing", "Apple", "Owl", "Torch", ""
             ]
         );
+    }
+
+    #[test]
+    fn sort_keeps_locked_cells() {
+        let s0 = store();
+        for (view, at) in [
+            (View::All, 1),
+            (View::All, 5),
+            (View::All, 10),
+            (View::Only(Category::Potions), 5),
+        ] {
+            let mut s0 = s0.clone();
+            s0[at].as_mut().expect("an item there").locked = true;
+            let mut s = s0.clone();
+            let swaps = sort_swaps(&s0, view);
+            for &(a, b) in &swaps {
+                assert!(a != at && b != at, "a locked cell is never part of a swap");
+                s.swap(a, b);
+            }
+            assert_eq!(s[at], s0[at]);
+            // Sorted again: nothing left to do.
+            assert!(sort_swaps(&s, view).is_empty(), "{view:?} {at}");
+        }
     }
 
     fn name_of(s: &[Option<Thing>]) -> impl Fn(usize) -> String + '_ {

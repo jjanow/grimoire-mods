@@ -525,6 +525,24 @@ running.
   what is worn, critical, cursed (once assayed with Super ID), sellable. They combine with each other and with
   the tab, the matches gather at the front of the grid with a count ("7 OF 63"), and they stay set until the
   game is closed.
+  **Pages** (next release): the party's items are no longer capped at 100. With the 100 cells full, a new item
+  goes onto page 2 and on (quest items, keys and bags always stay on page 1, swapping an ordinary item out). Page
+  arrows and page tabs with counts sit above the grid; **PgUp** / **PgDn** turn them, NEW PAGE adds one, and
+  dropping an item on a page tab moves it there. Items on the pages recharge as in the 100 cells, quests, NPCs
+  and locks find them, and when the game asks for an item (SELL, USE ...) PgUp / PgDn shows the pages on its
+  item bar. The pages are kept in your save itself; the game without the mod loads that save and ignores them.
+  Before uninstalling, `grimoire-mods pages-back` (or the manager's button) moves page items back into a save's
+  free slots as far as they go; the manager warns you at uninstall. `page_weight` (off) adds a share of the
+  pages' weight to each character's load (the game counts only worn items).
+  **JUNK** and **LOCK** (next release; keys **J** and **L** on the item under the pointer): a J or a padlock
+  in the item's cell, kept in the save. A locked item is left in place by SORT and AUTO-STACK and can't be
+  dropped (also from quick-equip's menu or the game's floor button); AUTO-STACK stacks junk only with junk. In a
+  shop, SELL asks "SELL ALL JUNK" first when you carry junk: every junk item, from any page, is sold through the
+  game's own sale at its prices, with one total at the end. Critical (quest) items can't be junk.
+  **ASSAY ALL** (next release): the selected character assays every unidentified item the party carries or wears,
+  in one go, by the game's own test (no rolls are involved: a failed item stays failed until the skill grows),
+  with one summary line. The frames now use the game's own gold chain border and the equipment screen's dragons
+  (next release), in the window style chosen in your game.
   **STATS** (the review screen's record, vitals and points to spend, each attribute's base and current value),
   **SKILLS** (base, item bonus, value and training progress, and info's text on what the skill does and how it
   trains), **SPELLS** (the known spells by school, where each can be cast and its cost per power, and info's
@@ -547,7 +565,7 @@ running.
   vitality, magic, load, the record, the points to spend, each attribute) to see what it is and what it does,
   with this character's numbers: TAC as NAC + BAC + CAC + IAC + MAC, IAC by worn piece, CAC by condition, how
   each bar comes back and what 0 does. It shows in the right bar, or on the bottom line on a 4:3 screen.
-  Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`.
+  Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`, `pages`, `page_weight`.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
   LEVEL UP marker; click a character to open their review screen), **map** (the area drawn the way the game's own

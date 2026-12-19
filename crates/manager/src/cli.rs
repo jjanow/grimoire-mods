@@ -10,6 +10,7 @@ use crate::install::{self, DllState, InstallManifest, InstallOpts, UninstallOpts
 use crate::launch::{self, LaunchState};
 use crate::mods;
 use crate::music;
+use crate::pages;
 use crate::paths::{self, GameInstall};
 use crate::status;
 use crate::{process, report, tr, update};
@@ -33,6 +34,7 @@ pub const COMMANDS: &[(&str, &[&str])] = &[
     ("disable", &["--game"]),
     ("config", &["--game", "--reset"]),
     ("uninstall", &["--game", "--yes", "--force", "--purge"]),
+    ("pages-back", &["--game"]),
     ("report", &["--game", "--output", "--stdout"]),
     ("update", &["--game", "--yes", "--check"]),
     ("default-config", &[]),
@@ -174,6 +176,7 @@ pub fn run(a: Args) -> ExitCode {
         "enable" | "disable" => cmd_enable(&a, a.cmd == "enable"),
         "config" => cmd_config(&a),
         "uninstall" => cmd_uninstall(&a),
+        "pages-back" => cmd_pages_back(&a),
         "report" => cmd_report(&a),
         "update" => cmd_update(&a),
         "default-config" => {
@@ -589,12 +592,59 @@ fn cmd_config(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// `pages-back [SAVE...]`: the character mod's page items into the saves' free slots (every save without names).
+fn cmd_pages_back(a: &Args) -> Result<(), String> {
+    let g = pick_game(a)?;
+    refuse_if_running()?;
+    let files: Vec<std::path::PathBuf> = if a.pos.is_empty() {
+        pages::saves_with_pages(&g.dir)
+            .into_iter()
+            .map(|(p, _)| p)
+            .collect()
+    } else {
+        a.pos
+            .iter()
+            .map(|n| {
+                let p = std::path::PathBuf::from(n);
+                if p.is_absolute() || p.exists() {
+                    p
+                } else {
+                    g.dir.join(n)
+                }
+            })
+            .collect()
+    };
+    if files.is_empty() {
+        println!("{}", tr!("pages_none"));
+        return Ok(());
+    }
+    for p in files {
+        let mut b = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+        match pages::bring_back(&mut b) {
+            None => println!("  {}", tr!("pages_not_save", p.display())),
+            Some((0, 0)) => println!("  {}", tr!("pages_empty", p.display())),
+            Some((moved, left)) => {
+                if moved > 0 {
+                    std::fs::write(&p, &b).map_err(|e| format!("{}: {e}", p.display()))?;
+                }
+                println!("  {}", tr!("pages_moved", p.display(), moved, left));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn cmd_uninstall(a: &Args) -> Result<(), String> {
     let g = pick_game(a)?;
     refuse_if_running()?;
     let manifest = InstallManifest::read(&g.dir)?;
     if manifest.is_none() && install::dll_state(&g.dir, None) == DllState::Missing {
         return Err(tr!("err_not_installed"));
+    }
+    let paged = pages::saves_with_pages(&g.dir);
+    if !paged.is_empty() {
+        let n: usize = paged.iter().map(|(_, c)| c).sum();
+        println!("{}", tr!("warn_pages", n, paged.len()));
     }
     if !a.has("--yes") && !confirm(&tr!("confirm_uninstall", g.dir.display())) {
         return Err(tr!("err_not_confirmed"));

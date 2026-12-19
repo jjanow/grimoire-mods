@@ -55,7 +55,8 @@ impl Kind {
 
 /// Whether `b` may be merged into `a` by AUTO-STACK (`kept`: game-fixes `charged_stacks` is on).
 pub fn mergeable(a: &Thing, b: &Thing, k: Kind, kept: bool) -> bool {
-    if a.id == 0 || a.id != b.id || a.flags != b.flags {
+    // A locked item (2.98) is left alone; junk (2.97) stacks only with junk: the marks are flags bits too.
+    if a.id == 0 || a.id != b.id || a.flags != b.flags || crate::marks::is_locked(a.flags) {
         return false;
     }
     if k.charged_stack() {
@@ -248,6 +249,28 @@ mod tests {
         assert_eq!(s[4], Thing::default());
         assert_eq!(s[5].quantity, 2);
         assert_eq!(s[6].quantity, 4);
+    }
+
+    #[test]
+    fn locked_left_alone_junk_with_junk() {
+        use crate::marks::{JUNK, LOCK};
+        let id = 1 << 25;
+        let (s, n) = run(
+            vec![
+                t(1, 12, 10, id | LOCK), // locked: stays
+                t(1, 12, 5, id | LOCK),  // locked too: stays
+                t(1, 12, 4, id | JUNK),
+                t(1, 12, 3, id),        // not junk: stays apart
+                t(1, 12, 2, id | JUNK), // joins slot 2
+            ],
+            true,
+        );
+        assert_eq!(n, 1);
+        assert_eq!(s[0].quantity, 10);
+        assert_eq!(s[1].quantity, 5);
+        assert_eq!(s[2], t(1, 12, 6, id | JUNK));
+        assert_eq!(s[3].quantity, 3);
+        assert_eq!(s[4], Thing::default());
     }
 
     #[test]

@@ -224,6 +224,70 @@ pub fn bevel(
     }
 }
 
+/// The game's window border (docs/re/panel-art.md, 0x4E36F0) over the rectangle, its pieces at scale `s`: the
+/// horizontal edge repeated along the top and bottom from the left end, the vertical edge down both sides from
+/// the top, a corner piece over each corner and, when `top_gem`, one centred on the top edge. The inside is left
+/// as it is (the game fills it with the set's earth first; callers draw their ground).
+#[allow(clippy::too_many_arguments)]
+pub fn chain_frame(
+    c: &mut Canvas,
+    ch: &'static crate::chain::Chain,
+    s: f64,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+    top_gem: bool,
+) {
+    if w <= 0 || h <= 0 {
+        return;
+    }
+    let (he, ve, co) = (scaled(&ch.h, s), scaled(&ch.v, s), scaled(&ch.corner, s));
+    let clip = (x, y, x + w, y + h);
+    let (hw, hh) = (he.img.w.max(1), he.img.h);
+    let (vw, vh) = (ve.img.w, ve.img.h.max(1));
+    let mut tx = x;
+    while tx < x + w {
+        blit_part(c, &he, 0, 0, hw, hh, tx, y, clip);
+        blit_part(c, &he, 0, 0, hw, hh, tx, y + h - hh, clip);
+        tx += hw;
+    }
+    let mut ty = y;
+    while ty < y + h {
+        blit_part(c, &ve, 0, 0, vw, vh, x, ty, clip);
+        blit_part(c, &ve, 0, 0, vw, vh, x + w - vw, ty, clip);
+        ty += vh;
+    }
+    let (cw, chh) = (co.img.w, co.img.h);
+    for (cx, cy) in [
+        (x, y),
+        (x + w - cw, y),
+        (x, y + h - chh),
+        (x + w - cw, y + h - chh),
+    ] {
+        blit_part(c, &co, 0, 0, cw, chh, cx, cy, clip);
+    }
+    if top_gem {
+        blit_part(c, &co, 0, 0, cw, chh, x + w / 2 - cw / 2, y, clip);
+    }
+}
+
+/// The view trim's dragons beside the rectangle's inner left and right edges, scaled together so they stand
+/// `h` pixels tall (never stretched one way only), clipped to the rectangle.
+pub fn dragons(c: &mut Canvas, ch: &'static crate::chain::Chain, x: i32, y: i32, w: i32, h: i32) {
+    let Some((l, r)) = &ch.dragons else {
+        return;
+    };
+    if h <= 0 || w <= 0 {
+        return;
+    }
+    let k = f64::from(h) / f64::from(l.img.h);
+    let (l, r) = (scaled(l, k), scaled(r, k));
+    let clip = (x, y, x + w, y + h);
+    blit_part(c, &l, 0, 0, l.img.w, l.img.h, x, y, clip);
+    blit_part(c, &r, 0, 0, r.img.w, r.img.h, x + w - r.img.w, y, clip);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

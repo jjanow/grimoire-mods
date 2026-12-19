@@ -3,6 +3,7 @@
 //! paints it into the frame and carries out the [`Action`]s through quick-equip's routines.
 
 use crate::find;
+use crate::marks::{MARKS, Mark};
 use crate::tabs::{self, Category, View};
 use grim_mod_info::snap::Snap;
 
@@ -71,6 +72,10 @@ pub trait Canvas {
     fn picture(&mut self, _x: i32, _y: i32, _w: i32, _h: i32, _key: u32) -> bool {
         false
     }
+
+    /// The figure's area of the equipment page (inside its panel): the game's look puts the dragons of the
+    /// equipment screen (its view trim) along its left and right edges; nothing in the flat look.
+    fn ornament(&mut self, _x: i32, _y: i32, _w: i32, _h: i32) {}
 
     fn frame(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb) {
         self.rect(x, y, w, 1, c);
@@ -158,6 +163,14 @@ pub enum Hit {
     Craft(u8),
     /// An item button of the Equipment tab (LOOK, USE, ASSAY, DROP, TAKE).
     Act(ItemAct),
+    /// A page tab of the party's items (2.94; 0 = page 1, the game's 100 slots).
+    Page(usize),
+    /// The page arrows: back (true) or on.
+    Turn(bool),
+    /// ASSAY ALL on the Equipment tab (PLAN 2.99, `assay.rs`).
+    AssayAll,
+    /// A mark button of the Equipment tab (JUNK, LOCK; PLAN 2.97, 2.98, `marks.rs`).
+    Mark(Mark),
 }
 
 /// The Equipment tab's item buttons, in their order.
@@ -168,6 +181,9 @@ pub const ITEM_ACTS: [(ItemAct, &str); 5] = [
     (ItemAct::Drop, "DROP"),
     (ItemAct::Take, "TAKE"),
 ];
+
+/// The ASSAY ALL button's label (PLAN 2.99).
+pub const ASSAY_ALL: &str = "ASSAY ALL";
 
 fn act_name(a: ItemAct) -> &'static str {
     ITEM_ACTS
@@ -217,6 +233,9 @@ pub struct Thing {
     pub mark: u16,
     /// What the filters of 2.95 know about it (party items only).
     pub facts: crate::find::Facts,
+    /// Marked as junk (copy flags bit 26, PLAN 2.97) or locked (bit 27, 2.98).
+    pub junk: bool,
+    pub locked: bool,
 }
 
 /// A merge recipe: the item merges with `partner`; `skill` is the `@SKILLS` id rolled (0: none) and `need` the
@@ -420,6 +439,8 @@ pub struct Model {
     pub worn: Vec<Option<Thing>>,
     /// The party's 100 items.
     pub store: Vec<Option<Thing>>,
+    /// How many party items (pack and every member's worn ones) are not identified (ASSAY ALL, 2.99).
+    pub unknown: usize,
     pub rows: Vec<Row>,
     pub names: Names,
     /// info's text for each skill of the selected character (title, body), by `@SKILLS` id (0 unused).
@@ -480,11 +501,23 @@ pub enum Action {
         ch: usize,
         slot: usize,
     },
+    /// JUNK or LOCK toggled on an item (PLAN 2.97, 2.98).
+    Mark {
+        mark: Mark,
+        src: Src,
+    },
     /// LOOK, USE, ASSAY or DROP of an item by the selected character (the game's own actions).
     Item {
         act: ItemAct,
         src: Src,
     },
+    /// Store slot `from`'s item dropped on page tab `page` (2.94; 0 = page 1).
+    ToPage {
+        from: usize,
+        page: usize,
+    },
+    /// ASSAY ALL by the selected character (`assay.rs`).
+    AssayAll,
 }
 
 /// Where an item was picked up from.
@@ -509,6 +542,8 @@ pub struct State {
     pub spell: u8,
     /// The party items' category tab (2.93).
     pub view: View,
+    /// The party items' page shown (2.94; 0 = page 1).
+    pub page: usize,
     /// The search text and filters of the party's items (2.95), and the search box has the keys.
     pub query: crate::find::Query,
     pub typing: bool,
@@ -516,6 +551,8 @@ pub struct State {
     pub craft: Option<u8>,
     /// The Equipment tab's armed item button: the next item clicked gets it.
     pub arm: Option<ItemAct>,
+    /// The Equipment tab's armed mark button (JUNK, LOCK): the next item clicked gets it.
+    pub mark: Option<Mark>,
     /// The side bars are there (fit-screen): the roster goes to the left bar, the item and messages to the
     /// right, and the picture loses its strip and bottom line.
     pub wide: bool,
@@ -541,10 +578,12 @@ impl Default for State {
             school: 0,
             spell: 0,
             view: View::All,
+            page: 0,
             query: crate::find::Query::default(),
             typing: false,
             craft: None,
             arm: None,
+            mark: None,
             wide: false,
             item_text: String::new(),
             item_line: String::new(),
@@ -575,6 +614,7 @@ impl State {
         self.held = None;
         self.craft = None;
         self.arm = None;
+        self.mark = None;
     }
 
     /// Shows `line` and keeps it in the log.
@@ -609,6 +649,21 @@ impl State {
         self.arm.filter(|_| self.tab == Tab::Equipment)
     }
 
+    /// A mark button is armed on the Equipment tab.
+    pub fn marking(&self) -> Option<Mark> {
+        self.mark.filter(|_| self.tab == Tab::Equipment)
+    }
+
+    /// The item JUNK or LOCK by key goes to: the one carried, else the one under the pointer (with an item).
+    fn mark_target(&self, m: &Model) -> Option<Src> {
+        let src = self.shown()?;
+        let has = match src {
+            Src::Cell(c) => m.store.get(c).is_some_and(|t| t.is_some()),
+            Src::Place(p) => m.worn.get(usize::from(p)).is_some_and(|t| t.is_some()),
+        };
+        has.then_some(src)
+    }
+
     fn click(&mut self, m: &Model, hit: Hit) -> Option<Action> {
         self.typing = hit == Hit::Search;
         match hit {
@@ -622,6 +677,7 @@ impl State {
                 if t != self.tab {
                     self.craft = None;
                     self.arm = None;
+                    self.mark = None;
                 }
                 self.tab = t;
                 self.held = None;
@@ -641,7 +697,42 @@ impl State {
                 }
                 None
             }
+            Hit::Mark(k) => {
+                self.arm = None;
+                if let Some(src) = self.held.take() {
+                    self.mark = None;
+                    return Some(Action::Mark { mark: k, src });
+                }
+                if self.mark == Some(k) {
+                    self.mark = None;
+                } else {
+                    self.mark = Some(k);
+                    self.message.clear();
+                }
+                None
+            }
+            Hit::Cell(c) if self.marking().is_some() && self.held.is_none() => {
+                let k = self.mark.take()?;
+                m.store
+                    .get(c)
+                    .is_some_and(|t| t.is_some())
+                    .then_some(Action::Mark {
+                        mark: k,
+                        src: Src::Cell(c),
+                    })
+            }
+            Hit::Place(p) if self.marking().is_some() && self.held.is_none() => {
+                let k = self.mark.take()?;
+                m.worn
+                    .get(usize::from(p))
+                    .is_some_and(|t| t.is_some())
+                    .then_some(Action::Mark {
+                        mark: k,
+                        src: Src::Place(p),
+                    })
+            }
             Hit::Act(a) => {
+                self.mark = None;
                 if let Some(src) = self.held.take() {
                     self.arm = None;
                     return Some(Action::Item { act: a, src });
@@ -702,7 +793,21 @@ impl State {
                 None
             }
             Hit::View(v) => {
+                if v != self.view {
+                    self.page = 0;
+                }
                 self.view = v;
+                None
+            }
+            Hit::Page(p) => match self.held.take() {
+                Some(Src::Cell(a)) => Some(Action::ToPage { from: a, page: p }),
+                _ => {
+                    self.page = p;
+                    None
+                }
+            },
+            Hit::Turn(back) => {
+                self.turn(m, back);
                 None
             }
             Hit::Sort => {
@@ -712,6 +817,15 @@ impl State {
             Hit::AutoStack => {
                 self.held = None;
                 Some(Action::AutoStack)
+            }
+            Hit::AssayAll => {
+                self.held = None;
+                self.arm = None;
+                if m.unknown == 0 {
+                    self.message = crate::assay::line("", &[], 0, true);
+                    return None;
+                }
+                Some(Action::AssayAll)
             }
             Hit::Skill(s) => {
                 self.skill = s;
@@ -762,6 +876,12 @@ impl State {
         }
     }
 
+    /// Turns the party items' page, wrapping round.
+    pub fn turn(&mut self, m: &Model, back: bool) {
+        let (_, n, p) = paged(&m.store, &self.query, self.view, self.page);
+        self.page = if back { (p + n - 1) % n } else { (p + 1) % n };
+    }
+
     /// A character typed (WM_CHAR) while the search box has the keys.
     pub fn typed(&mut self, ch: char) {
         if self.typing && self.query.push(ch) {
@@ -803,6 +923,7 @@ impl State {
         }
         match up {
             Hit::Cell(_) | Hit::Place(_) => self.click(m, up),
+            Hit::Page(_) if matches!(from, Src::Cell(_)) => self.click(m, up),
             Hit::Member(_) if matches!(from, Src::Cell(_)) => self.click(m, up),
             _ => {
                 self.held = None;
@@ -822,7 +943,7 @@ impl State {
             self.craft = None;
             return None;
         }
-        if self.arm.take().is_some() {
+        if self.arm.take().is_some() || self.mark.take().is_some() {
             return None;
         }
         match hit? {
@@ -863,7 +984,7 @@ impl State {
                 } else if self.crafting().is_some() {
                     self.craft = None;
                     None
-                } else if self.arm.take().is_some() {
+                } else if self.arm.take().is_some() || self.mark.take().is_some() {
                     None
                 } else {
                     Some(Action::Close)
@@ -873,12 +994,28 @@ impl State {
                 self.next_tab(shift);
                 None
             }
+            // PgUp / PgDn: the party items' pages (2.94), where the grid is shown.
+            0x21 | 0x22 if matches!(self.tab, Tab::Equipment | Tab::Workshop) => {
+                self.turn(m, vk == 0x21);
+                None
+            }
             0x25 => {
                 self.next_tab(true);
                 None
             }
             0x27 => {
                 self.next_tab(false);
+                None
+            }
+            0x4A | 0x4C if self.tab == Tab::Equipment => {
+                let k = if vk == 0x4A { Mark::Junk } else { Mark::Lock };
+                self.arm = None;
+                if let Some(src) = self.mark_target(m) {
+                    self.held = None;
+                    self.mark = None;
+                    return Some(Action::Mark { mark: k, src });
+                }
+                self.mark = if self.mark == Some(k) { None } else { Some(k) };
                 None
             }
             0x31..=0x38 => {
@@ -1366,6 +1503,32 @@ pub fn cell_lines(name: &str, fits: impl Fn(&str) -> bool) -> Vec<String> {
 }
 
 fn item_in(c: &mut dyn Canvas, x: i32, y: i32, size: i32, t: &Thing, font: Font, faint: bool) {
+    item_body(c, x, y, size, t, font, faint);
+    marks_in(c, x, y, size, t);
+}
+
+/// The junk and lock marks (2.97, 2.98) in the cell's top corners, small as the count in the bottom one: junk a
+/// "J" in orange on the well colour (top left), locked a padlock in gold (top right).
+fn marks_in(c: &mut dyn Canvas, x: i32, y: i32, size: i32, t: &Thing) {
+    let lh = c.line_h(Font::Small);
+    if t.junk {
+        let w = c.text_w("J", Font::Small);
+        c.rect(x + 1, y + 1, w + 4, lh, WELL);
+        c.text(x + 3, y + 1, "J", Font::Small, ORANGE);
+    }
+    if t.locked {
+        // A padlock 9 x 11 (shackle 5 wide over a body 9 x 6), on the well colour.
+        let (lx, ly) = (x + size - 13, y + 1);
+        c.rect(lx, ly, 12, 13, WELL);
+        c.rect(lx + 3, ly + 1, 1, 5, GOLD);
+        c.rect(lx + 8, ly + 1, 1, 5, GOLD);
+        c.rect(lx + 3, ly + 1, 6, 1, GOLD);
+        c.rect(lx + 1, ly + 5, 10, 7, GOLD);
+        c.rect(lx + 5, ly + 7, 2, 3, WELL);
+    }
+}
+
+fn item_body(c: &mut dyn Canvas, x: i32, y: i32, size: i32, t: &Thing, font: Font, faint: bool) {
     if t.pic != 0 && c.picture(x, y, size, size, pic_key(ITEM_SET, t.pic)) {
         if t.mark != 0 {
             c.picture(x, y, size, size, pic_key(0, t.mark));
@@ -1425,6 +1588,8 @@ fn equipment(
     let who = format!("{} {} · level {}", m.race, m.class, m.snap.level);
     c.text_r(x + lw - 12, y + 14, &who, Font::Body, DIM);
     let (dx, dy) = (x + 12, y + 44);
+    // The places and their names end 334 below `dy`; the armour boxes start at 344.
+    c.ornament(x, dy, lw, 334);
     for (place, px, py) in DOLL {
         let (sx, sy) = (dx + px, dy + py);
         let thing = m.worn.get(usize::from(place)).cloned().flatten();
@@ -1520,12 +1685,31 @@ fn equipment(
     hits.tip(x + 8, vy, lw - 16, 18, Tip::Load);
     // The item buttons: the game's LOOK, USE, ASSAY and DROP by this character, and TAKE (the screen closes
     // with the item on the game's pointer, for the world: a key for a lock, an item for a place).
+    // Then JUNK and LOCK (2.97, 2.98): a mark on the next item clicked, or keys J and L on the one pointed at.
+    // ASSAY ALL (2.99) ends the row, dead (black) while nothing in the party is unidentified. Each button is
+    // its label's width plus an even share of the row.
     let by = y + h - 40;
-    let n = ITEM_ACTS.len() as i32;
-    let bw = (lw - 24 - (n - 1) * 6) / n;
-    for (i, (a, label)) in ITEM_ACTS.iter().enumerate() {
-        let bx = x + 12 + i as i32 * (bw + 6);
-        let on = s.arming() == Some(*a);
+    let buttons: Vec<(Hit, &str, bool)> = ITEM_ACTS
+        .iter()
+        .map(|(a, l)| (Hit::Act(*a), *l, s.arming() == Some(*a)))
+        .chain(
+            MARKS
+                .iter()
+                .map(|(k, l, _)| (Hit::Mark(*k), *l, s.marking() == Some(*k))),
+        )
+        .collect();
+    let n = buttons.len() as i32 + 1;
+    let gap = 4;
+    let tw: Vec<i32> = buttons
+        .iter()
+        .map(|&(_, l, _)| l)
+        .chain([ASSAY_ALL])
+        .map(|l| c.text_w(l, Font::Small) + 8)
+        .collect();
+    let extra = ((lw - 24 - (n - 1) * gap) - tw.iter().sum::<i32>()).max(0) / n;
+    let mut bx = x + 12;
+    for (i, &(hit, label, on)) in buttons.iter().enumerate() {
+        let bw = tw[i] + extra;
         c.boxed(
             bx,
             by,
@@ -1541,11 +1725,29 @@ fn equipment(
             Font::Small,
             if on { BRIGHT } else { TEXT },
         );
-        hits.add(bx, by, bw, 28, Hit::Act(*a));
+        hits.add(bx, by, bw, 28, hit);
+        bx += bw + gap;
     }
+    let bw = tw[buttons.len()] + extra;
+    let (fill, fg) = if m.unknown == 0 {
+        (DEAD, FAINT)
+    } else {
+        ([0x2e, 0x27, 0x1e], TEXT)
+    };
+    c.boxed(bx, by, bw, 28, fill, LINE);
+    c.text_c(bx + bw / 2, by + 6, ASSAY_ALL, Font::Small, fg);
+    hits.add(bx, by, bw, 28, Hit::AssayAll);
 
     // The party's items.
     let hint = match s.arming() {
+        _ if s.marking().is_some() => format!(
+            "{}: click an item to mark or unmark it. Esc or right-click: stop.",
+            if s.marking() == Some(Mark::Junk) {
+                "JUNK"
+            } else {
+                "LOCK"
+            }
+        ),
         Some(ItemAct::Take) => {
             "TAKE: click an item to carry it out on the pointer. Esc or right-click: stop."
                 .to_string()
@@ -1574,6 +1776,34 @@ fn equipment(
     );
 }
 
+/// The store slots shown on page `page` of the party's items (2.94), the number of pages and the page (clamped).
+/// Unfiltered, page 1 is the game's 100 slots and page p the page items 100·p.. (slots past the last item are
+/// empty cells: a drop there puts the item at the end). A tab, search or filter pages through its matches (all
+/// pages together), then page 1's empty slots, 100 to a page.
+pub fn paged(
+    store: &[Option<Thing>],
+    q: &find::Query,
+    view: View,
+    page: usize,
+) -> (Vec<usize>, usize, usize) {
+    let n = store.len();
+    if q.is_empty() && view == View::All {
+        let pages = crate::pages::page_count(n.saturating_sub(100));
+        let p = page.min(pages - 1);
+        let cells = if p == 0 {
+            (0..n.min(100)).collect()
+        } else {
+            (100 * p..100 * p + 100).collect()
+        };
+        return (cells, pages, p);
+    }
+    let all = find::view(store, 0..n, q, view);
+    let pages = all.len().div_ceil(100).max(1);
+    let p = page.min(pages - 1);
+    let cells = all[(100 * p).min(all.len())..(100 * p + 100).min(all.len())].to_vec();
+    (cells, pages, p)
+}
+
 /// The party's 100 items, with the category tabs (2.93) beside them and SORT under them, in the panel from `gx0`
 /// to the right edge. `hint`: two lines under the grid. A category tab gathers its items into the front cells,
 /// then the empty slots ([`tabs::cells`]); each cell's hit is its real store slot.
@@ -1591,14 +1821,22 @@ fn grid(
     let gw = W - 12 - gx0;
     panel(c, gx0, y, gw, h);
     heading(c, gx0 + 12, y + 10, "PARTY ITEMS");
-    let used = m.store.iter().filter(|t| t.is_some()).count();
+    let used = m.store.iter().take(100).filter(|t| t.is_some()).count();
+    let on_pages = m.store.iter().skip(100).filter(|t| t.is_some()).count();
     // One view: the tab (2.93), the search and the filters (2.95) together gather the matches at the front, then
-    // the empty slots; each cell is still its real slot.
-    let shown = find::view(&m.store, 0..m.store.len().min(100), &s.query, s.view);
+    // the empty slots; each cell is still its real slot. Paged 100 at a time (2.94).
+    let (shown, pages, page) = paged(&m.store, &s.query, s.view, s.page);
     let count = if s.query.is_empty() && s.view == View::All {
-        format!("{used} of 100 slots used")
+        if on_pages > 0 {
+            format!("{used} of 100 slots, {on_pages} on pages")
+        } else {
+            format!("{used} of 100 slots used")
+        }
     } else {
-        let (n, of) = find::count(&m.store, &shown);
+        let (n, of) = find::count(
+            &m.store,
+            &find::view(&m.store, 0..m.store.len(), &s.query, s.view),
+        );
         format!("{n} OF {of}")
     };
     c.text_r(gx0 + gw - 12, y + 10, &count, Font::Small, DIM);
@@ -1642,6 +1880,15 @@ fn grid(
         );
         hits.add(tx, ty, tw, TAB_ROW, Hit::View(*v));
     }
+    page_tabs(
+        c,
+        m,
+        s,
+        hits,
+        (tx, gy + tabs::TABS.len() as i32 * (TAB_ROW + 3) + 10, tw),
+        gy + 10 * (GRID_CELL + GRID_GAP),
+        (pages, page),
+    );
     for k in 0..100usize {
         let cx = gx + (k % 10) as i32 * (GRID_CELL + GRID_GAP);
         let cy = gy + (k / 10) as i32 * (GRID_CELL + GRID_GAP);
@@ -1703,6 +1950,104 @@ fn grid(
     let ffy = if gx0 + 12 + fw <= ax - 8 { fy } else { fy + 30 };
     for (x, w, f) in find::paint_flags(c, &s.query, gx0 + 12, ffy) {
         hits.add(x, ffy, w, 24, Hit::Flag(f));
+    }
+}
+
+/// The page controls under the category tabs (2.94): the arrows round "PAGE n OF m", then a tab per page (a
+/// window of them round the one shown), each with its item count, and NEW PAGE while an item is held and no
+/// page has room. A click shows the page; an item dropped on a tab goes there.
+#[allow(clippy::too_many_arguments)]
+fn page_tabs(
+    c: &mut dyn Canvas,
+    m: &Model,
+    s: &State,
+    hits: &mut Hits,
+    (x, y, w): (i32, i32, i32),
+    bottom: i32,
+    (pages, page): (usize, usize),
+) {
+    let filtered = !(s.query.is_empty() && s.view == View::All);
+    // The arrows and the page line.
+    let aw = 24;
+    for (ax, back) in [(x, true), (x + w - aw, false)] {
+        let hover = s.hover == Some(Hit::Turn(back));
+        c.boxed(
+            ax,
+            y,
+            aw,
+            TAB_ROW,
+            [0x2e, 0x27, 0x1e],
+            if hover { GOLD } else { LINE },
+        );
+        c.text_c(
+            ax + aw / 2,
+            y + 5,
+            if back { "<" } else { ">" },
+            Font::Small,
+            TEXT,
+        );
+        hits.add(ax, y, aw, TAB_ROW, Hit::Turn(back));
+    }
+    c.text_c(
+        x + w / 2,
+        y + 5,
+        &format!("PAGE {}/{pages}", page + 1),
+        Font::Small,
+        LABEL,
+    );
+    // The tabs: as many as fit, the shown page among them.
+    let ty0 = y + TAB_ROW + 6;
+    let holding = matches!(s.held, Some(Src::Cell(_)));
+    let n_items = m.store.len().saturating_sub(100);
+    let new_page = holding && !filtered && n_items.is_multiple_of(100);
+    let rows = ((bottom - ty0) / (TAB_ROW + 3)).max(1) as usize;
+    let total = pages + usize::from(new_page);
+    let first = if total <= rows {
+        0
+    } else {
+        page.saturating_sub(rows / 2).min(total - rows)
+    };
+    for (k, p) in (first..total).take(rows).enumerate() {
+        let ty = ty0 + k as i32 * (TAB_ROW + 3);
+        let on = p == page;
+        let hover = s.hover == Some(Hit::Page(p));
+        let fresh = p == pages;
+        c.boxed(
+            x,
+            ty,
+            w,
+            TAB_ROW,
+            if on { BLUE_BG } else { [0x2e, 0x27, 0x1e] },
+            if on || (hover && holding) {
+                BLUE
+            } else if hover {
+                GOLD
+            } else {
+                LINE
+            },
+        );
+        let fg = if on { BRIGHT } else { TEXT };
+        let label = if fresh {
+            "NEW PAGE".to_string()
+        } else {
+            format!("PAGE {}", p + 1)
+        };
+        c.text(x + 7, ty + 5, &label, Font::Small, fg);
+        if !fresh {
+            let (cells, _, _) = paged(&m.store, &s.query, s.view, p);
+            let n = cells
+                .iter()
+                .filter(|&&i| m.store.get(i).is_some_and(|t| t.is_some()))
+                .count();
+            c.text_r(
+                x + w - 7,
+                ty + 5,
+                &n.to_string(),
+                Font::Small,
+                if on { fg } else { DIM },
+            );
+        }
+        hits.add(x, ty, w, TAB_ROW, Hit::Page(p));
     }
 }
 
@@ -2585,6 +2930,54 @@ mod tests {
     }
 
     #[test]
+    fn mark_buttons_and_keys() {
+        let m = model();
+        let mut s = State::default();
+        for wide in [false, true] {
+            s.wide = wide;
+            let h = hits_for(&m, &s);
+            for (k, _, _) in MARKS {
+                let (x, y) = centre(&h, Hit::Mark(k));
+                assert_eq!(h.at(x, y), Some(Hit::Mark(k)), "wide {wide}");
+            }
+        }
+        let cell = m.store.iter().position(|t| t.is_some()).expect("an item");
+        // The button arms, a click on an item marks it; arming JUNK lets go of an armed LOOK.
+        s.arm = Some(ItemAct::Look);
+        s.left_down(Some(Hit::Mark(Mark::Junk)));
+        assert_eq!(s.left_up(&m, Some(Hit::Mark(Mark::Junk))), None);
+        assert_eq!((s.arming(), s.marking()), (None, Some(Mark::Junk)));
+        s.left_down(Some(Hit::Cell(cell)));
+        assert_eq!(
+            s.left_up(&m, Some(Hit::Cell(cell))),
+            Some(Action::Mark {
+                mark: Mark::Junk,
+                src: Src::Cell(cell)
+            })
+        );
+        assert_eq!(s.marking(), None);
+        // L over an item: at once; with nothing pointed at it arms, Esc lets go.
+        s.hover = Some(Hit::Cell(cell));
+        assert_eq!(
+            s.key(&m, 0x4C, false),
+            Some(Action::Mark {
+                mark: Mark::Lock,
+                src: Src::Cell(cell)
+            })
+        );
+        s.hover = None;
+        assert_eq!(s.key(&m, 0x4A, false), None);
+        assert_eq!(s.marking(), Some(Mark::Junk));
+        assert_eq!(s.key(&m, 0x1B, false), None);
+        assert_eq!(s.marking(), None);
+        // The search box has the keys.
+        s.typing = true;
+        s.hover = Some(Hit::Cell(cell));
+        assert_eq!(s.key(&m, 0x4A, false), None);
+        assert_eq!(s.marking(), None);
+    }
+
+    #[test]
     fn item_buttons_arm_and_act() {
         let m = model();
         let mut s = State::default();
@@ -2643,6 +3036,46 @@ mod tests {
             s.right(&m, Some(Hit::Cell(cell))),
             Some(Action::PutOn { .. }) | None
         ));
+    }
+
+    #[test]
+    fn assay_all_button_dead_or_live() {
+        let mut m = model();
+        let mut s = State::default();
+        for wide in [false, true] {
+            s.wide = wide;
+            let h = hits_for(&m, &s);
+            let (x, y) = centre(&h, Hit::AssayAll);
+            assert_eq!(h.at(x, y), Some(Hit::AssayAll), "wide {wide}");
+            // In the item buttons' row, after TAKE, and inside the left panel (x + 12 .. x + 398).
+            let take =
+                h.0.iter()
+                    .find(|r| r.4 == Hit::Act(ItemAct::Take))
+                    .expect("TAKE");
+            let all =
+                h.0.iter()
+                    .find(|r| r.4 == Hit::AssayAll)
+                    .expect("ASSAY ALL");
+            assert_eq!(take.1, all.1);
+            assert!(all.0 > take.0 + take.2);
+            let look =
+                h.0.iter()
+                    .find(|r| r.4 == Hit::Act(ItemAct::Look))
+                    .expect("LOOK");
+            assert!(all.0 + all.2 <= look.0 + 410 - 24, "wide {wide}");
+        }
+        // Dead: nothing unidentified; the click says so and does nothing.
+        m.unknown = 0;
+        s.left_down(Some(Hit::AssayAll));
+        assert_eq!(s.left_up(&m, Some(Hit::AssayAll)), None);
+        assert_eq!(s.message, "Nothing in the party is unidentified.");
+        // Live: the action, and an armed button lets go.
+        m.unknown = 3;
+        s.left_down(Some(Hit::Act(ItemAct::Look)));
+        s.left_up(&m, Some(Hit::Act(ItemAct::Look)));
+        s.left_down(Some(Hit::AssayAll));
+        assert_eq!(s.left_up(&m, Some(Hit::AssayAll)), Some(Action::AssayAll));
+        assert_eq!(s.arming(), None);
     }
 
     fn hits_for(m: &Model, s: &State) -> Hits {

@@ -17,6 +17,10 @@
 //!   Shopkeepers are only met through story scripts, so this is how the shop code (and game-fixes' shop hooks) is
 //!   reached on a test party. Spellbook sellers: NPC 4 (Crowl Archives), NPC 6 (Crusader Temple); more in
 //!   docs/re/items.md. Without Ctrl the action runs as usual.
+//! - `sell_test = true` (s101, with `shop_npc`): Ctrl + Shift + left-click on an action icon runs the meeting's
+//!   SELL action 0x591240 for that character, with NPC `shop_npc` as the met NPC and the play mode (game +0x4C10)
+//!   set to 3 (a meeting) for the call, both restored after: SELL and the character mod's SELL JUNK on a test
+//!   party (it takes Ctrl + Shift from `leave_test`).
 //! - `levelup_test = true`: Shift + left-click on a character's action icon sets that character's experience to
 //!   its Next Level and runs the game's level check 0x589C10 (thiscall: exploring screen), so the level-up (the
 //!   review screen in level-up mode, BONUS and skill points, SCRIBE) is reached on a test party; game-fixes
@@ -51,6 +55,8 @@ pub static MOD: ModDef = ModDef {
                leave_test = false\n\
                # How many party slots (0..N-1) the Ctrl + Shift + click puts into that window.\n\
                leave_test_items = 1\n\
+               # Ctrl + Shift + left-click on an action icon: the meeting's SELL with the shop_npc NPC (play mode 3).\n\
+               sell_test = false\n\
                # Shift + left-click on an action icon: that character levels up (experience set to Next Level).\n\
                levelup_test = false\n\
                # Every step in an area with random encounters starts one (rig checks only).\n\
@@ -229,6 +235,10 @@ const MET_NPC: usize = 0x27E;
 
 static SHOP_NPC: AtomicU32 = AtomicU32::new(u32::MAX);
 static LEAVE_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static SELL_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static SELL_ACTION_VA: AtomicUsize = AtomicUsize::new(0);
+/// The meeting's SELL action (thiscall: exploring screen, party index; `ret 4`).
+const SELL_ACTION: u32 = 0x0059_1240;
 static LEVELUP_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The level check (thiscall: exploring screen; no stack arguments): every party member whose experience (+0x404)
 /// reached Next Level (+0x408) levels up (0x588920), as after a fight (0x5C5620) or in exploring (0x5A12E8).
@@ -388,6 +398,21 @@ mod shop {
         unsafe {
             if !ctrl && shift && LEVELUP_TEST.load(Ordering::Relaxed) {
                 level_up(screen, character);
+            } else if ctrl && shift && SELL_TEST.load(Ordering::Relaxed) && npc != u32::MAX {
+                let at = screen.add(MET_NPC) as *mut u32;
+                let was = at.read_unaligned();
+                at.write_unaligned(npc);
+                let game = (GAME_PTR_VA.load(Ordering::Relaxed) as *const usize).read_unaligned();
+                let mode = (game + 0x4C10) as *mut i16;
+                let was_mode = mode.read_unaligned();
+                mode.write_unaligned(3);
+                grim_runtime::log(&format!(
+                    "selftest: SELL with NPC {npc} for character {character}"
+                ));
+                let f: ActionFn = std::mem::transmute(SELL_ACTION_VA.load(Ordering::Relaxed));
+                f(screen, character);
+                mode.write_unaligned(was_mode);
+                at.write_unaligned(was);
             } else if ctrl && shift && LEAVE_TEST.load(Ordering::Relaxed) {
                 leave_window();
             } else if ctrl && npc != u32::MAX {
@@ -415,6 +440,8 @@ fn hook_shop(ctx: &mut ModCtx, npc: Option<u32>, leave: bool, levelup: bool) -> 
     SHOP_NPC.store(npc.unwrap_or(u32::MAX), Ordering::Relaxed);
     LEAVE_TEST.store(leave, Ordering::Relaxed);
     SHOP_ENTRY_VA.store(ctx.va(SHOP_ENTRY), Ordering::Relaxed);
+    SELL_TEST.store(ctx.bool("sell_test"), Ordering::Relaxed);
+    SELL_ACTION_VA.store(ctx.va(SELL_ACTION), Ordering::Relaxed);
     TAKE_LEAVE_VA.store(ctx.va(TAKE_LEAVE), Ordering::Relaxed);
     GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
     SCREEN_PTR_VA.store(ctx.va(SCREEN_PTR), Ordering::Relaxed);

@@ -178,6 +178,10 @@ Quit the game before updating: files can't be replaced while it runs.
 
 ## Uninstalling
 
+**Items on inventory pages** (the character mod's pages past the game's 100 slots) live in your saves and only
+the mod shows them. Before uninstalling, run `grimoire-mods pages-back` (or the manager's button) to move them back
+into each save's free slots, as far as there is room; the manager warns you at uninstall if any are left.
+
 **With the manager:** click **Uninstall**, or run `grimoire-mods uninstall`. It removes the loader and its log and
 keeps your settings file, in case you come back. `grimoire-mods uninstall --purge` removes the settings too. On Linux
 and macOS it also removes the `gm.dls` it put into the game's Wine prefix (unless it changed since).

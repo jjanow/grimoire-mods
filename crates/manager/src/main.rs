@@ -17,6 +17,7 @@ mod install;
 mod launch;
 mod mods;
 mod music;
+mod pages;
 mod paths;
 mod process;
 mod report;

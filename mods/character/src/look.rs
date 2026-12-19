@@ -1,7 +1,8 @@
 //! The character screen in the game's own look (PLAN 2.96; docs/re/character-screen.md "Game look"): a
 //! [`Canvas`] that draws `ui.rs`'s boxes, gauges and text with the game's art, read at run time from the player's
-//! copy (grim-art: the cracked earth, the Inventory Workshop's stone cells and craft buttons, the review screen's
-//! gold frames, the character boxes' bevel greys, the HPS/SPI/VIT/MAG gradients, the FGF fonts).
+//! copy (grim-art: the cracked earth, the Inventory Workshop's stone cells and craft buttons, the game's window
+//! chain and the view trim's dragons (PLAN 2.105, docs/re/panel-art.md; the review screen's gold frames without
+//! them), the character boxes' bevel greys, the HPS/SPI/VIT/MAG gradients, the FGF fonts).
 //!
 //! `ui.rs` keeps painting in its own terms (a box of a fill and an edge colour, text in a [`Font`], a gauge);
 //! [`role`] reads what each box is from its colours, so a button or cell added later with the same colours gets
@@ -9,9 +10,14 @@
 
 use crate::ui::{self, Canvas, Font, Rgb};
 use grim_art::art::{self, Face, Kit, Sprite};
+use grim_art::chain::{self, Chain};
 use grim_art::draw::{self, Text};
 use grim_art::window;
 use std::collections::HashMap;
+
+/// The chain border at half the game's size (8 game pixels, 10 with the page's inset): the screen keeps 12-pixel
+/// margins and puts text 8 pixels inside its panels, where the game's own 16-pixel chain would cover it.
+const CHAIN: f64 = 0.5;
 
 /// A picture of the game's: palette indices, top row first; 0 is transparent.
 pub struct Pic {
@@ -23,7 +29,7 @@ pub struct Pic {
 /// What a box of `ui.rs` is, read from its fill and edge colours.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
-    /// A panel (`ui::panel`): a gold frame on the earth.
+    /// A panel (`ui::panel`): the chain (or a gold frame) on the earth.
     Panel,
     /// A member's card (roster, strip): a character box's bevel.
     Card,
@@ -111,6 +117,8 @@ pub struct Look {
     tk: f64,
     kit: &'static Kit,
     art: &'static art::Art,
+    /// The game's chain border and dragons (docs/re/panel-art.md); None: the gold frames GUI064 / GUI068.
+    chain: Option<&'static Chain>,
     /// Item pictures by key, loaded once; the frame's palette to draw them in.
     pics: HashMap<u32, Option<Pic>>,
     load: fn(u32) -> Option<Pic>,
@@ -134,6 +142,7 @@ impl Look {
             tk: 1.0,
             kit: art::kit()?,
             art: art::get()?,
+            chain: chain::chain(),
             pics: HashMap::new(),
             load,
             pal: Vec::new(),
@@ -191,6 +200,12 @@ impl Look {
 
     fn panel(&mut self, x: i32, y: i32, w: i32, h: i32) {
         self.earth(x, y, w, h, 70);
+        if let Some(ch) = self.chain {
+            // The game's window border (the workshop's), its gem at the top centre.
+            let (x, y, w, h) = self.r(x, y, w, h);
+            window::chain_frame(&mut self.c, ch, self.s * CHAIN, x, y, w, h, true);
+            return;
+        }
         let fr = self.piece(&self.kit.frame_small, 0.8);
         let b = (11.0 * self.s * 0.8).round() as i32;
         let (x, y, w, h) = self.r(x, y, w, h);
@@ -268,6 +283,23 @@ impl Look {
 
     /// The gold frame round the whole screen (the review screen's), its demon head at the top.
     pub fn finish_page(&mut self) {
+        if let Some(ch) = self.chain {
+            // As the game borders a window: in from the edge by its inset, the chain, gems at the corners and the
+            // top centre.
+            let i = (4.0 * self.s * CHAIN).round() as i32;
+            let (w, h) = (self.c.w, self.c.h);
+            window::chain_frame(
+                &mut self.c,
+                ch,
+                self.s * CHAIN,
+                i,
+                i,
+                w - 2 * i,
+                h - 2 * i,
+                true,
+            );
+            return;
+        }
         let fr = self.piece(&self.kit.frame, 1.0);
         let b = (12.0 * self.s).round() as i32;
         let (w, h) = (self.c.w, self.c.h);
@@ -385,6 +417,17 @@ impl Canvas for Look {
                 self.c.fill(x, y, w, h, rgb(c));
             }
         }
+    }
+
+    fn ornament(&mut self, x: i32, y: i32, w: i32, h: i32) {
+        let Some(ch) = self.chain else {
+            return;
+        };
+        // Inside the panel's chain, against its sides.
+        let t = ch.v.img.w as f64 * CHAIN;
+        let (x, y, w, h) = self.r(x, y, w, h);
+        let t = (t * self.s).round() as i32;
+        window::dragons(&mut self.c, ch, x + t, y, w - 2 * t, h);
     }
 
     fn frame(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb) {

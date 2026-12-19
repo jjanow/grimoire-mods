@@ -3,6 +3,7 @@
 //! stored in the repo), `draw` is the pixel canvas, scaler and bitmap-font text, `skin` the panel chrome.
 
 pub mod art;
+pub mod chain;
 pub mod draw;
 pub mod skin;
 pub mod window;
