@@ -191,16 +191,84 @@ pub fn row_want(hs: Heights, lines: i32, pad: i32) -> i32 {
     hs.name + lines * (hs.label + bar_h(hs.value)) + (2 * lines + 2) * pad
 }
 
-/// The least height a row can take (one-pixel gaps, numbers at their smallest).
+/// The least height a row can take (one-pixel gaps, numbers at their smallest). Without bar names (`label` 0,
+/// [`Form::Header`]) a bar follows the name or the bar above after one gap.
 pub fn row_least(hs: Heights, lines: i32) -> i32 {
-    hs.name + lines * (hs.label + bar_h(hs.value_min)) + 2 * lines + 1
+    hs.name + lines * (hs.label + bar_h(hs.value_min)) + gaps_least(hs, lines)
+}
+
+/// The gaps a row needs at the least: above the name, after it and after each bar name; none below the last bar
+/// (the next row's first gap is there).
+fn gaps_least(hs: Heights, lines: i32) -> i32 {
+    if hs.label > 0 {
+        2 * lines + 1
+    } else {
+        lines + 1
+    }
+}
+
+/// How the rows are laid out (s105). `Labelled`: each row with its own bar names over the bars. `Header`: the bar
+/// names once above the rows, which hold only the name and the bars (rows too short for the names: 768 px high
+/// with two panels in a bar). `OneLine`: the name and the four bars side by side under that header, LEVEL UP and
+/// conditions only marked "+" and "!" after the name (shorter still: three panels in a bar).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Form {
+    Labelled,
+    Header,
+    OneLine,
+}
+
+/// A one-line row's least height: the taller of the name and the smallest bar, and a pixel between rows.
+pub fn line_least(hs: Heights) -> i32 {
+    hs.name.max(bar_h(hs.value_min)) + 1
+}
+
+/// The layout of `n` rows in a body `body_h` high: the form, the header's height (0 without one) and the rows
+/// shown: all of them, unless not even one-line rows fit (four or more panels in a short bar); then the first that
+/// do. The two-line layout (`lines` 2) is only picked where it fits, so the header holds one line of names.
+pub fn choose(body_h: i32, n: i32, hs: Heights, lines: i32) -> (Form, i32, i32) {
+    let n = n.max(1);
+    if row_least(hs, lines) <= body_h / n {
+        return (Form::Labelled, 0, n);
+    }
+    let head = hs.label + 1;
+    let bare = Heights { label: 0, ..hs };
+    if row_least(bare, lines) <= (body_h - head) / n {
+        return (Form::Header, head, n);
+    }
+    (
+        Form::OneLine,
+        head,
+        n.min(((body_h - head) / line_least(hs)).max(0)),
+    )
+}
+
+/// The height a row of `form` is capped at (a short party's rows are no taller).
+pub fn row_cap(form: Form, hs: Heights, lines: i32, pad: i32) -> i32 {
+    match form {
+        Form::Labelled => row_want(hs, lines, pad),
+        Form::Header => row_want(Heights { label: 0, ..hs }, lines, pad),
+        Form::OneLine => line_least(hs) + 2 * pad,
+    }
+}
+
+/// A one-line row's name glyph top, bar tops (one line) and bar height, centred in the row less its last pixel.
+pub fn one_line(y: i32, h: i32, hs: Heights) -> (i32, [i32; 2], i32) {
+    let bh = (h - 1).clamp(bar_h(hs.value_min), bar_h(hs.value));
+    let top = y + (h - 1 - bh) / 2;
+    (y + (h - 1 - hs.name) / 2, [top, top], bh)
 }
 
 pub fn plan(y: i32, h: i32, hs: Heights, lines: i32, pad: i32) -> RowPlan {
     let fixed = hs.name + lines * hs.label;
     // The bars as tall as the numbers want, shrinking to the smallest numbers before the gaps go below a pixel.
-    let bh = ((h - fixed - (2 * lines + 1)) / lines).clamp(bar_h(hs.value_min), bar_h(hs.value));
-    let gaps = 2 * lines + 2;
+    let bh =
+        ((h - fixed - gaps_least(hs, lines)) / lines).clamp(bar_h(hs.value_min), bar_h(hs.value));
+    let gaps = if hs.label > 0 {
+        2 * lines + 2
+    } else {
+        lines + 2
+    };
     let g = ((h - fixed - lines * bh) / gaps).clamp(1, pad.max(1));
     let mut p = RowPlan {
         name: y + g,
@@ -211,7 +279,11 @@ pub fn plan(y: i32, h: i32, hs: Heights, lines: i32, pad: i32) -> RowPlan {
     let mut yy = p.name + hs.name + g;
     for l in 0..lines.clamp(1, 2) as usize {
         p.label[l] = yy;
-        p.bar[l] = yy + hs.label + g.min(2);
+        p.bar[l] = if hs.label > 0 {
+            yy + hs.label + g.min(2)
+        } else {
+            yy
+        };
         yy = p.bar[l] + bh + g;
     }
     p
@@ -232,6 +304,9 @@ pub struct Party {
     hover: Option<usize>,
     /// The row height cap of the last paint (for the mouse's hit test).
     max_h: i32,
+    /// The header's height and the rows shown in the last paint (for the hit test too).
+    head: i32,
+    shown: usize,
 }
 
 impl Party {
@@ -240,6 +315,8 @@ impl Party {
             snap: Snap::default(),
             hover: None,
             max_h: i32::MAX,
+            head: 0,
+            shown: 0,
         }
     }
 
@@ -332,6 +409,7 @@ impl View for Party {
         let (name_col, label_col, value_col) = colours();
         if n == 0 {
             self.max_h = i32::MAX;
+            self.shown = 0;
             c.text(&[Text::new(a.x, a.y, m.body, DIM, "No party.").width(a.w)]);
             return;
         }
@@ -371,9 +449,58 @@ impl View for Party {
             },
         };
         let lines = 4 / cols as i32;
+        let (form, head, shown) = choose(a.h, n as i32, hs(ls), lines);
+        // One-line rows: the name in the left third, the four bars beside it under the short names, two pixels
+        // apart (room for a three-digit number at 1920x1080).
+        let name_w1 = a.w / 3;
+        let bw1 = (a.w - name_w1 - gap - 6) / 4;
+        let (labels, ls) = if form == Form::OneLine {
+            let w = widest(&BAR_SHORT);
+            (
+                &BAR_SHORT,
+                // No larger than the header `choose` made room for.
+                label_size(bw1, want, least, ref_size, w)
+                    .unwrap_or(least)
+                    .min(ls),
+            )
+        } else {
+            (labels, ls)
+        };
         let hs = hs(ls);
-        let bw = if cols == 4 { bw4 } else { bw2 };
-        self.max_h = row_want(hs, lines, pad);
+        // The rows' heights: without bar names under a header (the names drawn there once).
+        let rhs = if form == Form::Labelled {
+            hs
+        } else {
+            Heights { label: 0, ..hs }
+        };
+        let bw = match form {
+            Form::OneLine => bw1,
+            _ if cols == 4 => bw4,
+            _ => bw2,
+        };
+        let (bx0, gap) = if form == Form::OneLine {
+            (a.x + name_w1 + gap, 2)
+        } else {
+            (a.x, gap)
+        };
+        let shown = shown as usize;
+        let ra = Area {
+            y: a.y + head,
+            h: a.h - head,
+            ..a
+        };
+        self.max_h = row_cap(form, hs, lines, pad);
+        self.head = head;
+        self.shown = shown;
+        // Where a row's name and bars go: (name's glyph top, bar tops, bar height).
+        let place = |y: i32, h: i32| -> (i32, [i32; 2], i32) {
+            if form == Form::OneLine {
+                one_line(y, h, hs)
+            } else {
+                let p = plan(y, h, rhs, lines, pad);
+                (p.name, p.bar, p.bh)
+            }
+        };
         // Strings first (the texts borrow them).
         let mut names = Vec::with_capacity(n);
         let mut conds = Vec::with_capacity(n);
@@ -399,8 +526,8 @@ impl View for Party {
             conds.push(s);
         }
         // The numbers' size: as the bars allow (all rows share the height).
-        let (_, rh0) = row_box(0, n, a, self.max_h);
-        let vsize = (plan(0, rh0, hs, lines, pad).bh - 4).min(small);
+        let (_, rh0) = row_box(0, shown, ra, self.max_h);
+        let vsize = (place(0, rh0).2 - 4).min(small);
         // One form per column, the longest every row's value fits in, so the rows read alike.
         let fits = |t: &str| text_width(vsize, true, t) <= bw - 2;
         let forms: [u8; 4] = std::array::from_fn(|j| {
@@ -417,15 +544,45 @@ impl View for Party {
         }
         // Text boxes put the glyphs' cell size/8 below their top.
         let at = |top: i32, size: i32| top - size / 8;
-        let mut texts = Vec::with_capacity(n * 11);
-        for (i, r) in self.snap.rows[..n].iter().enumerate() {
-            let (y, h) = row_box(i, n, a, self.max_h);
-            let p = plan(y, h, hs, lines, pad);
+        let mut texts = Vec::with_capacity(n * 11 + 4);
+        if form != Form::Labelled {
+            for (j, l) in labels.iter().enumerate() {
+                texts.push(
+                    Text::new(bx0 + j as i32 * (bw + gap), at(a.y, ls), ls, label_col, l)
+                        .width(bw)
+                        .shadow()
+                        .center(),
+                );
+            }
+        }
+        // Characters left out (four or more panels in a short bar): how many, at the header's left.
+        let hidden = format!("+{} more", n - shown);
+        if shown < n {
+            texts.push(Text::new(a.x, at(a.y, ls), ls, DIM, &hidden).width(bx0 - a.x - gap));
+        }
+        for (i, r) in self.snap.rows[..shown].iter().enumerate() {
+            let (y, h) = row_box(i, shown, ra, self.max_h);
+            let (name_y, bar_y, bh) = place(y, h);
             if self.hover == Some(i) {
                 c.tint(a.x - pad, y, a.w + 2 * pad, h, HOVER, 40);
             }
-            // The name takes the whole row unless a LEVEL UP or conditions share it (narrow bars, 1920×1080).
-            let name_w = if r.nc > 0 || (r.ready && r.alive) {
+            // The name takes the whole row unless a LEVEL UP or conditions share it (narrow bars, 1920×1080), or
+            // the bars do (one-line rows, its left third; LEVEL UP and conditions only marked there).
+            // One-line rows mark LEVEL UP with a gold "+" and conditions with an orange "!" after the name.
+            let marks: &[(&str, u32)] = match (r.ready && r.alive, r.nc > 0 && r.alive) {
+                _ if form != Form::OneLine => &[],
+                (true, true) => &[("+", GOLD), ("!", COND)],
+                (true, false) => &[("+", GOLD)],
+                (false, true) => &[("!", COND)],
+                (false, false) => &[],
+            };
+            let marks_w: i32 = marks
+                .iter()
+                .map(|(s, _)| text_width(m.body, true, s) + 1)
+                .sum();
+            let name_w = if form == Form::OneLine {
+                name_w1 - marks_w
+            } else if r.nc > 0 || (r.ready && r.alive) {
                 a.w * 2 / 5
             } else {
                 a.w
@@ -433,7 +590,7 @@ impl View for Party {
             texts.push(
                 Text::new(
                     a.x,
-                    at(p.name, m.body),
+                    at(name_y, m.body),
                     m.body,
                     if r.alive { name_col } else { DIM },
                     &names[i],
@@ -442,14 +599,24 @@ impl View for Party {
                 .shadow()
                 .width(name_w),
             );
+            let mut mx = a.x + text_width(m.body, true, &names[i]).min(name_w) + 1;
+            for &(s, col) in marks {
+                texts.push(
+                    Text::new(mx, at(name_y, m.body), m.body, col, s)
+                        .bold()
+                        .shadow(),
+                );
+                mx += text_width(m.body, true, s) + 1;
+            }
             // LEVEL UP and conditions: on the name's line, their glyphs' feet on the name's.
-            let sy = at(p.name + hs.name - glyph_h(small, true), small);
+            let sy = at(name_y + hs.name - glyph_h(small, true), small);
             let mut cx = a.x + name_w + gap;
-            if r.ready && r.alive {
+            let tags = form != Form::OneLine;
+            if tags && r.ready && r.alive {
                 texts.push(Text::new(cx, sy, small, GOLD, "LEVEL UP").bold().shadow());
                 cx += text_width(small, true, "LEVEL UP") + gap;
             }
-            if r.nc > 0 {
+            if tags && r.nc > 0 {
                 texts.push(
                     Text::new(cx, sy, small, if r.alive { COND } else { DIM }, &conds[i])
                         .width((a.x + a.w - cx).max(0))
@@ -458,36 +625,33 @@ impl View for Party {
                 );
             }
             for (j, &(cur, max)) in r.bars.iter().enumerate() {
-                let (col, line) = (j % cols, j / cols);
-                let bx = a.x + col as i32 * (bw + gap);
-                let by = p.bar[line];
-                texts.push(
-                    Text::new(
-                        bx,
-                        at(p.label[line], ls),
-                        ls,
-                        if r.alive { label_col } else { DIM },
-                        labels[j],
-                    )
-                    .width(bw)
-                    .shadow()
-                    .center(),
-                );
-                crate::skin::bar(
-                    c,
-                    bx,
-                    by,
-                    bw,
-                    p.bh,
-                    j,
-                    fill_width(cur, max, bw - 2),
-                    r.alive,
-                );
+                let (col, line) = if form == Form::Labelled {
+                    (j % cols, j / cols)
+                } else {
+                    (j, 0)
+                };
+                let bx = bx0 + col as i32 * (bw + gap);
+                let by = bar_y[line];
+                if form == Form::Labelled {
+                    texts.push(
+                        Text::new(
+                            bx,
+                            at(plan(y, h, hs, lines, pad).label[line], ls),
+                            ls,
+                            if r.alive { label_col } else { DIM },
+                            labels[j],
+                        )
+                        .width(bw)
+                        .shadow()
+                        .center(),
+                    );
+                }
+                crate::skin::bar(c, bx, by, bw, bh, j, fill_width(cur, max, bw - 2), r.alive);
                 let vg = glyph_h(vsize, true);
                 texts.push(
                     Text::new(
                         bx,
-                        at(by + (p.bh - vg - 1) / 2, vsize),
+                        at(by + (bh - vg - 1) / 2, vsize),
                         vsize,
                         if r.alive { value_col } else { DIM },
                         &nums[i * 4 + j],
@@ -507,7 +671,12 @@ impl View for Party {
         let at = if msg == LEAVE {
             None
         } else {
-            row_at(y, n, a, self.max_h)
+            let ra = Area {
+                y: a.y + self.head,
+                h: a.h - self.head,
+                ..a
+            };
+            row_at(y, self.shown.min(n), ra, self.max_h)
         };
         match msg {
             WM_LBUTTONDOWN => {
@@ -539,17 +708,25 @@ impl View for Party {
     }
 }
 
-/// A bar's text in form 1 "12/20" or 2 "12" (the bar's name is above it since s65).
+/// A bar's text in form 1 "12/20", 2 "12" or 3 none (the bar's name is above it since s65).
 pub fn bar_text(cur: i16, max: i16, form: u8) -> String {
     match form {
         1 => format!("{cur}/{max}"),
-        _ => cur.to_string(),
+        2 => cur.to_string(),
+        _ => String::new(),
     }
 }
 
-/// The first form of a bar's text that fits (narrow bars drop the maximum).
+/// The first form of a bar's text that fits (narrow bars drop the maximum, the narrowest the number: one-line rows,
+/// s105).
 pub fn bar_form(cur: i16, max: i16, fits: impl Fn(&str) -> bool) -> u8 {
-    if fits(&bar_text(cur, max, 1)) { 1 } else { 2 }
+    if fits(&bar_text(cur, max, 1)) {
+        1
+    } else if fits(&bar_text(cur, max, 2)) {
+        2
+    } else {
+        3
+    }
 }
 
 /// A condition's short name (the info mod's table, combat.md).
@@ -593,6 +770,8 @@ mod tests {
         assert_eq!(bar_form(12, 20, fits(3)), 2);
         assert_eq!(bar_text(12, 20, 1), "12/20");
         assert_eq!(bar_text(12, 20, 2), "12");
+        assert_eq!(bar_form(100, 100, fits(2)), 3);
+        assert_eq!(bar_text(100, 100, 3), "");
     }
 
     /// The game fonts' heights (INFOFONT 17, DATA 15) at the three sizes looked at (s64 metrics).
@@ -627,6 +806,76 @@ mod tests {
         );
         // A short party: rows capped at what they want.
         assert_eq!(row_want(h, 1, 2), 17 + 15 + 21 + 4 * 2);
+    }
+
+    #[test]
+    fn short_bodies_drop_to_a_header_then_one_line() {
+        // 1504x768, two panels a bar: body 337 px, 8 rows of 42; the bar names don't fit in each row (s105).
+        let h = hs(13, 15);
+        assert_eq!(choose(337, 8, h, 1), (Form::Header, 16, 8));
+        // The least body the header fits is 336 (16 + 8 x 40); a pixel less and the rows go to one line.
+        assert_eq!(choose(336, 8, h, 1).0, Form::Header);
+        assert_eq!(choose(335, 8, h, 1).0, Form::OneLine);
+        // Six or seven characters: 56 and 48 px rows; at 56 the names fit again.
+        assert_eq!(choose(337, 6, h, 1).0, Form::Labelled);
+        assert_eq!(choose(337, 7, h, 1).0, Form::Header);
+        // 1920x1080 (rows ~59) and 3440x1440 (~79) keep their names in the rows.
+        assert_eq!(choose(8 * 59, 8, hs(15, 15), 1).0, Form::Labelled);
+        assert_eq!(choose(8 * 79, 8, hs(28, 16), 1).0, Form::Labelled);
+        // Three panels a bar at 768: body ~210, one-line rows.
+        assert_eq!(choose(210, 8, h, 1), (Form::OneLine, 16, 8));
+        // Four: not even one-line rows for all eight; the first that fit.
+        assert_eq!(choose(147, 8, h, 1), (Form::OneLine, 16, 5));
+    }
+
+    #[test]
+    fn rows_never_overlap() {
+        let pad = 2;
+        for h in [hs(13, 15), hs(15, 15), hs(28, 16)] {
+            for body in 60..=800 {
+                for n in 1..=8 {
+                    let a = Area {
+                        x: 0,
+                        y: 30,
+                        w: 200,
+                        h: body,
+                    };
+                    let (form, head, shown) = choose(body, n, h, 1);
+                    let ra = Area {
+                        y: a.y + head,
+                        h: a.h - head,
+                        ..a
+                    };
+                    let bare = Heights { label: 0, ..h };
+                    let max_h = row_cap(form, h, 1, pad);
+                    if line_least(h) * n + head <= body {
+                        assert_eq!(shown, n, "{body} {n} {form:?}");
+                    }
+                    for i in 0..shown as usize {
+                        let (y, rh) = row_box(i, shown as usize, ra, max_h);
+                        let ctx = format!("{form:?} body {body} n {n} row {i} y {y} h {rh}");
+                        assert!(y >= a.y + head && y + rh <= a.y + a.h, "{ctx}");
+                        let (top, bottom) = match form {
+                            Form::OneLine => {
+                                let (ny, by, bh) = one_line(y, rh, h);
+                                (ny.min(by[0]), (ny + h.name).max(by[0] + bh))
+                            }
+                            _ => {
+                                let rows = if form == Form::Labelled { h } else { bare };
+                                let p = plan(y, rh, rows, 1, pad);
+                                assert!(p.bar[0] >= p.name + h.name, "{ctx} {p:?}");
+                                if form == Form::Labelled {
+                                    assert!(p.label[0] >= p.name + h.name, "{ctx} {p:?}");
+                                    assert!(p.bar[0] >= p.label[0] + h.label, "{ctx} {p:?}");
+                                }
+                                (p.name, p.bar[0] + p.bh)
+                            }
+                        };
+                        assert!(top >= y && bottom <= y + rh, "{ctx} {top}..{bottom}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]

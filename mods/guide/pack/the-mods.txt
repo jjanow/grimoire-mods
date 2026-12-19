@@ -35,7 +35,7 @@ Controls and screens
 | action-icon | the mouse wheel steps through a character's actions; keys for Autoheal, Look, Use and Pick Lock
 | party-orders | the whole party's combat orders in one window (P), with presets and saved plans
 | inventory-switch | Tab switches between a character's equipment screen and the inventory workshop
-| split-stack | Shift-click a stack to pick up half of it
+| split-stack | Shift-click a stack to pick up half of it (item bar, workshop, character screen; the character screen also has a SPLIT button)
 | info | rest the pointer on almost anything for an explanation with the real numbers from the game's code
 | notebook | your own notes in the game (N); Ctrl+L writes where the party stands
 | portraits | use your own pictures as character portraits

@@ -1,4 +1,5 @@
-//! A recipe takes one of a stack (`more_stacks`, PLAN 2.110). Notes: docs/re/items.md ("More items stack").
+//! One of a stack is used where the game means one (`more_stacks`, PLAN 2.110, 2.116). Notes: docs/re/items.md
+//! ("More items stack", "Who takes what from a stack").
 //!
 //! The game's recipes use up both items whole: the item bar's 0x599860 (thiscall: bar; the item dropped on,
 //! the held item; `ret 8`) writes the product over the item dropped on (0x599A13) and clears the held one
@@ -15,7 +16,21 @@
 //!   rest back into the store) the routine is not run and answers "not merged" (logged): the bar then swaps the
 //!   two items, as for any pair that makes nothing; the workshop leaves both where they are.
 //!
-//! Only items that `more_stacks` stacks are touched; the game's own stacks are left as they were.
+//! The same two replacements serve three more places that clear a whole record where the game means one item
+//! (s105, 2.116):
+//! - the scripts' `GetMouse(flag)` 0x4D5840 (an NPC script taking "the X" the player hands over: herbs, a
+//!   Moongate Crystal, a Large Bird Egg, rare fish, a Paragon, a bottle of milk ...; true gives it to the NPC,
+//!   false destroys it) takes the held record with 0x56D630 at 0x4D587D: one goes, the rest back on the pointer;
+//! - a trap's breakage roll 0x585EC0 (map traps through 0x586400: each party slot whose definition has word +0
+//!   bit 12, fragile, can break) clears the slot at 0x5860D1: one of a stack breaks;
+//! - the spell on a bones item (class `8`, 0x5BF290: raises the NPC whose bones they are) clears the held or
+//!   picked record at 0x5BF79A: one set of bones is used.
+//!
+//! The recipes and the bones touch only items that `more_stacks` stacks. The script take and the trap are
+//! outright fixes (s105): they also give one of the game's own quantity stacks (definition word +0 bit 9:
+//! Iron Rations, cookies, berries; NPC35 ate a whole stack of rations as one meal), with or without
+//! `more_stacks`. Of a stack of items that each hold charges the one taken is a fresh item (the stack stores
+//! only its top item's count), as split-stack splits them.
 
 /// An item record's fields (id, charges, quantity, flags).
 #[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -66,7 +81,7 @@ pub fn restore(before: Rec, target_now: Rec, rest_now: Rec) -> bool {
 }
 
 #[cfg(target_arch = "x86")]
-pub use live::install;
+pub use live::{install, install_outright};
 
 #[cfg(target_arch = "x86")]
 mod live {
@@ -88,6 +103,15 @@ mod live {
     const TAKE_HELD: u32 = 0x0040_48A4;
     /// The put on the pointer (thiscall: the exploring screen; item record, which it clears).
     const SET_HELD: u32 = 0x0056_D5E0;
+    /// `GetMouse` 0x4D5840: `call 0x4048A4` (the take off the pointer; ecx = the exploring screen [0x6C36B8]).
+    const SCRIPT_TAKE_HELD: u32 = 0x004D_587D;
+    const SCRIPT_TAKE_HELD_OLD: [u8; 5] = [0xE8, 0x22, 0xF0, 0xF2, 0xFF];
+    /// The trap breakage 0x585EC0: `call 0x406082` on the party slot (ecx = game + 0x48F0 + slot * 8).
+    const TRAP_BREAK: u32 = 0x0058_60D1;
+    const TRAP_BREAK_OLD: [u8; 5] = [0xE8, 0xAC, 0xFF, 0xE7, 0xFF];
+    /// The bones spell 0x5BF290: `call 0x406082` on the bones record (ecx = [ebp-0x44], the pointer's or a slot).
+    const BONES_USE: u32 = 0x005B_F79A;
+    const BONES_USE_OLD: [u8; 5] = [0xE8, 0xE3, 0x68, 0xE4, 0xFF];
     /// The game object global; the party's 100 store records at +0x48F0.
     const GAME_PTR: u32 = 0x006C_34B0;
     const STORE: usize = 0x48F0;
@@ -297,8 +321,41 @@ mod live {
         }
     }
 
-    /// In place of the record clear on the held item: one of a `more_stacks` stack is used, the rest stays.
-    unsafe extern "thiscall" fn take_one(rec: *mut Item) {
+    /// Definition word +0: bit 9 stacks by quantity, bit 6 used up at 0 charges (the next item of the stack then
+    /// gets a fresh count); byte +6 4 = ammunition, +0x2D bit 5 missile ammunition; +0x65 a fresh item's charges.
+    const DEF_STACK_QTY: u16 = 1 << 9;
+    const DEF_USED_UP: u16 = 1 << 6;
+
+    fn def_w0(id: u16) -> u16 {
+        def(id).map_or(0, |d| u16::from_le_bytes([d[0], d[1]]))
+    }
+
+    /// Whether one of `it` may be taken instead of the record: a stack of two or more that `more_stacks` stacks,
+    /// or (`native`) one the game itself counts by quantity (definition word +0 bit 9: rations, cookies, berries).
+    fn one_of(it: &Item, native: bool) -> bool {
+        it.quantity > 1 && (plain::is_plain(it.id) || native && def_w0(it.id) & DEF_STACK_QTY != 0)
+    }
+
+    /// The charges of the one item taken off `it`: a stack of items that each hold charges (bits 6 and 9, not
+    /// ammunition) stores only its top item's count and the others are fresh, so the one taken is a fresh one
+    /// (the definition's lowest count); otherwise the record's charges.
+    fn taken_charges(it: &Item) -> u8 {
+        match def(it.id) {
+            Some(d) => {
+                let w0 = u16::from_le_bytes([d[0], d[1]]);
+                let charged = w0 & DEF_STACK_QTY != 0
+                    && w0 & DEF_USED_UP != 0
+                    && d[6] != 4
+                    && d[0x2D] & (1 << 5) == 0;
+                if charged { d[0x65] } else { it.charges }
+            }
+            None => it.charges,
+        }
+    }
+
+    /// In place of a record clear: one of a stack ([`one_of`]) is used, the rest stays; anything else is cleared
+    /// as the game does.
+    fn take_one_of(rec: *mut Item, native: bool) {
         let one = guard::call_or(
             crate::ID,
             || {
@@ -307,8 +364,14 @@ mod live {
                 }
                 // SAFETY: the record the game was about to clear.
                 let it = unsafe { &mut *rec };
-                if it.quantity > 1 && plain::is_plain(it.id) {
+                if one_of(it, native) {
                     it.quantity -= 1;
+                    grim_runtime::log(&format!(
+                        "{}: one of a stack used (item {}, {} left)",
+                        crate::ID,
+                        it.id,
+                        it.quantity
+                    ));
                     true
                 } else {
                     false
@@ -323,9 +386,9 @@ mod live {
         }
     }
 
-    /// In place of the workshop's take off the pointer: the held item is taken as before; of a `more_stacks`
-    /// stack only one goes into the recipe, the rest back onto the pointer.
-    unsafe extern "thiscall" fn take_held(screen: usize, out: *mut Item) -> u32 {
+    /// In place of a take off the pointer: the held item is taken as before; of a stack ([`one_of`]) only one
+    /// goes, the rest back onto the pointer.
+    fn take_held_of(screen: usize, out: *mut Item, native: bool) -> u32 {
         let take: HeldFn = unsafe { std::mem::transmute(TAKE_VA.load(Ordering::Relaxed)) };
         // SAFETY: the game's own call, as it was.
         let r = unsafe { take(screen, out) };
@@ -337,22 +400,76 @@ mod live {
                 }
                 // SAFETY: the record the game just filled; the screen's held item (+0x28) is now empty.
                 let it = unsafe { *out };
-                if it.quantity > 1 && plain::is_plain(it.id) {
+                if one_of(&it, native) {
                     let mut rest = Item {
                         quantity: it.quantity - 1,
                         ..it
                     };
-                    // SAFETY: the out record keeps one for the recipe; the rest goes on the pointer.
+                    // SAFETY: the out record keeps one; the rest goes on the pointer.
                     unsafe {
                         (*out).quantity = 1;
+                        (*out).charges = taken_charges(&it);
                         let set: HeldFn = std::mem::transmute(SET_HELD_VA.load(Ordering::Relaxed));
                         set(screen, &mut rest);
                     }
+                    grim_runtime::log(&format!(
+                        "{}: one of a held stack taken (item {}, {} back on the pointer)",
+                        crate::ID,
+                        it.id,
+                        it.quantity - 1
+                    ));
                 }
             },
             || (),
         );
         r
+    }
+
+    /// The recipes' and the bones' clear: `more_stacks` stacks only.
+    unsafe extern "thiscall" fn take_one(rec: *mut Item) {
+        take_one_of(rec, false)
+    }
+
+    /// The workshop's take: `more_stacks` stacks only.
+    unsafe extern "thiscall" fn take_held(screen: usize, out: *mut Item) -> u32 {
+        take_held_of(screen, out, false)
+    }
+
+    /// The trap breakage: the game's own quantity stacks too (outright).
+    unsafe extern "thiscall" fn take_one_any(rec: *mut Item) {
+        take_one_of(rec, true)
+    }
+
+    /// `GetMouse`: the game's own quantity stacks too (outright).
+    unsafe extern "thiscall" fn take_held_any(screen: usize, out: *mut Item) -> u32 {
+        take_held_of(screen, out, true)
+    }
+
+    fn store_vas(ctx: &mut ModCtx) {
+        CLEAR_VA.store(ctx.va(CLEAR_ITEM), Ordering::Relaxed);
+        TAKE_VA.store(ctx.va(TAKE_HELD), Ordering::Relaxed);
+        SET_HELD_VA.store(ctx.va(SET_HELD), Ordering::Relaxed);
+        GAME_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
+    }
+
+    /// Always on (a plain game bug, PLAN 2.116): a script's `GetMouse` and a trap's breakage take one of a stack,
+    /// the game's own quantity stacks and (with `more_stacks`) the ones it adds.
+    pub fn install_outright(ctx: &mut ModCtx) -> Result<(), String> {
+        store_vas(ctx);
+        call_to(
+            ctx,
+            SCRIPT_TAKE_HELD,
+            &SCRIPT_TAKE_HELD_OLD,
+            take_held_any as *const () as usize,
+        )?;
+        call_to(
+            ctx,
+            TRAP_BREAK,
+            &TRAP_BREAK_OLD,
+            take_one_any as *const () as usize,
+        )?;
+        ctx.log("a script taking a held item and a trap's breakage take one of a stack");
+        Ok(())
     }
 
     fn call_to(ctx: &mut ModCtx, at: u32, old: &[u8; 5], to: usize) -> Result<(), String> {
@@ -363,10 +480,7 @@ mod live {
     }
 
     pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
-        CLEAR_VA.store(ctx.va(CLEAR_ITEM), Ordering::Relaxed);
-        TAKE_VA.store(ctx.va(TAKE_HELD), Ordering::Relaxed);
-        SET_HELD_VA.store(ctx.va(SET_HELD), Ordering::Relaxed);
-        GAME_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
+        store_vas(ctx);
         call_to(
             ctx,
             BAR_CLEAR_HELD,
@@ -379,6 +493,12 @@ mod live {
             &WS_TAKE_HELD_OLD,
             take_held as *const () as usize,
         )?;
+        call_to(
+            ctx,
+            BONES_USE,
+            &BONES_USE_OLD,
+            take_one as *const () as usize,
+        )?;
         // SAFETY: the detours have the routines' thiscall signatures; trampolines stored before the game runs.
         unsafe {
             let t = ctx.hook(BAR_RECIPE, &PROLOGUE, bar_detour as *const () as usize)?;
@@ -386,13 +506,18 @@ mod live {
             let t = ctx.hook(WS_MERGE, &PROLOGUE, ws_detour as *const () as usize)?;
             WS_TRAMP.store(t, Ordering::Relaxed);
         }
-        ctx.log("more_stacks: a recipe takes one of a stack of herbs or reagents");
+        ctx.log("more_stacks: a recipe and raising bones take one of a stack");
         Ok(())
     }
 }
 
 #[cfg(not(target_arch = "x86"))]
 pub fn install(_: &mut grim_runtime::ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn install_outright(_: &mut grim_runtime::ModCtx) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 

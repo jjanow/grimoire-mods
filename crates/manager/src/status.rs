@@ -115,7 +115,7 @@ pub fn gather(g: &GameInstall) -> Status {
     let manifest = InstallManifest::read(dir);
     let dll = install::dll_state(dir, manifest.as_ref().ok().and_then(Option::as_ref));
     let config = ConfigFile::load(&crate::config::path(dir));
-    let wine = crate::bottle::setup_for(dir);
+    let wine = crate::bottle::setup_for_install(g);
     let launch = match (&g.steam_root, &wine) {
         (Some(root), WineSetup::SteamLaunchOption) => launch::check(root),
         _ => Vec::new(),
@@ -188,6 +188,7 @@ mod tests {
         let g = GameInstall {
             dir: game.path().to_path_buf(),
             steam_root: None,
+            prefix: None,
             source: "test".into(),
         };
         let s = gather(&g);

@@ -218,9 +218,29 @@ pub enum WineSetup {
     SteamLaunchOption,
     /// The game sits in this bottle: the registry override.
     Bottle(PathBuf),
-    /// macOS, but no bottle found around the game folder: set the override
-    /// in the wrapper's Wine configuration by hand.
+    /// macOS, or a GOG copy, with no bottle found around the game folder:
+    /// set the override in the wrapper's or launcher's settings by hand.
     ByHand,
+}
+
+/// [`setup_for`] for a found install: a launcher's own prefix (Heroic) wins,
+/// and a GOG copy outside any prefix the manager knows is set up by hand (the
+/// Steam launch option can't reach it).
+pub fn setup_for_install(g: &crate::paths::GameInstall) -> WineSetup {
+    if cfg!(windows) {
+        return WineSetup::None;
+    }
+    if let Some(p) = &g.prefix {
+        return WineSetup::Bottle(p.clone());
+    }
+    match setup_for(&g.dir) {
+        WineSetup::SteamLaunchOption
+            if g.steam_root.is_none() && crate::gog::is_gog_dir(&g.dir) =>
+        {
+            WineSetup::ByHand
+        }
+        other => other,
+    }
 }
 
 pub fn setup_for(game_dir: &Path) -> WineSetup {
@@ -375,5 +395,31 @@ mod tests {
             "Wineskin"
         );
         assert_eq!(wrapper_name(Path::new("/h/u/.wine/drive_c")), "Wine");
+    }
+
+    #[test]
+    fn launcher_prefix_and_gog_copies() {
+        if cfg!(windows) {
+            return;
+        }
+        let t = tempfile::tempdir().unwrap();
+        let game = t.path().join("Games/Heroic/Grimoire");
+        std::fs::create_dir_all(&game).unwrap();
+        std::fs::write(game.join(GAME_EXE), b"MZ").unwrap();
+        let mut g = crate::paths::GameInstall {
+            dir: game.clone(),
+            steam_root: None,
+            prefix: None,
+            source: "test".into(),
+        };
+        // A plain folder picked by hand keeps the old answer.
+        assert_eq!(setup_for_install(&g), setup_for(&game));
+        // A GOG copy with no prefix known: by hand, never the Steam option.
+        std::fs::write(game.join("goggame-1569130440.info"), b"{}").unwrap();
+        assert_eq!(setup_for_install(&g), WineSetup::ByHand);
+        // Heroic named its prefix: that one.
+        let pfx = t.path().join("pfx");
+        g.prefix = Some(pfx.clone());
+        assert_eq!(setup_for_install(&g), WineSetup::Bottle(pfx));
     }
 }

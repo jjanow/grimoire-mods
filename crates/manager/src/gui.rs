@@ -1193,7 +1193,7 @@ impl App {
     fn launch_card(&mut self, ui: &mut egui::Ui) {
         let wine = match (&self.status, &self.game) {
             (Some(st), _) => st.wine.clone(),
-            (None, Some(g)) => bottle::setup_for(&g.dir),
+            (None, Some(g)) => bottle::setup_for_install(g),
             (None, None) => return,
         };
         match wine {

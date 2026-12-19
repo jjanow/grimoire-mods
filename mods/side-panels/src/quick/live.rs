@@ -194,11 +194,16 @@ pub fn on_pass(_s: usize) {
             .iter()
             .map(|c| format!("{} {}x{}", c.e.id, c.e.name, c.e.count))
             .collect();
-        grim_runtime::log(&format!(
-            "{ID}: quick bar: {} cells: {}",
-            cells.len(),
-            names.join(", ")
-        ));
+        // The manager shows a mod's last log line ("last run"): no dangling colon when the bar is empty.
+        grim_runtime::log(&if names.is_empty() {
+            format!("{ID}: quick bar: empty (no potions, scrolls or food)")
+        } else {
+            format!(
+                "{ID}: quick bar: {} cells: {}",
+                cells.len(),
+                names.join(", ")
+            )
+        });
     }
     super::publish(Snap { cells });
 }

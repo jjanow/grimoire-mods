@@ -29,7 +29,40 @@ pub enum Tip {
     Resist(u8),
     /// Condition 5..30 (the `@CONDITIONS` order) on the Conditions tab; 1..4 use `Vital`.
     Cond(u8),
+    /// A button under the item grid: 0 AUTO-STACK, 1 SORT, 2 SPLIT (PLAN 2.114).
+    Grid(u8),
 }
+
+/// The grid buttons' help (title, body; the body's first two lines are the 4:3 bottom line).
+pub const GRID: [(&str, &str); 3] = [
+    (
+        "AUTO-STACK",
+        "Joins every pair of the party's items that the game would stack when one is dropped on the other.\n\
+         Copies must agree: the same item, both identified or both not, the same craft levels and enchantment.\n\
+         - A locked item is left alone; junk joins only junk. Worn items are not touched.\n\
+         - What doesn't fit (254 at most) stays in its cell.",
+    ),
+    (
+        "SORT",
+        "Orders the party's items by category tab, kind, place on the body and name.\n\
+         Only the category tab shown is sorted, on every page; empty cells go last.\n\
+         - A locked item keeps its cell.",
+    ),
+    (
+        "SPLIT",
+        "Click SPLIT, then a stack: half of it (rounded down) is carried, the larger half stays.\n\
+         Wheel or + / - while carrying it: one more or one fewer. Right-click or Esc puts it back.\n\
+         split-stack's key (Shift) + click on a stack does the same.\n\
+         Put the part in an empty cell, on a character, or on its stack or a like one (they join again).\n\
+         - Splits what stacks by count (arrows, darts, lead balls, berries, rations) and what game-fixes' \
+         more_stacks stacks (scrolls, spellbooks, keys ...); wands and potions counted by charges only with \
+         split-stack's split_charges.\n\
+         - A stack of items that each hold charges (Caduceus of Life, berries): the part's top item gets a fresh \
+         count, as the game gives the next item of a stack.\n\
+         - Both parts keep the junk and lock marks. The part goes to an empty cell of page 1, else to the pages \
+         (quest items, keys and bags stay on page 1).",
+    ),
+];
 
 /// The screen's labels for armour (the snapshot's order) and the vitals 1..4.
 pub const ARMOUR: [&str; 6] = ["TAC", "IAC", "NAC", "BAC", "CAC", "MAC"];
@@ -231,6 +264,11 @@ pub fn text(tip: Tip, m: &Model, s: &Snap) -> Help {
             let b = load_text(&b);
             short = lines(&b);
             (t, b)
+        }
+        Tip::Grid(n) => {
+            let (t, b) = GRID[usize::from(n).min(GRID.len() - 1)];
+            short = lines(b);
+            (t.to_string(), b.to_string())
         }
         Tip::Spend => {
             let skill: i32 = s.pools[1..].iter().map(|&p| i32::from(p.max(0))).sum();
@@ -509,6 +547,7 @@ mod tests {
         tips.extend((0..11).map(Tip::Attr));
         tips.extend((1..17).map(Tip::Resist));
         tips.extend((5..31).map(Tip::Cond));
+        tips.extend((0..3).map(Tip::Grid));
         for l in [
             "Race",
             "Class",

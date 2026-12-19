@@ -15,6 +15,7 @@ grim-mod-info.workspace = true
 grim-mod-guide.workspace = true
 grim-mod-inventory-switch.workspace = true
 grim-mod-fit-screen.workspace = true
+grim-mod-split-stack.workspace = true
 
 [dev-dependencies]
 toml = "0.8"

@@ -22,7 +22,7 @@ to date.
 ## Finding the game folder
 
 In Steam, right-click Grimoire > **Manage** > **Browse local files**. The folder that opens has `Grimoire.exe` in
-it. That is the game folder.
+it. That is the game folder. For a GOG copy, see "GOG copies" below.
 
 ## Windows
 
@@ -74,6 +74,21 @@ WINEDLLOVERRIDES="dmime,dmusic,dmloader,dmsynth,dmband,dmstyle,dmcompos=d;versio
 ```
 
 The manager does this merge for you.
+
+## GOG copies
+
+The GOG version of Grimoire is the same game files as Steam's, so the mods work on it unchanged. The manager finds
+a GOG copy by itself: on Windows through the registry entry GOG Galaxy and the GOG installer leave (and the usual
+`GOG Games` and `GOG Galaxy\Games` folders); on Linux in Heroic (native or Flatpak) and Lutris, and in Wine
+prefixes and bottles that hold a `GOG Games` or `GOG Galaxy` folder. If it doesn't find yours, click **Browse…** and
+pick the folder with `Grimoire.exe`.
+
+On Windows nothing else is needed. On Linux and in a Wine wrapper, Wine must be told to use the game folder's
+`version.dll`. When the manager knows the game's Wine prefix (Heroic and Lutris name it), **Install** offers **Set
+it in the bottle for me**, which adds the setting for `Grimoire.exe` only (backing up the prefix's registry file);
+quit the launcher's game first. Otherwise, in the game's settings in Heroic or Lutris add the environment variable
+`WINEDLLOVERRIDES` with the value `version=n,b`. The music instruments (`gm.dls`, see "Music under Proton") go into
+the same prefix.
 
 ## macOS (CrossOver, Whisky, Wineskin)
 

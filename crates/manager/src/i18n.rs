@@ -264,7 +264,7 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     ),
     (
         "override_by_hand",
-        "In a Wine wrapper (CrossOver, Whisky, Wineskin): open the bottle's Wine configuration (winecfg), Libraries tab, add \"version\" and set it to Native then Builtin. Without it no mod loads. (grimoire-mods found no bottle around the game folder to check this.)",
+        "Wine must load the game folder's version.dll first. In Heroic or Lutris: in the game's settings add the environment variable WINEDLLOVERRIDES with the value version=n,b. In a Wine wrapper (CrossOver, Whisky, Wineskin): open the bottle's Wine configuration (winecfg), Libraries tab, add \"version\" and set it to Native then Builtin. Without it no mod loads. (grimoire-mods found no Wine prefix for this game folder to set it itself.)",
     ),
     (
         "override_wine_running",

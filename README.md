@@ -4,26 +4,37 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v2.5.0 released** (Lethal Blow balance that follows the difficulty level) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the twenty-three mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v3.5.0 released** (SPLIT on the character screen, GOG copies found, one item from a stack) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## Screenshots
 
-The four game pictures were taken with the screenshot key (Pause), at the game's own 1024×768.
+The 4:3 pictures were taken with the screenshot key (Pause), at the game's own 1024×768. The wide ones show the
+whole screen with fit-screen and side-panels (1920×1080, and 1504×768 for the character screen, where the picture
+is at its own size), reduced to 256 colours.
+
+![The exploring screen on a 1920×1080 monitor: the party panel with LEVEL UP beside Zoltan and Agatha, the area map, the message log, the area's notes and the quick-use bar with potions, and "ZOLTAN CAN GAIN A LEVEL" on the message line](docs/images/side-panels.png)
+
+**Side panels** on a wide screen: the party, the map, the messages, the area's notes and a quick-use bar in the
+black bars. With game-fixes a level-up waits for you: the panel marks LEVEL UP and the character levels when you
+open them.
+
+![The character screen's EQUIPMENT tab: Flint on a figure with all ten places, the party's items in category tabs, the AUTO-STACK, SORT and SPLIT buttons with the pointer on SPLIT and its help in the right bar, and the party's cards on the left](docs/images/character-equipment.png)
+
+**Character screen** (I): the party's items in category tabs, with pages past the game's 100 slots, AUTO-STACK,
+SORT and SPLIT, search and filters; drag items onto the figure; the item under the pointer compared with what's worn.
 
 | | |
 | --- | --- |
-| ![The notebook open over the exploring screen, with two lines of notes and a position stamp](docs/images/notebook.png) | ![An item tooltip on the item bar: the Owl Figurine's weight, value, use skill and what CRITICAL ITEM LOCK does with it](docs/images/item-tooltip.png) |
-| **Notebook** (new in 2.0.0): press N for your own notes; Ctrl+L stamps where the party stands. | **Tooltips** (info): rest the pointer on an item, a button or a stat to see what it does. |
+| ![The character screen's WORKSHOP tab: FORGE, SHARPEN, POISON, ENCHANT and MERGE with the skill each needs, a MERGE started with Woundwort and the items it combines with framed in gold](docs/images/character-workshop.png) | ![The character screen's CONDITIONS tab: Poison, Protection and MagicShield lit with their strength, the sixteen resistances, and the tip for Poison in the right bar](docs/images/character-conditions.png) |
+| **Workshop tab**: FORGE, SHARPEN, POISON, ENCHANT and MERGE by the game's rules, and what an item merges with. | **Conditions tab**: all thirty conditions and the resistances; point at one to see what it does. |
+| ![An item tooltip on the item bar: the Broadsword's weight, value, damage and attacks, and what it changes for each character who could wear it](docs/images/item-tooltip.png) | ![The opening message of a new game in French, with the area name "Bois de Ronceverte" under the view](docs/images/translation.png) |
+| **Tooltips** (info): rest the pointer on an item, a button or a stat; an item is compared with what each character wears. | **Translation** (3.3.0): the game in another language from `.po` files; here a short French sample made for this picture. |
 | ![The PARTY ORDERS window in a fight: every character's order in one list, with EVERYONE FIGHTS, SAME AS LAST ROUND, the casters' last spells and saved plans](docs/images/party-orders.png) | ![A wizard's level-up on the review screen, with the tooltip for the skill points icon](docs/images/level-up.png) |
 | **Party orders** (P in a fight): the whole party's orders in one window, presets and saved plans. | **Level-ups** (2.0.0): unspent skill points are kept and add up; the tooltips explain the pools. |
-
-![The grimoire-mods manager app: the mods listed with their on/off switches, and the fit-screen page with its filter list open, each value explained and the default marked](docs/images/manager.png)
-
-**The manager app** installs, updates and configures everything (Windows, Linux and Mac; it offers new releases when it
-starts). Each mod has its own page, with every setting explained and a list of the values where a setting has fixed
-ones; a search box finds settings by any word.
+| ![The notebook open over the exploring screen, with two lines of notes and a position stamp](docs/images/notebook.png) | ![The grimoire-mods manager app: the mods listed with their on/off switches, and the side panels page with its panel order and the quick bar's list of values open, the default marked](docs/images/manager.png) |
+| **Notebook** (2.0.0): press N for your own notes; Ctrl+L stamps where the party stands. | **The manager app** installs, updates and configures everything (Windows, Linux and Mac; it offers new releases when it starts). Each mod has its own page, with every setting explained and a list of the values where a setting has fixed ones; a search box finds settings by any word. |
 
 ## The loader
 
@@ -330,9 +341,12 @@ running.
     ingredient's stack: the rest of the held stack stays on the pointer, the rest of the stack dropped on goes to
     a free slot (with no slot free the recipe isn't made). Left out: anything worn (gems such as the Cobalt
     Sapphire are worn as adornments), containers, items with charges or a recharge, items made from two of
-    themselves (fishing lines) and the items quests take (they take the whole stack). A stack is sold, given to an
-    NPC, stolen or destroyed whole, as arrows are, so split one off first. Without the mod, or with `more_stacks = false`,
-    stacks stay stacks; they just no longer merge, and a recipe then uses up a whole stack again (`more_stacks`; `false` = as the game has it).
+    themselves (fishing lines) and the items quests take (they take the whole stack). An NPC who takes the item
+    handed over (herbs, rare fish, an egg, a Moongate Crystal ...), a trap that breaks a bottle or an egg, and Raise
+    Dead on bones each take one of a stack. A stack is sold whole, as arrows are, so split one off first. Without
+    the mod, or with `more_stacks = false`, stacks stay stacks; they just no longer merge, and a recipe or Raise Dead
+    then takes a whole stack again (`more_stacks`; `false` = as the game has it). An NPC or a trap takes one of any
+    stack either way, the game's own stacks too (a hungry NPC no longer eats a whole stack of rations).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
@@ -469,8 +483,8 @@ running.
     SHIELD's target when a fight ends, so the guard had to shield again. Now the guard shields the same character
     in the next fight, if they are still in the party, alive and beside the guard. SHIELD holds only on yourself or
     the character beside you (your row of portraits), in the game as in the mod.
-- **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar or the Inventory Workshop grid
-  to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
+- **split-stack** (on, since v1.5.0): hold Shift and click a stack in the item bar, the Inventory Workshop grid
+  or the character screen's grid (or use its SPLIT button) to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
   them back. Stacks counted by quantity (arrows, darts, lead balls, berries, rations) split; for stacks whose
   items each hold charges (the Caduceus of Life, berries, rations) the picked part starts with a fresh item, so
   merging it back loses nothing (since v2.0.0). Stacks of the items game-fixes' `more_stacks` stacks (scrolls,
@@ -547,7 +561,15 @@ running.
   the items (all, weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other; each with its
   count) gather a tab's items into the first cells, with the free slots after them; items keep their slots, so
   dragging, the buttons and the hover work as on ALL. SORT orders the tab shown (on ALL everything, by tab).
-  AUTO-STACK, SORT and the filters sit in one set under the grid, flush left.
+  AUTO-STACK, SORT, SPLIT and the filters sit in one set under the grid, flush left; pointing at AUTO-STACK, SORT
+  or SPLIT says what it does.
+  **SPLIT** (or split-stack's Shift + click on a stack in the grid) splits a stack by split-stack's rules: half of
+  it (rounded down) is carried, the larger half stays. While it is carried the mouse wheel or + / - take one more
+  or one fewer, right-click or Esc puts it back as it was, and dropping it on its own stack or on a like one joins
+  them again (as AUTO-STACK would, page 1 only); put it in an empty cell or on a character to keep it apart. The
+  button works with split-stack off too (charges then never split). The part goes to
+  an empty cell of page 1, else to the pages (quest items, keys and bags stay on page 1, so with page 1 full they
+  don't split). Both parts keep their junk and lock marks.
   **AUTO-STACK** merges every pair of items the game would merge when one is dropped on the other (arrows,
   balls, potions' and wands' charges, and with game-fixes' `more_stacks` scrolls, spellbooks and the like), through
   the game's own merge, but only copies with the same flags (an unidentified copy never joins an identified one, a
@@ -721,9 +743,10 @@ folder; on Linux also set one launch option in Steam; on a Mac set one DLL overr
 configuration (`version`, Native then Builtin).
 
 The **manager** (`grimoire-mods`, for Windows x64, Linux x64 and macOS on Apple silicon, on the Releases page) does
-this for you. It finds the game in your Steam libraries and in CrossOver, Whisky and Wineskin bottles, installs and
+this for you. It finds the game in your Steam libraries, GOG copies (GOG Galaxy and the GOG installer on Windows,
+Heroic and Lutris on Linux) and CrossOver, Whisky and Wineskin bottles, installs and
 uninstalls the loader (keeping your settings), switches mods and changes their settings, sets the Proton launch
-option (or the bottle's DLL override), and checks for a new release each time it starts. Mac support is untested:
+option (or the bottle's or launcher prefix's DLL override), and checks for a new release each time it starts. Mac support is untested:
 nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
 command line (`grimoire-mods --help`), for example `grimoire-mods update --check`. For translators (since v3.2.0),

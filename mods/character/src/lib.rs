@@ -24,6 +24,7 @@ pub mod keep;
 pub mod look;
 pub mod marks;
 pub mod pages;
+pub mod split;
 pub mod stack;
 pub mod tabs;
 pub mod ui;
@@ -47,7 +48,7 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; an item already on the pointer (picked up from the floor or the item bar) comes in carried, ready to put in a cell, on the figure or on a character, and goes back on the pointer if the screen closes with it still carried; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; every drop of a valuable item (a quest item, an enchanted or unidentified copy, a magical item, or base value × quantity of 100 gold or more; junk never) asks first in the game's yes / no box, and Ctrl+Z (exploring or on the screen) takes the last dropped item back exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends it); inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen; the LOAD line shows the load and Encumbrance an item carried or pointed at would give (warning colour when it crosses a step: encumbered, 60 % turns lost, above 90 % most actions refused); the screen opens as it was left (tab, category, search and filters, page; the game's hand slots, EQUIP, portraits and backpack still pick their tab), across restarts with remember.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; SPLIT (or split-stack's Shift + click) carries half of a stack, the wheel or + / - more or fewer, right-click puts it back; hover help on AUTO-STACK, SORT and SPLIT; drag items onto the figure; an item already on the pointer (picked up from the floor or the item bar) comes in carried, ready to put in a cell, on the figure or on a character, and goes back on the pointer if the screen closes with it still carried; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; every drop of a valuable item (a quest item, an enchanted or unidentified copy, a magical item, or base value × quantity of 100 gold or more; junk never) asks first in the game's yes / no box, and Ctrl+Z (exploring or on the screen) takes the last dropped item back exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends it); inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen; the LOAD line shows the load and Encumbrance an item carried or pointed at would give (warning colour when it crosses a step: encumbered, 60 % turns lost, above 90 % most actions refused); the screen opens as it was left (tab, category, search and filters, page; the game's hand slots, EQUIP, portraits and backpack still pick their tab), across restarts with remember.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
                # I is key-map's Inventory Workshop key (the game has none).\n\
@@ -1351,6 +1352,7 @@ mod win {
     pub const WM_MOUSEMOVE: u32 = 0x200;
     pub const WM_LBUTTONDOWN: u32 = 0x201;
     pub const WM_LBUTTONUP: u32 = 0x202;
+    pub const WM_MOUSEWHEEL: u32 = 0x20A;
     pub const WM_LBUTTONDBLCLK: u32 = 0x203;
     pub const WM_RBUTTONDOWN: u32 = 0x204;
     pub const WM_RBUTTONDBLCLK: u32 = 0x206;
@@ -1365,8 +1367,8 @@ mod win {
     }
 }
 
-/// The overlay's mouse messages, posted to the game thread: wParam = message | key flags << 16, lParam = client
-/// position.
+/// The overlay's mouse messages, posted to the game thread: wParam = message | key flags << 16 (the wheel's turn
+/// for a wheel), lParam = client position.
 const WM_BAR_MOUSE: u32 = 0x8000 + 0x51;
 static GAME_TID: AtomicU32 = AtomicU32::new(0);
 
@@ -1378,8 +1380,14 @@ fn overlay_mouse(msg: u32, wp: usize, x: i32, y: i32) {
         return;
     }
     let lp = ((y as u32 & 0xFFFF) << 16 | (x as u32 & 0xFFFF)) as i32 as isize;
+    // The wheel's high word is its turn (SPLIT's more or fewer, 2.114), the key flags otherwise.
+    let hi = if msg == win::WM_MOUSEWHEEL {
+        wp >> 16
+    } else {
+        wp & 0xFFFF
+    };
     // SAFETY: a message posted to the game thread, as the window procedure posts its mouse messages.
-    unsafe { win::PostThreadMessageW(tid, WM_BAR_MOUSE, msg as usize | (wp & 0xFFFF) << 16, lp) };
+    unsafe { win::PostThreadMessageW(tid, WM_BAR_MOUSE, msg as usize | (hi & 0xFFFF) << 16, lp) };
 }
 
 /// The message box's show-a-line routine (thiscall: message object; stack: text, four values; `ret 0x14`;
@@ -1850,6 +1858,8 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
     let mut first_key = true;
     let mut quit: Option<usize> = None;
     let mut after = After::Nothing;
+    // The split whose part is carried (PLAN 2.114, `split.rs`).
+    let mut parted: Option<split::Parted> = None;
     let pos = |lp: isize| {
         (
             lp as u32 as u16 as i16 as i32,
@@ -1975,6 +1985,9 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
                     mouse = mpos;
                     cur_hit = mhit;
                     moved = true;
+                    // split-stack's key + click splits a stack here too (2.114).
+                    st.split_key = grim_mod_split_stack::api::enabled()
+                        && down(grim_mod_split_stack::api::modifier_vk());
                     if let Some(a) = st.left_up(&model, mhit) {
                         act.push(a);
                     }
@@ -1987,6 +2000,11 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
                     if let Some(a) = st.right(&model, mhit) {
                         act.push(a);
                     }
+                    changed = true;
+                }
+                // The wheel while the part of a split is carried: one more or one fewer (2.114).
+                WM_MOUSEWHEEL if st.carrying_part() => {
+                    act.push(Action::SplitMore((msg.wparam >> 16) as u16 as i16 > 0));
                     changed = true;
                 }
                 // Other buttons and their releases: dropped, so no click reaches the game afterwards.
@@ -2116,7 +2134,40 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
                 }
                 Action::PutOn { slot } => api::put_on(game, sel, slot),
                 Action::TakeOff { place, to } => take_off(game, sel, place, to),
-                Action::Swap(a, b) => swap(a, b),
+                Action::Swap(a, b) => match parted.filter(|p| p.to == a) {
+                    // The part of a split dropped on its stack or a like one joins it (2.114).
+                    Some(p) => {
+                        parted = None;
+                        split::join(game, &p, b).unwrap_or_else(|| swap(a, b))
+                    }
+                    None => swap(a, b),
+                },
+                Action::Split(slot) => split::split(game, slot).map(|(p, line)| {
+                    st.held = Some(ui::Src::Cell(p.to));
+                    st.parted = Some((p.from, p.to));
+                    parted = Some(p);
+                    line
+                }),
+                Action::Unsplit => match parted.take() {
+                    Some(p) if split::unsplit(game, &p) => Ok(String::new()),
+                    Some(_) => {
+                        Ok("It stays in its cell (its stack changed meanwhile).".to_string())
+                    }
+                    None => Ok(String::new()),
+                },
+                Action::SplitMore(more) => match parted.as_mut() {
+                    Some(p) if st.carrying_part() => {
+                        let r = split::adjust(game, p, more).map_err(|_| {
+                            "The stack or the part changed: the part stays as it is.".to_string()
+                        });
+                        if r.is_err() {
+                            parted = None;
+                            st.parted = None;
+                        }
+                        r
+                    }
+                    _ => Ok(String::new()),
+                },
                 Action::ToPage { from, page } => to_page(from, page),
                 Action::Craft { k, slot } => {
                     let before = model.store.get(slot).cloned().flatten();
@@ -2279,6 +2330,12 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
             model = read::model(game, sel, &names);
             sel = model.sel;
             changed = true;
+        }
+        // The part of a split is no longer carried (put down, given, or let go some other way): it stays where
+        // it is, as two stacks.
+        if !st.carrying_part() {
+            st.parted = None;
+            parted = None;
         }
         if moved {
             if let Ok(mut m) = MOUSE.lock() {

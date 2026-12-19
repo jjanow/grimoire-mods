@@ -159,6 +159,8 @@ pub enum Hit {
     Flag(crate::find::Flag),
     /// The AUTO-STACK button of the party's items (PLAN 2.91, `stack.rs`).
     AutoStack,
+    /// The SPLIT button of the party's items (PLAN 2.114): the next stack clicked is split.
+    Split,
     /// A craft button of the Workshop tab (1 FORGE, 2 SHARPEN, 3 POISON, 4 ENCHANT, 5 MERGE).
     Craft(u8),
     /// An item button of the Equipment tab (LOOK, USE, ASSAY, DROP, TAKE).
@@ -529,6 +531,12 @@ pub enum Action {
     AssayAll,
     /// Ctrl+Z: the last drop taken back from the floor (PLAN 2.103, `drop.rs`).
     UndoDrop,
+    /// SPLIT (or the split-stack key + click) on store slot `.0` (PLAN 2.114): half of the stack is carried.
+    Split(usize),
+    /// The carried part of a split goes back on its stack (right-click or Esc).
+    Unsplit,
+    /// One more (true) or one fewer of the stack in the carried part (wheel, + / -).
+    SplitMore(bool),
 }
 
 /// Where an item was picked up from.
@@ -566,6 +574,13 @@ pub struct State {
     pub arm: Option<ItemAct>,
     /// The Equipment tab's armed mark button (JUNK, LOCK): the next item clicked gets it.
     pub mark: Option<Mark>,
+    /// SPLIT is armed (Equipment and Workshop tabs): the next stack clicked is split (PLAN 2.114).
+    pub split: bool,
+    /// The last split's (stack, carried part) store slots while the part is carried: right-click or Esc puts it
+    /// back, the wheel and + / - change how many.
+    pub parted: Option<(usize, usize)>,
+    /// split-stack's key (Shift) is down at this release: a click on a stack splits it.
+    pub split_key: bool,
     /// The side bars are there (fit-screen): the roster goes to the left bar, the item and messages to the
     /// right, and the picture loses its strip and bottom line.
     pub wide: bool,
@@ -598,6 +613,9 @@ impl Default for State {
             craft: None,
             arm: None,
             mark: None,
+            split: false,
+            parted: None,
+            split_key: false,
             wide: false,
             item_text: String::new(),
             item_line: String::new(),
@@ -629,6 +647,7 @@ impl State {
         self.craft = None;
         self.arm = None;
         self.mark = None;
+        self.split = false;
     }
 
     /// Shows `line` and keeps it in the log.
@@ -668,6 +687,26 @@ impl State {
         self.mark.filter(|_| self.tab == Tab::Equipment)
     }
 
+    /// SPLIT is armed on a tab with the party's items.
+    pub fn splitting(&self) -> bool {
+        self.split && matches!(self.tab, Tab::Equipment | Tab::Workshop)
+    }
+
+    /// The item carried is the part a split took (PLAN 2.114).
+    pub fn carrying_part(&self) -> bool {
+        matches!((self.held, self.parted), (Some(Src::Cell(c)), Some((_, to))) if c == to)
+    }
+
+    /// Lets go of what is carried: the part a split took goes back on its stack.
+    fn let_go(&mut self) -> Option<Action> {
+        let part = self.carrying_part();
+        self.held = None;
+        part.then(|| {
+            self.parted = None;
+            Action::Unsplit
+        })
+    }
+
     /// The item JUNK or LOCK by key goes to: the one carried, else the one under the pointer (with an item).
     fn mark_target(&self, m: &Model) -> Option<Src> {
         let src = self.shown()?;
@@ -692,6 +731,7 @@ impl State {
                     self.craft = None;
                     self.arm = None;
                     self.mark = None;
+                    self.split = false;
                 }
                 self.tab = t;
                 self.held = None;
@@ -699,6 +739,7 @@ impl State {
             }
             Hit::Craft(k) => {
                 self.held = None;
+                self.split = false;
                 let cs = craft_state(m, k);
                 if !cs.live {
                     self.craft = None;
@@ -713,6 +754,7 @@ impl State {
             }
             Hit::Mark(k) => {
                 self.arm = None;
+                self.split = false;
                 if let Some(src) = self.held.take() {
                     self.mark = None;
                     return Some(Action::Mark { mark: k, src });
@@ -724,6 +766,33 @@ impl State {
                     self.message.clear();
                 }
                 None
+            }
+            Hit::Split => {
+                self.arm = None;
+                self.mark = None;
+                self.craft = None;
+                match self.held {
+                    // The part a split took: split again by wheel or + / -, not here.
+                    Some(Src::Cell(_)) if self.carrying_part() => None,
+                    Some(Src::Cell(c)) => {
+                        self.held = None;
+                        self.split = false;
+                        Some(Action::Split(c))
+                    }
+                    _ => {
+                        self.held = None;
+                        self.split = !self.split;
+                        self.message.clear();
+                        None
+                    }
+                }
+            }
+            Hit::Cell(c) if self.splitting() && self.held.is_none() => {
+                self.split = false;
+                m.store
+                    .get(c)
+                    .is_some_and(|t| t.is_some())
+                    .then_some(Action::Split(c))
             }
             Hit::Cell(c) if self.marking().is_some() && self.held.is_none() => {
                 let k = self.mark.take()?;
@@ -747,6 +816,7 @@ impl State {
             }
             Hit::Act(a) => {
                 self.mark = None;
+                self.split = false;
                 if let Some(src) = self.held.take() {
                     self.arm = None;
                     return Some(Action::Item { act: a, src });
@@ -917,6 +987,22 @@ impl State {
         let press = self.press.take()?;
         let up = hit?;
         if press == up {
+            // split-stack's key + click on a stack, nothing carried or armed: SPLIT (PLAN 2.114).
+            if let Hit::Cell(c) = up
+                && self.split_key
+                && self.held.is_none()
+                && matches!(self.tab, Tab::Equipment | Tab::Workshop)
+                && self.crafting().is_none()
+                && self.arming().is_none()
+                && self.marking().is_none()
+            {
+                self.split = false;
+                return m
+                    .store
+                    .get(c)
+                    .is_some_and(|t| t.is_some())
+                    .then_some(Action::Split(c));
+            }
             return self.click(m, up);
         }
         let from = match press {
@@ -950,14 +1036,18 @@ impl State {
     /// the pack).
     pub fn right(&mut self, m: &Model, hit: Option<Hit>) -> Option<Action> {
         self.typing = false;
-        if self.held.take().is_some() {
-            return None;
+        if self.held.is_some() {
+            return self.let_go();
         }
         if self.crafting().is_some() {
             self.craft = None;
             return None;
         }
         if self.arm.take().is_some() || self.mark.take().is_some() {
+            return None;
+        }
+        if self.split {
+            self.split = false;
             return None;
         }
         match hit? {
@@ -993,16 +1083,23 @@ impl State {
         }
         match vk {
             0x1B => {
-                if self.held.take().is_some() {
-                    None
+                if self.held.is_some() {
+                    self.let_go()
                 } else if self.crafting().is_some() {
                     self.craft = None;
                     None
                 } else if self.arm.take().is_some() || self.mark.take().is_some() {
                     None
+                } else if self.split {
+                    self.split = false;
+                    None
                 } else {
                     Some(Action::Close)
                 }
+            }
+            // + / - (main keys or keypad) while the part a split took is carried: one more or one fewer.
+            0xBB | 0x6B | 0xBD | 0x6D if self.carrying_part() => {
+                Some(Action::SplitMore(matches!(vk, 0xBB | 0x6B)))
             }
             0x09 => {
                 self.next_tab(shift);
@@ -1208,7 +1305,12 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
     let x = 10.max(w / 24);
     let cw = w - 2 * x;
     let stat = s.shown().is_none() && s.tip.is_some();
-    heading(c, x, 12, if stat { "STAT" } else { "ITEM" });
+    let head = match s.tip {
+        _ if !stat => "ITEM",
+        Some(Tip::Grid(_)) => "BUTTON",
+        _ => "STAT",
+    };
+    heading(c, x, 12, head);
     let mut y = 40;
     let log_top = h - 200;
     match s.shown().and_then(|src| thing_at(m, src).map(|t| (src, t))) {
@@ -1260,13 +1362,12 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
             prose(c, x, y + 6, cw, log_top - 10, &s.item_text);
         }
         None => {
-            c.text(
-                x,
-                y,
-                "Point at an item, a stat or a bar to see it here.",
-                Font::Small,
-                DIM,
-            );
+            // Wrapped to the bar: at 240 px bars (1504x768, 1920x1080) it ran off the screen's edge.
+            let hint = "Point at an item, a stat or a bar to see it here.";
+            for l in wrap(c, hint, Font::Small, cw) {
+                c.text(x, y, &l, Font::Small, DIM);
+                y += c.line_h(Font::Small);
+            }
         }
     }
     c.rect(x, log_top, cw, 1, LINE);
@@ -1373,6 +1474,9 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
     });
     c.text_r(W - 14, y + 9, keys_line(s), Font::Small, DIM);
     let mut line2 = s.message.clone();
+    if line2.is_empty() && s.splitting() {
+        line2 = "SPLIT: click a stack to carry half of it. Esc or right-click: stop.".into();
+    }
     if line2.is_empty()
         && let Some(a) = s.arming()
     {
@@ -1425,6 +1529,10 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
         }
         if line2.is_empty() {
             line2 = match (held, src) {
+                (true, Src::Cell(_)) if s.carrying_part() => {
+                    "Wheel or + / -: more or fewer. Put it in a cell, on its stack or a like one, or on a character. Right-click or Esc: back."
+                        .into()
+                }
                 (true, Src::Cell(_)) => {
                     "Click a place on the figure to put it on, or a cell to move it. Right-click or Esc lets go."
                         .into()
@@ -1976,11 +2084,25 @@ fn grid(
     // same left edge when they don't fit (they don't in the 1024-wide picture, the same at every resolution).
     let fy = ty + 42;
     let mut bx = gx0 + 12;
-    for (label, hit) in [("AUTO-STACK", Hit::AutoStack), ("SORT", Hit::Sort)] {
+    // SPLIT (2.114) is armed like the item buttons; each of the three has hover help.
+    for (n, (label, hit)) in [
+        ("AUTO-STACK", Hit::AutoStack),
+        ("SORT", Hit::Sort),
+        ("SPLIT", Hit::Split),
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let bw = c.text_w(label, Font::Small) + 14;
-        c.boxed(bx, fy, bw, 24, [0x3a, 0x30, 0x24], SPI);
+        let (fill, edge) = if hit == Hit::Split && s.splitting() {
+            (BLUE_BG, BLUE)
+        } else {
+            ([0x3a, 0x30, 0x24], SPI)
+        };
+        c.boxed(bx, fy, bw, 24, fill, edge);
         c.text(bx + 7, fy + 5, label, Font::Small, BRIGHT);
         hits.add(bx, fy, bw, 24, hit);
+        hits.tip(bx, fy, bw, 24, Tip::Grid(n as u8));
         bx += bw + 4;
     }
     let fw = find::flags_w(c);
@@ -3167,6 +3289,8 @@ mod tests {
                 if tab == Tab::Equipment {
                     want.extend((0..6).map(Tip::Armour));
                     want.push(Tip::Load);
+                    // The grid buttons (2.114).
+                    want.extend((0..3).map(Tip::Grid));
                 } else if tab == Tab::Conditions {
                     // 2.113: every condition cell and every resistance row.
                     want.extend((5..31).map(Tip::Cond));
@@ -3400,6 +3524,105 @@ mod tests {
         // A new character starts at its first school again.
         s.key(&m, 0x32, false);
         assert_eq!(s.school, 0);
+    }
+
+    #[test]
+    fn split_button_and_key() {
+        // PLAN 2.114: SPLIT then a stack; SPLIT while carrying; the split-stack key + click; disarming.
+        let m = model();
+        let mut s = State::default();
+        let h = hits_for(&m, &s);
+        let (bx, by) = centre(&h, Hit::Split);
+        assert_eq!(h.tip_at(bx, by), Some(Tip::Grid(2)));
+        let click = |s: &mut State, hit: Hit| {
+            s.left_down(Some(hit));
+            s.left_up(&m, Some(hit))
+        };
+        assert_eq!(click(&mut s, Hit::Split), None);
+        assert!(s.splitting());
+        // An empty cell disarms, nothing happens.
+        assert_eq!(click(&mut s, Hit::Cell(50)), None);
+        assert!(!s.splitting());
+        click(&mut s, Hit::Split);
+        assert_eq!(click(&mut s, Hit::Cell(7)), Some(Action::Split(7)));
+        assert!(!s.splitting() && s.held.is_none());
+        // Right-click and Esc disarm without closing.
+        click(&mut s, Hit::Split);
+        assert_eq!(s.right(&m, Some(Hit::Cell(7))), None);
+        assert!(!s.splitting());
+        click(&mut s, Hit::Split);
+        assert_eq!(s.key(&m, 0x1B, false), None);
+        assert!(!s.splitting());
+        // Arming JUNK clears SPLIT, and SPLIT clears JUNK.
+        click(&mut s, Hit::Split);
+        click(&mut s, Hit::Mark(Mark::Junk));
+        assert!(!s.splitting() && s.marking().is_some());
+        click(&mut s, Hit::Split);
+        assert!(s.splitting() && s.marking().is_none());
+        click(&mut s, Hit::Split);
+        // SPLIT with a stack carried splits that one.
+        click(&mut s, Hit::Cell(3));
+        assert_eq!(s.held, Some(Src::Cell(3)));
+        assert_eq!(click(&mut s, Hit::Split), Some(Action::Split(3)));
+        assert_eq!(s.held, None);
+        // The key + click splits; not on an empty cell, not with an item carried or a mark armed.
+        s.split_key = true;
+        assert_eq!(click(&mut s, Hit::Cell(7)), Some(Action::Split(7)));
+        assert_eq!(click(&mut s, Hit::Cell(50)), None);
+        s.held = Some(Src::Cell(3));
+        assert_eq!(click(&mut s, Hit::Cell(7)), Some(Action::Swap(3, 7)));
+        s.mark = Some(Mark::Lock);
+        assert!(matches!(
+            click(&mut s, Hit::Cell(7)),
+            Some(Action::Mark { .. })
+        ));
+        s.split_key = false;
+        // Not on the Stats tab (no grid).
+        let mut st = State::on(Tab::Stats);
+        st.split = true;
+        assert!(!st.splitting());
+    }
+
+    #[test]
+    fn split_part_carried() {
+        let m = model();
+        let click = |s: &mut State, hit: Hit| {
+            s.left_down(Some(hit));
+            s.left_up(&m, Some(hit))
+        };
+        let carrying = || State {
+            held: Some(Src::Cell(9)),
+            parted: Some((7, 9)),
+            ..State::default()
+        };
+        let mut s = carrying();
+        assert!(s.carrying_part());
+        // + / - and the keypad's.
+        for (vk, more) in [(0xBB, true), (0x6B, true), (0xBD, false), (0x6D, false)] {
+            assert_eq!(s.key(&m, vk, false), Some(Action::SplitMore(more)));
+        }
+        // SPLIT again while carrying the part: nothing.
+        assert_eq!(click(&mut s, Hit::Split), None);
+        assert_eq!(s.held, Some(Src::Cell(9)));
+        // Right-click and Esc put it back.
+        assert_eq!(s.right(&m, None), Some(Action::Unsplit));
+        assert!(s.held.is_none() && s.parted.is_none());
+        let mut s = carrying();
+        assert_eq!(s.key(&m, 0x1B, false), Some(Action::Unsplit));
+        // Dropped on its stack or another cell: a move the screen turns into a join where it can.
+        let mut s = carrying();
+        assert_eq!(click(&mut s, Hit::Cell(7)), Some(Action::Swap(9, 7)));
+        // Its own cell: put down there, nothing to do.
+        let mut s = carrying();
+        assert_eq!(click(&mut s, Hit::Cell(9)), None);
+        assert!(!s.carrying_part());
+        // + / - mean nothing with an ordinary item carried.
+        let mut s = State {
+            held: Some(Src::Cell(3)),
+            ..State::default()
+        };
+        assert_eq!(s.key(&m, 0xBB, false), None);
+        assert_eq!(s.right(&m, None), None);
     }
 
     #[test]

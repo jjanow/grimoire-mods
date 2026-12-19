@@ -12,6 +12,7 @@
 //! fresh charge count (as the game gives the next item of a stack), not a copy of the top's, so splitting and
 //! merging back (game-fixes `charged_stacks`) keeps the uses. Items that game-fixes' `more_stacks` stacks (scrolls,
 //! spellbooks, keys, treasure ...) split their quantity like arrows. Anything else: Shift + click does what a click does.
+//! The character screen (mods/character, `split.rs`, PLAN 2.114) splits by the same rules through [`api::split_def`].
 //! Notes: docs/re/split-stacks.md.
 //!
 //! - **Item bar** (exploring screen and the other screens that show it): its click handler 0x599B50 (thiscall,
@@ -36,7 +37,7 @@ const ID: &str = "split-stack";
 
 pub static MOD: ModDef = ModDef {
     id: "split-stack",
-    about: "Shift + click on a stack (arrows, darts, lead balls, berries, rations) in the item bar or the Inventory Workshop picks up half of it. For stacks whose items each hold charges (the Caduceus of Life, berries, rations) the picked half starts with a fresh item, as the game gives the next item of a stack, so merging it back loses nothing. Stacks of scrolls, spellbooks and the other items game-fixes' more_stacks stacks split the same way.",
+    about: "Shift + click on a stack (arrows, darts, lead balls, berries, rations) in the item bar, the Inventory Workshop or the character screen's grid picks up half of it (the character screen also has a SPLIT button). For stacks whose items each hold charges (the Caduceus of Life, berries, rations) the picked half starts with a fresh item, as the game gives the next item of a stack, so merging it back loses nothing. Stacks of scrolls, spellbooks and the other items game-fixes' more_stacks stacks split the same way.",
     enabled: true,
     defaults: "# Key held while clicking a stack to pick up half of it: \"shift\", \"ctrl\" or \"alt\".\n\
                modifier = \"shift\"\n\
@@ -94,25 +95,119 @@ const DEF_STACK_CHARGES: u16 = 1 << 15;
 
 static GAME_PTR_VA: AtomicUsize = AtomicUsize::new(0);
 static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
-static RANGE_VA: AtomicUsize = AtomicUsize::new(0);
 static SET_HELD_VA: AtomicUsize = AtomicUsize::new(0);
 static BAR_REBUILD_VA: AtomicUsize = AtomicUsize::new(0);
 static BAR_SHOW_VA: AtomicUsize = AtomicUsize::new(0);
 static BAR_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static WS_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static WS_AFTER_VA: AtomicUsize = AtomicUsize::new(0);
-/// Virtual key of the modifier.
 static SPLIT_CHARGES: AtomicBool = AtomicBool::new(false);
+/// Virtual key of the modifier.
 static MODIFIER: AtomicI32 = AtomicI32::new(0x10);
+/// The mod is on and its hooks are in.
+static ENABLED: AtomicBool = AtomicBool::new(false);
 
 /// A party item (8 bytes): id, charges, quantity, flags.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(C)]
-struct Item {
-    id: u16,
-    charges: u8,
-    quantity: u8,
-    flags: u32,
+pub struct Item {
+    pub id: u16,
+    pub charges: u8,
+    pub quantity: u8,
+    pub flags: u32,
+}
+
+/// The split as other mods use it (the character screen's SPLIT, PLAN 2.114): the same rules as Shift + click.
+pub mod api {
+    use super::*;
+
+    /// Why an item doesn't split.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Why {
+        /// A stacking item, but only one of it (or one charge).
+        Single,
+        /// It stacks by charges only, and `split_charges` is off.
+        ChargesOff,
+        /// It doesn't stack at all.
+        NoStack,
+    }
+
+    /// Splits `it` by its definition record `def` (0x72 bytes): `(left in the slot, picked up)`, half picked
+    /// (rounded down). `plain`: game-fixes' `more_stacks` stacks this item; `charges`: the `split_charges`
+    /// setting; `fresh(lo, hi)`: a fresh item's charges, asked for only for a stack of charged items.
+    pub fn split_def(
+        it: Item,
+        def: &[u8],
+        plain: bool,
+        charges: bool,
+        fresh: impl FnOnce(u8, u8) -> u8,
+    ) -> Result<(Item, Item), Why> {
+        let w = |o: usize| u16::from_le_bytes([def[o], def[o + 1]]);
+        if it.id == 0 || def.len() < ITEM_DEF_SIZE as usize {
+            return Err(Why::NoStack);
+        }
+        let (w0, w20) = (w(0), w(DEF_STACK_CHARGES_AT));
+        let charged = is_charged_stack(w0, def[DEF_CLASS], def[DEF_ATTACKS]);
+        // Only the top's charges are kept: the picked part's top gets a fresh count.
+        let fresh =
+            (charged && it.quantity >= 2).then(|| fresh(def[DEF_FRESH_MIN], def[DEF_FRESH_MAX]));
+        if charged && fresh.is_none() {
+            return Err(Why::Single);
+        }
+        let w0 = if plain { w0 | DEF_STACK_QTY } else { w0 };
+        if let Some(parts) = split(it, w0, w20, charges, fresh) {
+            return Ok(parts);
+        }
+        Err(
+            if charged || (w20 & DEF_STACK_CHARGES == 0 && w0 & DEF_STACK_QTY != 0) {
+                Why::Single
+            } else if w20 & DEF_STACK_CHARGES != 0 {
+                if charges {
+                    Why::Single
+                } else {
+                    Why::ChargesOff
+                }
+            } else {
+                Why::NoStack
+            },
+        )
+    }
+
+    /// split-stack is on (its hooks are in).
+    pub fn enabled() -> bool {
+        ENABLED.load(Ordering::Relaxed)
+    }
+
+    /// The modifier's virtual key (Shift by default).
+    pub fn modifier_vk() -> i32 {
+        MODIFIER.load(Ordering::Relaxed)
+    }
+
+    /// The `split_charges` setting (off while split-stack is off).
+    pub fn split_charges() -> bool {
+        SPLIT_CHARGES.load(Ordering::Relaxed)
+    }
+
+    /// A fresh item's charges: the game's own random pick in lo..=hi (0x569C80, as 0x53F590 refills a stack).
+    #[cfg(target_arch = "x86")]
+    pub fn fresh_charges(lo: u8, hi: u8) -> u8 {
+        if lo >= hi {
+            return lo;
+        }
+        type RandFn = unsafe extern "thiscall" fn(*mut u8, i32, i32) -> i32;
+        let mut scratch = 0u32;
+        // SAFETY: rand() % (hi - lo + 1) + lo; `this` is not read.
+        let r = unsafe {
+            let f: RandFn = std::mem::transmute(grim_runtime::va(RANGE));
+            f(&mut scratch as *mut u32 as *mut u8, lo as i32, hi as i32)
+        };
+        r.clamp(lo as i32, hi as i32) as u8
+    }
+
+    #[cfg(not(target_arch = "x86"))]
+    pub fn fresh_charges(lo: u8, _: u8) -> u8 {
+        lo
+    }
 }
 
 /// Splits `it` by its definition words (+0, +0x20): `(left in the slot, picked up)`, or `None` if it can't split.
@@ -199,39 +294,16 @@ mod detours {
             return None;
         }
         // SAFETY: a 0x72-byte item definition record.
-        let (w0, w20, class, attacks, lo, hi) = unsafe {
-            (
-                (def as *const u16).read_unaligned(),
-                (def.add(DEF_STACK_CHARGES_AT) as *const u16).read_unaligned(),
-                *def.add(DEF_CLASS),
-                *def.add(DEF_ATTACKS),
-                *def.add(DEF_FRESH_MIN),
-                *def.add(DEF_FRESH_MAX),
-            )
-        };
-        let fresh = is_charged_stack(w0, class, attacks).then(|| fresh_charges(lo, hi));
+        let def = unsafe { std::slice::from_raw_parts(def, ITEM_DEF_SIZE as usize) };
         // game-fixes `more_stacks` (scrolls, spellbooks ...): a quantity stack its merge hook joins back.
-        let w0 = if grim_mod_game_fixes::plain::is_plain(it.id) {
-            w0 | DEF_STACK_QTY
-        } else {
-            w0
-        };
-        split(it, w0, w20, SPLIT_CHARGES.load(Ordering::Relaxed), fresh)
-    }
-
-    /// A fresh item's charges: the game's own random pick in lo..=hi (0x569C80, as 0x53F590 refills a stack).
-    fn fresh_charges(lo: u8, hi: u8) -> u8 {
-        if lo >= hi {
-            return lo;
-        }
-        type RandFn = unsafe extern "thiscall" fn(*mut u8, i32, i32) -> i32;
-        let mut scratch = 0u32;
-        // SAFETY: rand() % (hi - lo + 1) + lo; `this` is not read.
-        let r = unsafe {
-            let f: RandFn = std::mem::transmute(RANGE_VA.load(Ordering::Relaxed));
-            f(&mut scratch as *mut u32 as *mut u8, lo as i32, hi as i32)
-        };
-        r.clamp(lo as i32, hi as i32) as u8
+        api::split_def(
+            it,
+            def,
+            grim_mod_game_fixes::plain::is_plain(it.id),
+            SPLIT_CHARGES.load(Ordering::Relaxed),
+            api::fresh_charges,
+        )
+        .ok()
     }
 
     /// Splits the item at `slot` onto `holder`'s pointer if it can. True if done.
@@ -350,7 +422,6 @@ fn hook(ctx: &mut ModCtx) -> Result<(), String> {
     use detours::*;
     GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
     RECORD_VA.store(ctx.va(RECORD), Ordering::Relaxed);
-    RANGE_VA.store(ctx.va(RANGE), Ordering::Relaxed);
     SET_HELD_VA.store(ctx.va(SET_HELD), Ordering::Relaxed);
     BAR_REBUILD_VA.store(ctx.va(BAR_REBUILD), Ordering::Relaxed);
     BAR_SHOW_VA.store(ctx.va(BAR_SHOW), Ordering::Relaxed);
@@ -393,6 +464,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let charges = ctx.bool("split_charges");
     SPLIT_CHARGES.store(charges, Ordering::Relaxed);
     hook(ctx)?;
+    ENABLED.store(true, Ordering::Relaxed);
     ctx.log(&format!(
         "{name} + click on a stack (item bar, workshop) picks up half{}",
         if charges {
@@ -477,5 +549,75 @@ mod tests {
         assert!(is_charged_stack(0x0260, 0, 0));
         assert!(!is_charged_stack(0x32f0, 4, 0x20));
         assert!(!is_charged_stack(0x2262, 5, 0x20));
+    }
+
+    fn def(w0: u16, w20: u16, class: u8, attacks: u8, lo: u8, hi: u8) -> Vec<u8> {
+        let mut d = vec![0u8; ITEM_DEF_SIZE as usize];
+        d[..2].copy_from_slice(&w0.to_le_bytes());
+        d[0x20..0x22].copy_from_slice(&w20.to_le_bytes());
+        d[DEF_CLASS] = class;
+        d[DEF_ATTACKS] = attacks;
+        d[DEF_FRESH_MIN] = lo;
+        d[DEF_FRESH_MAX] = hi;
+        d
+    }
+
+    #[test]
+    fn split_def_as_the_click() {
+        use api::{Why, split_def};
+        let never = |_, _| -> u8 { panic!("no fresh count for this kind") };
+        // Arrows (ammunition: class 4, missile bit).
+        let arrows = def(0x32f0, 0, 4, 0x20, 0, 0);
+        let (rest, pick) = split_def(item(1, 25), &arrows, false, false, never).unwrap();
+        assert_eq!((rest.quantity, pick.quantity), (13, 12));
+        assert_eq!(
+            split_def(item(1, 1), &arrows, false, false, never),
+            Err(Why::Single)
+        );
+        // A scroll: doesn't stack in the game, does with more_stacks (plain).
+        let scroll = def(0, 0, 6, 0, 0, 0);
+        assert_eq!(
+            split_def(item(1, 4), &scroll, false, false, never),
+            Err(Why::NoStack)
+        );
+        let (rest, pick) = split_def(item(1, 4), &scroll, true, false, never).unwrap();
+        assert_eq!((rest.quantity, pick.quantity), (2, 2));
+        // A wand counted by charges: only with split_charges.
+        let wand = def(0, DEF_STACK_CHARGES, 5, 0, 0, 0);
+        assert_eq!(
+            split_def(item(9, 1), &wand, false, false, never),
+            Err(Why::ChargesOff)
+        );
+        let (rest, pick) = split_def(item(9, 1), &wand, false, true, never).unwrap();
+        assert_eq!((rest.charges, pick.charges), (5, 4));
+        assert_eq!(
+            split_def(item(1, 1), &wand, false, true, never),
+            Err(Why::Single)
+        );
+        // Caduceus of Life 27/3: the picked one gets the fresh count.
+        let cad = def(0x0660, 0, 5, 0, 8, 12);
+        let (rest, pick) = split_def(item(27, 3), &cad, false, false, |lo, hi| {
+            assert_eq!((lo, hi), (8, 12));
+            9
+        })
+        .unwrap();
+        assert_eq!(
+            (rest.charges, rest.quantity, pick.charges, pick.quantity),
+            (27, 2, 9, 1)
+        );
+        assert_eq!(
+            split_def(item(27, 1), &cad, false, true, never),
+            Err(Why::Single)
+        );
+        // Iron Rations (bit 15 too) with one left: still a single, not a charge split.
+        let rations = def(0x0260, DEF_STACK_CHARGES, 0, 0, 1, 1);
+        assert_eq!(
+            split_def(item(1, 1), &rations, false, true, never),
+            Err(Why::Single)
+        );
+        assert_eq!(
+            split_def(item(1, 2), &[0; 4], false, true, never),
+            Err(Why::NoStack)
+        );
     }
 }

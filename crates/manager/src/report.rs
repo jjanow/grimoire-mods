@@ -232,6 +232,7 @@ mod tests {
         let st = crate::status::gather(&crate::paths::GameInstall {
             dir: g.to_path_buf(),
             steam_root: None,
+            prefix: None,
             source: "test".into(),
         });
         let r = build_report(&st);

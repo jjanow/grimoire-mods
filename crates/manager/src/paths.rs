@@ -1,4 +1,4 @@
-//! Finding Grimoire's Steam installs on Windows, Linux (native Steam,
+//! Finding Grimoire's Steam installs (GOG's are in [`crate::gog`]) on Windows, Linux (native Steam,
 //! Flatpak, Snap, Proton, Wine prefixes) and macOS (a Windows Steam inside a
 //! CrossOver, Whisky or Wineskin bottle). Library folders and app manifests
 //! are read with the VDF parser in [`crate::vdf`].
@@ -22,6 +22,9 @@ pub struct GameInstall {
     pub dir: PathBuf,
     /// The Steam installation that owns it (has `userdata/`), if known.
     pub steam_root: Option<PathBuf>,
+    /// The Wine prefix it runs in, when a launcher's config names one that
+    /// isn't simply around the game folder (Heroic keeps them apart).
+    pub prefix: Option<PathBuf>,
     /// Short origin, e.g. "Steam (Flatpak)".
     pub source: String,
 }
@@ -41,7 +44,7 @@ fn push_unique(v: &mut Vec<PathBuf>, p: PathBuf) {
 /// Wine prefixes under `home` that might contain a Windows Steam install:
 /// `~/.wine`, Bottles (Linux), CrossOver and Whisky bottles, and Wineskin /
 /// Kegworks wrappers (macOS).
-fn wine_prefixes(home: &Path) -> Vec<PathBuf> {
+pub(crate) fn wine_prefixes(home: &Path) -> Vec<PathBuf> {
     let mut out = vec![home.join(".wine")];
     let bottle_parents = [
         home.join(".local/share/bottles/bottles"),
@@ -244,9 +247,15 @@ pub fn source_label(root: &Path) -> String {
     }
 }
 
-/// Every Grimoire install found, in Steam root order.
+/// Every Grimoire install found: Steam's in Steam root order, then GOG's.
 pub fn find_installs() -> Vec<GameInstall> {
-    installs_in(steam_roots())
+    let mut out = installs_in(steam_roots());
+    for g in crate::gog::find() {
+        if !out.iter().any(|s| s.dir == g.dir) {
+            out.push(g);
+        }
+    }
+    out
 }
 
 /// The Grimoire installs in the libraries of `roots`.
@@ -265,6 +274,7 @@ fn installs_in(roots: Vec<PathBuf>) -> Vec<GameInstall> {
             out.push(GameInstall {
                 dir,
                 steam_root: Some(root.clone()),
+                prefix: None,
                 source: source_label(&root),
             });
         }
@@ -292,6 +302,7 @@ pub fn describe(dir: &Path) -> GameInstall {
             .map_or_else(|| "folder".into(), source_label),
         dir,
         steam_root,
+        prefix: None,
     }
 }
 

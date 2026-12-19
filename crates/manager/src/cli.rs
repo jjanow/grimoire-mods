@@ -271,7 +271,7 @@ fn cmd_install(a: &Args) -> Result<(), String> {
     );
     if launch::needed() {
         let set = a.has("--set-launch-option");
-        match bottle::setup_for(&g.dir) {
+        match bottle::setup_for_install(&g) {
             WineSetup::Bottle(prefix) => override_step(&prefix, set),
             WineSetup::ByHand => println!("{}", tr!("override_by_hand")),
             WineSetup::SteamLaunchOption | WineSetup::None => launch_option_step(&g, set)?,
@@ -673,7 +673,7 @@ fn cmd_uninstall(a: &Args) -> Result<(), String> {
         println!("{}", tr!("kept_config"));
     }
     println!("{}", tr!("done_uninstalled"));
-    match bottle::setup_for(&g.dir) {
+    match bottle::setup_for_install(&g) {
         WineSetup::SteamLaunchOption => println!("{}", tr!("launch_after_uninstall")),
         WineSetup::Bottle(_) | WineSetup::ByHand => {
             println!("{}", tr!("override_after_uninstall"))

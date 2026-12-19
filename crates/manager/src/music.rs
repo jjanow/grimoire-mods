@@ -29,14 +29,18 @@ const REDIST_NAME: &str = "directx_apr2006_redist.exe";
 pub const GM_DLS_SHA256: &str = "3229b09b9d7d9f3f4793b0d9b34fe6abc75cfa4a2503c0c90f43ff651ba7f2c0";
 
 /// The game's Wine prefix, if it exists: the Proton prefix (`steamapps/compatdata/650670/pfx` of the library
-/// holding the game; made the first time the game runs under Proton), else the bottle the game sits in.
+/// holding the game; made the first time the game runs under Proton), else the bottle the game sits in, else
+/// the prefix a launcher keeps apart from a GOG copy (Heroic).
 pub fn prefix(game_dir: &Path) -> Option<PathBuf> {
     let proton = game_dir
         .parent()
         .and_then(Path::parent)
         .map(|steamapps| steamapps.join("compatdata").join(APP_ID).join("pfx"))
         .filter(|pfx| pfx.join("drive_c").join("windows").is_dir());
-    proton.or_else(|| crate::bottle::prefix_of(game_dir))
+    proton
+        .or_else(|| crate::bottle::prefix_of(game_dir))
+        .or_else(|| crate::gog::launcher_prefix(game_dir))
+        .filter(|pfx| pfx.join("drive_c").join("windows").is_dir())
 }
 
 /// Where `gm.dls` goes in `pfx`: `syswow64\drivers` if the prefix has one (64-bit), and `system32\drivers`.
