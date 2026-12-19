@@ -468,9 +468,17 @@ running.
   it on, "INVENTORY FULL!"; not in combat). Items the character on
   screen can't wear are **dimmed** in the workshop grid and on the bar (while exploring: items nobody in the party
   can wear; the game's pointer stays bright over them), and an item's info panel says who in the party can wear it. The game's own rules all apply (race,
-  class, sex, curses, the spell some items cast when put on, what LOOK and USE do). Settings: `grid_menu`,
+  class, sex, curses, the spell some items cast when put on, what LOOK and USE do). **Keys** (unreleased): in
+  the game a key opens a lock only when it is held on the pointer while someone runs PICK LOCK; USE on a key did
+  nothing. Now a **click on a locked door or chest** in the view tries the key you hold on it, and with nothing
+  held the party's items are searched for the key that lock takes, which is then used: the lock opens, the key is
+  used up, and the same click opens the chest or door (`click_lock`). The party member best at picking locks does
+  it. With the wrong key held, the game's lock puzzle comes up; with no fitting key, the click is the game's
+  ("LOCKED!!"). **USE on a key** (the action icon, the bar's menu, the character screen) with a locked door or
+  chest in front tries it there, by the character using it (`use_key`). Both go through the game's own PICK
+  LOCK (its sound, a trap goes off first, the key used up), which itself works as before. Settings: `grid_menu`,
   `bar_menu`, `menu_drop`, `hand_take_off`, `double_click`, `grid_marks`, `drop_on_portrait`,
-  `right_click_take_off`, `slot_picker`, and
+  `right_click_take_off`, `slot_picker`, `use_key`, `click_lock`, and
   `equip_best` (off): an EQUIP BEST line at the top of that list fills every empty place that has an armour or
   damage number with the best item the character may wear; unidentified items may be cursed, hence off.
 - **fix** (on, since v3.0.0): **FIX** heals the party in one command, as in the Gold Box games. Press
@@ -500,7 +508,9 @@ running.
   one, then an item (or pick the item up first, then click the button); Escape or right-click lets go. The
   game's windows (the description, ASSAY ITEM) show over the game's screen until a click, and its messages
   appear on the character screen. A worn item can be looked at and assayed; DROP takes it off first; USE wants
-  it taken off, as the game uses items from the party's pack. Filters (wearable,
+  it taken off, as the game uses items from the party's pack. **TAKE** (unreleased) closes the screen with the
+  item held on the game's pointer, ready for the world: a click on a locked door or chest with a key, an action
+  icon, the floor (a worn item comes off first). Filters (wearable,
   weapons, armour, magic, other) grey the rest; SORT orders the items (weapons, armour, magic, the rest).
   **STATS** (the review screen's record, vitals and points to spend, each attribute's base and current value),
   **SKILLS** (base, item bonus, value and training progress, and info's text on what the skill does and how it

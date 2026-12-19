@@ -1233,6 +1233,8 @@ enum After {
     Nothing,
     Workshop(usize),
     Review(usize),
+    /// TAKE: the party's item in this store slot goes on the game's pointer.
+    Take(usize),
 }
 
 /// The character the screen opens on: the one last shown, else the first in the party.
@@ -1475,6 +1477,27 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     })
                 }
                 Action::Merge(a, b) => api::merge(game, sel, a, b),
+                Action::Item {
+                    act: api::ItemAct::Take,
+                    src,
+                } => {
+                    // TAKE: a worn item comes off first (the game's take-off and its curse refusal, said on
+                    // the screen), then the screen closes and the item goes on the pointer.
+                    let slot = match src {
+                        ui::Src::Cell(c) => Ok(c),
+                        ui::Src::Place(p) => match api::empty_slot() {
+                            None => Err("The party's pack is full.".to_string()),
+                            Some(e) => api::take_off_to(game, sel, p, Some(e)).map(|_| e),
+                        },
+                    };
+                    match slot {
+                        Ok(c) => {
+                            after = After::Take(c);
+                            break 'outer;
+                        }
+                        Err(l) => Err(l),
+                    }
+                }
                 Action::Item { act, src } => {
                     // The game's windows (LOOK's description, ASSAY ITEM) run loops of their own that draw the
                     // exploring screen's frame: the screen steps aside while they are up, then comes back.
@@ -1683,6 +1706,9 @@ unsafe fn then(screen: usize, after: After) {
                 ws(screen, ch as u32);
             }
             WS_BYPASS.store(false, Ordering::Relaxed);
+        }
+        After::Take(slot) => {
+            grim_mod_quick_equip::api::to_pointer(screen, slot);
         }
         After::Review(ch) => {
             type ReviewFn = unsafe extern "thiscall" fn(usize, u32) -> u64;

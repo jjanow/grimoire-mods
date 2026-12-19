@@ -219,6 +219,40 @@ pub enum ItemAct {
     Use,
     Assay,
     Drop,
+    /// Carry the item out of the character screen on the game's pointer (PLAN 2.90); the screen does it with
+    /// [`to_pointer`] once it has closed, not through [`item_act`].
+    Take,
+}
+
+/// The first empty store slot.
+pub fn empty_slot() -> Option<usize> {
+    store_empty()
+}
+
+/// Puts the party's item of store slot `slot` on the game's pointer (the exploring screen's held item), as
+/// picking it up from the bar does; the slot is left empty. False when something is held already.
+#[cfg(target_arch = "x86")]
+pub fn to_pointer(screen: usize, slot: usize) -> bool {
+    if screen == 0 || slot >= STORE_SLOTS || held(screen).id != 0 {
+        return false;
+    }
+    let it = store_get(slot);
+    if it.id == 0 {
+        return false;
+    }
+    store_set(slot, Item::default());
+    set_held(screen, it);
+    bar(screen);
+    grim_runtime::log(&format!(
+        "{ID}: {} carried out of the character screen",
+        item_name(screen, it.id)
+    ));
+    true
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn to_pointer(_: usize, _: usize) -> bool {
+    false
 }
 
 /// The game's "[sub] IN NO SHAPE TO "[tag]"" for `ch` and the action's name, with the game's own call (which
@@ -279,6 +313,7 @@ pub fn item_act(
             sound(SOUND_CRITICAL);
             Err(text(GUI, T_CRITICAL))
         }
+        ItemAct::Take => Err(String::new()),
         ItemAct::Drop => {
             with_held(screen, slot, || floor_drop(screen));
             if store_get(slot) == it {
@@ -315,6 +350,7 @@ pub fn worn_act(
     let who = name(ch);
     let r = match act {
         ItemAct::Use => Err(format!("Take the {iname} off to use it.")),
+        ItemAct::Take => Err(String::new()),
         ItemAct::Drop => {
             let Some(slot) = store_empty() else {
                 sound(SOUND_NO);

@@ -142,16 +142,17 @@ pub enum Hit {
     Sort,
     /// A craft button of the Workshop tab (1 FORGE, 2 SHARPEN, 3 POISON, 4 ENCHANT, 5 MERGE).
     Craft(u8),
-    /// An item button of the Equipment tab (LOOK, USE, ASSAY, DROP).
+    /// An item button of the Equipment tab (LOOK, USE, ASSAY, DROP, TAKE).
     Act(ItemAct),
 }
 
 /// The Equipment tab's item buttons, in their order.
-pub const ITEM_ACTS: [(ItemAct, &str); 4] = [
+pub const ITEM_ACTS: [(ItemAct, &str); 5] = [
     (ItemAct::Look, "LOOK"),
     (ItemAct::Use, "USE"),
     (ItemAct::Assay, "ASSAY"),
     (ItemAct::Drop, "DROP"),
+    (ItemAct::Take, "TAKE"),
 ];
 
 fn act_name(a: ItemAct) -> &'static str {
@@ -1449,9 +1450,11 @@ fn equipment(
         Font::Small,
         TEXT,
     );
-    // The item buttons: the game's LOOK, USE, ASSAY and DROP by this character.
+    // The item buttons: the game's LOOK, USE, ASSAY and DROP by this character, and TAKE (the screen closes
+    // with the item on the game's pointer, for the world: a key for a lock, an item for a place).
     let by = y + h - 40;
-    let bw = (lw - 24 - 3 * 6) / 4;
+    let n = ITEM_ACTS.len() as i32;
+    let bw = (lw - 24 - (n - 1) * 6) / n;
     for (i, (a, label)) in ITEM_ACTS.iter().enumerate() {
         let bx = x + 12 + i as i32 * (bw + 6);
         let on = s.arming() == Some(*a);
@@ -1475,6 +1478,10 @@ fn equipment(
 
     // The party's items.
     let hint = match s.arming() {
+        Some(ItemAct::Take) => {
+            "TAKE: click an item to carry it out on the pointer. Esc or right-click: stop."
+                .to_string()
+        }
         Some(a) => format!(
             "{}: click an item, or the figure. Esc or right-click: stop.",
             act_name(a)

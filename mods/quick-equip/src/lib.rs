@@ -30,6 +30,10 @@
 //! them ([`pointer`]). The info mod's item panel ends with who
 //! in the party may wear the item ([`wearers`]).
 //!
+//! **Keys** ([`keys`], PLAN 2.90): a click on a locked door or chest tries the held key, or finds the lock's key
+//! among the party's items (`click_lock`); USE on a key with a lock in front tries it there (`use_key`); both
+//! through the game's PICK LOCK.
+//!
 //! Everything goes through the game's own routines: its equip check (race, class, sex, a cursed item in the
 //! place), its equip and take-off (curses, the spell some items cast when put on, the hands' attack lists, the
 //! load), its sounds and its refusal texts. Only the way the item travels changes.
@@ -39,6 +43,7 @@
 pub mod api;
 #[cfg(target_arch = "x86")]
 mod craft;
+pub mod keys;
 pub mod logic;
 pub mod marks;
 pub mod pointer;
@@ -55,7 +60,7 @@ const ID: &str = "quick-equip";
 
 pub static MOD: ModDef = ModDef {
     id: "quick-equip",
-    about: "Equip without the pointer: right-click an item in the Inventory Workshop or on the bar for EQUIP ON, LOOK, USE, ASSAY and DROP, double-click to put it on, right-click a worn item (or a hand slot on the main screen) to take it off, click an empty place on the equipment screen to pick what goes there; items a character can't wear are dimmed.",
+    about: "Equip without the pointer: right-click an item in the Inventory Workshop or on the bar for EQUIP ON, LOOK, USE, ASSAY and DROP, double-click to put it on, right-click a worn item (or a hand slot on the main screen) to take it off, click an empty place on the equipment screen to pick what goes there; items a character can't wear are dimmed; a click on a locked door or chest uses the key for it.",
     enabled: true,
     defaults: "# Inventory Workshop: a right-click on an item opens a menu (EQUIP ON each party member for an item that\n\
                # can be worn, then LOOK, USE and ASSAY by the selected character); Shift + right-click puts it on the\n\
@@ -88,7 +93,15 @@ pub static MOD: ModDef = ModDef {
                # Adds EQUIP BEST at the top of that list: fills every empty place that has an armour or damage number\n\
                # (not rings, adornments or quills) with the best item the character may wear. Unidentified items\n\
                # may be cursed, so it is off unless you want it.\n\
-               equip_best = false",
+               equip_best = false\n\
+               # Keys: USE on a key (action icon, bar menu, character screen) with a locked door or chest in front\n\
+               # tries the key on it, as the game's PICK LOCK does with the key held (otherwise the game says\n\
+               # nothing happens).\n\
+               use_key = true\n\
+               # Keys: a click on a locked door or chest in the view tries the key on the pointer; with nothing\n\
+               # held, the party's items are searched for the key that lock takes and it is used. The party member\n\
+               # best at picking locks does it; once open, the click goes on to the door or chest.\n\
+               click_lock = true",
     init,
 };
 
@@ -2137,6 +2150,23 @@ fn call_to(ctx: &mut ModCtx, at: u32, old: &[u8; 5], stub: usize) -> Result<usiz
 fn hook_game(ctx: &mut ModCtx) -> Result<(), String> {
     // SAFETY (all): detours with the hooked functions' exact conventions; trampolines stored before the game runs.
     unsafe {
+        {
+            use keys::game as k;
+            if keys::ON_USE.load(Ordering::Relaxed) {
+                let use_site = k::use_site as *const () as usize;
+                let o = call_to(ctx, k::USE_BAR_CALL, &k::USE_BAR_OLD, use_site)?;
+                call_to(ctx, k::USE_HELD_CALL, &k::USE_HELD_OLD, use_site)?;
+                k::USE_ORIG.store(o, Ordering::Relaxed);
+            }
+            if keys::ON_CLICK.load(Ordering::Relaxed) {
+                let t = ctx.hook(
+                    k::VIEW_CLICK,
+                    &k::VIEW_CLICK_PROLOGUE,
+                    k::view_click as *const () as usize,
+                )?;
+                k::VIEW_TRAMP.store(t, Ordering::Relaxed);
+            }
+        }
         let grid = ON_GRID.load(Ordering::Relaxed);
         let double = ON_DOUBLE.load(Ordering::Relaxed);
         let marks_on = ON_MARKS.load(Ordering::Relaxed);
@@ -2243,6 +2273,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         ("grid_marks", &ON_MARKS),
         ("menu_drop", &ON_DROP),
         ("hand_take_off", &ON_HAND),
+        ("use_key", &keys::ON_USE),
+        ("click_lock", &keys::ON_CLICK),
     ];
     let set: Vec<&str> = names
         .iter()
@@ -2276,6 +2308,8 @@ mod tests {
             "grid_marks",
             "menu_drop",
             "hand_take_off",
+            "use_key",
+            "click_lock",
         ] {
             assert_eq!(t[k].as_bool(), Some(true), "{k}");
         }
