@@ -2,7 +2,11 @@
 //! what clicks and keys do. Everything here runs and is tested on the host; lib.rs reads the model from the game,
 //! paints it into the frame and carries out the [`Action`]s through quick-equip's routines.
 
+use crate::find;
+use crate::tabs::{self, Category, View};
 use grim_mod_info::snap::Snap;
+
+use crate::help::{self, Tip};
 pub use grim_mod_quick_equip::api::ItemAct;
 
 pub const W: i32 = 1024;
@@ -28,12 +32,16 @@ pub const BLUE: Rgb = [0x7f, 0xb2, 0xe5];
 pub const BLUE_BG: Rgb = [0x22, 0x38, 0x4f];
 pub const ORANGE: Rgb = [0xe8, 0x96, 0x4a];
 pub const ORANGE_BG: Rgb = [0x4a, 0x2a, 0x17];
+/// A button that can't be used now (a craft without its station or skill).
+pub const DEAD: Rgb = [0x1d, 0x19, 0x14];
 pub const HP: Rgb = [0xc8, 0x64, 0x3c];
 pub const SPI: Rgb = [0xd4, 0xa8, 0x4c];
 pub const VIT: Rgb = [0x6f, 0xaa, 0x6a];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Font {
+    /// The screen's own title (the game's gothic banner font where its art is drawn; else as `Title`).
+    Banner,
     /// Screen title and the character's name.
     Title,
     /// Tab labels and panel headings (capitals).
@@ -136,10 +144,16 @@ pub enum Hit {
     School(u8),
     /// A spell row (its id).
     Spell(u8),
-    /// A filter button of the party's items.
-    Filter(Filter),
+    /// A category tab of the party's items (2.93).
+    View(View),
     /// The SORT button of the party's items.
     Sort,
+    /// The search box of the party's items (2.95).
+    Search,
+    /// A filter button under the party's items (2.95).
+    Flag(crate::find::Flag),
+    /// The AUTO-STACK button of the party's items (PLAN 2.91, `stack.rs`).
+    AutoStack,
     /// A craft button of the Workshop tab (1 FORGE, 2 SHARPEN, 3 POISON, 4 ENCHANT, 5 MERGE).
     Craft(u8),
     /// An item button of the Equipment tab (LOOK, USE, ASSAY, DROP, TAKE).
@@ -162,65 +176,10 @@ fn act_name(a: ItemAct) -> &'static str {
         .map_or("", |(_, l)| l)
 }
 
-/// Which of the party's items stand out in the grid; the rest are drawn faint (they keep their cells).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Filter {
-    All,
-    /// The selected character may wear it.
-    Wearable,
-    Weapons,
-    Armour,
-    Magic,
-    Other,
-}
-
-pub const FILTERS: [(Filter, &str); 6] = [
-    (Filter::All, "ALL"),
-    (Filter::Wearable, "WEARABLE"),
-    (Filter::Weapons, "WEAPONS"),
-    (Filter::Armour, "ARMOUR"),
-    (Filter::Magic, "MAGIC"),
-    (Filter::Other, "OTHER"),
-];
-
-impl Filter {
-    pub fn keeps(self, t: &Thing) -> bool {
-        match self {
-            Filter::All => true,
-            Filter::Wearable => t.place != 0 && t.wearable,
-            Filter::Weapons => t.group() == 0,
-            Filter::Armour => t.group() == 1,
-            Filter::Magic => t.group() == 2,
-            Filter::Other => t.group() == 3,
-        }
-    }
-}
-
-/// The order SORT puts the party's items in: weapons, armour, magic, the rest (`Thing::group`); within a group
-/// by kind, then place on the body, then name; empty cells last.
-fn sort_key(t: &Thing) -> (u8, u8, u8, String, u16) {
-    (t.group(), t.kind, t.place, t.name.to_lowercase(), t.id)
-}
-
-/// The swaps of two store slots that sort the party's items (each swap is one move the game's store makes).
+/// The swaps of two store slots that sort all the party's items (each swap is one move the game's store
+/// makes): by category tab, kind, place, name; empty cells last. A tab sorts only its own: [`tabs::sort_swaps`].
 pub fn sort_swaps(store: &[Option<Thing>]) -> Vec<(usize, usize)> {
-    let mut want: Vec<usize> = (0..store.len()).filter(|&i| store[i].is_some()).collect();
-    want.sort_by_key(|&i| store[i].as_ref().map(sort_key));
-    // pos[item] = where the item first in slot `item` is now; at[slot] = which item is in it.
-    let mut pos: Vec<usize> = (0..store.len()).collect();
-    let mut at: Vec<usize> = (0..store.len()).collect();
-    let mut swaps = Vec::new();
-    for (target, &item) in want.iter().enumerate() {
-        let from = pos[item];
-        if from != target {
-            swaps.push((target, from));
-            let other = at[target];
-            at.swap(target, from);
-            pos[item] = target;
-            pos[other] = from;
-        }
-    }
-    swaps
+    tabs::sort_swaps(store, View::All)
 }
 
 /// An item as the screen shows it.
@@ -238,6 +197,8 @@ pub struct Thing {
     pub detail: String,
     /// The definition's kind (1 armour, 2 weapon, 3 shield, 4 missile, 5 magic item, 6 scroll, 7 musical).
     pub kind: u8,
+    /// Its category tab (2.93, [`tabs::category_of`] of its definition).
+    pub cat: Category,
     /// The crafts it takes: bit 0 FORGE (definition +0x20 bit 13), 1 SHARPEN (word +0 bit 7), 2 POISON (word +0
     /// bit 11), 3 ENCHANT (+0x20 bit 14).
     pub accepts: u8,
@@ -254,6 +215,8 @@ pub struct Thing {
     /// Its picture (definition +0x6D; 0 none) and the craft mark over it (set 0's picture, 0 none).
     pub pic: u16,
     pub mark: u16,
+    /// What the filters of 2.95 know about it (party items only).
+    pub facts: crate::find::Facts,
 }
 
 /// A merge recipe: the item merges with `partner`; `skill` is the `@SKILLS` id rolled (0: none) and `need` the
@@ -503,6 +466,8 @@ pub enum Action {
     OpenReview,
     /// Sort the party's items.
     Sort,
+    /// Merge every pair of the party's items the game would merge (`stack.rs`).
+    AutoStack,
     /// Craft `k` (1 FORGE .. 4 ENCHANT) by the selected character on store slot `slot` (the game's routine).
     Craft {
         k: u8,
@@ -542,7 +507,11 @@ pub struct State {
     /// The Spells tab's school (0: the first the character knows a spell of) and spell (0: the first listed).
     pub school: u8,
     pub spell: u8,
-    pub filter: Filter,
+    /// The party items' category tab (2.93).
+    pub view: View,
+    /// The search text and filters of the party's items (2.95), and the search box has the keys.
+    pub query: crate::find::Query,
+    pub typing: bool,
     /// The Workshop tab's armed craft (1..5, as [`CRAFTS`]).
     pub craft: Option<u8>,
     /// The Equipment tab's armed item button: the next item clicked gets it.
@@ -553,6 +522,9 @@ pub struct State {
     /// info's text about the item shown (description and comparison), set by lib.rs; one line of it for 4:3.
     pub item_text: String,
     pub item_line: String,
+    /// The stat or bar under the pointer (PLAN 2.92) and its help's title; its body is in `item_text`.
+    pub tip: Option<Tip>,
+    pub tip_title: String,
     /// The latest lines said (newest last).
     pub log: Vec<String>,
 }
@@ -568,12 +540,16 @@ impl Default for State {
             skill: 0,
             school: 0,
             spell: 0,
-            filter: Filter::All,
+            view: View::All,
+            query: crate::find::Query::default(),
+            typing: false,
             craft: None,
             arm: None,
             wide: false,
             item_text: String::new(),
             item_line: String::new(),
+            tip: None,
+            tip_title: String::new(),
             log: Vec::new(),
         }
     }
@@ -634,7 +610,14 @@ impl State {
     }
 
     fn click(&mut self, m: &Model, hit: Hit) -> Option<Action> {
+        self.typing = hit == Hit::Search;
         match hit {
+            Hit::Search => None,
+            Hit::Flag(f) => {
+                self.query.toggle(f);
+                self.held = None;
+                None
+            }
             Hit::Tab(t) => {
                 if t != self.tab {
                     self.craft = None;
@@ -718,13 +701,17 @@ impl State {
                 self.spell = id;
                 None
             }
-            Hit::Filter(f) => {
-                self.filter = f;
+            Hit::View(v) => {
+                self.view = v;
                 None
             }
             Hit::Sort => {
                 self.held = None;
                 Some(Action::Sort)
+            }
+            Hit::AutoStack => {
+                self.held = None;
+                Some(Action::AutoStack)
             }
             Hit::Skill(s) => {
                 self.skill = s;
@@ -775,8 +762,18 @@ impl State {
         }
     }
 
+    /// A character typed (WM_CHAR) while the search box has the keys.
+    pub fn typed(&mut self, ch: char) {
+        if self.typing && self.query.push(ch) {
+            self.held = None;
+        }
+    }
+
     /// A left press on `hit`.
     pub fn left_down(&mut self, hit: Option<Hit>) {
+        if hit != Some(Hit::Search) {
+            self.typing = false;
+        }
         self.press = hit;
     }
 
@@ -817,6 +814,7 @@ impl State {
     /// A right click: drops what is held; else a quick move (a cell's item onto the character, a worn item into
     /// the pack).
     pub fn right(&mut self, m: &Model, hit: Option<Hit>) -> Option<Action> {
+        self.typing = false;
         if self.held.take().is_some() {
             return None;
         }
@@ -844,6 +842,20 @@ impl State {
 
     /// A key (virtual key code). `shift`: Shift is down.
     pub fn key(&mut self, m: &Model, vk: u32, shift: bool) -> Option<Action> {
+        if self.typing {
+            // The search box has the keys: nothing reaches the tabs, the roster or the game. Characters come
+            // through `typed`.
+            match vk {
+                0x1B if !self.query.text.is_empty() => {
+                    self.query.text.clear();
+                    self.held = None;
+                }
+                0x1B | 0x0D | 0x09 => self.typing = false,
+                0x08 if self.query.backspace() => self.held = None,
+                _ => {}
+            }
+            return None;
+        }
         match vk {
             0x1B => {
                 if self.held.take().is_some() {
@@ -887,13 +899,26 @@ impl State {
 
 // ---- painting ----
 
-/// Hit rectangles, in paint order (the last that holds a point wins).
+/// Hit rectangles, in paint order (the last that holds a point wins), and the help areas (only hovered).
 #[derive(Default)]
-pub struct Hits(Vec<(i32, i32, i32, i32, Hit)>);
+pub struct Hits(
+    Vec<(i32, i32, i32, i32, Hit)>,
+    Vec<(i32, i32, i32, i32, Tip)>,
+);
 
 impl Hits {
     fn add(&mut self, x: i32, y: i32, w: i32, h: i32, hit: Hit) {
         self.0.push((x, y, w, h, hit));
+    }
+    fn tip(&mut self, x: i32, y: i32, w: i32, h: i32, tip: Tip) {
+        self.1.push((x, y, w, h, tip));
+    }
+    pub fn tip_at(&self, px: i32, py: i32) -> Option<Tip> {
+        self.1
+            .iter()
+            .rev()
+            .find(|(x, y, w, h, _)| px >= *x && px < x + w && py >= *y && py < y + h)
+            .map(|r| r.4)
     }
     pub fn at(&self, px: i32, py: i32) -> Option<Hit> {
         self.0
@@ -1018,6 +1043,7 @@ pub fn paint_left(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> H
                 *col,
             );
             c.text_r(x + cw - 10, gy, &num, Font::Small, TEXT);
+            hits.tip(x + 4, gy - 1, cw - 8, step, Tip::Vital(mb.ch, k as u8 + 1));
         }
         hits.add(x, y, cw, ch, Hit::Member(mb.ch));
     }
@@ -1030,7 +1056,8 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
     c.rect(0, 0, w, h, GROUND);
     let x = 10.max(w / 24);
     let cw = w - 2 * x;
-    heading(c, x, 12, "ITEM");
+    let stat = s.shown().is_none() && s.tip.is_some();
+    heading(c, x, 12, if stat { "STAT" } else { "ITEM" });
     let mut y = 40;
     let log_top = h - 200;
     match s.shown().and_then(|src| thing_at(m, src).map(|t| (src, t))) {
@@ -1074,8 +1101,21 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
             }
             prose(c, x, y, cw, log_top - 10, &s.item_text);
         }
+        None if s.tip.is_some() => {
+            for l in wrap(c, &s.tip_title, Font::Title, cw) {
+                c.text(x, y, &l, Font::Title, BRIGHT);
+                y += c.line_h(Font::Title);
+            }
+            prose(c, x, y + 6, cw, log_top - 10, &s.item_text);
+        }
         None => {
-            c.text(x, y, "Point at an item to see it here.", Font::Small, DIM);
+            c.text(
+                x,
+                y,
+                "Point at an item, a stat or a bar to see it here.",
+                Font::Small,
+                DIM,
+            );
         }
     }
     c.rect(x, log_top, cw, 1, LINE);
@@ -1098,12 +1138,7 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
         }
         ly -= need + 4;
     }
-    let keys = wrap(
-        c,
-        "Tab: next tab   1-8: character   Esc: close",
-        Font::Small,
-        cw,
-    );
+    let keys = wrap(c, keys_line(s), Font::Small, cw);
     for (i, l) in keys.iter().enumerate() {
         c.text(x, h - 8 - lh * (keys.len() - i) as i32, l, Font::Small, DIM);
     }
@@ -1113,8 +1148,8 @@ pub fn paint_right(c: &mut dyn Canvas, m: &Model, s: &State, w: i32, h: i32) -> 
 fn top(c: &mut dyn Canvas, s: &State, hits: &mut Hits) {
     c.rect(0, 0, W, TOP_H, BAR);
     c.rect(0, TOP_H - 2, W, 2, EDGE);
-    c.text(12, 10, "CHARACTER", Font::Title, GOLD);
-    let mut x = 12 + c.text_w("CHARACTER", Font::Title) + 18;
+    c.text(12, 10, "CHARACTER", Font::Banner, GOLD);
+    let mut x = 12 + c.text_w("CHARACTER", Font::Banner) + 18;
     for (t, label) in TABS {
         let w = c.text_w(label, Font::Head) + 22;
         let on = t == s.tab;
@@ -1155,6 +1190,7 @@ fn strip(c: &mut dyn Canvas, m: &Model, hits: &mut Hits) {
         let (cur, max) = mb.vitals[0];
         c.gauge(x + 8, y + 40, w - 16, 5, pct(cur, max), HP);
         hits.add(x, y, w, STRIP_H - 12, Hit::Member(mb.ch));
+        hits.tip(x + 4, y + 36, w - 8, 12, Tip::Vital(mb.ch, 1));
     }
 }
 
@@ -1184,13 +1220,7 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
         }?;
         Some((t, held, src))
     });
-    c.text_r(
-        W - 14,
-        y + 9,
-        "Tab: next tab   1-8: character   Esc: close",
-        Font::Small,
-        DIM,
-    );
+    c.text_r(W - 14, y + 9, keys_line(s), Font::Small, DIM);
     let mut line2 = s.message.clone();
     if line2.is_empty()
         && let Some(a) = s.arming()
@@ -1200,6 +1230,30 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
             act_name(a),
             sel_name(m)
         );
+    }
+    if thing.is_none() && s.tip.is_some() {
+        let mut short = s.item_line.split('\n');
+        let (first, second) = (
+            short.next().unwrap_or_default().to_string(),
+            short.next().unwrap_or_default().to_string(),
+        );
+        c.text(14, y + 9, &s.tip_title, Font::Bold, BRIGHT);
+        let x = 14 + c.text_w(&s.tip_title, Font::Bold) + 10;
+        let w =
+            W - 14 - x - c.text_w("Tab: next tab   1-8: character   Esc: close", Font::Small) - 16;
+        // One line each; "..." where the right bar would say more.
+        let cut = |c: &dyn Canvas, t: &str, w: i32| {
+            let l = wrap(c, t, Font::Body, w - c.text_w("...", Font::Body));
+            match l.len() {
+                0 => String::new(),
+                1 => l[0].clone(),
+                _ => format!("{}...", l[0]),
+            }
+        };
+        c.text(x, y + 9, &cut(c, &first, w.max(60)), Font::Body, BLUE);
+        if line2.is_empty() {
+            line2 = cut(c, &second, W - 28);
+        }
     }
     if let Some((t, held, src)) = thing {
         let mut x = 14;
@@ -1247,6 +1301,15 @@ fn bottom(c: &mut dyn Canvas, m: &Model, s: &State) {
     );
 }
 
+/// The keys line: the screen's keys, or the search box's while it has them.
+fn keys_line(s: &State) -> &'static str {
+    if s.typing {
+        "Type part of a name   Esc: clear, again: done   Enter: done"
+    } else {
+        "Tab: next tab   1-8: character   Esc: close"
+    }
+}
+
 fn sel_name(m: &Model) -> String {
     m.members
         .iter()
@@ -1278,6 +1341,8 @@ pub const DOLL: [(u8, i32, i32); 10] = [
 pub const SLOT: i32 = 60;
 pub const GRID_CELL: i32 = 40;
 pub const GRID_GAP: i32 = 3;
+/// The height of a category tab (2.93).
+pub const TAB_ROW: i32 = 24;
 
 /// Up to three short lines of an item's name for a small cell.
 pub fn cell_lines(name: &str, fits: impl Fn(&str) -> bool) -> Vec<String> {
@@ -1398,7 +1463,7 @@ fn equipment(
     }
     // Armour values, as the review screen names them.
     let ay = dy + 344;
-    let labels = ["TAC", "DAC", "NAC", "BAC", "CAC", "MAC"];
+    let labels = help::ARMOUR;
     let bw = (lw - 24 - 5 * 4) / 6;
     for (i, l) in labels.iter().enumerate() {
         let bx = x + 12 + i as i32 * (bw + 4);
@@ -1411,6 +1476,7 @@ fn equipment(
             Font::Bold,
             TEXT,
         );
+        hits.tip(bx, ay, bw, 40, Tip::Armour(i as u8));
     }
     // Vitals and load.
     let mut vy = ay + 52;
@@ -1431,6 +1497,7 @@ fn equipment(
             Font::Small,
             TEXT,
         );
+        hits.tip(x + 8, vy - 1, lw - 16, 17, Tip::Vital(m.sel, n as u8));
         vy += 17;
     }
     let lp = pct(m.snap.load, m.snap.max_load.max(1));
@@ -1450,6 +1517,7 @@ fn equipment(
         Font::Small,
         TEXT,
     );
+    hits.tip(x + 8, vy, lw - 16, 18, Tip::Load);
     // The item buttons: the game's LOOK, USE, ASSAY and DROP by this character, and TAKE (the screen closes
     // with the item on the game's pointer, for the world: a key for a lock, an item for a place).
     let by = y + h - 40;
@@ -1506,8 +1574,9 @@ fn equipment(
     );
 }
 
-/// The party's 100 items, with the filters and SORT under them, in the panel from `gx0` to the right edge.
-/// `hint`: two lines under the grid.
+/// The party's 100 items, with the category tabs (2.93) beside them and SORT under them, in the panel from `gx0`
+/// to the right edge. `hint`: two lines under the grid. A category tab gathers its items into the front cells,
+/// then the empty slots ([`tabs::cells`]); each cell's hit is its real store slot.
 #[allow(clippy::too_many_arguments)]
 fn grid(
     c: &mut dyn Canvas,
@@ -1523,19 +1592,64 @@ fn grid(
     panel(c, gx0, y, gw, h);
     heading(c, gx0 + 12, y + 10, "PARTY ITEMS");
     let used = m.store.iter().filter(|t| t.is_some()).count();
-    c.text_r(
-        gx0 + gw - 12,
-        y + 10,
-        &format!("{used} of 100 slots used"),
-        Font::Small,
-        DIM,
-    );
+    // One view: the tab (2.93), the search and the filters (2.95) together gather the matches at the front, then
+    // the empty slots; each cell is still its real slot.
+    let shown = find::view(&m.store, 0..m.store.len().min(100), &s.query, s.view);
+    let count = if s.query.is_empty() && s.view == View::All {
+        format!("{used} of 100 slots used")
+    } else {
+        let (n, of) = find::count(&m.store, &shown);
+        format!("{n} OF {of}")
+    };
+    c.text_r(gx0 + gw - 12, y + 10, &count, Font::Small, DIM);
+    let bx = gx0 + 12 + c.text_w("PARTY ITEMS", Font::Head) + 16;
+    let bw = gx0 + gw - 12 - c.text_w(&count, Font::Small) - 12 - bx;
+    find::paint_box(c, &s.query, s.typing, bx, y + 7, bw);
+    hits.add(bx, y + 7, bw, 22, Hit::Search);
     let grid_w = 10 * GRID_CELL + 9 * GRID_GAP;
-    let gx = gx0 + (gw - grid_w) / 2;
+    let gx = gx0 + gw - 12 - grid_w;
     let gy = y + 38;
-    for i in 0..100usize {
-        let cx = gx + (i % 10) as i32 * (GRID_CELL + GRID_GAP);
-        let cy = gy + (i / 10) as i32 * (GRID_CELL + GRID_GAP);
+    // The category tabs, a column left of the grid, each with its count.
+    let (tx, tw) = (gx0 + 12, gx - 8 - (gx0 + 12));
+    let counts = tabs::counts(&m.store);
+    for (k, (v, label)) in tabs::TABS.iter().enumerate() {
+        let ty = gy + k as i32 * (TAB_ROW + 3);
+        let on = *v == s.view;
+        let hover = s.hover == Some(Hit::View(*v));
+        c.boxed(
+            tx,
+            ty,
+            tw,
+            TAB_ROW,
+            if on { BLUE_BG } else { [0x2e, 0x27, 0x1e] },
+            if on {
+                BLUE
+            } else if hover {
+                GOLD
+            } else {
+                LINE
+            },
+        );
+        let fg = if on { BRIGHT } else { TEXT };
+        c.text(tx + 7, ty + 5, label, Font::Small, fg);
+        let n = counts[k].to_string();
+        c.text_r(
+            tx + tw - 7,
+            ty + 5,
+            &n,
+            Font::Small,
+            if on { fg } else { DIM },
+        );
+        hits.add(tx, ty, tw, TAB_ROW, Hit::View(*v));
+    }
+    for k in 0..100usize {
+        let cx = gx + (k % 10) as i32 * (GRID_CELL + GRID_GAP);
+        let cy = gy + (k / 10) as i32 * (GRID_CELL + GRID_GAP);
+        // Past the view's cells (the other tabs' items, the items the search leaves out): not drawn, so the
+        // grid visibly ends there.
+        let Some(&i) = shown.get(k) else {
+            break;
+        };
         let thing = m.store.get(i).cloned().flatten();
         let held = s.held == Some(Src::Cell(i));
         let hover = s.hover == Some(Hit::Cell(i));
@@ -1563,7 +1677,7 @@ fn grid(
                 Some(_) => false,
                 None if s.tab == Tab::Workshop => false,
                 None => t.place != 0 && !t.wearable,
-            } || !s.filter.keeps(t);
+            };
             item_in(c, cx, cy, GRID_CELL, t, Font::Small, faint);
         }
         hits.add(cx, cy, GRID_CELL, GRID_CELL, Hit::Cell(i));
@@ -1571,35 +1685,25 @@ fn grid(
     let ty = gy + 10 * (GRID_CELL + GRID_GAP) + 8;
     c.text(gx0 + 12, ty, hint[0], Font::Small, DIM);
     c.text(gx0 + 12, ty + 16, hint[1], Font::Small, DIM);
-    // Filters (the rest is drawn faint) and SORT.
-    let mut fx = gx0 + 12;
+    // SORT (within the tab shown).
     let fy = ty + 42;
-    for (f, label) in FILTERS {
-        let bw = c.text_w(label, Font::Small) + 14;
-        let on = f == s.filter;
-        c.boxed(
-            fx,
-            fy,
-            bw,
-            24,
-            if on { BLUE_BG } else { [0x2e, 0x27, 0x1e] },
-            if on { BLUE } else { LINE },
-        );
-        c.text(
-            fx + 7,
-            fy + 5,
-            label,
-            Font::Small,
-            if on { BRIGHT } else { TEXT },
-        );
-        hits.add(fx, fy, bw, 24, Hit::Filter(f));
-        fx += bw + 4;
-    }
     let sw = c.text_w("SORT", Font::Small) + 20;
     let sx = gx0 + gw - 12 - sw;
     c.boxed(sx, fy, sw, 24, [0x3a, 0x30, 0x24], SPI);
     c.text(sx + 10, fy + 5, "SORT", Font::Small, BRIGHT);
     hits.add(sx, fy, sw, 24, Hit::Sort);
+    // AUTO-STACK left of SORT.
+    let aw = c.text_w("AUTO-STACK", Font::Small) + 20;
+    let (ax, ay) = (sx - 6 - aw, fy);
+    c.boxed(ax, ay, aw, 24, [0x3a, 0x30, 0x24], SPI);
+    c.text(ax + 10, ay + 5, "AUTO-STACK", Font::Small, BRIGHT);
+    hits.add(ax, ay, aw, 24, Hit::AutoStack);
+    // The filters of 2.95 (all that are on must hold), left on the same row, or under it if they don't fit.
+    let fw = find::flags_w(c);
+    let ffy = if gx0 + 12 + fw <= ax - 8 { fy } else { fy + 30 };
+    for (x, w, f) in find::paint_flags(c, &s.query, gx0 + 12, ffy) {
+        hits.add(x, ffy, w, 24, Hit::Flag(f));
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1629,6 +1733,9 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     ];
     let mut ry = y + 40;
     for (k, v) in rows {
+        if let Some(t) = help::field(k) {
+            hits.tip(x + 8, ry - 2, pw - 16, 25, t);
+        }
         c.text(x + 12, ry, k, Font::Body, DIM);
         c.text_r(x + pw - 12, ry, &v, Font::Body, TEXT);
         c.rect(x + 12, ry + 20, pw - 24, 1, [0x3a, 0x30, 0x24]);
@@ -1649,6 +1756,7 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
             TEXT,
         );
         c.gauge(x2 + 12, vy + 21, pw - 24, 9, pct(cd.cur, cd.max), col);
+        hits.tip(x2 + 8, vy - 2, pw - 16, 40, Tip::Vital(m.sel, n as u8));
         vy += 44;
     }
     let pools = sn.pools;
@@ -1682,6 +1790,7 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     );
     if owed {
         c.boxed(x2 + 12, vy + 8, pw - 24, 76, WELL, SPI);
+        hits.tip(x2 + 12, vy + 8, pw - 24, 76, Tip::Spend);
         c.text(x2 + 22, vy + 14, "TO SPEND", Font::Head, SPI);
         c.text(
             x2 + 22,
@@ -1720,6 +1829,7 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
         };
         c.text_r(x3 + w3 - 12, ay, &n.to_string(), Font::Bold, col);
         c.rect(x3 + 12, ay + 20, w3 - 24, 1, [0x3a, 0x30, 0x24]);
+        hits.tip(x3 + 8, ay - 2, w3 - 16, 26, Tip::Attr(i as u8));
         ay += 26;
     }
     c.text(
@@ -2265,7 +2375,7 @@ fn workshop(
         } else if cs.live {
             ([0x3a, 0x30, 0x24], SPI, BRIGHT)
         } else {
-            (WELL, LINE, FAINT)
+            (DEAD, LINE, FAINT)
         };
         c.boxed(x + 12, ry, bw, 30, fill, edge);
         c.text_c(x + 12 + bw / 2, ry + 7, label, Font::Head, fg);
@@ -2540,6 +2650,59 @@ mod tests {
         paint(&mut c, m, s)
     }
 
+    #[test]
+    fn every_stat_has_help_under_its_centre() {
+        let mut m = model();
+        m.snap.pools[0] = 2;
+        let tips = |h: &Hits| h.1.iter().map(|r| r.4).collect::<Vec<_>>();
+        let found = |h: &Hits, t: Tip| {
+            let r = h.1.iter().find(|r| r.4 == t).expect("tip");
+            let (x, y) = (r.0 + r.2 / 2, r.1 + r.3 / 2);
+            assert_eq!(h.tip_at(x, y), Some(t), "{t:?} at {x},{y}");
+            (x, y)
+        };
+        for wide in [false, true] {
+            for tab in [Tab::Equipment, Tab::Stats] {
+                let s = State {
+                    tab,
+                    wide,
+                    ..State::default()
+                };
+                let h = paint(&mut Rec::default(), &m, &s);
+                let mut want: Vec<Tip> = (1..5).map(|n| Tip::Vital(0, n)).collect();
+                if tab == Tab::Equipment {
+                    want.extend((0..6).map(Tip::Armour));
+                    want.push(Tip::Load);
+                } else {
+                    want.extend((0..11).map(Tip::Attr));
+                    want.push(Tip::Spend);
+                    want.push(help::field("Killed %").expect("field"));
+                    want.push(help::field("Life / Age").expect("field"));
+                }
+                if !wide {
+                    // The strip's HP gauges; a click there still selects.
+                    for mb in &m.members {
+                        let (x, y) = found(&h, Tip::Vital(mb.ch, 1));
+                        assert_eq!(h.at(x, y), Some(Hit::Member(mb.ch)));
+                    }
+                }
+                for t in want {
+                    found(&h, t);
+                }
+                assert!(!tips(&h).contains(&Tip::Field(0)), "no help on Name");
+            }
+        }
+        // The left bar's cards: every bar of every member, and a click on one still selects that member.
+        let h = paint_left(&mut Rec::default(), &m, &State::default(), 405, 768);
+        for mb in &m.members {
+            for n in 1..5 {
+                let (x, y) = found(&h, Tip::Vital(mb.ch, n));
+                assert_eq!(h.at(x, y), Some(Hit::Member(mb.ch)));
+            }
+        }
+        assert_eq!(h.tip_at(1, 1), None);
+    }
+
     fn centre(h: &Hits, want: Hit) -> (i32, i32) {
         let r = h.0.iter().find(|r| r.4 == want).expect("hit");
         (r.0 + r.2 / 2, r.1 + r.3 / 2)
@@ -2635,6 +2798,7 @@ mod tests {
                 id,
                 name: name.into(),
                 kind,
+                cat: tabs::category_of(kind, 0, 0, false),
                 ..Thing::default()
             })
         };
@@ -2643,6 +2807,7 @@ mod tests {
             id: 5,
             name: "Hunting Shirt".into(),
             place: 3,
+            cat: Category::Armour,
             ..Thing::default()
         });
         store[4] = mk(2, "Shirt", 1);
@@ -2653,21 +2818,58 @@ mod tests {
             s.swap(a, b);
         }
         let ids: Vec<u16> = s.iter().map(|t| t.as_ref().map_or(0, |t| t.id)).collect();
-        assert_eq!(ids, vec![3, 4, 5, 2, 1, 0, 0, 0, 0, 0]);
+        // Weapons (the axe), armour (clothes before armour by kind), the rest (torch, then the missile).
+        assert_eq!(ids, vec![3, 5, 2, 1, 4, 0, 0, 0, 0, 0]);
         assert!(sort_swaps(&s).is_empty(), "sorted stays put");
     }
 
     #[test]
-    fn filters_keep() {
-        let mut t = thing(1, "Axe", 6);
-        t.kind = 2;
-        assert!(Filter::Weapons.keeps(&t) && Filter::Wearable.keeps(&t));
-        assert!(!Filter::Armour.keeps(&t) && !Filter::Other.keeps(&t));
-        t.wearable = false;
-        assert!(!Filter::Wearable.keeps(&t));
-        let shirt = thing(2, "Shirt", 3);
-        assert!(Filter::Armour.keeps(&shirt));
-        assert!(Filter::Other.keeps(&thing(3, "Owl", 0)));
+    fn category_tab_gathers_and_drops_on_real_slots() {
+        let mut m = model();
+        m.store = vec![None; 100];
+        let pot = |id, name: &str| Thing {
+            id,
+            name: name.into(),
+            cat: Category::Potions,
+            ..Thing::default()
+        };
+        m.store[0] = Some(thing(1, "Axe", 6));
+        m.store[40] = Some(pot(2, "Cure"));
+        m.store[70] = Some(pot(3, "Heal"));
+        let mut s = State {
+            held: Some(Src::Cell(70)),
+            ..Default::default()
+        };
+        let h = hits_for(&m, &s);
+        let (x, y) = centre(&h, Hit::View(View::Only(Category::Potions)));
+        s.left_down(h.at(x, y));
+        s.left_up(&m, h.at(x, y));
+        assert_eq!(s.view, View::Only(Category::Potions));
+        assert_eq!(
+            s.held,
+            Some(Src::Cell(70)),
+            "a tab click keeps the carried item"
+        );
+        s.held = None;
+        // The first cells show the potions; the third the first empty slot (1); the axe isn't shown.
+        let h = hits_for(&m, &s);
+        let cell = |k: i32| {
+            let (x0, y0) = centre(&h, Hit::Cell(40));
+            (x0 + k * (GRID_CELL + GRID_GAP), y0)
+        };
+        assert_eq!(h.at(cell(0).0, cell(0).1), Some(Hit::Cell(40)));
+        assert_eq!(h.at(cell(1).0, cell(1).1), Some(Hit::Cell(70)));
+        assert_eq!(h.at(cell(2).0, cell(2).1), Some(Hit::Cell(1)));
+        assert!(
+            !h.0.iter().any(|r| r.4 == Hit::Cell(0)),
+            "the axe is in another tab"
+        );
+        // Dragging the second potion onto the third cell moves it to the real empty slot 1.
+        s.left_down(Some(Hit::Cell(70)));
+        assert_eq!(
+            s.left_up(&m, h.at(cell(2).0, cell(2).1)),
+            Some(Action::Swap(70, 1))
+        );
     }
 
     #[test]
@@ -2715,10 +2917,18 @@ mod tests {
         let (x, y) = centre(&h, Hit::Sort);
         s.left_down(h.at(x, y));
         assert_eq!(s.left_up(&m, h.at(x, y)), Some(Action::Sort));
-        let (x, y) = centre(&h, Hit::Filter(Filter::Magic));
+        let (x, y) = centre(&h, Hit::AutoStack);
+        s.left_down(h.at(x, y));
+        assert_eq!(s.left_up(&m, h.at(x, y)), Some(Action::AutoStack));
+        // An item picked up is let go (it stays in its slot) before AUTO-STACK runs.
+        s.held = Some(Src::Cell(2));
+        s.left_down(h.at(x, y));
+        assert_eq!(s.left_up(&m, h.at(x, y)), Some(Action::AutoStack));
+        assert_eq!(s.held, None);
+        let (x, y) = centre(&h, Hit::View(View::Only(Category::Scrolls)));
         s.left_down(h.at(x, y));
         s.left_up(&m, h.at(x, y));
-        assert_eq!(s.filter, Filter::Magic);
+        assert_eq!(s.view, View::Only(Category::Scrolls));
     }
 
     #[test]
@@ -2895,5 +3105,75 @@ mod tests {
         );
         s.say("one".into());
         assert_eq!(s.log, vec!["one".to_string()]);
+    }
+
+    #[test]
+    fn search_box_and_gathered_view() {
+        let mut m = model();
+        m.store[50] = Some(thing(4, "Long Bow", 6));
+        m.store[50].as_mut().unwrap().facts.sellable = true;
+        for wide in [false, true] {
+            let mut s = State {
+                wide,
+                ..State::default()
+            };
+            // Click the box, type: keys go to the box, not to the roster, tabs or the close key.
+            let h = hits_for(&m, &s);
+            let (x, y) = centre(&h, Hit::Search);
+            s.left_down(h.at(x, y));
+            assert_eq!(s.left_up(&m, h.at(x, y)), None);
+            assert!(s.typing);
+            for vk in [0x32, 0x27, 0x25, 0x49] {
+                assert_eq!(s.key(&m, vk, false), None);
+            }
+            assert_eq!(s.tab, Tab::Equipment);
+            "lon".chars().for_each(|ch| s.typed(ch));
+            assert_eq!(s.query.text, "lon");
+            // The matches gather at the front, as their real slots.
+            let h = hits_for(&m, &s);
+            assert!(
+                h.0.iter()
+                    .all(|r| r.0 >= 0 && r.0 + r.2 <= W && r.1 + r.3 <= H)
+            );
+            let cells: Vec<Hit> =
+                h.0.iter()
+                    .filter(|r| matches!(r.4, Hit::Cell(_)))
+                    .map(|r| r.4)
+                    .collect();
+            assert_eq!(cells[..3], [Hit::Cell(3), Hit::Cell(50), Hit::Cell(0)]);
+            // The count.
+            let mut c = Rec::default();
+            paint(&mut c, &m, &s);
+            assert!(c.texts.iter().any(|t| t.2 == "2 OF 3"), "{:?}", c.texts);
+            // Esc clears, Esc again leaves the box, the next Esc closes.
+            assert_eq!(s.key(&m, 0x1B, false), None);
+            assert!(s.query.text.is_empty() && s.typing);
+            assert_eq!(s.key(&m, 0x1B, false), None);
+            assert!(!s.typing);
+            // A filter and the search combine; a drag from the gathered view to the hand puts it on.
+            s.query.text = "long".into();
+            let h = hits_for(&m, &s);
+            let (x, y) = centre(&h, Hit::Flag(find::Flag::Sellable));
+            s.left_down(h.at(x, y));
+            s.left_up(&m, h.at(x, y));
+            assert!(s.query.on(find::Flag::Sellable));
+            let h = hits_for(&m, &s);
+            let first = h.0.iter().find(|r| matches!(r.4, Hit::Cell(_))).unwrap();
+            assert_eq!(first.4, Hit::Cell(50));
+            let (px, py) = centre(&h, Hit::Place(6));
+            s.left_down(h.at(first.0 + 5, first.1 + 5));
+            assert_eq!(
+                s.left_up(&m, h.at(px, py)),
+                Some(Action::PutOn { slot: 50 })
+            );
+            // An empty cell of the view is a real empty slot.
+            let second =
+                h.0.iter()
+                    .filter(|r| matches!(r.4, Hit::Cell(_)))
+                    .nth(1)
+                    .unwrap();
+            assert_eq!(second.4, Hit::Cell(0));
+            assert_eq!(s.key(&m, 0x1B, false), Some(Action::Close));
+        }
     }
 }

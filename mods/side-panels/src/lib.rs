@@ -15,11 +15,9 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))] // host builds leave out the game side
 
-mod art;
-mod draw;
+pub(crate) use grim_art::{art, draw, skin};
 pub mod game;
 mod panels;
-mod skin;
 mod slots;
 
 use std::sync::Mutex;

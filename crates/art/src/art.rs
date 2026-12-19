@@ -136,6 +136,9 @@ pub enum Face {
     Data,
     /// PARCHMNT: the Quest Notes' handwriting.
     Parch,
+    /// BANNER: the screens' gothic titles ("INVENTORY WORKSHOP"); from the window kit ([`kit`]), INFOFONT
+    /// without it.
+    Banner,
 }
 
 pub struct Art {
@@ -204,8 +207,109 @@ impl Art {
             Face::Text => &self.text,
             Face::Data => &self.data,
             Face::Parch => &self.parchf,
+            Face::Banner => kit().and_then(|k| k.banner.as_ref()).unwrap_or(&self.text),
         }
     }
+}
+
+/// A picture with its see-through pixels (palette index 0): RGB and a coverage mask (255 opaque, 0 clear).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sprite {
+    pub img: Img,
+    pub mask: Vec<u8>,
+}
+
+/// The game's window pieces, for screens drawn in its style (the character screen, PLAN 2.96; docs/re/
+/// character-screen.md "Game look"). Optional: loaded on first use, apart from [`Art`], so side-panels' look
+/// never depends on it; any piece missing or not its expected size, and there is no kit.
+pub struct Kit {
+    /// GUIWAD2 piece 3: the stone the Inventory Workshop's grid cells look cut from (64×64).
+    pub stone: Img,
+    /// GUI064: a gold frame with a gem in each corner and a demon head at the top (140×140); looks like the review
+    /// screen's border.
+    pub frame: Sprite,
+    /// GUI068: a small gold frame with gems (78×80).
+    pub frame_small: Sprite,
+    /// The Inventory Workshop's craft buttons (128×98), as the game shows them (rig s100): GUI085 black, a craft
+    /// that can't be used; GUI084 dark red, one that can; GUI086 red, the craft picked (after a click on it).
+    pub button_dead: Sprite,
+    pub button: Sprite,
+    pub button_on: Sprite,
+    /// BANNER.FGF, the screens' gothic titles.
+    pub banner: Option<Font>,
+}
+
+static KIT: OnceLock<Option<Kit>> = OnceLock::new();
+
+/// The window kit, loaded on first use; None if it can't be read (logged once).
+pub fn kit() -> Option<&'static Kit> {
+    KIT.get_or_init(|| {
+        let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+        match load_kit(&dir) {
+            Ok(k) => Some(k),
+            Err(e) => {
+                grim_runtime::log(&format!(
+                    "{}: the game's window pieces could not be read ({e}); plain frames instead",
+                    crate::ID
+                ));
+                None
+            }
+        }
+    })
+    .as_ref()
+}
+
+/// A picture in the pack's format with its index-0 pixels clear.
+fn sprite(d: &[u8], pal: &[u32; 256]) -> Option<(Sprite, usize)> {
+    let (img, n) = picture(d, pal)?;
+    let (w, h) = (img.w as usize, img.h as usize);
+    let mut mask = vec![0u8; w * h];
+    for y in 0..h {
+        let src = &d[9 + (h - 1 - y) * w..9 + (h - y) * w];
+        for (x, &b) in src.iter().enumerate() {
+            mask[y * w + x] = if b == 0 { 0 } else { 255 };
+        }
+    }
+    Some((Sprite { img, mask }, n))
+}
+
+fn load_kit(dir: &Path) -> Result<Kit, String> {
+    let mut pack = Pack::open(dir)?;
+    let pal = palette(&pack.read("TRUERGB.PAL")?)?;
+    let wad = pack.read("GUIWAD2.DAT")?;
+    let mut o = 0;
+    let mut stone = None;
+    for i in 0..4 {
+        let (sp, n) = sprite(&wad[o..], &pal).ok_or("GUIWAD2.DAT: bad picture")?;
+        if i == 3 {
+            stone = Some(sp.img);
+        }
+        o += n;
+    }
+    let stone = stone
+        .filter(|p| p.w == 64 && p.h == 64)
+        .ok_or("GUIWAD2.DAT: piece 3 not 64x64")?;
+    let mut bmp = |name: &str, w: i32, h: i32| -> Result<Sprite, String> {
+        match sprite(&pack.read(name)?, &pal) {
+            Some((s, _)) if s.img.w == w && s.img.h == h => Ok(s),
+            _ => Err(format!("{name}: not a {w}x{h} picture")),
+        }
+    };
+    let frame = bmp("GUI064.BMP", 140, 140)?;
+    let frame_small = bmp("GUI068.BMP", 78, 80)?;
+    let button_dead = bmp("GUI085.BMP", 128, 98)?;
+    let button = bmp("GUI084.BMP", 128, 98)?;
+    let button_on = bmp("GUI086.BMP", 128, 98)?;
+    let banner = pack.read("BANNER.FGF").ok().and_then(|d| Font::parse(&d));
+    Ok(Kit {
+        stone,
+        frame,
+        frame_small,
+        button_dead,
+        button,
+        button_on,
+        banner,
+    })
 }
 
 static ART: OnceLock<Option<Art>> = OnceLock::new();
@@ -226,6 +330,60 @@ pub fn get() -> Option<&'static Art> {
         }
     })
     .as_ref()
+}
+
+/// The data pack beside the exe: its entry table and the XOR keys from the exe.
+struct Pack {
+    f: std::fs::File,
+    keys: Vec<Vec<u8>>,
+    list: Vec<(String, u32, u32)>,
+}
+
+impl Pack {
+    fn open(dir: &Path) -> Result<Pack, String> {
+        let exe =
+            std::fs::read(dir.join("Grimoire.exe")).map_err(|e| format!("Grimoire.exe: {e}"))?;
+        let keys = exe_keys(&exe).ok_or("no pack keys in the exe")?;
+        let mut f = std::fs::File::open(dir.join("BUNDLE-Z.RSF"))
+            .map_err(|e| format!("BUNDLE-Z.RSF: {e}"))?;
+        let list = entries(&mut f).map_err(|e| format!("pack table: {e}"))?;
+        Ok(Pack { f, keys, list })
+    }
+
+    /// An entry's bytes, decoded.
+    fn read(&mut self, name: &str) -> Result<Vec<u8>, String> {
+        let &(_, size, offs) = self
+            .list
+            .iter()
+            .find(|e| e.0 == name)
+            .ok_or_else(|| format!("{name} not in the pack"))?;
+        let mut d = vec![0u8; size as usize];
+        self.f
+            .seek(SeekFrom::Start(u64::from(offs)))
+            .and_then(|_| self.f.read_exact(&mut d))
+            .map_err(|e| format!("{name}: {e}"))?;
+        let k = &self.keys[size as usize % 4];
+        for (i, b) in d.iter_mut().enumerate() {
+            *b ^= k[i % k.len()];
+        }
+        Ok(d)
+    }
+}
+
+/// TRUERGB.PAL: 256 entries of 6-bit RGB, as 8-bit 0x00RRGGBB.
+fn palette(raw: &[u8]) -> Result<[u32; 256], String> {
+    if raw.len() != 768 {
+        return Err("TRUERGB.PAL: not 768 bytes".into());
+    }
+    let mut pal = [0u32; 256];
+    for (i, c) in pal.iter_mut().enumerate() {
+        let v = |k: usize| {
+            let v = u32::from(raw[i * 3 + k] & 0x3F);
+            (v << 2) | (v >> 4)
+        };
+        *c = v(0) << 16 | v(1) << 8 | v(2);
+    }
+    Ok(pal)
 }
 
 /// The four XOR keys: pointer table at 0x6B5620 in the exe (preferred base), each to a NUL-ended string.
@@ -314,38 +472,9 @@ fn picture(d: &[u8], pal: &[u32; 256]) -> Option<(Img, usize)> {
 }
 
 fn load(dir: &Path) -> Result<Art, String> {
-    let exe = std::fs::read(dir.join("Grimoire.exe")).map_err(|e| format!("Grimoire.exe: {e}"))?;
-    let keys = exe_keys(&exe).ok_or("no pack keys in the exe")?;
-    let mut f =
-        std::fs::File::open(dir.join("BUNDLE-Z.RSF")).map_err(|e| format!("BUNDLE-Z.RSF: {e}"))?;
-    let list = entries(&mut f).map_err(|e| format!("pack table: {e}"))?;
-    let mut read = |name: &str| -> Result<Vec<u8>, String> {
-        let &(_, size, offs) = list
-            .iter()
-            .find(|e| e.0 == name)
-            .ok_or_else(|| format!("{name} not in the pack"))?;
-        let mut d = vec![0u8; size as usize];
-        f.seek(SeekFrom::Start(u64::from(offs)))
-            .and_then(|_| f.read_exact(&mut d))
-            .map_err(|e| format!("{name}: {e}"))?;
-        let k = &keys[size as usize % 4];
-        for (i, b) in d.iter_mut().enumerate() {
-            *b ^= k[i % k.len()];
-        }
-        Ok(d)
-    };
-    let raw = read("TRUERGB.PAL")?;
-    if raw.len() != 768 {
-        return Err("TRUERGB.PAL: not 768 bytes".into());
-    }
-    let mut pal = [0u32; 256];
-    for (i, c) in pal.iter_mut().enumerate() {
-        let v = |k: usize| {
-            let v = u32::from(raw[i * 3 + k] & 0x3F);
-            (v << 2) | (v >> 4)
-        };
-        *c = v(0) << 16 | v(1) << 8 | v(2);
-    }
+    let mut pack = Pack::open(dir)?;
+    let mut read = |name: &str| pack.read(name);
+    let pal = palette(&read("TRUERGB.PAL")?)?;
     let pic = |d: &[u8], w: i32, h: i32, what: &str| -> Result<Img, String> {
         match picture(d, &pal) {
             Some((img, _)) if img.w == w && img.h == h => Ok(img),

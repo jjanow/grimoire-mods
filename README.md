@@ -493,7 +493,8 @@ running.
   (hitpoints, vitality and magic full, no condition left that a rest wears off; Spirit too on a safe haven);
   a rest started with everyone restored still runs its full length, to pass time. Settings: `right_click_rest`,
   `rest_until_restored`.
-- **character** (on, since v3.0.0): a character screen of its own, on tabs. It opens
+- **character** (on, since v3.0.0): a character screen of its own, on tabs, drawn in the game's own look (its
+  stone, frames, buttons, fonts and bar colours, read from your copy of the game; nothing is shipped). It opens
   wherever the game opens a character: **I** while exploring and a character's hand slot or EQUIP (also
   key-map's `action_equip` key, and Tab or a hand slot in the Inventory Workshop) on **EQUIPMENT**, a portrait
   (or a party row in side-panels) on **STATS**, the backpack icon (also key-map's `inventory` key and the
@@ -510,8 +511,20 @@ running.
   appear on the character screen. A worn item can be looked at and assayed; DROP takes it off first; USE wants
   it taken off, as the game uses items from the party's pack. **TAKE** (since v3.1.0) closes the screen with the
   item held on the game's pointer, ready for the world: a click on a locked door or chest with a key, an action
-  icon, the floor (a worn item comes off first). Filters (wearable,
-  weapons, armour, magic, other) grey the rest; SORT orders the items (weapons, armour, magic, the rest).
+  icon, the floor (a worn item comes off first). Category tabs beside
+  the items (all, weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other; each with its
+  count) gather a tab's items into the first cells, with the free slots after them; items keep their slots, so
+  dragging, the buttons and the hover work as on ALL. SORT orders the tab shown (on ALL everything, by tab).
+  **AUTO-STACK** merges every pair of items the game would merge when one is dropped on the other (arrows,
+  balls, potions' and wands' charges), through the game's own merge, but only copies with the same flags (an
+  unidentified copy never joins an identified one, a poisoned one never a clean one); a full stack (254) keeps
+  the rest in its cell, and stacks of charged items (Caduceus, berries, rations) only with game-fixes'
+  `charged_stacks` on, so no use is lost. It says how many stacks it merged.
+  Find things in the party's items with the search box (click it and type part of a name; Esc clears it,
+  Enter leaves it) and the filters: unknown (not identified), usable by the selected character, better than
+  what is worn, critical, cursed (once assayed with Super ID), sellable. They combine with each other and with
+  the tab, the matches gather at the front of the grid with a count ("7 OF 63"), and they stay set until the
+  game is closed.
   **STATS** (the review screen's record, vitals and points to spend, each attribute's base and current value),
   **SKILLS** (base, item bonus, value and training progress, and info's text on what the skill does and how it
   trains), **SPELLS** (the known spells by school, where each can be cast and its cost per power, and info's
@@ -530,6 +543,10 @@ running.
   character; the ones who can't wear it are dimmed) and the item under the pointer on the right (info's
   description and the comparison with what the character wears) with the latest messages; the picture then
   drops its strip and bottom line. On a 4:3 screen the bottom line shows the comparison in one line.
+  Point at a stat or bar on the EQUIPMENT and STATS tabs or on a party card (armour values, hit points, spirit,
+  vitality, magic, load, the record, the points to spend, each attribute) to see what it is and what it does,
+  with this character's numbers: TAC as NAC + BAC + CAC + IAC + MAC, IAC by worn piece, CAC by condition, how
+  each bar comes back and what 0 does. It shows in the right bar, or on the bottom line on a 4:3 screen.
   Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a

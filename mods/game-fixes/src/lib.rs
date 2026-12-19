@@ -97,6 +97,7 @@ mod leave;
 pub mod leftover;
 mod locksmith;
 mod merge;
+pub use merge::{active as charged_stacks_on, is_charged_stack, keeps_uses};
 pub mod metabol;
 mod mouse;
 mod npc_difficulty;

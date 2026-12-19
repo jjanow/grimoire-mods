@@ -1,0 +1,10 @@
+[package]
+name = "grim-art"
+description = "The game's own interface art (window pieces, textures, bitmap fonts) read at run time from the player's copy, and the drawing kit the mods' screens and panels share"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true

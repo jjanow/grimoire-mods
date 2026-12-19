@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 grim-runtime.workspace = true
+grim-art.workspace = true
 grim-mod-fit-screen.workspace = true
 grim-mod-info.workspace = true
 grim-mod-guide.workspace = true

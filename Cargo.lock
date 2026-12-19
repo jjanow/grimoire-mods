@@ -1451,6 +1451,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "grim-art"
+version = "3.1.0"
+dependencies = [
+ "grim-runtime",
+]
+
+[[package]]
 name = "grim-manager"
 version = "3.1.0"
 dependencies = [
@@ -1491,6 +1498,7 @@ dependencies = [
 name = "grim-mod-character"
 version = "3.1.0"
 dependencies = [
+ "grim-art",
  "grim-mod-fit-screen",
  "grim-mod-guide",
  "grim-mod-info",
@@ -1669,6 +1677,7 @@ dependencies = [
 name = "grim-mod-side-panels"
 version = "3.1.0"
 dependencies = [
+ "grim-art",
  "grim-mod-fit-screen",
  "grim-mod-guide",
  "grim-mod-info",

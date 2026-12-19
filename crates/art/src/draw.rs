@@ -188,8 +188,15 @@ impl Canvas {
             let ty = (yy - oy).rem_euclid(t.h);
             let row = &t.px[(ty * t.w) as usize..((ty + 1) * t.w) as usize];
             let o = (yy * self.w) as usize;
-            for xx in x0..x1 {
-                self.px[o + xx as usize] = row[(xx - ox).rem_euclid(t.w) as usize];
+            // Runs of the tile's row, copied whole (s100: per-pixel indexing was most of a bar's repaint).
+            let mut xx = x0;
+            let mut tx = (x0 - ox).rem_euclid(t.w);
+            while xx < x1 {
+                let n = (t.w - tx).min(x1 - xx);
+                let d = o + xx as usize;
+                self.px[d..d + n as usize].copy_from_slice(&row[tx as usize..(tx + n) as usize]);
+                xx += n;
+                tx = 0;
             }
         }
     }
@@ -312,7 +319,7 @@ pub fn scale(src: &Img, s: f64, ox: f64, oy: f64, dw: i32, dh: i32, wrap: bool) 
 }
 
 /// A coverage mask (`w`×`h` bytes) scaled by `s` the same way: (mask, width, height).
-fn scale_mask(m: &[u8], w: i32, h: i32, s: f64) -> (Vec<u8>, i32, i32) {
+pub(crate) fn scale_mask(m: &[u8], w: i32, h: i32, s: f64) -> (Vec<u8>, i32, i32) {
     let (dw, dh) = (
         (f64::from(w) * s).ceil() as i32,
         (f64::from(h) * s).ceil() as i32,
@@ -945,6 +952,34 @@ mod gdi {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tile_matches_per_pixel() {
+        let t = Img {
+            w: 5,
+            h: 3,
+            px: (0..15).collect(),
+        };
+        for (x, y, w, h, ox, oy) in [
+            (0, 0, 13, 7, 0, 0),
+            (-3, 2, 20, 4, 7, -2),
+            (4, 1, 3, 9, -11, 5),
+        ] {
+            let mut c = Canvas::new(12, 8, 99);
+            c.tile(&t, x, y, w, h, ox, oy);
+            for yy in 0..8 {
+                for xx in 0..12 {
+                    let inside = xx >= x && xx < x + w && yy >= y && yy < y + h;
+                    let want = if inside {
+                        t.px[((yy - oy).rem_euclid(3) * 5 + (xx - ox).rem_euclid(5)) as usize]
+                    } else {
+                        99
+                    };
+                    assert_eq!(c.px[(yy * 12 + xx) as usize], want, "{xx},{yy}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn fills_clip() {

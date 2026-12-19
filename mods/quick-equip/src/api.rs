@@ -229,6 +229,62 @@ pub fn empty_slot() -> Option<usize> {
     store_empty()
 }
 
+/// The game's stack merge 0x53F7D0 (thiscall: the item merged into, the other item, out word; `ret 8`), the one
+/// the item bar's drop (0x599860) calls, on two of the party's store slots in place: `other` into `into`. It
+/// compares the ids only; game-fixes' `charged_stacks` hook runs first when it is on. Some: the out word (1
+/// quantities added, 2 charges added); None: nothing merged (another id, not stackable, `into` already full).
+/// Callers check everything else (flags, quantities) first: the character screen's AUTO-STACK.
+#[cfg(target_arch = "x86")]
+pub fn stack_merge(into: usize, other: usize) -> Option<u32> {
+    const MERGE: u32 = 0x0053_F7D0;
+    if !ready() || into >= STORE_SLOTS || other >= STORE_SLOTS || into == other {
+        return None;
+    }
+    type MergeFn = unsafe extern "thiscall" fn(*mut Item, *mut Item, *mut u32) -> u32;
+    let mut out = 0u32;
+    // SAFETY: two distinct item records of the party's store, as the bar passes its slot and the pointer item.
+    let r = unsafe {
+        std::mem::transmute::<usize, MergeFn>(grim_runtime::va(MERGE))(
+            store_at(into),
+            store_at(other),
+            &mut out,
+        )
+    };
+    (r & 0xFF != 0).then_some(out)
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn stack_merge(_: usize, _: usize) -> Option<u32> {
+    None
+}
+
+/// game-fixes' `charged_stacks` is on: merging stacks of charged items (Caduceus, berries, rations) keeps every
+/// use. Off, the game's merge loses uses there.
+pub fn charged_stacks_kept() -> bool {
+    grim_mod_game_fixes::charged_stacks_on()
+}
+
+/// Definition bits 6 and 9 and not ammunition: a stack of charged items (game-fixes `charged_stacks`).
+pub fn is_charged_stack(w0: u16, class: u8, attacks: u8) -> bool {
+    grim_mod_game_fixes::is_charged_stack(w0, class, attacks)
+}
+
+/// `charged_stacks` merges `other` (charges, quantity) into `into` itself, keeping every use (refill `lo..=hi`).
+pub fn charged_merge_keeps_uses(into: (u8, u8), other: (u8, u8), lo: u8, hi: u8) -> bool {
+    grim_mod_game_fixes::keeps_uses(into, other, lo, hi)
+}
+
+/// Rebuilds and shows the exploring screen's item bar (after the party's items changed).
+#[cfg(target_arch = "x86")]
+pub fn refresh_bar(screen: usize) {
+    if screen != 0 {
+        bar(screen);
+    }
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn refresh_bar(_: usize) {}
+
 /// Puts the party's item of store slot `slot` on the game's pointer (the exploring screen's held item), as
 /// picking it up from the bar does; the slot is left empty. False when something is held already.
 #[cfg(target_arch = "x86")]

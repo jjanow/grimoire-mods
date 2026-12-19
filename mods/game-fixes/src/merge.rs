@@ -141,6 +141,25 @@ pub fn merge(into: Stack, other: Stack, refill: Refill) -> Option<(Stack, Option
     }
 }
 
+/// Whether `charged_stacks` is on this run (the hook on 0x53F7D0 is in place): merges of charged stacks keep
+/// every use. The character screen's AUTO-STACK leaves those stacks alone when it is off.
+pub fn active() -> bool {
+    MERGE_TRAMP.load(std::sync::atomic::Ordering::Relaxed) != 0
+}
+
+/// Whether the `charged_stacks` merge takes `other` (charges, quantity) into `into` itself for an item whose
+/// refill is `lo..=hi` (definition +0x65..+0x66): false where [`merge`] leaves it to the game's merge, which loses
+/// uses (a quantity of 0, a refill above the cap, more than [`CAP`] items, charges above a fixed refill).
+pub fn keeps_uses(into: (u8, u8), other: (u8, u8), lo: u8, hi: u8) -> bool {
+    let s = |(charges, quantity)| Stack { charges, quantity };
+    let refill = if lo == hi {
+        Refill::Fixed(lo)
+    } else {
+        Refill::Random
+    };
+    merge(s(into), s(other), refill).is_some()
+}
+
 /// Whether a [`merge`] result leaves both items as they were (the item merged into is already full).
 pub fn unchanged(into: Stack, other: Stack, r: (Stack, Option<Stack>)) -> bool {
     r == (into, Some(other))
