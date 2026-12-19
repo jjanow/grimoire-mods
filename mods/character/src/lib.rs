@@ -57,8 +57,9 @@ pub static MOD: ModDef = ModDef {
                # hand slot in the workshop with inventory-switch) open this screen on the Equipment tab instead.\n\
                equipment_screen = true\n\
                # A portrait click (and side-panels' party rows) opens the Stats tab in place of the review screen,\n\
-               # except when the character has points to spend or spells to scribe; the Stats tab's REVIEW SCREEN\n\
-               # button opens the game's own.\n\
+               # except when the character has points to spend, spells to scribe or a level due (game-fixes\n\
+               # levelup_on_demand: the click then takes the level); the Stats tab's REVIEW SCREEN button opens the\n\
+               # game's own.\n\
                review_screen = true\n\
                # The backpack icon (and key-map's inventory key) opens the Workshop tab in place of the game's\n\
                # Inventory Workshop: FORGE, SHARPEN, POISON, ENCHANT and MERGE by the game's own rules (benches\n\
@@ -2059,7 +2060,14 @@ fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
                     let n = stack::auto_stack(
                         api::SLOTS,
                         api::store,
-                        |id| api::definition_bytes(id).and_then(|d| stack::Kind::parse(&d)),
+                        |id| {
+                            api::definition_bytes(id)
+                                .and_then(|d| stack::Kind::parse(&d))
+                                .map(|k| stack::Kind {
+                                    plain: grim_mod_game_fixes::plain::is_plain(id),
+                                    ..k
+                                })
+                        },
                         api::charged_stacks_kept(),
                         |i, j| {
                             let _ = api::stack_merge(i, j);
@@ -2601,11 +2609,17 @@ unsafe fn then(screen: usize, after: After) {
     }
 }
 
-/// The character has points to spend or spells to scribe: the review screen is where that is done.
+/// The character has points to spend or spells to scribe, or a level waiting (game-fixes `levelup_on_demand`):
+/// the review screen is where that is done.
 fn owes(ch: usize) -> bool {
     let rec = grim_mod_quick_equip::api::record_of(ch);
     let s = |o: usize| read::<i16>(rec + o) > 0;
-    s(0x414) || s(0x418) || s(0x41A) || s(0x41C) || s(0x3F8)
+    s(0x414)
+        || s(0x418)
+        || s(0x41A)
+        || s(0x41C)
+        || s(0x3F8)
+        || grim_mod_game_fixes::levelup::due(rec)
 }
 
 /// May a game screen's entry open this screen instead? Exploring, not already open, not let through.

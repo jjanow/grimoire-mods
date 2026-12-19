@@ -1102,7 +1102,7 @@ pub fn paint(c: &mut dyn Canvas, m: &Model, s: &State) -> Hits {
         Tab::Stats => stats(c, m, &mut hits, x, y, w, h),
         Tab::Skills => skills(c, m, s, &mut hits, x, y, w, h),
         Tab::Spells => spells(c, m, s, &mut hits, x, y, w, h),
-        Tab::Conditions => conditions(c, m, x, y, w, h),
+        Tab::Conditions => conditions(c, m, &mut hits, x, y, w, h),
         Tab::Party => party(c, m, &mut hits, x, y, w, h),
         Tab::Workshop => workshop(c, m, s, &mut hits, x, y, w, h),
     }
@@ -1971,23 +1971,25 @@ fn grid(
     let ty = gy + 10 * (GRID_CELL + GRID_GAP) + 8;
     c.text(gx0 + 12, ty, hint[0], Font::Small, DIM);
     c.text(gx0 + 12, ty + 16, hint[1], Font::Small, DIM);
-    // SORT (within the tab shown).
+    // The buttons under the grid, one set flush left (2.112, user s104): AUTO-STACK and SORT (within the tab
+    // shown), then the filters of 2.95 (all that are on must hold) on the same row, or on the next row from the
+    // same left edge when they don't fit (they don't in the 1024-wide picture, the same at every resolution).
     let fy = ty + 42;
-    let sw = c.text_w("SORT", Font::Small) + 20;
-    let sx = gx0 + gw - 12 - sw;
-    c.boxed(sx, fy, sw, 24, [0x3a, 0x30, 0x24], SPI);
-    c.text(sx + 10, fy + 5, "SORT", Font::Small, BRIGHT);
-    hits.add(sx, fy, sw, 24, Hit::Sort);
-    // AUTO-STACK left of SORT.
-    let aw = c.text_w("AUTO-STACK", Font::Small) + 20;
-    let (ax, ay) = (sx - 6 - aw, fy);
-    c.boxed(ax, ay, aw, 24, [0x3a, 0x30, 0x24], SPI);
-    c.text(ax + 10, ay + 5, "AUTO-STACK", Font::Small, BRIGHT);
-    hits.add(ax, ay, aw, 24, Hit::AutoStack);
-    // The filters of 2.95 (all that are on must hold), left on the same row, or under it if they don't fit.
+    let mut bx = gx0 + 12;
+    for (label, hit) in [("AUTO-STACK", Hit::AutoStack), ("SORT", Hit::Sort)] {
+        let bw = c.text_w(label, Font::Small) + 14;
+        c.boxed(bx, fy, bw, 24, [0x3a, 0x30, 0x24], SPI);
+        c.text(bx + 7, fy + 5, label, Font::Small, BRIGHT);
+        hits.add(bx, fy, bw, 24, hit);
+        bx += bw + 4;
+    }
     let fw = find::flags_w(c);
-    let ffy = if gx0 + 12 + fw <= ax - 8 { fy } else { fy + 30 };
-    for (x, w, f) in find::paint_flags(c, &s.query, gx0 + 12, ffy) {
+    let (fx, ffy) = if bx + 8 + fw <= gx0 + gw - 12 {
+        (bx + 8, fy)
+    } else {
+        (gx0 + 12, fy + 30)
+    };
+    for (x, w, f) in find::paint_flags(c, &s.query, fx, ffy) {
         hits.add(x, ffy, w, 24, Hit::Flag(f));
     }
 }
@@ -2145,7 +2147,8 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     }
     let pools = sn.pools;
     let skill_pts: i32 = pools[1..].iter().map(|&p| i32::from(p)).sum();
-    let owed = pools[0] > 0 || skill_pts > 0 || sn.scribe > 0;
+    let due = sn.level_due();
+    let owed = pools[0] > 0 || skill_pts > 0 || sn.scribe > 0 || due;
     // The game's review screen: points are spent and spells scribed there.
     let (bx, by, bw, bh) = (x2 + 12, y + h - 56, pw - 24, 42);
     c.boxed(
@@ -2175,15 +2178,25 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     if owed {
         c.boxed(x2 + 12, vy + 8, pw - 24, 76, WELL, SPI);
         hits.tip(x2 + 12, vy + 8, pw - 24, 76, Tip::Spend);
-        c.text(x2 + 22, vy + 14, "TO SPEND", Font::Head, SPI);
+        c.text(
+            x2 + 22,
+            vy + 14,
+            if due { "LEVEL UP DUE" } else { "TO SPEND" },
+            Font::Head,
+            SPI,
+        );
         c.text(
             x2 + 22,
             vy + 36,
-            &format!("{skill_pts} skill points · {} bonus points", pools[0]),
+            &if due {
+                "REVIEW SCREEN takes the level".to_string()
+            } else {
+                format!("{skill_pts} skill points · {} bonus points", pools[0])
+            },
             Font::Body,
             TEXT,
         );
-        if sn.scribe > 0 {
+        if sn.scribe > 0 && !due {
             c.text(
                 x2 + 22,
                 vy + 56,
@@ -2544,7 +2557,8 @@ fn spells(
 }
 
 #[allow(clippy::needless_range_loop)]
-fn conditions(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
+#[allow(clippy::too_many_arguments)]
+fn conditions(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32, h: i32) {
     let sn = &m.snap;
     let lw = 500;
     panel(c, x, y, lw, h);
@@ -2585,6 +2599,13 @@ fn conditions(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
         if vital || active {
             c.text_r(cx + cw - 8, cy + 7, &cd.cur.to_string(), Font::Bold, fg);
         }
+        // Hover help (2.113): the vitals as on the other tabs, the rest what the condition does.
+        let tip = if vital {
+            Tip::Vital(m.sel, n as u8)
+        } else {
+            Tip::Cond(n as u8)
+        };
+        hits.tip(cx, cy, cw, 30, tip);
     }
     let x2 = x + lw + 12;
     let w2 = x + w - x2;
@@ -2610,6 +2631,7 @@ fn conditions(c: &mut dyn Canvas, m: &Model, x: i32, y: i32, w: i32, h: i32) {
             _ => "",
         };
         c.text_r(x2 + w2 - 12, ry, by, Font::Small, DIM);
+        hits.tip(x2 + 8, ry - 7, w2 - 16, 30, Tip::Resist(n as u8));
         ry += 32;
     }
 }
@@ -3134,7 +3156,7 @@ mod tests {
             (x, y)
         };
         for wide in [false, true] {
-            for tab in [Tab::Equipment, Tab::Stats] {
+            for tab in [Tab::Equipment, Tab::Stats, Tab::Conditions] {
                 let s = State {
                     tab,
                     wide,
@@ -3145,6 +3167,10 @@ mod tests {
                 if tab == Tab::Equipment {
                     want.extend((0..6).map(Tip::Armour));
                     want.push(Tip::Load);
+                } else if tab == Tab::Conditions {
+                    // 2.113: every condition cell and every resistance row.
+                    want.extend((5..31).map(Tip::Cond));
+                    want.extend((1..17).map(Tip::Resist));
                 } else {
                     want.extend((0..11).map(Tip::Attr));
                     want.push(Tip::Spend);

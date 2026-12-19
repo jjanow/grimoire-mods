@@ -1,7 +1,8 @@
 //! The party panel: the eight characters in the game's screen order, a row each: name, hit points, spirit,
 //! vitality and magic as bars with current/maximum under their full names (s65), the active conditions with their strength, a "LEVEL UP"
-//! marker when points wait to be spent, dead characters greyed. A left click opens that character's review
-//! screen (as a click on the portrait does, exploring only). docs/re/side-panels-data.md §2, side-panels.md.
+//! marker when points wait to be spent or a level is due (game-fixes `levelup_on_demand`), dead characters greyed.
+//! A left click opens that character's review screen (as a click on the portrait does, exploring only).
+//! docs/re/side-panels-data.md section 2, side-panels.md.
 //!
 //! `poll` reads the records into a fixed snapshot (no allocation) and repaints only when it changed.
 
@@ -62,7 +63,7 @@ fn colours() -> (u32, u32, u32) {
     (c.1, c.2, c.3)
 }
 
-// Record fields (side-panels-data.md §2; rig-checked s62).
+// Record fields (side-panels-data.md section 2; rig-checked s62).
 const REC_SIZE: usize = 0x43C;
 const FLAGS: usize = 0x18;
 const NAME_AT: usize = 4;
@@ -242,7 +243,7 @@ impl Party {
         }
     }
 
-    /// Reads the records (window thread; plain fields of the party block, see side-panels-data.md §1).
+    /// Reads the records (window thread; plain fields of the party block, see side-panels-data.md section 1).
     fn read() -> Snap {
         let mut s = Snap::default();
         let Some(g) = game::party_block() else {
@@ -296,9 +297,11 @@ impl Party {
                     .iter()
                     .map(|&o| i32::from(game::rd::<i16>(r + o)))
                     .sum();
+                // Points to spend, spells to scribe, or a level waiting (game-fixes `levelup_on_demand`).
                 row.ready = pools > 0
                     || game::rd::<i16>(r + BONUS) > 0
-                    || game::rd::<i16>(r + SPELLS_TO_SCRIBE) > 0;
+                    || game::rd::<i16>(r + SPELLS_TO_SCRIBE) > 0
+                    || grim_mod_game_fixes::levelup::due(r);
                 s.rows[s.n as usize] = row;
                 s.n += 1;
             }

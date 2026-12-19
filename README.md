@@ -298,6 +298,14 @@ running.
     the setting (hurt NPCs keep the same share of their maximum; NPCs who are or were in your party are left
     alone). Their first roll is replaced once by a fixed one in the same range (`npc_difficulty`; `false` = as
     the game has it).
+  - New, not in the original game (on by default, since v3.4.0): level-ups on demand. After a fight the game showed every
+    character's level-up screen one after another. Now nobody levels on their own: a character whose experience
+    reached Next Level is told once ("ZOLTAN CAN GAIN A LEVEL" on the message line, again after each won fight and after loading a game)
+    and levels when you open their review screen: a click on the portrait (also the side panel's row or the
+    character screen's REVIEW SCREEN button) runs that character's level-up in the game's own screen, all the
+    levels they have waiting. Side panels show LEVEL UP and the character screen "LEVEL UP DUE" meanwhile. A class
+    change waits until the level is taken. Nothing extra goes into the save: without the mod the game levels them
+    at once (`levelup_on_demand`; `false` = as the game has it).
   - New, not in the original game (on by default, since v2.0.0): Leave all. In the TAKE/LEAVE window, select
     any item, then Shift + click LEAVE ITEM to leave every item still offered; quest items are treated as a
     single LEAVE treats them (`leave_all`).
@@ -314,6 +322,17 @@ running.
     the Vanguard vaults Lieutenant Shrike doesn't catch you (you can still meet him the usual way), at guarded
     chests the guardians don't appear, nor their loot. No trap carries story the game needs later. The three
     temple chests are a scene, not a trap: their guardians always appear (since v1.15.0).
+  - New, not in the original game (on by default, since v3.4.0): more items stack. Scrolls, one-use spellbooks, keys,
+    herbs and reagents, powders and bags, treasure and the other items the game never stacked merge like arrows when one is
+    dropped on another (item bar, Inventory Workshop MERGE) or by the character screen's AUTO-STACK,
+    and split again with split-stack's Shift + click. Using one takes one from the stack (the game already counts
+    such stacks right when it uses, sells or weighs them). A recipe (item bar or MERGE) takes one of each
+    ingredient's stack: the rest of the held stack stays on the pointer, the rest of the stack dropped on goes to
+    a free slot (with no slot free the recipe isn't made). Left out: anything worn (gems such as the Cobalt
+    Sapphire are worn as adornments), containers, items with charges or a recharge, items made from two of
+    themselves (fishing lines) and the items quests take (they take the whole stack). A stack is sold, given to an
+    NPC, stolen or destroyed whole, as arrows are, so split one off first. Without the mod, or with `more_stacks = false`,
+    stacks stay stacks; they just no longer merge, and a recipe then uses up a whole stack again (`more_stacks`; `false` = as the game has it).
   - An option, not a fix (off by default): Time Stop works, but every action by anyone, every turn it makes a
     foe skip and every round's end counts against its POWER × 3, so it is over after a few actions.
     `time_stop = "rounds"` makes it POWER × 3 rounds; `"game"` (the default) leaves it as it is. Monsters' Time
@@ -454,7 +473,8 @@ running.
   to pick up half of it (the larger half stays); click an empty slot to put it down, or the other half to merge
   them back. Stacks counted by quantity (arrows, darts, lead balls, berries, rations) split; for stacks whose
   items each hold charges (the Caduceus of Life, berries, rations) the picked part starts with a fresh item, so
-  merging it back loses nothing (since v2.0.0). Items counted only by charges (wands,
+  merging it back loses nothing (since v2.0.0). Stacks of the items game-fixes' `more_stacks` stacks (scrolls,
+  gems, treasure) split like arrows. Items counted only by charges (wands,
   potions) split their charges only with `split_charges = true` (off by default: a shop pays full price
   for each part, so a split wand would sell for twice as much). `modifier`: `shift` (default), `ctrl` or `alt`.
 - **inventory-switch** (on, since v1.18.0): the equipment screen and the Inventory Workshop work as one place.
@@ -527,9 +547,12 @@ running.
   the items (all, weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other; each with its
   count) gather a tab's items into the first cells, with the free slots after them; items keep their slots, so
   dragging, the buttons and the hover work as on ALL. SORT orders the tab shown (on ALL everything, by tab).
+  AUTO-STACK, SORT and the filters sit in one set under the grid, flush left.
   **AUTO-STACK** merges every pair of items the game would merge when one is dropped on the other (arrows,
-  balls, potions' and wands' charges), through the game's own merge, but only copies with the same flags (an
-  unidentified copy never joins an identified one, a poisoned one never a clean one); a full stack (254) keeps
+  balls, potions' and wands' charges, and with game-fixes' `more_stacks` scrolls, spellbooks and the like), through
+  the game's own merge, but only copies with the same flags (an unidentified copy never joins an identified one, a
+  poisoned one never a clean one; where an identified copy was found doesn't matter, except that an NPC's own
+  item and one taken in the Necropolix keep apart); a full stack (254) keeps
   the rest in its cell, and stacks of charged items (Caduceus, berries, rations) only with game-fixes'
   `charged_stacks` on, so no use is lost. It says how many stacks it merged.
   Find things in the party's items with the search box (click it and type part of a name; Esc clears it,
@@ -573,10 +596,12 @@ running.
   character; the ones who can't wear it are dimmed) and the item under the pointer on the right (info's
   description and the comparison with what the character wears) with the latest messages; the picture then
   drops its strip and bottom line. On a 4:3 screen the bottom line shows the comparison in one line.
-  Point at a stat or bar on the EQUIPMENT and STATS tabs or on a party card (armour values, hit points, spirit,
-  vitality, magic, load, the record, the points to spend, each attribute) to see what it is and what it does,
-  with this character's numbers: TAC as NAC + BAC + CAC + IAC + MAC, IAC by worn piece, CAC by condition, how
-  each bar comes back and what 0 does. It shows in the right bar, or on the bottom line on a 4:3 screen.
+  Point at a stat or bar on the EQUIPMENT, STATS and CONDITIONS tabs or on a party card (armour values, hit
+  points, spirit, vitality, magic, load, the record, the points to spend, each attribute, each condition and
+  each resistance) to see what it is and what it does, with this character's numbers: TAC as NAC + BAC + CAC +
+  IAC + MAC, IAC by worn piece, CAC by condition, how each bar comes back and what 0 does, a resistance as its
+  base, items, condition percent, magic part and skill (Meditation, Astral Vision, Mephistics), what it is
+  used against and what raises it, a condition's effect and how it wears off. It shows in the right bar, or on the bottom line on a 4:3 screen.
   While an item is held or pointed at (since v3.2.0), the LOAD line shows the load after the move and the
   Encumbrance it would give, orange when it goes up a step (encumbered, 60 % where turns are lost, above 90 %
   where most actions are refused) and green when it comes down. The screen opens as it was left (since v3.2.0):

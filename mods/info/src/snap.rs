@@ -65,6 +65,9 @@ pub struct Snap {
     pub pools: [i16; 4],
     /// Resistances 1..16 (index 0 unused): the value the game saves with (0x5F0DC0).
     pub resist: [i32; 17],
+    /// Resistance n's parts (record +0x1C5 + 4n, 0x5F0DC0): base, item modifier (signed), magic part,
+    /// condition percent (0 = none).
+    pub resist_parts: [[i32; 4]; 17],
     /// Armour values TAC, IAC, NAC, BAC, CAC, MAC as the review screen shows them.
     pub armour: [i32; 6],
     /// The class's casting skill (0x552750).
@@ -104,6 +107,7 @@ impl Default for Snap {
             load_tenths: 0,
             pools: [0; 4],
             resist: [0; 17],
+            resist_parts: [[0; 4]; 17],
             armour: [0; 6],
             casting_skill: 0,
             slot_armour: [0; 11],
@@ -115,6 +119,13 @@ impl Default for Snap {
 }
 
 impl Snap {
+    /// A level waits for the player to take it (game-fixes `levelup_on_demand` on, alive, in the party,
+    /// experience at Next Level).
+    pub fn level_due(&self) -> bool {
+        grim_mod_game_fixes::levelup::LEVELUP_ON_DEMAND.load(std::sync::atomic::Ordering::Relaxed)
+            && grim_mod_game_fixes::levelup::is_due(self.flags, self.exp, self.next)
+    }
+
     pub fn attr(&self, i: usize) -> i32 {
         self.attr_cur[i]
     }
@@ -254,6 +265,13 @@ pub mod read {
             }
             for n in 1..17 {
                 s.resist[n] = rs(rec, n as i32);
+                let a = rec + 0x1C5 + 4 * n;
+                s.resist_parts[n] = [
+                    i32::from(u8_at(a)),
+                    i32::from(u8_at(a + 1) as i8),
+                    i32::from(u8_at(a + 2)),
+                    i32::from(u8_at(a + 3)),
+                ];
             }
             s.eff_str = f::<Get0>(EFF_STR)(rec);
             s.max_load = f::<Get0>(MAX_LOAD)(rec);

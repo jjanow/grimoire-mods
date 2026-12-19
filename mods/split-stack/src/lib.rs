@@ -10,7 +10,9 @@
 //! split in two would sell for twice as much). A stack of items that each hold charges (definition bits 6 and 9, not
 //! ammunition: the Caduceus of Life, berries, rations) splits its quantity, and the picked part's top item gets a
 //! fresh charge count (as the game gives the next item of a stack), not a copy of the top's, so splitting and
-//! merging back (game-fixes `charged_stacks`) keeps the uses. Anything else: Shift + click does what a click does. Notes: docs/re/split-stacks.md.
+//! merging back (game-fixes `charged_stacks`) keeps the uses. Items that game-fixes' `more_stacks` stacks (scrolls,
+//! spellbooks, keys, treasure ...) split their quantity like arrows. Anything else: Shift + click does what a click does.
+//! Notes: docs/re/split-stacks.md.
 //!
 //! - **Item bar** (exploring screen and the other screens that show it): its click handler 0x599B50 (thiscall,
 //!   the party's item holder; party slot 0..99, a byte; `ret 8`) is hooked at its entry. With the modifier down,
@@ -24,6 +26,9 @@
 
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code))]
 
+// Only the 32-bit build asks game-fixes (`more_stacks`).
+#[cfg(not(target_arch = "x86"))]
+use grim_mod_game_fixes as _;
 use grim_runtime::{ModCtx, ModDef};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 
@@ -31,7 +36,7 @@ const ID: &str = "split-stack";
 
 pub static MOD: ModDef = ModDef {
     id: "split-stack",
-    about: "Shift + click on a stack (arrows, darts, lead balls, berries, rations) in the item bar or the Inventory Workshop picks up half of it. For stacks whose items each hold charges (the Caduceus of Life, berries, rations) the picked half starts with a fresh item, as the game gives the next item of a stack, so merging it back loses nothing.",
+    about: "Shift + click on a stack (arrows, darts, lead balls, berries, rations) in the item bar or the Inventory Workshop picks up half of it. For stacks whose items each hold charges (the Caduceus of Life, berries, rations) the picked half starts with a fresh item, as the game gives the next item of a stack, so merging it back loses nothing. Stacks of scrolls, spellbooks and the other items game-fixes' more_stacks stacks split the same way.",
     enabled: true,
     defaults: "# Key held while clicking a stack to pick up half of it: \"shift\", \"ctrl\" or \"alt\".\n\
                modifier = \"shift\"\n\
@@ -205,6 +210,12 @@ mod detours {
             )
         };
         let fresh = is_charged_stack(w0, class, attacks).then(|| fresh_charges(lo, hi));
+        // game-fixes `more_stacks` (scrolls, spellbooks ...): a quantity stack its merge hook joins back.
+        let w0 = if grim_mod_game_fixes::plain::is_plain(it.id) {
+            w0 | DEF_STACK_QTY
+        } else {
+            w0
+        };
         split(it, w0, w20, SPLIT_CHARGES.load(Ordering::Relaxed), fresh)
     }
 

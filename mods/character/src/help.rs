@@ -25,6 +25,10 @@ pub enum Tip {
     Field(u8),
     /// The TO SPEND box: BONUS and skill points, spells to scribe.
     Spend,
+    /// Resistance 1..16 (the `@RESISTANCES` order) on the Conditions tab.
+    Resist(u8),
+    /// Condition 5..30 (the `@CONDITIONS` order) on the Conditions tab; 1..4 use `Vital`.
+    Cond(u8),
 }
 
 /// The screen's labels for armour (the snapshot's order) and the vitals 1..4.
@@ -250,12 +254,150 @@ pub fn text(tip: Tip, m: &Model, s: &Snap) -> Help {
                 format!("{}\n{}\n{spend}", keep(&bonus), keep(&pts)),
             )
         }
+        Tip::Resist(n) => {
+            let n = usize::from(n.clamp(1, 16));
+            let (t, b) = texts::describe(Topic::Resist(n as u8 - 1), s).unwrap_or_default();
+            let line = resist_parts(n, m, s);
+            pre += &format!("!{line}\n");
+            // 4:3: the first line sits beside the title (short room), the breakdown gets the full second line.
+            let used = b
+                .lines()
+                .find_map(|l| l.strip_prefix("Used against: "))
+                .unwrap_or_default();
+            short = [format!("Saves against {used}"), line];
+            (t, format!("{b}\n{}", resist_sources()))
+        }
+        Tip::Cond(n) => {
+            let n = usize::from(n.clamp(5, 30));
+            let c = s.cond[n];
+            let name = m
+                .names
+                .conds
+                .get(n)
+                .filter(|x| !x.is_empty())
+                .map_or(grim_mod_info::explore::CONDITION_NAMES[n], |x| x.as_str());
+            let row = grim_mod_info::combat::COND_ROWS
+                .iter()
+                .position(|&r| r == n);
+            let (t, b) = match (n, row) {
+                (5, _) => {
+                    let (_, b) = texts::describe(Topic::Field(16), s).unwrap_or_default();
+                    (String::new(), load_text(&b))
+                }
+                (_, Some(r)) => texts::describe(Topic::Cond(r as u8), s).unwrap_or_default(),
+                _ => (String::new(), more_conds(n, c.cur)),
+            };
+            let title = if t.is_empty() { name.to_uppercase() } else { t };
+            short = if n == 5 {
+                [
+                    format!(
+                        "Encumbrance {}: how far the worn load is over the limit (1.5 x STR).",
+                        c.cur
+                    ),
+                    "At 60 or more it can cost turns; a heavy Encumbrance blocks RETREAT.".into(),
+                ]
+            } else {
+                lines(&b)
+            };
+            (title, b)
+        }
     };
     if title.is_empty() {
         title = "?".into();
     }
     body = pre + &body;
     Help { title, body, short }
+}
+
+/// Where a resistance comes from (combat.md "Resistances", wiki-checks-chars.md: 0x552490, 0x5F0DC0).
+fn resist_sources() -> String {
+    let mut b = "- Base: set at creation from the race (scaled by the race's class percent, up to 100 and the race's cap); grows by 1 after a save (CON check, up to 60 and that cap).\n".to_string();
+    b += "- Items: worn items that name this resistance add to it. Spells add a magic part, 10 % of which fades each upkeep pass.\n";
+    if texts::fixes_on(&grim_mod_game_fixes::conditions::MODIFIERS_ON) {
+        b += "- Conditions multiply it by their percent, for example: Fear, Confusion, Berserk, Charm, Insanity and Beholden lower Mental or Mesmeric; Poison and Disease System, Paralysis Paralytic, Irritation Caustic; Unconscious, Sleep, Curse and Morphed lower all; Blindness doubles Luma, Petrification raises most.";
+    } else {
+        b += "- Conditions multiply it by a percent, as coded on the wrong resistance (Berserk halves Earth, Fear cuts Cold to 75 %) and add magic parts (Berserk: System +75); game-fixes condition_modifiers puts them right.";
+    }
+    b
+}
+
+/// "33 = base 20 + items 5, x 50 % (conditions), + magic 10, + 50 % (Meditation)": resistance `n`'s parts as 0x5F0DC0 adds them.
+fn resist_parts(n: usize, m: &Model, s: &Snap) -> String {
+    let v = s.resist[n];
+    let [base, item, magic, pc] = s.resist_parts.get(n).copied().unwrap_or_default();
+    let mut l = format!("{v} = base {base}");
+    if item != 0 {
+        l += &format!(" {} items {}", if item < 0 { "-" } else { "+" }, item.abs());
+    }
+    let mut calc = base + item;
+    if pc != 0 {
+        l += &format!(", x {pc} % (conditions)");
+        calc = calc * pc / 100;
+    }
+    if magic != 0 {
+        l += &format!(", + magic {magic}");
+        calc += magic;
+    }
+    let skill = match n {
+        4..=6 => Some(31usize),
+        7 => Some(7),
+        8 => Some(30),
+        _ => None,
+    };
+    if let Some(k) = skill {
+        let sv = s.skills.get(k).map_or(0, |x| x.value);
+        if sv != 0 {
+            let name = m.names.skills.get(k).map_or("skill", |x| x.as_str());
+            l += &format!(", + {sv} % ({name})");
+            calc += calc * sv / 100;
+        }
+    }
+    if s.flags >> 12 & 1 != 0 {
+        l += ", halved (Vamphyr weakness)";
+        calc >>= 1;
+    }
+    if calc != v {
+        l += &format!(" (other: {})", v - calc);
+    }
+    l
+}
+
+/// Help for the conditions without a review-screen row (combat.md "Conditions", s104): Beholden, Blink,
+/// Lycanthropy, Invisibility, Morphed and the three shields. They have no bar on the review screen.
+fn more_conds(n: usize, cur: i32) -> String {
+    let mut b = if cur > 0 {
+        format!("!Now {cur}.\n")
+    } else {
+        "Not affected now.\n".to_string()
+    };
+    b += match n {
+        6 => {
+            "Under another's control: acts for its beholder; can't dodge or RETREAT. Ends when the beholder is gone, or when a hit lands and the character's WIL is below a roll of the Beholden value."
+        }
+        23 => {
+            "Concealment: an attacker tests AGI (plus its side's TRUESEEING) against the value to target the character. As coded the test reads the wrong way round (game-fixes concealment turns it round). Makes a Backstab possible."
+        }
+        24 => {
+            "Never wears off by itself; Destiny may stop it setting in. A Mesmeric save each turn or the character acts on its own; no SPELL, USE POWER or EQUIP. The beast form halves INT, WIS, FEL and DEV and doubles STR, CON, SPE and AGI (when the form sets in is not known)."
+        }
+        25 => {
+            "Concealment: an attacker tests INT (plus its side's TRUESEEING) against the value to target the character. As coded the test reads the wrong way round (game-fixes concealment turns it round). Ends when the character lands a hit. Makes a Backstab possible."
+        }
+        27 => {
+            "Loses every turn and refuses most actions (SPELL, USE, talking, FIGHT); the form is rolled when it starts. Wears off."
+        }
+        28 => {
+            "Blocks a magic-kind spell when a roll of the spell's attack is below the value, and then ends (not where a side has MYSTICSHIELD [?] which side)."
+        }
+        29 => {
+            "Blocks a non-magic thrown or shot missile when its attack roll is below the value, and missile-kind spells when a roll of their attack is below it; ends on a block."
+        }
+        30 => {
+            "Blocks a spell of its kind when a roll of the spell's attack is below the value, then ends. On a caster it raises the chance to fizzle by the value."
+        }
+        _ => "[?] not decoded.",
+    };
+    b
 }
 
 /// info's Max Load text with its RETREAT line worded without the number: RETREAT needs Encumbrance at 90% of
@@ -365,6 +507,8 @@ mod tests {
         tips.extend((0..6).map(Tip::Armour));
         tips.extend((1..5).map(|n| Tip::Vital(2, n)));
         tips.extend((0..11).map(Tip::Attr));
+        tips.extend((1..17).map(Tip::Resist));
+        tips.extend((5..31).map(Tip::Cond));
         for l in [
             "Race",
             "Class",
@@ -388,6 +532,41 @@ mod tests {
             assert!(!h.body.contains("over 90"), "{t:?}");
         }
         assert_eq!(text(Tip::Vital(2, 2), &m, &s).title, "SPI: SPIRIT (FLINT)");
+        for n in 5..31 {
+            let b = text(Tip::Cond(n), &m, &s).body;
+            assert!(!b.contains("not decoded"), "{n}: {b}");
+        }
+    }
+
+    #[test]
+    fn resistance_breakdown() {
+        let (mut m, mut s) = model();
+        m.names.skills = vec![String::new(); 50];
+        m.names.skills[31] = "Meditation".into();
+        s.resist_parts[4] = [20, 5, 10, 50];
+        s.skills[31].value = 50;
+        // (20 + 5) x 50 % = 12, + 10 = 22, + 50 % = 33.
+        s.resist[4] = 33;
+        let h = text(Tip::Resist(4), &m, &s);
+        assert!(
+            h.body.starts_with(
+                "!33 = base 20 + items 5, x 50 % (conditions), + magic 10, + 50 % (Meditation)\n"
+            ),
+            "{}",
+            h.body
+        );
+        s.flags |= 1 << 12;
+        s.resist[4] = 16;
+        assert!(text(Tip::Resist(4), &m, &s).short[1].ends_with("halved (Vamphyr weakness)"));
+        s.flags = 0;
+        // Items below the base and the 200 skill cap: the game's int arithmetic, truncated toward 0.
+        s.resist_parts[4] = [3, -8, 0, 0];
+        s.skills[31].value = 200;
+        s.resist[4] = -15;
+        let l = &text(Tip::Resist(4), &m, &s).short[1];
+        assert_eq!(l, "-15 = base 3 - items 8, + 200 % (Meditation)");
+        s.resist[4] = 40;
+        assert!(text(Tip::Resist(4), &m, &s).short[1].ends_with("(other: 55)"));
     }
 
     #[test]

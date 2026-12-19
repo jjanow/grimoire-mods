@@ -183,7 +183,10 @@ pub fn merge(screen: usize, ch: usize, a: usize, b: usize) -> Result<String, Str
     // SAFETY: the game's MERGE on our workshop, the other half on the pointer as the game's own puts it.
     let done = unsafe { f::<MergeFn>(MERGE_FN)(ws, b as u32) } & 0xFF != 0;
     // SAFETY: as above.
-    if unsafe { (*((screen + SCR_HELD) as *const Item)).id } != 0 {
+    // Only with a slot to put it in: otherwise it stays on the pointer (nothing is dropped).
+    if unsafe { (*((screen + SCR_HELD) as *const Item)).id } != 0
+        && (store_get(a).id == 0 || store_empty().is_some())
+    {
         let mut back = Item::default();
         type TakeFn = unsafe extern "thiscall" fn(usize, *mut Item);
         // SAFETY: the game's take-off-the-pointer (it restores the normal pointer).

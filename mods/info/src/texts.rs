@@ -291,6 +291,9 @@ fn field(i: usize, s: &Snap) -> Option<(String, String)> {
             } else {
                 " Unspent BONUS and spell points carry over; unspent skill points are lost at the next level."
             };
+            if fixes_on(&grim_mod_game_fixes::levelup::LEVELUP_ON_DEMAND) {
+                b += " Levels wait until you take them: open the character's review screen (portrait click).";
+            }
         }
         "Life/Age" => {
             b += &format!(

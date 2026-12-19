@@ -24,7 +24,9 @@
 //! - `levelup_test = true`: Shift + left-click on a character's action icon sets that character's experience to
 //!   its Next Level and runs the game's level check 0x589C10 (thiscall: exploring screen), so the level-up (the
 //!   review screen in level-up mode, BONUS and skill points, SCRIBE) is reached on a test party; game-fixes
-//!   `skill_points_kept` (docs/re/skills.md) is checked this way.
+//!   `skill_points_kept` (docs/re/skills.md) is checked this way. With game-fixes `levelup_on_demand` on (the
+//!   exploring pass's call 0x5A12E8 no longer goes to 0x589C10) it only sets the experience: the level is then
+//!   due and a portrait click takes it.
 //! - `leave_test = true`: Ctrl + Shift + left-click on an action icon moves the item in party slot 0 (game
 //!   +0x48F0) into the TAKE/LEAVE window 0x5720C0 through the game's hand-over 0x5715F0, with LEAVE live (its
 //!   count patched from 1 to −1, so every hand-over in the game has LEAVE while this is on), so LEAVE of a quest item (game-fixes `leave_follows_lock`, docs/re/critical-items.md) can be checked on a test party.
@@ -243,6 +245,9 @@ static LEVELUP_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
 /// The level check (thiscall: exploring screen; no stack arguments): every party member whose experience (+0x404)
 /// reached Next Level (+0x408) levels up (0x588920), as after a fight (0x5C5620) or in exploring (0x5A12E8).
 const LEVEL_CHECK: u32 = 0x0058_9C10;
+/// The exploring pass's call of it (`call 0x404449`); game-fixes `levelup_on_demand` points it elsewhere.
+const EXPLORE_LEVEL_CALL: u32 = 0x005A_12E8;
+const EXPLORE_LEVEL_CALL_REL: [u8; 4] = [0x5C, 0x31, 0xE6, 0xFF];
 static LEVEL_CHECK_VA: AtomicUsize = AtomicUsize::new(0);
 const CHAR_SIZE: usize = 0x43C;
 const EXPERIENCE: usize = 0x404;
@@ -324,6 +329,17 @@ mod shop {
             let ch = (game + i * CHAR_SIZE) as *mut u8;
             let next = (ch.add(NEXT_LEVEL) as *const u32).read_unaligned();
             (ch.add(EXPERIENCE) as *mut u32).write_unaligned(next);
+            if *(grim_runtime::va(EXPLORE_LEVEL_CALL) as *const u8) != 0xE8
+                || *(grim_runtime::va(EXPLORE_LEVEL_CALL + 1) as *const [u8; 4])
+                    != EXPLORE_LEVEL_CALL_REL
+            {
+                // game-fixes `levelup_on_demand` took the exploring pass's call: the level waits for the
+                // player (portrait click), as after a fight.
+                grim_runtime::log(&format!(
+                    "selftest: party member {i}: experience set to {next}; level-up on demand"
+                ));
+                return;
+            }
             grim_runtime::log(&format!(
                 "selftest: party member {i}: experience set to {next}, level check"
             ));

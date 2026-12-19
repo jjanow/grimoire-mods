@@ -42,8 +42,14 @@ const CLEAR_ITEM: u32 = 0x0040_6082;
 
 static MERGE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static CLEAR_VA: AtomicUsize = AtomicUsize::new(0);
+/// The game object (party, the store at +0x48F0): `more_stacks` merges only into the party's store slots.
+static GAME_VA: AtomicUsize = AtomicUsize::new(0);
+/// `charged_stacks` is on (the hook may be in place for `more_stacks` alone).
+static CHARGED_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 #[cfg(target_arch = "x86")]
 static LOGGED: AtomicBool = AtomicBool::new(false);
+#[cfg(target_arch = "x86")]
+static PLAIN_LOGGED: AtomicBool = AtomicBool::new(false);
 
 /// Most a charges or quantity byte holds after a merge (the game's cap).
 pub const CAP: u32 = 254;
@@ -144,7 +150,7 @@ pub fn merge(into: Stack, other: Stack, refill: Refill) -> Option<(Stack, Option
 /// Whether `charged_stacks` is on this run (the hook on 0x53F7D0 is in place): merges of charged stacks keep
 /// every use. The character screen's AUTO-STACK leaves those stacks alone when it is off.
 pub fn active() -> bool {
-    MERGE_TRAMP.load(std::sync::atomic::Ordering::Relaxed) != 0
+    CHARGED_ON.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// Whether the `charged_stacks` merge takes `other` (charges, quantity) into `into` itself for an item whose
@@ -181,9 +187,66 @@ mod detours {
     type MergeFn = unsafe extern "thiscall" fn(*mut Item, *mut Item, *mut u32) -> u32;
     type ClearFn = unsafe extern "thiscall" fn(*mut Item);
 
+    /// Whether `p` is one of the party's 100 store records.
+    fn in_store(p: *const Item) -> bool {
+        let g = GAME_VA.load(Ordering::Relaxed);
+        if g == 0 {
+            return false;
+        }
+        // SAFETY: the game object pointer's global.
+        let game = unsafe { *(g as *const usize) };
+        let store = game + 0x48F0;
+        game != 0
+            && (store..store + 100 * 8).contains(&(p as usize))
+            && (p as usize - store).is_multiple_of(8)
+    }
+
+    /// `more_stacks`: same-id copies of a plain item add their quantities; `None` = not ours.
+    unsafe fn plain(into: *mut Item, other: *mut Item, out: *mut u32) -> Option<u32> {
+        if into.is_null() || other.is_null() || out.is_null() || !in_store(into) {
+            return None;
+        }
+        // SAFETY: the two item records the game passes.
+        let (a, b) = unsafe { (&mut *into, &mut *other) };
+        if a.id == 0 || a.id != b.id || !crate::plain::is_plain(a.id) {
+            return None;
+        }
+        if !crate::plain::flags_compatible(a.flags, b.flags) {
+            return None;
+        }
+        let (to, rest) = crate::plain::merge((a.charges, a.quantity), (b.charges, b.quantity))?;
+        let before = (a.quantity, b.quantity);
+        a.quantity = to;
+        if rest == 0 {
+            let clear: ClearFn = unsafe { std::mem::transmute(CLEAR_VA.load(Ordering::Relaxed)) };
+            // SAFETY: the game's own clear of an item record, as its merge calls it.
+            unsafe { clear(other) };
+        } else {
+            b.quantity = rest;
+        }
+        // SAFETY: the caller's out word; 1 = quantities added.
+        unsafe { *out = 1 };
+        if !PLAIN_LOGGED.swap(true, Ordering::Relaxed) {
+            grim_runtime::log(&format!(
+                "{}: first more_stacks merge this run: item {} {} + {} -> {}{}",
+                super::super::ID,
+                a.id,
+                before.0,
+                before.1,
+                to,
+                if rest > 0 {
+                    format!(", {rest} stays")
+                } else {
+                    String::new()
+                }
+            ));
+        }
+        Some(1)
+    }
+
     /// The merge for charged stacks; `None` = the game's own merge.
     unsafe fn charged(into: *mut Item, other: *mut Item, out: *mut u32) -> Option<u32> {
-        if into.is_null() || other.is_null() || out.is_null() {
+        if into.is_null() || other.is_null() || out.is_null() || !active() {
             return None;
         }
         // SAFETY: the two item records the game passes.
@@ -271,7 +334,7 @@ mod detours {
         // SAFETY: the game's arguments, passed on unchanged.
         let mine = guard::call_or(
             super::super::ID,
-            || unsafe { charged(into, other, out) },
+            || unsafe { plain(into, other, out).or_else(|| charged(into, other, out)) },
             || None,
         );
         match mine {
@@ -281,10 +344,15 @@ mod detours {
     }
 }
 
+/// Puts the hook on the game's merge for `charged_stacks` and/or `more_stacks`.
 #[cfg(target_arch = "x86")]
-pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
+pub fn install(ctx: &mut ModCtx, charged: bool, more: bool) -> Result<(), String> {
+    if !charged && !more {
+        return Ok(());
+    }
     super::RECORD_VA.store(ctx.va(super::RECORD), Ordering::Relaxed);
     CLEAR_VA.store(ctx.va(CLEAR_ITEM), Ordering::Relaxed);
+    GAME_VA.store(ctx.va(super::GAME_PTR), Ordering::Relaxed);
     // SAFETY: the detour has the merge's thiscall signature; the trampoline is stored before the game runs.
     let t = unsafe {
         ctx.hook(
@@ -294,12 +362,19 @@ pub fn install(ctx: &mut ModCtx) -> Result<(), String> {
         )?
     };
     MERGE_TRAMP.store(t, Ordering::Relaxed);
-    ctx.log("merging stacks of charged items (Caduceus, berries, rations) keeps every use");
+    if charged {
+        CHARGED_ON.store(true, Ordering::Relaxed);
+        ctx.log("merging stacks of charged items (Caduceus, berries, rations) keeps every use");
+    }
+    if more {
+        crate::plain::enable();
+        ctx.log("more_stacks: scrolls, spellbooks, keys, powders, treasure and the like stack too");
+    }
     Ok(())
 }
 
 #[cfg(not(target_arch = "x86"))]
-pub fn install(_: &mut ModCtx) -> Result<(), String> {
+pub fn install(_: &mut ModCtx, _: bool, _: bool) -> Result<(), String> {
     Err("the game is 32-bit only".into())
 }
 

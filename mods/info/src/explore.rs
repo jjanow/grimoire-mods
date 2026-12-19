@@ -211,6 +211,9 @@ fn portrait(s: &Snap) -> (String, String) {
         "!Level {}: {} of {} experience for the next.\n",
         s.level, s.exp, s.next
     );
+    if s.level_due() {
+        b += "!A level is due: click to take it (the game's level-up screen).\n";
+    }
     let u = unspent(s);
     if u > 0 {
         b += &format!("!Unspent: {u} points or spells to scribe.\n");

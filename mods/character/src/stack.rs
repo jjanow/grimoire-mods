@@ -4,9 +4,13 @@
 //!
 //! The game's merge compares the ids only and keeps the flags of the item merged into, so two copies that differ
 //! in a flag would lose one copy's flags. Our own checks, before each call:
-//! - the same id and the same flags dword: identified (bit 25), critical (24), the enchantment and craft levels
-//!   (bits 11..19, 23: forged, sharpened, poisoned, enchanted) and every other bit; an unidentified copy never joins an identified one;
-//! - the definition merges at all: word +0x20 bit 15 (charges added) or word +0 bit 9 (quantities added);
+//! - the same id and flags that agree (game-fixes `plain::flags_compatible`): identified (bit 25), critical (24),
+//!   the enchantment and craft levels (bits 11..19, 23: forged, sharpened, poisoned, enchanted) and every other
+//!   bit the same, except where two identified copies came from (bits 0..9: found in another area, original
+//!   issue, made by a recipe), unless one is an NPC's own or was taken in the Necropolix (the thief check asks
+//!   about that area); an unidentified copy never joins an identified one or one of another origin;
+//! - the definition merges at all: word +0x20 bit 15 (charges added), word +0 bit 9 (quantities added), or the
+//!   item is one game-fixes `more_stacks` stacks (scrolls, spellbooks ...: quantities added by its merge hook);
 //! - a charge merge only of single items (quantity 1 each), unless the item is a charged stack that
 //!   `charged_stacks` handles: the game's charge merge drops the other item's quantity;
 //! - charged stacks (definition bits 6 and 9, not ammunition: Caduceus, berries, rations ...) only while
@@ -20,7 +24,7 @@ use grim_mod_quick_equip::api::Thing;
 
 /// The definition fields AUTO-STACK reads: word +0 (bit 6 used up at 0 charges, bit 9 stacks by quantity),
 /// word +0x20 (bit 15: merges by charges), class byte +6 and attack mask +0x2D (ammunition), the refill range
-/// +0x65..+0x66.
+/// +0x65..+0x66; `plain`: game-fixes `more_stacks` is on and stacks this item.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Kind {
     pub w0: u16,
@@ -29,6 +33,7 @@ pub struct Kind {
     pub attacks: u8,
     pub lo: u8,
     pub hi: u8,
+    pub plain: bool,
 }
 
 const DEF_STACK_QTY: u16 = 1 << 9;
@@ -45,6 +50,7 @@ impl Kind {
             attacks: *d.get(0x2D)?,
             lo: *d.get(0x65)?,
             hi: *d.get(0x66)?,
+            plain: false,
         })
     }
 
@@ -56,8 +62,18 @@ impl Kind {
 /// Whether `b` may be merged into `a` by AUTO-STACK (`kept`: game-fixes `charged_stacks` is on).
 pub fn mergeable(a: &Thing, b: &Thing, k: Kind, kept: bool) -> bool {
     // A locked item (2.98) is left alone; junk (2.97) stacks only with junk: the marks are flags bits too.
-    if a.id == 0 || a.id != b.id || a.flags != b.flags || crate::marks::is_locked(a.flags) {
+    if a.id == 0
+        || a.id != b.id
+        || !grim_mod_game_fixes::plain::flags_compatible(a.flags, b.flags)
+        || crate::marks::is_locked(a.flags)
+        || crate::marks::is_locked(b.flags)
+    {
         return false;
+    }
+    if k.plain {
+        // game-fixes' merge hook adds the quantities (same charges, both at least one).
+        return grim_mod_game_fixes::plain::merge((a.charges, a.quantity), (b.charges, b.quantity))
+            .is_some();
     }
     if k.charged_stack() {
         // Only where `charged_stacks` takes the merge itself: elsewhere it hands it to the game's, which loses uses.
@@ -130,6 +146,7 @@ mod tests {
         attacks: 0,
         lo: 12,
         hi: 36,
+        plain: false,
     };
     const WAND: Kind = Kind {
         w0: 0,
@@ -138,6 +155,7 @@ mod tests {
         attacks: 0,
         lo: 2,
         hi: 7,
+        plain: false,
     };
     const CADUCEUS: Kind = Kind {
         w0: 1 << 9 | 1 << 6,
@@ -146,6 +164,7 @@ mod tests {
         attacks: 0,
         lo: 7,
         hi: 27,
+        plain: false,
     };
     const RATIONS: Kind = Kind {
         w0: 1 << 9 | 1 << 6,
@@ -154,6 +173,7 @@ mod tests {
         attacks: 0,
         lo: 1,
         hi: 1,
+        plain: false,
     };
     const SWORD: Kind = Kind {
         w0: 0,
@@ -162,6 +182,18 @@ mod tests {
         attacks: 0,
         lo: 0,
         hi: 0,
+        plain: false,
+    };
+
+    /// A scroll or gem that game-fixes `more_stacks` stacks (no stack bit of its own).
+    const SCROLL: Kind = Kind {
+        w0: 0x60,
+        w20: 0,
+        class: 6,
+        attacks: 0,
+        lo: 1,
+        hi: 1,
+        plain: true,
     };
 
     fn t(id: u16, charges: u8, quantity: u8, flags: u32) -> Thing {
@@ -179,6 +211,7 @@ mod tests {
             2 => WAND,
             3 => CADUCEUS,
             4 => RATIONS,
+            6 => SCROLL,
             _ => SWORD,
         })
     }
@@ -190,6 +223,19 @@ mod tests {
             return;
         }
         let k = kind(a.id).unwrap();
+        if k.plain {
+            // game-fixes' `more_stacks` hook.
+            if let Some((x, y)) =
+                grim_mod_game_fixes::plain::merge((a.charges, a.quantity), (b.charges, b.quantity))
+            {
+                s[i].quantity = x;
+                s[j].quantity = y;
+                if y == 0 {
+                    s[j] = Thing::default();
+                }
+            }
+            return;
+        }
         let (x, y) = if k.w20 & DEF_STACK_CHARGES != 0 {
             (a.charges, b.charges)
         } else if k.w0 & DEF_STACK_QTY != 0 {
@@ -317,6 +363,81 @@ mod tests {
     }
 
     #[test]
+    fn origins_dont_keep_copies_apart() {
+        // The user's save (s104): two Legs of Ham, potions, True Seeing x3, scrolls that differ only in where
+        // they were found (flags low byte = area, bits 8..9 = 1).
+        let (s, n) = run(
+            vec![
+                t(1, 12, 1, 0x0200_0105),
+                t(1, 12, 1, 0x0200_0102),
+                t(1, 12, 1, 0x0200_0103),
+                t(6, 1, 1, 0x0200_0502),
+                t(6, 1, 1, 0x0200_0505),
+            ],
+            true,
+        );
+        assert_eq!(n, 3);
+        assert_eq!(
+            s[0],
+            t(1, 12, 3, 0x0200_0105),
+            "the first copy keeps its origin"
+        );
+        assert_eq!(s[3], t(6, 1, 2, 0x0200_0502));
+        assert_eq!(s[1], Thing::default());
+        assert_eq!(s[4], Thing::default());
+    }
+
+    #[test]
+    fn origins_that_matter_stay_apart() {
+        let id = 1 << 25;
+        let (s, n) = run(
+            vec![
+                t(1, 12, 1, id | 0x105),
+                t(1, 12, 1, id | 0x207), // NPC 7's own: stays
+                t(1, 12, 1, id | 0x121), // taken in the Necropolix (area 33): stays
+                t(1, 12, 1, 0x105),      // unidentified: stays
+                t(1, 12, 1, 0x102),      // unidentified, another origin: stays
+                t(1, 12, 1, id | 0x121), // joins slot 2
+            ],
+            true,
+        );
+        assert_eq!(n, 1);
+        assert_eq!(s[0].quantity, 1);
+        assert_eq!(s[1].quantity, 1);
+        assert_eq!(s[2].quantity, 2);
+        assert_eq!(s[3].quantity, 1);
+        assert_eq!(s[4].quantity, 1);
+        assert_eq!(s[5], Thing::default());
+    }
+
+    #[test]
+    fn plain_items_stack_by_quantity() {
+        let id = 1 << 25;
+        let (s, n) = run(
+            vec![
+                t(6, 1, 1, id | 0x105),
+                t(6, 1, 3, id),
+                t(6, 1, 1, 0x105), // unidentified: stays
+                t(6, 1, 253, id),  // fills slot 0 to 254, 3 stay
+            ],
+            true,
+        );
+        assert_eq!(n, 2);
+        assert_eq!(s[0], t(6, 1, 254, id | 0x105));
+        assert_eq!(s[1], Thing::default());
+        assert_eq!(s[2].quantity, 1);
+        assert_eq!(s[3].quantity, 3);
+        // Without game-fixes' `more_stacks` (plain = false) a scroll is like a sword.
+        let off = Kind {
+            plain: false,
+            ..SCROLL
+        };
+        assert!(!mergeable(&t(6, 1, 1, id), &t(6, 1, 1, id), off, true));
+        // Different charges never merge (a use would be lost or made).
+        assert!(!mergeable(&t(6, 1, 1, id), &t(6, 0, 1, id), SCROLL, true));
+    }
+
+    #[test]
     fn swords_never() {
         let (_, n) = run(vec![t(9, 0, 1, 0), t(9, 0, 1, 0)], true);
         assert_eq!(n, 0);
@@ -343,6 +464,7 @@ mod tests {
                 attacks: 0x20,
                 lo: 12,
                 hi: 36,
+                plain: false,
             })
         );
         assert_eq!(Kind::parse(&d[..4]), None);
