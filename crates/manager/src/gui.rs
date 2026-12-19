@@ -683,6 +683,26 @@ impl App {
         }
     }
 
+    /// Writes the game's text for translators (2.106) and opens the folder.
+    fn export_text(&mut self) {
+        let Some(g) = &self.game else { return };
+        match crate::gametext::export(&g.dir, None) {
+            Ok(sum) => {
+                open_in_file_manager(&sum.dir);
+                self.set_msg(
+                    tr!(
+                        "done_text_export",
+                        sum.strings,
+                        sum.files,
+                        sum.dir.display()
+                    ),
+                    false,
+                );
+            }
+            Err(e) => self.set_msg(e, true),
+        }
+    }
+
     // --- top and bottom bars ---
 
     fn top_bar(&mut self, ui: &mut egui::Ui) {
@@ -996,6 +1016,15 @@ impl App {
                 ui.add_space(4.0);
                 if ui.button(tr!("gui_save_report")).clicked() {
                     self.save_report();
+                }
+            });
+            ui.add_space(10.0);
+            card(ui, |ui| {
+                section_title(ui, &tr!("gui_text_title"));
+                ui.label(RichText::new(tr!("gui_text_help")).weak());
+                ui.add_space(4.0);
+                if ui.button(tr!("gui_text_export")).clicked() {
+                    self.export_text();
                 }
             });
         }

@@ -10,6 +10,7 @@ pub mod info;
 pub mod log;
 pub mod map;
 pub mod party;
+pub mod quick;
 
 use crate::draw::Canvas;
 use crate::slots::Panel;
@@ -70,6 +71,7 @@ pub fn make(p: Panel) -> Box<dyn View> {
         Panel::Info => Box::new(info::Info::new()),
         Panel::Log => Box::new(log::LogView::new()),
         Panel::Guide => Box::new(guide::GuidePane::new()),
+        Panel::Quick => Box::new(quick::QuickView::new()),
     }
 }
 

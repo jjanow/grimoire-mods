@@ -116,6 +116,9 @@ Commands:
                               write a text report to attach to a bug report
   update [--yes] [--check]    update grimoire-mods and the loader from GitHub
                               releases (asks first)
+  export-text [--output DIR]  write the game's text into UTF-8 .po files for
+                              translators (default: <game>/mods/translation/export;
+                              read from your own copy, overwrites only that folder)
   default-config              print the default settings file
   gui                         open the app
 
@@ -375,6 +378,10 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
         "{}: {} moved into free slots, {} left on the pages (no room).",
     ),
     (
+        "done_text_export",
+        "{} strings in {} files written to {} (see README.txt there).",
+    ),
+    (
         "done_report",
         "Report written to {}. Attach it to your issue on GitHub.",
     ),
@@ -424,6 +431,18 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     // --- errors from the library parts ---
     ("err_read", "can't read {}: {}"),
     ("err_write", "can't write {}: {}"),
+    (
+        "err_text_dir_foreign",
+        "{} holds other files and isn't an earlier text export; pick an empty or new folder",
+    ),
+    (
+        "err_text_translated",
+        "{} holds translations; a new export would overwrite them. Move your files out of the export folder (or export to a new one with --output) and try again",
+    ),
+    (
+        "err_text_build",
+        "the game build isn't the supported one (exe {}…); the text export reads only that build",
+    ),
     ("err_remove", "can't remove {}: {}"),
     ("err_config_parse", "{} isn't valid TOML: {}"),
     ("err_config_shape", "`{}` in config.toml isn't a table"),
@@ -576,6 +595,12 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
         "Save a report and attach it to an issue on GitHub. Your home folder name is left out.",
     ),
     ("gui_save_report", "Save bug report…"),
+    ("gui_text_title", "Translate"),
+    (
+        "gui_text_help",
+        "Write the game's text into UTF-8 .po files for translating (mods/translation/export in the game folder).",
+    ),
+    ("gui_text_export", "Export game text"),
     ("gui_report_title", "Save the bug report"),
     ("gui_welcome", "Grimoire not found"),
     (

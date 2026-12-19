@@ -61,7 +61,8 @@ impl Flag {
     }
 }
 
-/// The search text and the filters that are on; kept while the game runs (lib.rs), not across a restart.
+/// The search text and the filters that are on; kept while the game runs, and across a restart with the setting
+/// `remember` (2.102, `keep.rs`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Query {
     pub text: String,
@@ -78,6 +79,24 @@ impl Query {
 
     pub fn toggle(&mut self, f: Flag) {
         self.flags ^= f.bit();
+    }
+
+    /// The filters that are on, one bit each in [`FLAGS`] order (2.102 keeps them in a file).
+    pub fn flag_bits(&self) -> u8 {
+        self.flags
+    }
+
+    /// A query from its text and [`Query::flag_bits`] (bits past the filters dropped, the text cut to
+    /// [`MAX_TEXT`] and stripped of control characters).
+    pub fn from_parts(text: &str, bits: u8) -> Self {
+        let mut q = Query {
+            text: String::new(),
+            flags: bits & ((1u16 << FLAGS.len()) - 1) as u8,
+        };
+        for ch in text.chars() {
+            q.push(ch);
+        }
+        q
     }
 
     /// Nothing typed and no filter on.

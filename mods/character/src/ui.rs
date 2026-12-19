@@ -236,6 +236,13 @@ pub struct Thing {
     /// Marked as junk (copy flags bit 26, PLAN 2.97) or locked (bit 27, 2.98).
     pub junk: bool,
     pub locked: bool,
+    /// Weight x quantity, tenths of a pound (definition +0x22, as the load sums it; 2.104).
+    pub weight: i32,
+    /// A two-handed weapon (definition word +0 bit 2).
+    pub two_handed: bool,
+    /// Worn and cursed: the worn copy's curse bits 20..22 are set, so the game's take-off check 0x5F4C10 keeps it
+    /// on (2.104).
+    pub stuck: bool,
 }
 
 /// A merge recipe: the item merges with `partner`; `skill` is the `@SKILLS` id rolled (0: none) and `need` the
@@ -450,6 +457,8 @@ pub struct Model {
     /// The game's school names, 1..12 at 1..12.
     pub schools: Vec<String>,
     pub shop: Shop,
+    /// `page_weight`'s share (2.104, [`crate::weigh`]); None when page items weigh nothing.
+    pub shares: Option<crate::weigh::Shares>,
 }
 
 /// A known spell, with info's text about it for this caster.
@@ -518,6 +527,8 @@ pub enum Action {
     },
     /// ASSAY ALL by the selected character (`assay.rs`).
     AssayAll,
+    /// Ctrl+Z: the last drop taken back from the floor (PLAN 2.103, `drop.rs`).
+    UndoDrop,
 }
 
 /// Where an item was picked up from.
@@ -534,6 +545,8 @@ pub struct State {
     /// The left press: what it was on.
     pub press: Option<Hit>,
     pub hover: Option<Hit>,
+    /// A page tab or party card under the pointer while an item is carried (2.104's load preview).
+    pub point: Option<Hit>,
     /// The last result line (a refusal or a curse, in the game's words).
     pub message: String,
     pub skill: usize,
@@ -573,6 +586,7 @@ impl Default for State {
             held: None,
             press: None,
             hover: None,
+            point: None,
             message: String::new(),
             skill: 0,
             school: 0,
@@ -1667,21 +1681,46 @@ fn equipment(
     }
     let lp = pct(m.snap.load, m.snap.max_load.max(1));
     c.text(x + 12, vy + 2, "LOAD", Font::Small, LABEL);
+    // The load after the move the screen would make (2.104): the gauge's mark and a line under it, in the
+    // warning colour when the Encumbrance step goes up, green when it goes down.
+    let after = crate::weigh::preview(m, s);
+    let (num, num_col) = match &after {
+        Some(p) => (
+            format!(
+                "{} > {} / {} lb",
+                m.snap.load,
+                p.after.max(0) / 10,
+                m.snap.max_load
+            ),
+            match p.crosses() {
+                Some(true) => ORANGE,
+                Some(false) => VIT,
+                None => BRIGHT,
+            },
+        ),
+        None => (format!("{} / {} lb", m.snap.load, m.snap.max_load), TEXT),
+    };
+    // The gauge gives way to a longer number.
+    let gw = (lw - 150)
+        .min(lw - 12 - 52 - 10 - c.text_w(&num, Font::Small))
+        .max(0);
     c.gauge(
         x + 52,
         vy + 6,
-        lw - 150,
+        gw,
         7,
         lp,
         if lp > 100 { ORANGE } else { SPI },
     );
-    c.text_r(
-        x + lw - 12,
-        vy + 2,
-        &format!("{} / {} lb", m.snap.load, m.snap.max_load),
-        Font::Small,
-        TEXT,
-    );
+    if let Some(p) = &after {
+        if gw >= 4 {
+            let ax =
+                x + 52 + gw * pct(p.after.max(0) / 10, m.snap.max_load.max(1)).clamp(0, 100) / 100;
+            c.rect(ax.min(x + 52 + gw - 2), vy + 3, 2, 13, num_col);
+        }
+        c.text(x + 52, vy + 20, &p.line(), Font::Small, num_col);
+    }
+    c.text_r(x + lw - 12, vy + 2, &num, Font::Small, num_col);
     hits.tip(x + 8, vy, lw - 16, 18, Tip::Load);
     // The item buttons: the game's LOOK, USE, ASSAY and DROP by this character, and TAKE (the screen closes
     // with the item on the game's pointer, for the world: a key for a lock, an item for a place).

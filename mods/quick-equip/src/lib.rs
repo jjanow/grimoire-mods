@@ -1062,6 +1062,18 @@ mod game {
         it.flags & FLAG_CRITICAL != 0 && unsafe { *(va(CRIT_LOCK) as *const u32) } != 1
     }
 
+    /// The store slot a menu DROP takes its item from, while the floor drop runs (usize::MAX: none, the
+    /// player's own drop of what the pointer holds). The character mod's UNDO (2.103) puts the item back there.
+    pub static DROP_SLOT: AtomicUsize = AtomicUsize::new(usize::MAX);
+
+    /// DROP of store slot `slot`'s item: on the pointer, the game's floor drop, what is left back in its slot
+    /// (`with_held`), with the slot known to the drop hooks meanwhile.
+    pub fn drop_slot(screen: usize, slot: usize) {
+        DROP_SLOT.store(slot, Ordering::Relaxed);
+        with_held(screen, slot, || floor_drop(screen));
+        DROP_SLOT.store(usize::MAX, Ordering::Relaxed);
+    }
+
     /// The game's floor drop of the item on the pointer (the floor button's click): onto the party's square, or
     /// the game's "CRITICAL!" refusal in the message box, the item kept on the pointer.
     pub fn floor_drop(screen: usize) {
@@ -1291,7 +1303,7 @@ fn ws_drop(ws: usize, screen: usize, cell: usize, iname: &str) {
         ws_line(ws, &text(GUI, T_CRITICAL));
         return;
     }
-    with_held(screen, cell, || floor_drop(screen));
+    drop_slot(screen, cell);
     if store_get(cell) == it {
         return;
     }
@@ -1627,7 +1639,7 @@ fn bar_right_click(screen: usize, cell: usize, screen_char: Option<usize>) -> bo
     let r = pick(screen, &iname, &entries);
     match r {
         ID_DROP => {
-            with_held(screen, slot, || floor_drop(screen));
+            drop_slot(screen, slot);
             if store_get(slot) != it {
                 grim_runtime::log(&format!("{ID}: dropped {iname} ({}) from the bar", it.id));
             }

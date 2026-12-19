@@ -323,6 +323,13 @@ running.
     gives three rolls (the third is kept) and asks for the dice (6D8 or 8D6) again before each re-roll. With
     `unlimited_bonus_rolls = true`, ROLL AGAIN works as often as you like and rolls the dice you chose for the
     first roll straight away, one click a roll (each new character picks its dice on its first roll).
+  - An option, not a fix (off by default): every start's own things in one game. The five starts (main menu
+    SETTINGS > GAME START) are open to every party, but THE SHRINE alone hands out the Owl Figurine, WILDERNESS the
+    Key of the Ancients, only the EERIE WASTES start reaches the Skull of Hathor-Sogg, and only a SANCTUARY party
+    can ever get into the Sanctuary under Crowl. With `all_starts = true`, a new game (Quick Start too) also puts
+    the figurine, the key and the skull among the party's items and opens the Sanctuary's hatch in the cellar of
+    Crowl (38, 10); its own start's things come as usual and the other starts' journal entries are not added.
+    Loaded saves are left as they are.
   - The cursor trailed behind the mouse on Windows, the more so the faster the mouse reports (1000 Hz gaming
     mice). The game handles one queued mouse move per frame, so moves pile up whenever a frame takes longer than
     the mouse's interval. Now only the newest queued move counts; clicks and keys are untouched (`mouse_moves`,
@@ -525,7 +532,7 @@ running.
   what is worn, critical, cursed (once assayed with Super ID), sellable. They combine with each other and with
   the tab, the matches gather at the front of the grid with a count ("7 OF 63"), and they stay set until the
   game is closed.
-  **Pages** (next release): the party's items are no longer capped at 100. With the 100 cells full, a new item
+  **Pages** (since v3.2.0): the party's items are no longer capped at 100. With the 100 cells full, a new item
   goes onto page 2 and on (quest items, keys and bags always stay on page 1, swapping an ordinary item out). Page
   arrows and page tabs with counts sit above the grid; **PgUp** / **PgDn** turn them, NEW PAGE adds one, and
   dropping an item on a page tab moves it there. Items on the pages recharge as in the 100 cells, quests, NPCs
@@ -539,10 +546,10 @@ running.
   dropped (also from quick-equip's menu or the game's floor button); AUTO-STACK stacks junk only with junk. In a
   shop, SELL asks "SELL ALL JUNK" first when you carry junk: every junk item, from any page, is sold through the
   game's own sale at its prices, with one total at the end. Critical (quest) items can't be junk.
-  **ASSAY ALL** (next release): the selected character assays every unidentified item the party carries or wears,
+  **ASSAY ALL** (since v3.2.0): the selected character assays every unidentified item the party carries or wears,
   in one go, by the game's own test (no rolls are involved: a failed item stays failed until the skill grows),
   with one summary line. The frames now use the game's own gold chain border and the equipment screen's dragons
-  (next release), in the window style chosen in your game.
+  (since v3.2.0), in the window style chosen in your game.
   **STATS** (the review screen's record, vitals and points to spend, each attribute's base and current value),
   **SKILLS** (base, item bonus, value and training progress, and info's text on what the skill does and how it
   trains), **SPELLS** (the known spells by school, where each can be cast and its cost per power, and info's
@@ -565,7 +572,19 @@ running.
   vitality, magic, load, the record, the points to spend, each attribute) to see what it is and what it does,
   with this character's numbers: TAC as NAC + BAC + CAC + IAC + MAC, IAC by worn piece, CAC by condition, how
   each bar comes back and what 0 does. It shows in the right bar, or on the bottom line on a 4:3 screen.
-  Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`, `pages`, `page_weight`.
+  While an item is held or pointed at (since v3.2.0), the LOAD line shows the load after the move and the
+  Encumbrance it would give, orange when it goes up a step (encumbered, 60 % where turns are lost, above 90 %
+  where most actions are refused) and green when it comes down. The screen opens as it was left (since v3.2.0):
+  tab, category, search, filters, page and character; the hand slots, EQUIP, portraits and the backpack still
+  open their own tab, and `remember` (off) keeps it across restarts.
+  **Drops** (since v3.2.0): dropping a quest item, an enchanted, unidentified or magical item, or one worth
+  `drop_confirm_value` gold or more (100) asks first in the game's own box, from the screen's DROP, quick-equip's
+  DROP or the floor button; junk never asks. **Ctrl+Z** (exploring or on the screen) takes the last drop back
+  exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends
+  it). The game's floor keeps only an item's kind, number and charges, so an item picked up from the floor the
+  normal way comes back without its enchantment, identification or marks; Ctrl+Z avoids that.
+  Settings: `key`, `equipment_screen`, `review_screen`, `workshop_screen`, `pages`, `page_weight`, `remember`,
+  `drop_confirm`, `drop_confirm_value`, `drop_undo`.
 - **side-panels** (on, since v2.1.0): on a wide screen, panels in the black bars beside the
   picture: **party** (each character's hit points, spirit, vitality and magic, conditions with their strength, a
   LEVEL UP marker; click a character to open their review screen), **map** (the area drawn the way the game's own
@@ -585,6 +604,11 @@ running.
   value. `party_text` sets the colour of the party panel's names, bar names and numbers: `game` (the default),
   `white`, `black`, `gold`, `blue`, `parchment`, `green` or `red`. Bars narrower than 200 px (16:10 screens such as 1680×1050, any 4:3 screen) stay
   black.
+  **Quick-use bar** (since v3.2.0): the party's potions, scrolls and food with their counts, pages included. Click
+  one, then a portrait or a party row, and that character uses it through the game's own USE; point at one for its
+  description; a right click pins it to the front (kept in `mods\quick-bar.txt`). It sits at the foot of the
+  right bar (`quick_bar`: `right`, `left` or `off`); on a 4:3 screen it is a strip over the Grimoire title between
+  the moon and dice buttons. It hides in fights.
 - **notebook** (on, since v2.0.0): an in-game notebook for your own notes. Press **N** while exploring and a page
   opens over the screen; type as in any text box (Enter, Backspace, Delete, the arrows, Home/End, Page Up/Down,
   Ctrl+Home/End, the mouse wheel scrolls; accented letters from dead keys work). **Ctrl+L** writes where the party
@@ -662,7 +686,9 @@ uninstalls the loader (keeping your settings), switches mods and changes their s
 option (or the bottle's DLL override), and checks for a new release each time it starts. Mac support is untested:
 nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
-command line (`grimoire-mods --help`), for example `grimoire-mods update --check`; started without a command it
+command line (`grimoire-mods --help`), for example `grimoire-mods update --check`. For translators (since v3.2.0),
+`grimoire-mods export-text` writes the game's text from your own copy into UTF-8 `.po` files (see
+[docs/install.md](docs/install.md)); loading translations into the game is planned; started without a command it
 opens its window (in development builds; the released manager does so only outside a terminal on Linux).
 
 ## Why the game crawls under Proton/Wine

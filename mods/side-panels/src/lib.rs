@@ -18,6 +18,7 @@
 pub(crate) use grim_art::{art, draw, skin};
 pub mod game;
 mod panels;
+pub mod quick;
 mod slots;
 
 use std::sync::Mutex;
@@ -44,7 +45,11 @@ pub static MOD: ModDef = ModDef {
                # The party window's text colour (names, bar names, numbers; conditions, LEVEL UP and the dead keep\n\
                # their own): \"game\" (names pale, numbers white), \"white\", \"black\" (with a light shadow), \"gold\",\n\
                # \"blue\" (the name plates' blue-grey), \"parchment\", \"green\", \"red\".\n\
-               party_text = \"game\"",
+               party_text = \"game\"\n\
+               # The quick-use bar (potions, scrolls, food: click one, then a character): \"left\" or \"right\" puts it\n\
+               # at the foot of that bar (unless \"quick\" is named in left or right above), \"off\" has none. With no side\n\
+               # bars wide enough for panels (4:3) it is a strip over the Grimoire title instead. Pins: mods\\quick-bar.txt.\n\
+               quick_bar = \"right\"",
     init,
 };
 
@@ -328,6 +333,12 @@ fn tick() {
                 st.dirty.fill(false);
             }
         }
+        let quick_slot = st.slots.iter().find(|s| s.panel == Panel::Quick).copied();
+        quick::IN_BAR.store(play && quick_slot.is_some(), Ordering::Relaxed);
+        if let Some(q) = quick_slot {
+            panels::quick::TOP.store(q.y, Ordering::Relaxed);
+            panels::quick::RIGHT.store(q.side == Side::Right, Ordering::Relaxed);
+        }
         let show = play && !st.slots.is_empty();
         if !show {
             OWN_LEFT.store(0, Ordering::Relaxed);
@@ -383,14 +394,39 @@ fn tick() {
 
 // ---- mouse (window thread) ----
 
-fn owns(x: i32, _y: i32) -> bool {
+fn owns(x: i32, y: i32) -> bool {
     // Switched off after a fault: the bars go back to the game.
     !guard::is_failed(ID)
-        && (x < OWN_LEFT.load(Ordering::Relaxed) || x >= OWN_RIGHT.load(Ordering::Relaxed))
+        && (x < OWN_LEFT.load(Ordering::Relaxed)
+            || x >= OWN_RIGHT.load(Ordering::Relaxed)
+            || quick::owns(x, y))
 }
 
 fn mouse(msg: u32, wp: usize, x: i32, y: i32) {
     guard::call(ID, || {
+        // The quick bar's share of the picture (its strip, the portraits while an item is chosen).
+        let in_bars =
+            x < OWN_LEFT.load(Ordering::Relaxed) || x >= OWN_RIGHT.load(Ordering::Relaxed);
+        if !in_bars && msg != fit::WM_MOUSELEAVE {
+            if let Some(st) = state().as_mut()
+                && let Some(i) = st.hover.take()
+            {
+                let s = st.slots[i];
+                let none = Area {
+                    x: 0,
+                    y: 0,
+                    w: 0,
+                    h: 0,
+                };
+                st.view(s.side, s.idx).mouse(panels::LEAVE, 0, -1, -1, none);
+                st.dirty[i] = true;
+            }
+            quick::mouse(msg, wp, x, y);
+            return;
+        }
+        if msg == fit::WM_MOUSELEAVE {
+            quick::strip::leave();
+        }
         let mut g = state();
         let Some(st) = g.as_mut() else {
             return;
@@ -450,11 +486,27 @@ fn mouse(msg: u32, wp: usize, x: i32, y: i32) {
     });
 }
 
+/// `quick_bar`: "left" 1, "right" 2, "off" 0 (absent: right).
+fn quick_place(v: Option<&grim_runtime::toml::Value>) -> Result<u8, String> {
+    match v.map(|v| v.as_str().map(|s| s.trim().to_ascii_lowercase())) {
+        None => Ok(2),
+        Some(Some(s)) if s == "left" => Ok(1),
+        Some(Some(s)) if s == "right" => Ok(2),
+        Some(Some(s)) if s == "off" || s.is_empty() => Ok(0),
+        _ => Err("quick_bar: use \"left\", \"right\" or \"off\"".into()),
+    }
+}
+
 static HOOKS: fit::BarHooks = fit::BarHooks { tick, owns, mouse };
 
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
-    let left = slots::parse("left", ctx.settings().get("left"))?;
-    let right = slots::parse("right", ctx.settings().get("right"))?;
+    let mut left = slots::parse("left", ctx.settings().get("left"))?;
+    let mut right = slots::parse("right", ctx.settings().get("right"))?;
+    let place = quick_place(ctx.settings().get("quick_bar"))?;
+    quick::PLACE.store(place, Ordering::Relaxed);
+    if place != 0 && !left.contains(&Panel::Quick) && !right.contains(&Panel::Quick) {
+        if place == 2 { &mut right } else { &mut left }.push(Panel::Quick);
+    }
     panels::party::set_text(ctx.settings().get("party_text"))?;
     STATS_ON.store(
         ctx.settings()
@@ -478,6 +530,10 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     *RIGHT.lock().unwrap_or_else(|e| e.into_inner()) = right;
     game::install(ctx)?;
     panels::install(ctx, &used)?;
+    if place != 0 {
+        quick::load_pins();
+        quick::strip::install(ctx)?;
+    }
     fit::set_hooks(&HOOKS);
     Ok(())
 }
@@ -498,5 +554,17 @@ mod tests {
             Ok(vec![Panel::Log, Panel::Info])
         );
         assert_eq!(t.get("party_text").and_then(|v| v.as_str()), Some("game"));
+        assert_eq!(quick_place(t.get("quick_bar")), Ok(2));
+        assert_eq!(quick_place(None), Ok(2));
+        assert_eq!(
+            quick_place(Some(&toml::Value::String("left".into()))),
+            Ok(1)
+        );
+        assert_eq!(
+            quick_place(Some(&toml::Value::String("Right".into()))),
+            Ok(2)
+        );
+        assert_eq!(quick_place(Some(&toml::Value::String("off".into()))), Ok(0));
+        assert!(quick_place(Some(&toml::Value::String("up".into()))).is_err());
     }
 }

@@ -37,6 +37,7 @@ pub const COMMANDS: &[(&str, &[&str])] = &[
     ("pages-back", &["--game"]),
     ("report", &["--game", "--output", "--stdout"]),
     ("update", &["--game", "--yes", "--check"]),
+    ("export-text", &["--game", "--output"]),
     ("default-config", &[]),
     ("gui", &["--game"]),
 ];
@@ -179,6 +180,7 @@ pub fn run(a: Args) -> ExitCode {
         "pages-back" => cmd_pages_back(&a),
         "report" => cmd_report(&a),
         "update" => cmd_update(&a),
+        "export-text" => cmd_export_text(&a),
         "default-config" => {
             print!("{}", mods::default_settings_text());
             Ok(())
@@ -695,6 +697,21 @@ fn cmd_report(a: &Args) -> Result<(), String> {
     });
     std::fs::write(&path, text).map_err(|e| tr!("err_write", path.display(), e))?;
     println!("{}", tr!("done_report", path.display()));
+    Ok(())
+}
+
+fn cmd_export_text(a: &Args) -> Result<(), String> {
+    let g = pick_game(a)?;
+    let sum = crate::gametext::export(&g.dir, a.output.as_deref())?;
+    println!(
+        "{}",
+        tr!(
+            "done_text_export",
+            sum.strings,
+            sum.files,
+            sum.dir.display()
+        )
+    );
     Ok(())
 }
 

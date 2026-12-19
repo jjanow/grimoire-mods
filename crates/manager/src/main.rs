@@ -11,6 +11,7 @@
 mod bottle;
 mod cli;
 mod config;
+mod gametext;
 mod gui;
 mod i18n;
 mod install;

@@ -111,6 +111,7 @@ pub mod silence;
 pub mod skill_points;
 mod sound;
 pub mod spells;
+mod starts;
 pub mod terrain;
 mod timestop;
 pub mod traps;
@@ -336,7 +337,15 @@ pub static MOD: ModDef = ModDef {
                # (the third is kept), each re-roll asking for the dice (6D8 or 8D6) again. true = ROLL AGAIN as\n\
                # often as you like, and it rolls the dice chosen for the first roll at once (one click a roll;\n\
                # each new character picks its dice on its first roll). false = as the game has it.\n\
-               unlimited_bonus_rolls = false",
+               unlimited_bonus_rolls = false\n\
+               # Every start's own things in one game (not a bug, a matter of taste): the five starts (main menu\n\
+               # SETTINGS > GAME START) are open to every party, but some things come with one start only: THE\n\
+               # SHRINE's Owl Figurine, WILDERNESS's Key of the Ancients, the Skull of Hathor-Sogg lying in the Eerie\n\
+               # Wastes (only that start goes there) and the Sanctuary under Crowl (its hatch in the village cellar\n\
+               # opens only from inside). true = a new game, whatever its start, also gets the figurine, the key and\n\
+               # the skull in the party's items, and the Sanctuary's hatch at Crowl (38, 10) is open. Only for a new\n\
+               # game (Quick Start too), not a loaded save. false = as the game has it.\n\
+               all_starts = false",
     init,
 };
 
@@ -959,6 +968,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     if ctx.bool("unlimited_bonus_rolls") {
         rerolls::install(ctx)?;
     }
+    if ctx.bool("all_starts") {
+        starts::install(ctx)?;
+    }
     if ctx.bool("cursor_reset") {
         hook_cursor(ctx)?;
         ctx.log("normal pointer in the game menu and the quest notes");
@@ -1022,5 +1034,6 @@ mod tests {
         }
         assert_eq!(t["time_stop"].as_str(), Some("game"));
         assert_eq!(t["unlimited_bonus_rolls"].as_bool(), Some(false));
+        assert_eq!(t["all_starts"].as_bool(), Some(false));
     }
 }

@@ -45,6 +45,17 @@ pub enum Request {
     Map,
     /// Look up area `a`'s name (`@CHKPOINTS`) for the map panel's title.
     AreaName(u8),
+    /// The quick-use bar: character `who` USEs an item of kind (id, identified) (quick/live.rs).
+    Use { id: u16, ident: bool, who: Who },
+    /// The quick-use bar: an item was chosen; the message box asks for the character.
+    Prompt(u16, bool),
+}
+
+/// Who a quick-bar use is for: a party record (the party panel's rows) or a screen panel (a portrait click).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Who {
+    Record(usize),
+    Panel(usize),
 }
 
 static REQUESTS: Mutex<Vec<Request>> = Mutex::new(Vec::new());
@@ -69,18 +80,28 @@ fn now_ms() -> u64 {
 
 /// Queues a request; requests that are already waiting are not doubled, and none is queued while the
 /// exploring passes are not running (see [`PASS_MS`]).
-pub fn request(r: Request) {
+pub fn request(r: Request) -> bool {
     // Clicks only: a lookup (area name) waits for the next pass whenever it comes (s62: the map's first request,
     // made before any pass had run, was dropped and the title never got its name).
-    let click = matches!(r, Request::Review(_) | Request::Map);
+    let click = matches!(
+        r,
+        Request::Review(_) | Request::Map | Request::Use { .. } | Request::Prompt(..)
+    );
     let last = PASS_MS.load(Ordering::Relaxed);
     if click && (last == 0 || now_ms().saturating_sub(last) > PASS_FRESH_MS) {
-        return;
+        return false;
     }
     let mut q = REQUESTS.lock().unwrap_or_else(|e| e.into_inner());
     if !q.contains(&r) && q.len() < 8 {
         q.push(r);
     }
+    true
+}
+
+/// An exploring pass ended within the last second (exploring, not a fight or a window of its own).
+pub fn pass_fresh() -> bool {
+    let last = PASS_MS.load(Ordering::Relaxed);
+    last != 0 && now_ms().saturating_sub(last) <= PASS_FRESH_MS
 }
 
 /// The exploring screen while its adventure loop runs and it is in play (`S+0x2E2 == 1`), else None.
@@ -162,6 +183,7 @@ mod detours {
         let prev = PASS_MS.swap(now, Ordering::Relaxed);
         crate::panels::info::on_pass();
         crate::panels::map::on_pass(s);
+        crate::quick::live::on_pass(s);
         let todo: Vec<Request> =
             std::mem::take(&mut *REQUESTS.lock().unwrap_or_else(|e| e.into_inner()));
         // A long pass ran a modal window (or a fight): clicks made before it are stale. Lookups still run: the map
@@ -176,6 +198,8 @@ mod detours {
                 Request::Review(k) => review(s, k),
                 Request::Map => crate::panels::map::open_map(s),
                 Request::AreaName(a) => crate::panels::map::look_up_name(a),
+                Request::Use { id, ident, who } => crate::quick::live::use_item(s, id, ident, who),
+                Request::Prompt(id, ident) => crate::quick::live::prompt(id, ident),
             }
         }
     }

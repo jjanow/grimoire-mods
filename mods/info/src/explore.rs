@@ -330,7 +330,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         ),
         Ctl::Floor => (
             "FLOOR",
-            "The floor of this square. Empty-handed: a click picks up the top item lying here (its picture shows). Holding an item: a click drops it here.\n- A critical (quest) item drops only with SETTINGS > CRITICAL ITEM LOCK at NONE; ALWAYS and ADAPTIVE both refuse it (\"CRITICAL!\").\n- An item locked on the character screen (LOCK, key L; the character mod) is refused as well (\"ITEM LOCKED!\").".into(),
+            "The floor of this square. Empty-handed: a click picks up the top item lying here (its picture shows). Holding an item: a click drops it here.\n- A critical (quest) item drops only with SETTINGS > CRITICAL ITEM LOCK at NONE; ALWAYS and ADAPTIVE both refuse it (\"CRITICAL!\").\n- An item locked on the character screen (LOCK, key L; the character mod) is refused as well (\"ITEM LOCKED!\").\n- The floor keeps only what an item is and how many: picked up again with a click, it loses its enchantments and marks. Ctrl+Z (the character mod) takes the last dropped item back as it was while the party stands on this square; a valuable item asks before it drops.".into(),
         ),
         Ctl::BarArrow(n) => (
             "ITEM BAR",

@@ -105,7 +105,7 @@ pub fn sold_lines(sold: usize, gold: i64, kept: usize) -> Vec<String> {
 }
 
 #[cfg(target_arch = "x86")]
-pub use imp::install;
+pub use imp::{install, pick, say};
 
 #[cfg(target_arch = "x86")]
 mod imp {
@@ -246,7 +246,7 @@ mod imp {
     }
 
     /// Shows `lines` in the exploring screen's message box, one under the other (kept alive as C strings).
-    fn say(screen: usize, lines: &[&str]) {
+    pub fn say(screen: usize, lines: &[&str]) {
         static TEXT: std::sync::Mutex<Vec<Vec<u8>>> = std::sync::Mutex::new(Vec::new());
         let Ok(mut t) = TEXT.lock() else { return };
         *t = lines
@@ -292,33 +292,46 @@ mod imp {
         }
     }
 
-    /// The question before SELL: all junk, or one item (the game's SELL); the box adds its own CANCEL (flags 3), as
-    /// the offer box does, which answers -1 like Escape. None if the box can't be made.
-    fn ask(screen: usize, n: usize) -> Option<i32> {
-        let all = std::ffi::CString::new(format!(
-            "SELL ALL JUNK ({n} {})",
-            if n == 1 { "ITEM" } else { "ITEMS" }
-        ))
-        .ok()?;
-        let mut a = GStr::of(&all);
-        let mut one = GStr::of(c"SELL ONE ITEM");
+    /// A question in the game's pick box (as 0x595990 builds ENDGAME's): `title`, then one entry per (label,
+    /// id); the box adds its own CANCEL (flags 3), which answers -1 like Escape. The picked id; None if the box
+    /// can't be made.
+    pub fn pick(screen: usize, title: &str, entries: &[(&str, i32)]) -> Option<i32> {
+        let title = std::ffi::CString::new(title).ok()?;
+        let mut labels = Vec::new();
+        for (l, _) in entries {
+            labels.push(GStr::of(&std::ffi::CString::new(*l).ok()?));
+        }
         // SAFETY: the game's own pick box sequence on a box from its own allocator, parented as 0x595990 does
-        // (screen +0x170); the box copies the labels.
+        // (screen +0x170); the box copies the title and labels.
         unsafe {
             let parent = read::<usize>(screen + SCREEN_PARENT) as *mut u8;
             let pb = f::<NewFn>(NEW)(PICK_SIZE);
             if pb.is_null() {
                 return None;
             }
-            f::<BuildFn>(PICK_BUILD)(pb, parent, c"SELL".as_ptr() as *const u8, 3, 0, 0, 0, 0);
-            f::<AddFn>(PICK_ADD)(pb, a.ptr(), ANS_JUNK, 1, -1);
-            f::<AddFn>(PICK_ADD)(pb, one.ptr(), ANS_ONE, 1, -1);
+            f::<BuildFn>(PICK_BUILD)(pb, parent, title.as_ptr() as *const u8, 3, 0, 0, 0, 0);
+            for (g, (_, id)) in labels.iter_mut().zip(entries) {
+                f::<AddFn>(PICK_ADD)(pb, g.ptr(), *id, 1, -1);
+            }
             f::<ThisFn>(PICK_LAYOUT)(pb);
             let r = f::<ThisRetFn>(PICK_RUN)(pb);
             f::<ThisFn>(PICK_CLOSE)(pb);
             f::<ArgFn>(PICK_DELETE)(pb, 1);
             Some(r)
         }
+    }
+
+    /// The question before SELL: all junk, or one item (the game's SELL), or the box's CANCEL.
+    fn ask(screen: usize, n: usize) -> Option<i32> {
+        let all = format!(
+            "SELL ALL JUNK ({n} {})",
+            if n == 1 { "ITEM" } else { "ITEMS" }
+        );
+        pick(
+            screen,
+            "SELL",
+            &[(all.as_str(), ANS_JUNK), ("SELL ONE ITEM", ANS_ONE)],
+        )
     }
 
     fn game_sell(screen: usize, idx: u32) {
@@ -480,8 +493,13 @@ mod imp {
             say(screen, &["ITEM LOCKED!"]);
             return;
         }
-        // SAFETY: the next hook or the game's floor drop.
-        unsafe { std::mem::transmute::<usize, DropFn>(DROP_TRAMP.load(Ordering::Relaxed))(screen) }
+        // The question for a valuable item, the drop, UNDO's record (2.103, `drop.rs`).
+        crate::drop::floor_drop(screen, || {
+            // SAFETY: the next hook or the game's floor drop.
+            unsafe {
+                std::mem::transmute::<usize, DropFn>(DROP_TRAMP.load(Ordering::Relaxed))(screen)
+            }
+        });
     }
 
     fn call_to(ctx: &mut ModCtx, at: u32, old: &[u8; 5], stub: usize) -> Result<(), String> {

@@ -12,6 +12,8 @@ grim-art.workspace = true
 grim-mod-fit-screen.workspace = true
 grim-mod-info.workspace = true
 grim-mod-guide.workspace = true
+grim-mod-quick-equip.workspace = true
+grim-mod-character.workspace = true
 
 [dev-dependencies]
 toml = "0.8"

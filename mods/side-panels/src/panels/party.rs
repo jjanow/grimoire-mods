@@ -506,8 +506,16 @@ impl View for Party {
         match msg {
             WM_LBUTTONDOWN => {
                 if let Some(i) = at {
-                    game::request(game::Request::Review(self.snap.rows[i].rec as usize));
+                    let rec = self.snap.rows[i].rec as usize;
+                    // A quick-bar item chosen: this character uses it (PLAN 2.101); else the review screen.
+                    if !crate::quick::target(game::Who::Record(rec)) {
+                        game::request(game::Request::Review(rec));
+                    }
                 }
+                false
+            }
+            super::WM_RBUTTONDOWN => {
+                crate::quick::disarm();
                 false
             }
             WM_MOUSEMOVE | LEAVE => {

@@ -312,6 +312,30 @@ pub fn charged_merge_keeps_uses(into: (u8, u8), other: (u8, u8), lo: u8, hi: u8)
     grim_mod_game_fixes::keeps_uses(into, other, lo, hi)
 }
 
+/// The store slot a DROP from a menu or the character screen is taking its item from, while the game's floor
+/// drop runs (None: the player's own drop of what the pointer holds).
+#[cfg(target_arch = "x86")]
+pub fn drop_source() -> Option<usize> {
+    let s = DROP_SLOT.load(Ordering::Relaxed);
+    (s < STORE_SLOTS).then_some(s)
+}
+
+/// The party's item record in store slot `slot` written whole (UNDO of a drop puts the copy back as it was).
+#[cfg(target_arch = "x86")]
+pub fn set_store(slot: usize, t: Thing) {
+    if slot < STORE_SLOTS {
+        store_set(
+            slot,
+            Item {
+                id: t.id,
+                charges: t.charges,
+                quantity: t.quantity,
+                flags: t.flags,
+            },
+        );
+    }
+}
+
 /// Rebuilds and shows the exploring screen's item bar (after the party's items changed).
 #[cfg(target_arch = "x86")]
 pub fn refresh_bar(screen: usize) {
@@ -409,7 +433,7 @@ pub fn item_act(
         }
         ItemAct::Take => Err(String::new()),
         ItemAct::Drop => {
-            with_held(screen, slot, || floor_drop(screen));
+            drop_slot(screen, slot);
             if store_get(slot) == it {
                 Ok(String::new())
             } else {

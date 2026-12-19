@@ -41,7 +41,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 /// A page record: flags bits 28..31 all set (kinds 60..63 of bits 26..31; bags use 1..15). Bits 26 and 27 are the
 /// item's own marks (2.97/2.98) and stay as they are.
 const PAGE_SHIFT: u32 = 28;
-const PAGE_MASK: u32 = 0xF << PAGE_SHIFT;
+pub const PAGE_MASK: u32 = 0xF << PAGE_SHIFT;
 /// Items on a page (page 1 is the game's 100 slots).
 pub const PAGE: usize = 100;
 /// Copy flags bit 24: critical.
@@ -329,6 +329,30 @@ mod live {
         if vector().is_null() {
             return false;
         }
+        // Not while the bar picker shuffles page items through page 1 for show (its lock held, or a pick open):
+        // only its final write, after the pick, is a real move.
+        let picking = PICK.try_lock().map_or(true, |p| p.is_some());
+        let before = (WEIGHT.load(Ordering::Relaxed) && !picking).then(share);
+        let ok = write_items(want);
+        if before.is_some_and(|b| b != share()) {
+            reweigh();
+        }
+        ok
+    }
+
+    /// With `page_weight`, the members' loads (and Encumbrance) worked out again through the game's 0x5F3B40,
+    /// so a page move counts at once and not only at the next equipment change (PLAN 2.104, s102).
+    fn reweigh() {
+        for ch in (0..8).filter(|&c| api::present(c)) {
+            let rec = api::record_of(ch);
+            if rec != 0 {
+                // SAFETY: the game's load routine (our hook at its entry) on a party member's record.
+                unsafe { std::mem::transmute::<usize, LoadFn>(va(LOAD))(rec) };
+            }
+        }
+    }
+
+    fn write_items(want: &[Rec]) -> bool {
         let mut n = list().iter().filter(|r| r.is_paged()).count();
         while n < want.len() {
             if !push(Rec::default().paged()) {
@@ -554,6 +578,14 @@ mod live {
     /// After it: the newcomer goes to the pages in the old item's place, the old item back to its cell; a
     /// newcomer that must stay on page 1 keeps the cell.
     fn after_store(slot: i32, old: Rec) {
+        after_store_items(slot, old);
+        // An item went to the pages here (written in place, not through `set_items`).
+        if WEIGHT.load(Ordering::Relaxed) {
+            reweigh();
+        }
+    }
+
+    fn after_store_items(slot: i32, old: Rec) {
         let Some(s) = slots() else { return };
         let new = s[slot as usize];
         let name = |id: u16| api::label(screen(), id);
@@ -780,6 +812,10 @@ mod live {
                     sl[cl] = c[i].map(Rec::unpaged).unwrap_or_default();
                 }
                 set_items(&v);
+                // The shuffles for show skipped the reweigh: compare with the pages as the pick began.
+                if WEIGHT.load(Ordering::Relaxed) && share_of(&p.pages) != share() {
+                    reweigh();
+                }
                 api::refresh_bar(screen());
                 Some(match (t, k) {
                     (None, _) => cell,
@@ -853,7 +889,11 @@ mod live {
     }
 
     fn share() -> i32 {
-        let total: i32 = items()
+        share_of(&items())
+    }
+
+    fn share_of(items: &[Rec]) -> i32 {
+        let total: i32 = items
             .iter()
             .filter_map(|x| {
                 let d = api::definition_bytes(x.id)?;

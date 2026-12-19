@@ -112,6 +112,8 @@ Playing without the mods? Mind where you walk before you visit Neriad, and don't
 | The pointer trails behind fast mice on Windows. | game-fixes mouse_moves
 | The music slider also handed Windows a garbled volume; the effects slider didn't change sounds already playing. | game-fixes music_volume, effects_volume
 | The item bar's double-right arrow on the last page stored a position one past the end. | game-fixes item_bar_wrap
+| Taking a two-handed weapon out of the Prime hand left the Alter hand greyed on the character panel, and a click on it no longer opened the equipment screen. | game-fixes alter_hand_unlock
+| A two-handed weapon left the shield worn in the Alter hand, its armour still counting; now the shield goes into the pack. | game-fixes (always on)
 | Escape didn't close the action list or the equipment screen. | escape-back
 | Loading spent most of its time in the debug build's self-checks. | fast-load
 | Fullscreen switched the monitor's mode, couldn't use screens over 2048 pixels wide, and blocked Alt-Tab. | fit-screen

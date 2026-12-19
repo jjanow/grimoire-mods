@@ -14,15 +14,18 @@ pub enum Panel {
     Log,
     Info,
     Guide,
+    /// The quick-use bar (PLAN 2.101): a fixed height, the others share the rest.
+    Quick,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 5] = [
+    pub const ALL: [Panel; 6] = [
         Panel::Party,
         Panel::Map,
         Panel::Log,
         Panel::Info,
         Panel::Guide,
+        Panel::Quick,
     ];
 
     pub fn name(self) -> &'static str {
@@ -32,6 +35,7 @@ impl Panel {
             Panel::Log => "log",
             Panel::Info => "info",
             Panel::Guide => "guide",
+            Panel::Quick => "quick",
         }
     }
 }
@@ -68,7 +72,9 @@ pub fn parse(key: &str, v: Option<&toml::Value>) -> Result<Vec<Panel>, String> {
                 .into_iter()
                 .find(|p| p.name() == low)
                 .ok_or_else(|| {
-                    format!("{key}: unknown panel \"{n}\"; use party, map, log, info or guide")
+                    format!(
+                        "{key}: unknown panel \"{n}\"; use party, map, log, info, guide or quick"
+                    )
                 })
         })
         .collect()
@@ -117,6 +123,7 @@ pub fn bars(l: &Layout) -> Vec<(Side, i32, i32)> {
 /// Every panel's place: each bar's list stacked top to bottom, equal heights, a margin around each.
 pub fn slots(l: &Layout, left: &[Panel], right: &[Panel]) -> Vec<Slot> {
     let (m, _, _) = metrics(l);
+    let quick_h = quick_height(l);
     let mut out = Vec::new();
     for (side, x0, bw) in bars(l) {
         let list = if side == Side::Left { left } else { right };
@@ -124,23 +131,37 @@ pub fn slots(l: &Layout, left: &[Panel], right: &[Panel]) -> Vec<Slot> {
         if n == 0 {
             continue;
         }
-        let h = (l.ch - (n + 1) * m) / n;
+        let fixed = list.iter().filter(|&&p| p == Panel::Quick).count() as i32;
+        let free = n - fixed;
+        let rest = l.ch - (n + 1) * m - fixed * quick_h;
+        let h = if free > 0 { rest / free } else { quick_h };
         if h < 2 * m {
             continue;
         }
+        let mut y = m;
         for (i, &panel) in list.iter().enumerate() {
+            let ph = if panel == Panel::Quick { quick_h } else { h };
             out.push(Slot {
                 side,
                 idx: i,
                 panel,
                 x: x0 + m,
-                y: m + i as i32 * (h + m),
+                y,
                 w: bw - 2 * m,
-                h,
+                h: ph,
             });
+            y += ph + m;
         }
     }
     out
+}
+
+/// The quick-use panel's height: its frame and title (skin.rs: 27 game pixels above the body, 8 below) and
+/// [`crate::panels::quick::ROWS`] rows of cells at the picture's scale.
+pub fn quick_height(l: &Layout) -> i32 {
+    let s = f64::from(l.dh.max(1)) / 768.0;
+    let game = 27 + 8 + crate::panels::quick::ROWS * crate::quick::model::CELL_H;
+    (f64::from(game) * s).round() as i32
 }
 
 #[cfg(test)]

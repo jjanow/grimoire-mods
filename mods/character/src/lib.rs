@@ -17,14 +17,17 @@
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
 pub mod assay;
+pub mod drop;
 pub mod find;
 pub mod help;
+pub mod keep;
 pub mod look;
 pub mod marks;
 pub mod pages;
 pub mod stack;
 pub mod tabs;
 pub mod ui;
+pub mod weigh;
 
 use help::Tip;
 
@@ -44,7 +47,7 @@ const ID: &str = "character";
 
 pub static MOD: ModDef = ModDef {
     id: "character",
-    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen.",
+    about: "The character screen: I, a hand slot or EQUIP opens equipment, a portrait the stats, the backpack the workshop (FORGE..MERGE by the game's rules); skills, spells, conditions and the party's gear on the same tabbed screen; the party's items in category tabs (weapons, armour, scrolls, potions, food, ammunition, keys and quest items, other), SORT within a tab; drag items onto the figure; LOOK, USE, ASSAY and DROP buttons, ASSAY ALL (the selected character assays every unidentified party item, pack and worn, by the game's own test, one summary line); JUNK and LOCK marks (J, L): SORT, AUTO-STACK and every drop leave a locked item alone, and a shop's SELL offers SELL ALL JUNK at the game's prices; every drop of a valuable item (a quest item, an enchanted or unidentified copy, a magical item, or base value × quantity of 100 gold or more; junk never) asks first in the game's yes / no box, and Ctrl+Z (exploring or on the screen) takes the last dropped item back exactly as it was while the party stands on that square (a step, another area, a fight, a save or a load ends it); inventory pages past the 100 slots (PgUp/PgDn, page tabs; items picked up with page 1 full go to the pages, quest items, keys and bags stay on page 1; the game's searches, recharging and selling reach every page, PgUp/PgDn on the item bar while the game asks for an item); the side bars hold the party and item details on a wide screen; the LOAD line shows the load and Encumbrance an item carried or pointed at would give (warning colour when it crosses a step: encumbered, 60 % turns lost, above 90 % most actions refused); the screen opens as it was left (tab, category, search and filters, page; the game's hand slots, EQUIP, portraits and backpack still pick their tab), across restarts with remember.",
     enabled: true,
     defaults: "# The key that opens the character screen while exploring: a letter A..Z, a digit 0..9 or F1..F12.\n\
                # I is key-map's Inventory Workshop key (the game has none).\n\
@@ -68,7 +71,20 @@ pub static MOD: ModDef = ModDef {
                pages = true\n\
                # The items on pages count toward the party's load: an equal share on each character's. The game\n\
                # counts only what is worn (page 1 weighs nothing), so this is off by default.\n\
-               page_weight = false",
+               page_weight = false\n\
+               # Drops: a yes / no box before a valuable item goes on the floor (every drop: the character screen's\n\
+               # DROP, quick-equip's DROP, the floor button): a quest item (with CRITICAL ITEM LOCK at NONE), an\n\
+               # enchanted or unidentified copy, a magical item, or one whose base value times its quantity is\n\
+               # drop_confirm_value gold or more (0: value alone never asks). Items marked junk never ask.\n\
+               drop_confirm = true\n\
+               drop_confirm_value = 100\n\
+               # Ctrl+Z takes the last dropped item back, exactly as it was (the game's own pick-up from the floor\n\
+               # loses enchantments, identification and marks), while the party still stands on that square: a\n\
+               # step, another area, a fight, a save or a load ends it.\n\
+               drop_undo = true\n\
+               # The screen opens as it was left (tab, category tab, search and filters, page, character) while the\n\
+               # game runs. On: also after a restart, kept in mods\\character-screen.txt (a few lines).\n\
+               remember = false",
     init,
 };
 
@@ -90,6 +106,10 @@ const OPEN_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
 const MOUSE_EVENT: u32 = 0x006C_3428;
 
 static OPEN_VK: AtomicU32 = AtomicU32::new(0x49);
+/// Z: with Ctrl, UNDO of the last drop (2.103).
+const UNDO_VK: u32 = 0x5A;
+/// Ctrl+Z was pressed while exploring: UNDO runs after the pass.
+static UNDO_PENDING: AtomicBool = AtomicBool::new(false);
 static KEY_VK_VA: AtomicUsize = AtomicUsize::new(0);
 static KEY_LPARAM_VA: AtomicUsize = AtomicUsize::new(0);
 static PARTY_VA: AtomicUsize = AtomicUsize::new(0);
@@ -113,6 +133,11 @@ static ARMED: AtomicBool = AtomicBool::new(false);
 static GAME: AtomicUsize = AtomicUsize::new(0);
 static PENDING: AtomicBool = AtomicBool::new(false);
 static OPEN: AtomicBool = AtomicBool::new(false);
+
+/// The character screen is on screen (side-panels' quick-use strip stays off it).
+pub fn screen_open() -> bool {
+    OPEN.load(Ordering::Relaxed)
+}
 static PAGE: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 static FRAME: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 static LAST_FULL: Mutex<Option<[usize; 12]>> = Mutex::new(None);
@@ -961,6 +986,16 @@ mod read {
             kind,
             cat,
             facts: Default::default(),
+            weight: weight(t.id, t.quantity),
+            two_handed: d.is_some_and(|d| d.two_handed),
+            stuck: false,
+        })
+    }
+
+    /// Weight x quantity in tenths, as the load 0x5F3B40 sums it (definition short +0x22; 2.104).
+    fn weight(id: u16, quantity: u8) -> i32 {
+        api::definition_bytes(id).map_or(0, |d| {
+            i32::from(i16::from_le_bytes([d[0x22], d[0x23]])) * i32::from(quantity.max(1))
         })
     }
 
@@ -1219,6 +1254,8 @@ mod read {
                     .map(|t| Thing {
                         junk: crate::marks::is_junk(w.flags),
                         locked: crate::marks::is_locked(w.flags),
+                        weight: weight(t.id, w.quantity),
+                        stuck: w.flags >> 20 & 7 != 0,
                         ..t
                     })
                 }
@@ -1256,6 +1293,12 @@ mod read {
             }
         }
         m.unknown = api::unidentified();
+        m.shares = (crate::pages::ON.load(Ordering::Relaxed)
+            && crate::pages::WEIGHT.load(Ordering::Relaxed))
+        .then(|| crate::weigh::Shares {
+            members: (0..8).filter(|&c| api::present(c)).count().max(1) as i32,
+            room: crate::pages::room(),
+        });
         m
     }
 }
@@ -1660,14 +1703,42 @@ enum After {
 
 /// The character the screen opens on: the one last shown, else the first in the party.
 static LAST_SEL: AtomicUsize = AtomicUsize::new(0);
-/// The party items' filter row, search text and filters (2.95), kept from one opening to the next while the game
-/// runs (not saved).
-#[cfg(target_arch = "x86")]
-static LAST_FIND: Mutex<Option<(tabs::View, find::Query)>> = Mutex::new(None);
+/// The screen's state as last closed (2.102, `keep.rs`): tab, category tab, search and filters, page; kept while
+/// the game runs, and with `remember` read from and written to the mods folder's file.
+static LAST: Mutex<Option<keep::Kept>> = Mutex::new(None);
+/// The setting `remember`.
+static REMEMBER: AtomicBool = AtomicBool::new(false);
 
-/// Runs the screen on `tab`, with character `ch` selected (None: the one last shown).
+fn keep_path() -> Option<std::path::PathBuf> {
+    Some(grim_runtime::mods_dir()?.join(keep::FILE))
+}
+
+/// With `remember`, the state the screen was last closed in (a missing or unreadable file: none).
+fn keep_load() -> Option<keep::Kept> {
+    use std::io::Read;
+    let mut b = Vec::new();
+    std::fs::File::open(keep_path()?)
+        .ok()?
+        .take(keep::MAX_FILE as u64)
+        .read_to_end(&mut b)
+        .ok()?;
+    Some(keep::Kept::parse(&String::from_utf8_lossy(&b)))
+}
+
+/// With `remember`, writes the state through a temporary file (a few lines, rewritten in place: bounded).
+fn keep_save(k: &keep::Kept) {
+    let Some(p) = keep_path() else { return };
+    let tmp = p.with_extension("txt.tmp");
+    let r = std::fs::write(&tmp, k.to_text()).and_then(|_| std::fs::rename(&tmp, &p));
+    if let Err(e) = r {
+        note_once(6, &format!("screen state not saved: {e}"));
+    }
+}
+
+/// Runs the screen on `tab` (None: the tab last shown, the screen's own key), with character `ch` selected
+/// (None: the one last shown).
 #[cfg(target_arch = "x86")]
-fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
+fn run(game: usize, tab: Option<ui::Tab>, ch: Option<usize>) -> After {
     use grim_mod_guide::pointer;
     use grim_mod_quick_equip::api;
     use ui::{Action, State};
@@ -1692,11 +1763,9 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
         ),
     );
     sel = model.sel;
-    let mut st = State::on(tab);
-    if let Some((f, q)) = LAST_FIND.lock().ok().and_then(|l| l.clone()) {
-        st.view = f;
-        st.query = q;
-    }
+    let mut st = State::default();
+    let kept = LAST.lock().ok().and_then(|l| l.clone()).unwrap_or_default();
+    kept.apply(&mut st, tab, &model.store);
     let mut hits = ui::Hits::default();
     let render = |m: &ui::Model, st: &State, hits: &mut ui::Hits, g: &mut Surface| {
         let Some(pal) = palette() else { return };
@@ -1839,7 +1908,13 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                         }
                         continue;
                     }
-                    if let Some(a) = st.key(&model, vk as u32, down(0x10)) {
+                    if vk as u32 == UNDO_VK
+                        && down(0x11)
+                        && crate::drop::UNDO.load(Ordering::Relaxed)
+                    {
+                        // Ctrl+Z (2.103): the last drop taken back.
+                        act.push(ui::Action::UndoDrop);
+                    } else if let Some(a) = st.key(&model, vk as u32, down(0x10)) {
                         act.push(a);
                     }
                     changed = true;
@@ -1956,6 +2031,7 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                     grim_runtime::log(&format!("{ID}: AUTO-STACK merged {n} stacks"));
                     Ok(stack::line(n))
                 }
+                Action::UndoDrop => crate::drop::undo(game),
                 Action::AssayAll => {
                     // ASSAY ALL (2.99): the game's identify test per item, no windows, one summary line.
                     if in_combat() {
@@ -2165,6 +2241,13 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
                 st.hover = h;
                 changed = true;
             }
+            let p = cur_hit.filter(|h| {
+                st.held.is_some() && matches!(h, ui::Hit::Page(_) | ui::Hit::Member(_))
+            });
+            if p != st.point {
+                st.point = p;
+                changed = true;
+            }
         }
         // Help for a stat or bar only while no item is carried or pointed at, so the two never fight.
         let tip = cur_tip.filter(|_| st.shown().is_none());
@@ -2204,6 +2287,9 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
             };
             cur_hit = h;
             cur_tip = t;
+            st.point = h.filter(|h| {
+                st.held.is_some() && matches!(h, ui::Hit::Page(_) | ui::Hit::Member(_))
+            });
             let h = h.filter(|h| matches!(h, ui::Hit::Cell(_) | ui::Hit::Place(_)));
             if h != st.hover {
                 st.hover = h;
@@ -2223,8 +2309,12 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
     }
     cost.log();
     LAST_SEL.store(sel, Ordering::Relaxed);
-    if let Ok(mut l) = LAST_FIND.lock() {
-        *l = Some((st.view, st.query.clone()));
+    let k = keep::Kept::of(&st, sel);
+    if REMEMBER.load(Ordering::Relaxed) && k != kept {
+        keep_save(&k);
+    }
+    if let Ok(mut l) = LAST.lock() {
+        *l = Some(k);
     }
     OPEN.store(false, Ordering::Relaxed);
     if let Ok(mut p) = POINTER.lock() {
@@ -2248,7 +2338,7 @@ fn run(game: usize, tab: ui::Tab, ch: Option<usize>) -> After {
 }
 
 #[cfg(not(target_arch = "x86"))]
-fn run(_: usize, _: ui::Tab, _: Option<usize>) -> After {
+fn run(_: usize, _: Option<ui::Tab>, _: Option<usize>) -> After {
     After::Nothing
 }
 
@@ -2265,6 +2355,19 @@ fn before_translate() {
     }
     let vk: u32 = rd_va(&KEY_VK_VA);
     let lp: u32 = rd_va(&KEY_LPARAM_VA);
+    #[cfg(target_arch = "x86")]
+    if vk == UNDO_VK && lp & (1 << 30) == 0 && win::down(0x11) && drop::UNDO.load(Ordering::Relaxed)
+    {
+        // Ctrl+Z (2.103): the last drop taken back (Z alone stays the game's slide).
+        // Taken after the pass, as the open key is.
+        let game = GAME.load(Ordering::Relaxed);
+        if game != 0 && read::<u8>(game + EXPLORE_READY) == 1 && !in_combat() {
+            // SAFETY: the game's stored key, which the translation reads next.
+            unsafe { *(KEY_VK_VA.load(Ordering::Relaxed) as *mut u32) = 0 };
+            UNDO_PENDING.store(true, Ordering::Relaxed);
+        }
+        return;
+    }
     if vk == 0 || vk != OPEN_VK.load(Ordering::Relaxed) || lp & (1 << 30) != 0 {
         return;
     }
@@ -2297,13 +2400,22 @@ unsafe extern "thiscall" fn explore_detour(game: *mut u8) -> u64 {
         next(game)
     };
     ARMED.store(false, Ordering::Relaxed);
+    guard::call_or(ID, || drop::tick(game as usize), || ());
+    if UNDO_PENDING.swap(false, Ordering::Relaxed) {
+        guard::call_or(
+            ID,
+            || {
+                let line = drop::undo(game as usize).unwrap_or_else(|e| e);
+                if !line.is_empty() {
+                    marks::say(game as usize, &[&line.to_ascii_uppercase()]);
+                }
+            },
+            || (),
+        );
+    }
     // SAFETY: a byte of the game object the pass just used.
     if PENDING.swap(false, Ordering::Relaxed) && unsafe { *game.add(EXPLORE_READY) } == 1 {
-        let after = guard::call_or(
-            ID,
-            || run(game as usize, ui::Tab::Equipment, None),
-            || After::Nothing,
-        );
+        let after = guard::call_or(ID, || run(game as usize, None, None), || After::Nothing);
         OPEN.store(false, Ordering::Relaxed);
         // SAFETY: the exploring screen the pass ran on.
         unsafe { then(game as usize, after) };
@@ -2373,7 +2485,7 @@ fn consume_input() {
 fn equipment_screen(screen: usize, ch: u32) -> After {
     let after = guard::call_or(
         ID,
-        || run(screen, ui::Tab::Equipment, Some(ch as usize)),
+        || run(screen, Some(ui::Tab::Equipment), Some(ch as usize)),
         || After::Nothing,
     );
     OPEN.store(false, Ordering::Relaxed);
@@ -2445,7 +2557,7 @@ unsafe extern "thiscall" fn review_detour(screen: usize, ch: u32) -> u64 {
     }
     let after = guard::call_or(
         ID,
-        || run(screen, ui::Tab::Stats, Some(ch as usize)),
+        || run(screen, Some(ui::Tab::Stats), Some(ch as usize)),
         || After::Nothing,
     );
     OPEN.store(false, Ordering::Relaxed);
@@ -2472,7 +2584,7 @@ unsafe extern "thiscall" fn ws_open_detour(screen: usize, ch: u32) {
     }
     let after = guard::call_or(
         ID,
-        || run(screen, ui::Tab::Workshop, Some(ch as usize)),
+        || run(screen, Some(ui::Tab::Workshop), Some(ch as usize)),
         || After::Nothing,
     );
     OPEN.store(false, Ordering::Relaxed);
@@ -2587,6 +2699,8 @@ fn install(ctx: &mut ModCtx) -> Result<(), String> {
     }
     // Junk and lock marks (2.97, 2.98): the floor drop's lock test and SELL JUNK.
     crate::marks::install(ctx);
+    // UNDO of the last drop (2.103): cleared by a save or a load.
+    crate::drop::install(ctx);
     if TAKE_EQUIP.load(Ordering::Relaxed) {
         grim_mod_inventory_switch::set_equip_screen(equip_for_switch);
     }
@@ -2631,6 +2745,26 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);
     pages::ON.store(ctx.bool("pages"), Ordering::Relaxed);
     pages::WEIGHT.store(ctx.bool("page_weight"), Ordering::Relaxed);
+    #[cfg(target_arch = "x86")]
+    {
+        drop::CONFIRM.store(ctx.bool("drop_confirm"), Ordering::Relaxed);
+        drop::UNDO.store(ctx.bool("drop_undo"), Ordering::Relaxed);
+        drop::THRESHOLD.store(
+            ctx.int("drop_confirm_value")
+                .unwrap_or(100)
+                .clamp(0, 1_000_000) as u32,
+            Ordering::Relaxed,
+        );
+    }
+    REMEMBER.store(ctx.bool("remember"), Ordering::Relaxed);
+    if ctx.bool("remember")
+        && let Some(k) = keep_load()
+    {
+        LAST_SEL.store(k.sel, Ordering::Relaxed);
+        if let Ok(mut l) = LAST.lock() {
+            *l = Some(k);
+        }
+    }
     install(ctx)?;
     ctx.log(&format!(
         "character screen on key {}",
@@ -2658,6 +2792,8 @@ mod tests {
         assert_eq!(t["equipment_screen"].as_bool(), Some(true));
         assert_eq!(t["review_screen"].as_bool(), Some(true));
         assert_eq!(t["workshop_screen"].as_bool(), Some(true));
+        assert_eq!(t["remember"].as_bool(), Some(false));
+        assert_eq!(t["page_weight"].as_bool(), Some(false));
         assert_eq!(grim_mod_guide::parse_key("I"), Some(0x49));
     }
 }
