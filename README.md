@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.6.0 released** (helpful fountains fill you up in one drink, fights stop when gear is destroyed) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.7.0 released** (trap messages at the combat speed) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -722,6 +722,9 @@ running.
   ("FLINT IS DOWN! (ENTER)" or "FLINT IS BADLY HURT! (ENTER)"), at every speed and with the hold key down too.
   `stop_on_lost_gear` (on, since v3.6.0): when Armor Rot or Weapon Rot destroys a worn weapon, shield or armour of
   one of your characters, the fight waits for Enter ("AGATHA LOST EQUIPMENT! (ENTER)"), so you can change tactics.
+  `traps` (on, since v3.7.0): the messages and pictures of a sprung trap (a trapped chest or door, a pit, lava
+  and the like) play out at the combat speed too, instantly at INSTANT or with the hold key down; every line still
+  goes to the message log, and a trap never stops for danger.
   `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and the "new spell" and "level up"
   notices come at the combat speed (no pauses at INSTANT: about 0.4 s instead of 3 to 5 s); the item window still
   waits for you. `skip_spell_animations` (off by default) leaves out the animation of a spell being cast; its sound

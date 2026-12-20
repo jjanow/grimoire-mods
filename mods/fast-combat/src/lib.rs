@@ -46,6 +46,13 @@
 //!   each (their `push 1000` become `push 1001`, which the pause hook recognises), then the notices 0x576A30,
 //!   0x576D40, 0x5789F0, 0x578DC0 with their own pauses (called through wrappers). All divided by the speed
 //!   (none at INSTANT). The item window and the level-up screens wait for the player as before.
+//! - **Traps** (`traps`): a sprung trap outside a fight runs like a round: its message pauses (Enter ends each),
+//!   the trap's animation waits and its screen shake follow the speed (none at INSTANT or with the hold key down),
+//!   the lines still go to the log panel. The trap routines: the lock trap spell 0x574810 (a trapped chest or
+//!   door: message, animation, the spell's visual and effect), the fall 0x586400 (drop special: damage, a line
+//!   and a 1 s pause per character, then broken items) and the area hurt 0x586170 (special 0x586CB0: a saving
+//!   throw per character, damage, a line and 1 s; also the lava floor). No danger stops inside a trap (user s107:
+//!   nothing to decide). A fight or meeting the trap starts keeps its own pacing (play modes 2, 3, 4).
 //! - `skip_spell_animations` skips the visual of a cast (0x5BC530: the effect's sprite and its flight; its sound
 //!   and screen shake stay). This also applies to spells cast outside combat.
 
@@ -80,6 +87,9 @@ pub static MOD: ModDef = ModDef {
                # After a won fight: VICTORY, experience, gold and the new spell/skill and level notices at the\n\
                # combat speed (no pauses at instant). The item window waits for you as before.\n\
                fast_rewards = true\n\
+               # A sprung trap (a trapped chest or door, a fall, a hurting special) plays at the combat speed too:\n\
+               # its messages, animation and screen shake (no pauses at instant; the log panel keeps the lines).\n\
+               traps = true\n\
                # Skip the animation of a spell being cast (its sound and the screen shake stay). Also outside combat.\n\
                skip_spell_animations = false",
     init,
@@ -96,6 +106,9 @@ const CLOCK_PROLOGUE: [u8; 6] = [0x55, 0x8B, 0xEC, 0x56, 0x8B, 0xF4];
 const GAME_PTR: u32 = 0x006C_34B0;
 const MODE: usize = 0x4C10;
 const MODE_COMBAT: i16 = 2;
+/// Meeting play modes (docs/re/combat.md: meetings run in modes 3 and 4).
+const MODE_MEET: i16 = 3;
+const MODE_MEET_2: i16 = 4;
 /// Spell visual 0x5BC530: `je` past the sprite and its wait when the spell has no graphic (`cmp [ebp-0x1c],0`
 /// before it). Made unconditional.
 const SPELL_GFX_TEST: u32 = 0x005B_C625;
@@ -134,6 +147,13 @@ const VICTORY_PAUSES: [u32; 3] = [0x005C_5412, 0x005C_5459, 0x005C_5478];
 const PUSH_1000: [u8; 5] = [0x68, 0xE8, 0x03, 0x00, 0x00];
 /// What those pushes become: a length no other pause uses, so the pause hook knows them.
 const REWARD_MARK: u32 = 1001;
+/// Trap routines run outside a fight (thiscall, one argument; `ret 4`; exception-frame prologues): the lock trap
+/// spell (a trapped lock's spell by level, reached through the thunk 0x406EC8), the fall of the drop special
+/// (thunk 0x402914, from the move handler 0x57C620 and the special dispatcher 0x586CB0) and the area hurt
+/// (thunk 0x403904, from 0x586CB0).
+const TRAP_SPELL: u32 = 0x0057_4810;
+const TRAP_FALL: u32 = 0x0058_6400;
+const TRAP_HURT: u32 = 0x0058_6170;
 /// Its calls of the notices: new spells or skills (thunk 0x40907F → 0x5789F0, thiscall (-1, 0), `ret 8`) and
 /// levels to gain (thunk 0x4023D8 → 0x578DC0, thiscall (0), `ret 4`).
 const NOTICE_SKILLS_CALL: u32 = 0x005C_548C;
@@ -362,11 +382,16 @@ static GAME_PTR_VA: AtomicUsize = AtomicUsize::new(0);
 static CFG_FIELD_VA: AtomicUsize = AtomicUsize::new(0);
 static CLOCK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static ROUND_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static TRAP_SPELL_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static TRAP_FALL_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static TRAP_HURT_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static PAUSE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static ANIM_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static INTRO_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static N_INTROS: AtomicU32 = AtomicU32::new(0);
+/// Traps logged so far (at most 20 a run).
+static N_TRAPS: AtomicU32 = AtomicU32::new(0);
 static SHAKE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static LINE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static KEY_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -392,6 +417,9 @@ static STOP_ON_GEAR: AtomicBool = AtomicBool::new(false);
 /// destroyed what it destroys, its verdict line follows), 2 "... DESTROYED!".
 static GEAR_LINE: AtomicU32 = AtomicU32::new(0);
 static FAST_REWARDS: AtomicBool = AtomicBool::new(false);
+static TRAPS: AtomicBool = AtomicBool::new(false);
+/// Inside a trap routine (only counted with `traps` on).
+static IN_TRAP: AtomicU32 = AtomicU32::new(0);
 /// Inside the round routine.
 static IN_ROUND: AtomicU32 = AtomicU32::new(0);
 /// Inside an animation wait the mod steps.
@@ -485,9 +513,22 @@ fn game() -> Option<usize> {
     (g != 0).then_some(g)
 }
 
-fn in_combat() -> bool {
+/// A sprung trap outside a round, a fight or a meeting (a trap that leads to a fight or a meeting nested inside
+/// the trap routine leaves those at their own speeds).
+fn in_trap() -> bool {
+    IN_TRAP.load(Ordering::Relaxed) != 0
+        && IN_ROUND.load(Ordering::Relaxed) == 0
+        && !matches!(play_mode(), Some(MODE_COMBAT | MODE_MEET | MODE_MEET_2))
+}
+
+/// The play mode word (2 fight, 3 and 4 meeting).
+fn play_mode() -> Option<i16> {
     // SAFETY: the game object, once it exists, holds the mode word.
-    game().is_some_and(|g| unsafe { ((g + MODE) as *const i16).read_unaligned() } == MODE_COMBAT)
+    game().map(|g| unsafe { ((g + MODE) as *const i16).read_unaligned() })
+}
+
+fn in_combat() -> bool {
+    play_mode() == Some(MODE_COMBAT)
 }
 
 fn rd<T: Copy>(addr: usize) -> T {
@@ -927,6 +968,16 @@ fn plan_pause(ms: u32) -> PausePlan {
             danger: Vec::new(),
         };
     }
+    if in_trap() {
+        let out = trap_ms(ms, round_pct());
+        trace(&format!("trap pause {ms} -> {out}"));
+        return PausePlan {
+            ms: out,
+            unpaced: out == 0,
+            held: out != 0,
+            danger: Vec::new(),
+        };
+    }
     if ms == REWARD_MARK && FAST_REWARDS.load(Ordering::Relaxed) {
         let out = reward_ms(1000);
         return PausePlan {
@@ -945,6 +996,58 @@ fn plan_pause(ms: u32) -> PausePlan {
         return plain((ms as u64 * 100 / outside_pct() as u64) as u32);
     }
     plain(ms)
+}
+
+/// A pause of `ms` inside a trap at `pct` (0 = instant: none; 100 = the game's own).
+pub fn trap_ms(ms: u32, pct: u32) -> u32 {
+    match pct {
+        0 => 0,
+        p => (ms as u64 * 100 / p as u64) as u32,
+    }
+}
+
+/// A trap routine (thiscall, one argument): counted as a trap while it runs.
+#[cfg(target_arch = "x86")]
+unsafe fn trap_call(tramp: &AtomicUsize, what: &str, this: usize, arg: u32) -> u64 {
+    type F = unsafe extern "thiscall" fn(usize, u32) -> u64;
+    let on = TRAPS.load(Ordering::Relaxed);
+    let t = std::time::Instant::now();
+    if on {
+        IN_TRAP.fetch_add(1, Ordering::Relaxed);
+    }
+    // SAFETY: the trampoline runs the original routine with its own arguments.
+    let r = unsafe { std::mem::transmute::<usize, F>(tramp.load(Ordering::Relaxed))(this, arg) };
+    if on {
+        IN_TRAP.fetch_sub(1, Ordering::Relaxed);
+        if N_TRAPS.fetch_add(1, Ordering::Relaxed) < 20 {
+            guard::call(ID, || {
+                grim_runtime::log(&format!(
+                    "{ID}: trap ({what}, {arg}) played out in {} ms (speed {})",
+                    t.elapsed().as_millis(),
+                    speed().name
+                ));
+            });
+        }
+    }
+    r
+}
+
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn trap_spell_detour(this: usize, arg: u32) -> u64 {
+    // SAFETY: same convention as the hooked routine.
+    unsafe { trap_call(&TRAP_SPELL_TRAMP, "lock trap spell", this, arg) }
+}
+
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn trap_fall_detour(this: usize, arg: u32) -> u64 {
+    // SAFETY: same convention as the hooked routine.
+    unsafe { trap_call(&TRAP_FALL_TRAMP, "fall", this, arg) }
+}
+
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn trap_hurt_detour(this: usize, arg: u32) -> u64 {
+    // SAFETY: same convention as the hooked routine.
+    unsafe { trap_call(&TRAP_HURT_TRAMP, "area hurt", this, arg) }
 }
 
 /// A pause of `ms` after a won fight: none at instant, else divided by the speed.
@@ -1001,7 +1104,7 @@ unsafe extern "thiscall" fn pause_detour(this: usize, ms: u32) -> u64 {
 #[cfg(target_arch = "x86")]
 unsafe extern "thiscall" fn anim_detour(this: usize, id: u32) -> u64 {
     type F = unsafe extern "thiscall" fn(usize, u32) -> u64;
-    let step = guard::call_or(ID, in_combat, || false);
+    let step = guard::call_or(ID, || in_combat() || in_trap(), || false);
     let _unpaced = step.then(grim_runtime::pace::unpace);
     if step {
         IN_ANIM.fetch_add(1, Ordering::Relaxed);
@@ -1060,7 +1163,7 @@ unsafe extern "thiscall" fn tick_detour(this: usize) {
     type F = unsafe extern "thiscall" fn(usize);
     if IN_ANIM.load(Ordering::Relaxed) != 0 {
         guard::call(ID, || {
-            let pct = if IN_ROUND.load(Ordering::Relaxed) != 0 {
+            let pct = if IN_ROUND.load(Ordering::Relaxed) != 0 || in_trap() {
                 round_pct()
             } else {
                 outside_pct()
@@ -1085,20 +1188,20 @@ unsafe extern "thiscall" fn tick_detour(this: usize) {
     unsafe { std::mem::transmute::<usize, F>(TICK_TRAMP.load(Ordering::Relaxed))(this) }
 }
 
-/// Screen shake: left out in an instant round; elsewhere in a fight on a clock at the speed.
+/// Screen shake: left out in an instant round or trap; elsewhere in a fight or a trap on a clock at the speed.
 #[cfg(target_arch = "x86")]
 unsafe extern "thiscall" fn shake_detour(this: usize, steps: i32) -> u64 {
     type F = unsafe extern "thiscall" fn(usize, i32) -> u64;
     let pct = guard::call_or(
         ID,
         || {
-            if !in_combat() {
-                Some(100)
-            } else if IN_ROUND.load(Ordering::Relaxed) != 0 {
+            if in_trap() || IN_ROUND.load(Ordering::Relaxed) != 0 {
                 match round_pct() {
                     0 => None,
                     p => Some(p),
                 }
+            } else if !in_combat() {
+                Some(100)
             } else {
                 Some(outside_pct())
             }
@@ -1365,6 +1468,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         ctx.int("danger_hp_percent").unwrap_or(25).clamp(0, 90) as u32,
         Ordering::Relaxed,
     );
+    TRAPS.store(ctx.bool("traps"), Ordering::Relaxed);
     let rewards = ctx.bool("fast_rewards");
     FAST_REWARDS.store(rewards, Ordering::Relaxed);
     TRACE.store(
@@ -1421,6 +1525,28 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
                 intro_detour as *const () as usize,
             )?;
             INTRO_TRAMP.store(t, Ordering::Relaxed);
+            if TRAPS.load(Ordering::Relaxed) {
+                let traps: [(u32, &AtomicUsize, usize); 3] = [
+                    (
+                        TRAP_SPELL,
+                        &TRAP_SPELL_TRAMP,
+                        trap_spell_detour as *const () as usize,
+                    ),
+                    (
+                        TRAP_FALL,
+                        &TRAP_FALL_TRAMP,
+                        trap_fall_detour as *const () as usize,
+                    ),
+                    (
+                        TRAP_HURT,
+                        &TRAP_HURT_TRAMP,
+                        trap_hurt_detour as *const () as usize,
+                    ),
+                ];
+                for (at, tramp, detour) in traps {
+                    tramp.store(ctx.hook(at, &SEH_PROLOGUE, detour)?, Ordering::Relaxed);
+                }
+            }
             let t = ctx.hook(SHAKE, &SEH_PROLOGUE, shake_detour as *const () as usize)?;
             SHAKE_TRAMP.store(t, Ordering::Relaxed);
             let t = ctx.hook(LINE, &SEH_PROLOGUE, line_detour as *const () as usize)?;
@@ -1446,7 +1572,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         }
     }
     ctx.log(&format!(
-        "combat speed {} (COMBAT SPEED in the Configuration screen); hold key {}; stop on danger {}; stop on lost gear {}",
+        "combat speed {} (COMBAT SPEED in the Configuration screen); hold key {}; stop on danger {}; stop on lost gear {}; traps {}",
         s.name,
         if hold.is_empty() { "none" } else { &hold },
         if STOP_ON_DANGER.load(Ordering::Relaxed) {
@@ -1454,7 +1580,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         } else {
             "off".into()
         },
-        if STOP_ON_GEAR.load(Ordering::Relaxed) { "on" } else { "off" }
+        if STOP_ON_GEAR.load(Ordering::Relaxed) { "on" } else { "off" },
+        if TRAPS.load(Ordering::Relaxed) { "at the combat speed" } else { "game's pace" }
     ));
     #[cfg(target_arch = "x86")]
     if rewards {
@@ -1517,7 +1644,16 @@ mod tests {
         assert_eq!(t["stop_on_lost_gear"].as_bool(), Some(true));
         assert_eq!(t["skip_spell_animations"].as_bool(), Some(false));
         assert_eq!(t["fast_rewards"].as_bool(), Some(true));
+        assert_eq!(t["traps"].as_bool(), Some(true));
         assert!(!t.contains_key("instant"));
+    }
+
+    #[test]
+    fn trap_pauses_follow_speed() {
+        assert_eq!(trap_ms(1000, 0), 0);
+        assert_eq!(trap_ms(1000, 100), 1000);
+        assert_eq!(trap_ms(1000, 400), 250);
+        assert_eq!(trap_ms(250, 800), 31);
     }
 
     #[test]
