@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.7.0 released** (trap messages at the combat speed) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.8.0 released** (casts at the combat speed, near-instant rests, LOAD GAME in the game menu) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -89,7 +89,10 @@ running.
   (`open_game_menu`). The game's "ARE YOU SURE YOU WANT TO EXIT GAME?" question (QUIT W/O SAVE in the game menu,
   ENDGAME in a fight) gets a third line, "YES, ABANDON GAME & EXIT TO DESKTOP", which abandons the game like the
   first line and then quits the game as the main menu's EXIT does, without showing the menu or, in a fight, the
-  "adventure ends in death" screen (`exit_to_desktop`).
+  "adventure ends in death" screen (`exit_to_desktop`). The game menu (dice icon, F5 or Escape) gets a LOAD GAME
+  line after SAVE & QUIT: it opens the game's load list over the game; pick a save and it loads at once, as the main
+  menu's LOAD GAME would after QUIT W/O SAVE (progress since your last save is dropped without a further question:
+  picking a save is the decision); CANCEL goes back to the game menu with the game untouched (`menu_load_game`).
 - **key-map** (on, since v1.3.0): pick your own keys for the exploring screen. Each action (moving, turning, sliding,
   activate, help, rest, map, journal, game menu, quick save, quick mark, quick walk, configuration, the console,
   and the inventory workshop, which had no key) has a setting listing its keys, separated by spaces, for example
@@ -542,8 +545,12 @@ running.
   party can't rest there, and says what it did ("FIX: 7 SPELLS CAST, 3 RESTS. ALL RESTORED."). Miracle and
   Resurrection are left to you. Also, a rest started with someone hurt now ends once everyone is restored
   (hitpoints, vitality and magic full, no condition left that a rest wears off; Spirit too on a safe haven);
-  a rest started with everyone restored still runs its full length, to pass time. Settings: `right_click_rest`,
-  `rest_until_restored`.
+  a rest started with everyone restored still runs its full length, to pass time. And every rest (the moon,
+  F2, R and FIX's own) is fast: many game minutes pass per frame instead of one every 15 ms, so a full rest of
+  21 h 20 min takes under a second instead of about 20 s. Every minute still counts (healing, timed events,
+  a wandering-monster check every 10 minutes), an encounter stops the rest at the minute it happens, and Escape,
+  Space, Enter or a click still end it. Settings: `right_click_rest`,
+  `rest_until_restored`, `fast_rest`.
 - **character** (on, since v3.0.0): a character screen of its own, on tabs, drawn in the game's own look (its
   stone, frames, buttons, fonts and bar colours, read from your copy of the game; nothing is shipped). It opens
   wherever the game opens a character: **I** while exploring and a character's hand slot or EQUIP (also
@@ -725,6 +732,9 @@ running.
   `traps` (on, since v3.7.0): the messages and pictures of a sprung trap (a trapped chest or door, a pit, lava
   and the like) play out at the combat speed too, instantly at INSTANT or with the hold key down; every line still
   goes to the message log, and a trap never stops for danger.
+  `casts` (on, since v3.8.0): a spell cast or an item or scroll used outside a fight (the SPELL and
+  AUTOHEAL actions, the fix mod's FIX) also plays out at the combat speed: at INSTANT or with the hold key down a
+  cast takes no noticeable time, at NORMAL the game's own pace; every line still goes to the message log.
   `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and the "new spell" and "level up"
   notices come at the combat speed (no pauses at INSTANT: about 0.4 s instead of 3 to 5 s); the item window still
   waits for you. `skip_spell_animations` (off by default) leaves out the animation of a spell being cast; its sound

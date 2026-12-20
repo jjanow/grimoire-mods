@@ -10,6 +10,8 @@
 //!   `close_equipment` makes a fresh Escape press close it the same way.
 //! - the game's "ARE YOU SURE YOU WANT TO EXIT GAME?" box (QUIT W/O SAVE, ENDGAME) only goes back to the main
 //!   menu. `exit_to_desktop` adds a line that quits the game through the main menu's EXIT (`exit.rs`).
+//! - the game menu has no way to load a save: `menu_load_game` adds LOAD GAME, which runs the game's load list
+//!   over the game and loads the pick through the main menu's LOAD GAME path (`load.rs`).
 //!
 //! Key input: every pump pass (0x4BA180) translates at most one key message once (0x4B8730); the translated key
 //! is the byte at 0x6C3438 (Escape = 1) and 0x6C3434 says 1 for a fresh press, 2 for auto-repeat. A window opened
@@ -24,13 +26,14 @@ use grim_runtime::{ModCtx, ModDef, guard};
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 
 mod exit;
+mod load;
 
 const ID: &str = "escape-back";
 
 pub static MOD: ModDef = ModDef {
     id: "escape-back",
     about: "Escape closes pop-up lists and the equipment screen and, while exploring, opens the game menu; the \
-            exit question can also quit to the desktop.",
+            exit question can also quit to the desktop; the game menu can load a save.",
     enabled: true,
     defaults: "# Escape closes a pop-up list (such as the action list on right-click) without picking anything.\n\
                close_popups = true\n\
@@ -39,7 +42,11 @@ pub static MOD: ModDef = ModDef {
                # Escape on the exploring screen opens the game menu (as the dice icon does).\n\
                open_game_menu = true\n\
                # The \"exit game?\" question (QUIT W/O SAVE, ENDGAME in a fight) also offers to quit to the desktop.\n\
-               exit_to_desktop = true",
+               exit_to_desktop = true\n\
+               # The game menu (F5, the dice icon) has a LOAD GAME line: pick a save and it loads at once, without\n\
+               # quitting to the main menu first (progress since the last save is dropped, with no further question);\n\
+               # cancel the list to go back to the game menu, the game untouched.\n\
+               menu_load_game = true",
     init,
 };
 
@@ -256,12 +263,19 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let equip = ctx.bool("close_equipment");
     let menu = ctx.bool("open_game_menu");
     let desktop = ctx.bool("exit_to_desktop");
-    if !popups && !equip && !menu && !desktop {
+    let load = ctx.bool("menu_load_game");
+    if !popups && !equip && !menu && !desktop && !load {
         ctx.log("all options off");
         return Ok(());
     }
+    if desktop || load {
+        exit::hook_main_menu(ctx)?;
+    }
     if desktop {
         exit::hook(ctx)?;
+    }
+    if load {
+        load::hook(ctx)?;
     }
     if !popups && !equip && !menu {
         return Ok(());
@@ -295,5 +309,6 @@ mod tests {
         assert_eq!(t["close_equipment"].as_bool(), Some(true));
         assert_eq!(t["open_game_menu"].as_bool(), Some(true));
         assert_eq!(t["exit_to_desktop"].as_bool(), Some(true));
+        assert_eq!(t["menu_load_game"].as_bool(), Some(true));
     }
 }

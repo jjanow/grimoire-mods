@@ -291,7 +291,11 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
             if p.terrain == 2 || p.terrain == 3 || p.no_sleep {
                 b += "!Not here: PARTY CANNOT SLEEP HERE (water, harmful ground or a no-sleep place).\n";
             }
-            b += "Rests up to 21 h 20 min of game time (1280 one-minute steps, at least ~19 s); Escape, Space, Enter or a click ends it early.";
+            b += if grim_mod_fix::fast_rests() {
+                "Rests up to 21 h 20 min of game time (1280 one-minute steps, under a second with fix's fast_rest); Escape, Space, Enter or a click ends it early."
+            } else {
+                "Rests up to 21 h 20 min of game time (1280 one-minute steps, at least ~19 s); Escape, Space, Enter or a click ends it early."
+            };
             b += if grim_mod_fix::rest_stops() {
                 " A rest started with someone hurt ends once everyone is restored (hitpoints, vitality, magic, conditions a rest wears off); started with everyone restored it runs its full length.\n"
             } else {
@@ -318,7 +322,7 @@ pub fn control(c: Ctl, p: &PartyNow) -> (String, String) {
         ),
         Ctl::Menu => (
             "GAME CONTROL",
-            "The game menu: save, load, options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats (hit points, vitality, magic, level) follow it too (game-fixes npc_difficulty; the game itself kept the level the game began with), except NPCs who are or were in the party. CRITICAL ITEM LOCK (SETTINGS): NONE lets quest items be dropped on the floor (they still can't be sold), and left in the TAKE/LEAVE window (game-fixes leave_follows_lock; a quest item left goes to the floor); ALWAYS and ADAPTIVE keep them.".into(),
+            "The game menu: save, load (escape-back menu_load_game: LOAD GAME picks a save and loads it at once; progress since the last save is dropped), options (F5). The WANDERING MONSTERS option sets how often rests are interrupted. DIFFICULTY LEVEL (SETTINGS) can be changed at any time; each fight from then on takes it (game-fixes: the game itself let later fights drift below it): the higher, the bigger the monster groups and the better their rolls; NOVICE always the lowest. NPCs' stats (hit points, vitality, magic, level) follow it too (game-fixes npc_difficulty; the game itself kept the level the game began with), except NPCs who are or were in the party. CRITICAL ITEM LOCK (SETTINGS): NONE lets quest items be dropped on the floor (they still can't be sold), and left in the TAKE/LEAVE window (game-fixes leave_follows_lock; a quest item left goes to the floor); ALWAYS and ADAPTIVE keep them.".into(),
         ),
         Ctl::Inventory => (
             "INVENTORY",

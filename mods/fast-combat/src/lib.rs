@@ -53,6 +53,11 @@
 //!   and a 1 s pause per character, then broken items) and the area hurt 0x586170 (special 0x586CB0: a saving
 //!   throw per character, damage, a line and 1 s; also the lava floor). No danger stops inside a trap (user s107:
 //!   nothing to decide). A fight or meeting the trap starts keeps its own pacing (play modes 2, 3, 4).
+//! - **Casts outside a fight** (`casts`): a spell cast while exploring (the SPELL action, AUTOHEAL, the fix
+//!   mod's FIX) through the normal cast 0x5B97D0, and an item or scroll used through 0x56E7B0, play like a trap:
+//!   the cast line's and the effect's message pauses, the visual's animation wait and its screen shake follow the
+//!   speed (none at INSTANT or with the hold key down); the lines still go to the log panel. A fight or meeting
+//!   keeps its own pacing (play modes 2, 3, 4: the same routines run there for combat casts and items).
 //! - `skip_spell_animations` skips the visual of a cast (0x5BC530: the effect's sprite and its flight; its sound
 //!   and screen shake stay). This also applies to spells cast outside combat.
 
@@ -90,6 +95,9 @@ pub static MOD: ModDef = ModDef {
                # A sprung trap (a trapped chest or door, a fall, a hurting special) plays at the combat speed too:\n\
                # its messages, animation and screen shake (no pauses at instant; the log panel keeps the lines).\n\
                traps = true\n\
+               # A spell cast or an item or scroll used outside a fight (SPELL, AUTOHEAL, the fix mod's FIX) plays\n\
+               # at the combat speed too: its messages, animation and screen shake (none at instant).\n\
+               casts = true\n\
                # Skip the animation of a spell being cast (its sound and the screen shake stay). Also outside combat.\n\
                skip_spell_animations = false",
     init,
@@ -154,6 +162,18 @@ const REWARD_MARK: u32 = 1001;
 const TRAP_SPELL: u32 = 0x0057_4810;
 const TRAP_FALL: u32 = 0x0058_6400;
 const TRAP_HURT: u32 = 0x0058_6170;
+/// The normal cast (thiscall: screen, caster record; `ret 4`; SEH prologue): the cast line and a 1 s pause, the
+/// visual 0x5BC530, the effect 0x5BA4D0 (fizzle or the spell's lines, 1 s pauses). Exploring: SPELL 0x590DD0,
+/// AUTOHEAL 0x58F500, the fix mod; in a fight the round's cast action.
+const CAST: u32 = 0x005B_97D0;
+/// Use item (thiscall: screen, character, item; `ret 8`; SEH prologue): scrolls, wands, potions, through the
+/// visual 0x5BC530 and the effect; also a fight's use-item action. game-fixes hooks it too (hooks chain).
+const USE_ITEM: u32 = 0x0056_E7B0;
+/// Record lookup 0x566340 (cdecl: type, entry, size, id), as 0x4280A0 calls it for item definitions (type 0x13,
+/// 0x72 bytes).
+const RECORD: u32 = 0x0056_6340;
+const ITEM_DEFS: u32 = 0x13;
+const ITEM_DEF_SIZE: u32 = 0x72;
 /// Its calls of the notices: new spells or skills (thunk 0x40907F → 0x5789F0, thiscall (-1, 0), `ret 8`) and
 /// levels to gain (thunk 0x4023D8 → 0x578DC0, thiscall (0), `ret 4`).
 const NOTICE_SKILLS_CALL: u32 = 0x005C_548C;
@@ -385,6 +405,11 @@ static ROUND_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TRAP_SPELL_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TRAP_FALL_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TRAP_HURT_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static CAST_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static USE_ITEM_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static RECORD_VA: AtomicUsize = AtomicUsize::new(0);
+/// Casts and item uses outside a fight logged so far (at most 20 a run).
+static N_CASTS: AtomicU32 = AtomicU32::new(0);
 static PAUSE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static ANIM_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static TICK_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -420,6 +445,9 @@ static FAST_REWARDS: AtomicBool = AtomicBool::new(false);
 static TRAPS: AtomicBool = AtomicBool::new(false);
 /// Inside a trap routine (only counted with `traps` on).
 static IN_TRAP: AtomicU32 = AtomicU32::new(0);
+static CASTS: AtomicBool = AtomicBool::new(false);
+/// Inside a cast or an item use (only counted with `casts` on).
+static IN_CAST: AtomicU32 = AtomicU32::new(0);
 /// Inside the round routine.
 static IN_ROUND: AtomicU32 = AtomicU32::new(0);
 /// Inside an animation wait the mod steps.
@@ -513,10 +541,10 @@ fn game() -> Option<usize> {
     (g != 0).then_some(g)
 }
 
-/// A sprung trap outside a round, a fight or a meeting (a trap that leads to a fight or a meeting nested inside
-/// the trap routine leaves those at their own speeds).
+/// A sprung trap or a cast (or item use) outside a round, a fight or a meeting (a fight or a meeting nested inside
+/// the routine keeps its own speed).
 fn in_trap() -> bool {
-    IN_TRAP.load(Ordering::Relaxed) != 0
+    (IN_TRAP.load(Ordering::Relaxed) != 0 || IN_CAST.load(Ordering::Relaxed) != 0)
         && IN_ROUND.load(Ordering::Relaxed) == 0
         && !matches!(play_mode(), Some(MODE_COMBAT | MODE_MEET | MODE_MEET_2))
 }
@@ -1050,6 +1078,96 @@ unsafe extern "thiscall" fn trap_hurt_detour(this: usize, arg: u32) -> u64 {
     unsafe { trap_call(&TRAP_HURT_TRAMP, "area hurt", this, arg) }
 }
 
+/// Starts a cast or item use: counted while it runs (unless in a fight or meeting, where the counter is ignored
+/// anyway, and not counted at all with `casts` off). Returns what `cast_done` needs.
+fn cast_begin() -> Option<std::time::Instant> {
+    if !CASTS.load(Ordering::Relaxed)
+        || matches!(play_mode(), Some(MODE_COMBAT | MODE_MEET | MODE_MEET_2))
+    {
+        return None;
+    }
+    IN_CAST.fetch_add(1, Ordering::Relaxed);
+    Some(std::time::Instant::now())
+}
+
+fn cast_done(what: &str, t: Option<std::time::Instant>) {
+    let Some(t) = t else { return };
+    IN_CAST.fetch_sub(1, Ordering::Relaxed);
+    if N_CASTS.fetch_add(1, Ordering::Relaxed) < 20 {
+        guard::call(ID, || {
+            grim_runtime::log(&format!(
+                "{ID}: {what} outside a fight played out in {} ms (speed {})",
+                t.elapsed().as_millis(),
+                speed().name
+            ));
+        });
+    }
+}
+
+/// The normal cast (thiscall: screen, caster record).
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn cast_detour(this: usize, caster: u32) -> u64 {
+    type F = unsafe extern "thiscall" fn(usize, u32) -> u64;
+    let t = guard::call_or(ID, cast_begin, || None);
+    // SAFETY: the trampoline runs the original routine with its own arguments.
+    let r = unsafe {
+        std::mem::transmute::<usize, F>(CAST_TRAMP.load(Ordering::Relaxed))(this, caster)
+    };
+    cast_done("cast", t);
+    r
+}
+
+/// Use item (thiscall: screen, character, item).
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn use_item_detour(this: usize, who: u32, item: u32) -> u64 {
+    type F = unsafe extern "thiscall" fn(usize, u32, u32) -> u64;
+    let t = guard::call_or(
+        ID,
+        || {
+            if item_opens_page(item) {
+                None
+            } else {
+                cast_begin()
+            }
+        },
+        || None,
+    );
+    // SAFETY: the trampoline runs the original routine with its own arguments.
+    let r = unsafe {
+        std::mem::transmute::<usize, F>(USE_ITEM_TRAMP.load(Ordering::Relaxed))(this, who, item)
+    };
+    cast_done("item use", t);
+    r
+}
+
+/// Whether using `item` shows a text page or a map instead of a spell (0x56E7B0 in play modes 0 and 1: class `$`
+/// with a page word at +0x14, 0x5A1ED0; class `<` with a map byte at +0x6E, 0x58E8C0 / 0x58E360). Those screens
+/// keep their own pace.
+fn is_page(class: u8, page: u16, map: u8) -> bool {
+    (class == b'$' && page != 0) || (class == b'<' && map != 0)
+}
+
+fn item_opens_page(item: u32) -> bool {
+    let rec = RECORD_VA.load(Ordering::Relaxed);
+    if item == 0 || rec == 0 {
+        return false;
+    }
+    type RecordFn = unsafe extern "C" fn(u32, u32, u32, u32) -> *const u8;
+    // SAFETY: `item` is the game's item (id word at +0); the lookup is the game's own, as 0x4280A0 calls it, and
+    // returns a 0x72-byte definition.
+    unsafe {
+        let id = *(item as *const u16);
+        let def =
+            std::mem::transmute::<usize, RecordFn>(rec)(ITEM_DEFS, 0, ITEM_DEF_SIZE, id as u32);
+        !def.is_null()
+            && is_page(
+                *def.add(7),
+                (def.add(0x14) as *const u16).read_unaligned(),
+                *def.add(0x6E),
+            )
+    }
+}
+
 /// A pause of `ms` after a won fight: none at instant, else divided by the speed.
 fn reward_ms(ms: u32) -> u32 {
     match speed().pct {
@@ -1469,6 +1587,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         Ordering::Relaxed,
     );
     TRAPS.store(ctx.bool("traps"), Ordering::Relaxed);
+    CASTS.store(ctx.bool("casts"), Ordering::Relaxed);
     let rewards = ctx.bool("fast_rewards");
     FAST_REWARDS.store(rewards, Ordering::Relaxed);
     TRACE.store(
@@ -1476,6 +1595,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         Ordering::Relaxed,
     );
     GAME_PTR_VA.store(ctx.va(GAME_PTR), Ordering::Relaxed);
+    RECORD_VA.store(ctx.va(RECORD), Ordering::Relaxed);
     CFG_FIELD_VA.store(
         ctx.va(CFG_RECORD) + SPEED_FIELD as usize * 4,
         Ordering::Relaxed,
@@ -1547,6 +1667,16 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
                     tramp.store(ctx.hook(at, &SEH_PROLOGUE, detour)?, Ordering::Relaxed);
                 }
             }
+            if CASTS.load(Ordering::Relaxed) {
+                let t = ctx.hook(CAST, &SEH_PROLOGUE, cast_detour as *const () as usize)?;
+                CAST_TRAMP.store(t, Ordering::Relaxed);
+                let t = ctx.hook(
+                    USE_ITEM,
+                    &SEH_PROLOGUE,
+                    use_item_detour as *const () as usize,
+                )?;
+                USE_ITEM_TRAMP.store(t, Ordering::Relaxed);
+            }
             let t = ctx.hook(SHAKE, &SEH_PROLOGUE, shake_detour as *const () as usize)?;
             SHAKE_TRAMP.store(t, Ordering::Relaxed);
             let t = ctx.hook(LINE, &SEH_PROLOGUE, line_detour as *const () as usize)?;
@@ -1572,7 +1702,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         }
     }
     ctx.log(&format!(
-        "combat speed {} (COMBAT SPEED in the Configuration screen); hold key {}; stop on danger {}; stop on lost gear {}; traps {}",
+        "combat speed {} (COMBAT SPEED in the Configuration screen); hold key {}; stop on danger {}; stop on lost gear {}; traps {}; casts {}",
         s.name,
         if hold.is_empty() { "none" } else { &hold },
         if STOP_ON_DANGER.load(Ordering::Relaxed) {
@@ -1581,7 +1711,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
             "off".into()
         },
         if STOP_ON_GEAR.load(Ordering::Relaxed) { "on" } else { "off" },
-        if TRAPS.load(Ordering::Relaxed) { "at the combat speed" } else { "game's pace" }
+        if TRAPS.load(Ordering::Relaxed) { "at the combat speed" } else { "game's pace" },
+        if CASTS.load(Ordering::Relaxed) { "at the combat speed" } else { "game's pace" }
     ));
     #[cfg(target_arch = "x86")]
     if rewards {
@@ -1635,6 +1766,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn page_items_keep_their_pace() {
+        assert!(is_page(b'$', 3, 0));
+        assert!(is_page(b'<', 0, 2));
+        assert!(!is_page(b'$', 0, 0));
+        assert!(!is_page(b'<', 5, 0));
+        assert!(!is_page(19, 7, 7));
+    }
+
+    #[test]
     fn defaults_parse() {
         let t: toml::Table = MOD.defaults.parse().unwrap();
         assert_eq!(t["speed"].as_str(), Some("instant"));
@@ -1645,6 +1785,7 @@ mod tests {
         assert_eq!(t["skip_spell_animations"].as_bool(), Some(false));
         assert_eq!(t["fast_rewards"].as_bool(), Some(true));
         assert_eq!(t["traps"].as_bool(), Some(true));
+        assert_eq!(t["casts"].as_bool(), Some(true));
         assert!(!t.contains_key("instant"));
     }
 

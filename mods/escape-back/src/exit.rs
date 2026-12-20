@@ -29,7 +29,7 @@ const MENU_EXIT: i32 = -1;
 /// Stops the music track that plays (cdecl, no arguments; globals only: 0x6C5068 music on, the player at 0x6C5084).
 /// The main menu calls it right after a pick, so a stock EXIT reaches the teardown with the music stopped; the
 /// skipped menu does the same.
-const MUSIC_STOP: u32 = 0x0060_99B0;
+pub(crate) const MUSIC_STOP: u32 = 0x0060_99B0;
 /// The end-of-adventure screen (rpggame.cpp; thiscall: screen, three arguments, `ret 0xC`): "YOUR ADVENTURE ENDS
 /// IN DEATH" with its picture and music, waiting for a click. ENDGAME's "yes" in a fight passes through it on the
 /// way to the main menu; skipped while an exit to the desktop is pending.
@@ -40,25 +40,25 @@ pub const END_SCREEN_PROLOGUE: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
 /// Pick box (Pickbox.cpp, as party-orders uses it): operator new; build (thiscall: box, parent, title, flags, x,
 /// y, w, h); add a button (thiscall: box, label GString*, id, enabled, font); lay out; run (the clicked id, -1
 /// for CANCEL or Escape); close; delete (thiscall: box, 1).
-const NEW: u32 = 0x0062_B491;
-const PICK_SIZE: usize = 0x65;
-const PICK_BUILD: u32 = 0x0055_8FE0;
-const PICK_ADD: u32 = 0x0055_91F0;
-const PICK_LAYOUT: u32 = 0x0055_9360;
-const PICK_RUN: u32 = 0x0055_9EE0;
-const PICK_CLOSE: u32 = 0x0055_9E10;
-const PICK_DELETE: u32 = 0x004F_0510;
+pub(crate) const NEW: u32 = 0x0062_B491;
+pub(crate) const PICK_SIZE: usize = 0x65;
+pub(crate) const PICK_BUILD: u32 = 0x0055_8FE0;
+pub(crate) const PICK_ADD: u32 = 0x0055_91F0;
+pub(crate) const PICK_LAYOUT: u32 = 0x0055_9360;
+pub(crate) const PICK_RUN: u32 = 0x0055_9EE0;
+pub(crate) const PICK_CLOSE: u32 = 0x0055_9E10;
+pub(crate) const PICK_DELETE: u32 = 0x004F_0510;
 /// The screen's window that parents its pick boxes.
 const SCREEN_PARENT: usize = 0x170;
 /// GString { vtable, buffer, capacity, length }: construct, destroy (thiscall).
 const GS_NEW: u32 = 0x004F_A340;
-const GS_SET: u32 = 0x004F_A4E0;
+pub(crate) const GS_SET: u32 = 0x004F_A4E0;
 const GS_DROP: u32 = 0x0041_2A40;
 /// Text manager (global pointer) and its raw lookup (thiscall: manager, group, id, GString*).
 const TEXT_MGR: u32 = 0x006C_34A8;
 const TEXT_GET: u32 = 0x0060_E980;
 /// `@GUI` texts: the question and its two answers.
-const TEXT_GUI: u32 = 0x20;
+pub(crate) const TEXT_GUI: u32 = 0x20;
 const T_QUESTION: u32 = 0x77;
 const T_TO_MENU: u32 = 0x78;
 const T_NO: u32 = 0x79;
@@ -73,14 +73,14 @@ static END_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static EXIT_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 #[cfg(target_arch = "x86")]
-mod imp {
+pub(crate) mod imp {
     use super::*;
 
-    type ThisFn = unsafe extern "thiscall" fn(*mut u8);
-    type ThisRetFn = unsafe extern "thiscall" fn(*mut u8) -> i32;
-    type ArgFn = unsafe extern "thiscall" fn(*mut u8, u32);
-    type NewFn = unsafe extern "C" fn(usize) -> *mut u8;
-    type BuildFn = unsafe extern "thiscall" fn(
+    pub(crate) type ThisFn = unsafe extern "thiscall" fn(*mut u8);
+    pub(crate) type ThisRetFn = unsafe extern "thiscall" fn(*mut u8) -> i32;
+    pub(crate) type ArgFn = unsafe extern "thiscall" fn(*mut u8, u32);
+    pub(crate) type NewFn = unsafe extern "C" fn(usize) -> *mut u8;
+    pub(crate) type BuildFn = unsafe extern "thiscall" fn(
         *mut u8,
         *mut u8,
         *const u8,
@@ -90,34 +90,34 @@ mod imp {
         u32,
         u32,
     ) -> *mut u8;
-    type AddFn = unsafe extern "thiscall" fn(*mut u8, *mut u8, i32, u32, i32);
-    type SetFn = unsafe extern "thiscall" fn(*mut u8, *const u8);
-    type TextFn = unsafe extern "thiscall" fn(*mut u8, u32, u32, *mut u8);
+    pub(crate) type AddFn = unsafe extern "thiscall" fn(*mut u8, *mut u8, i32, u32, i32);
+    pub(crate) type SetFn = unsafe extern "thiscall" fn(*mut u8, *const u8);
+    pub(crate) type TextFn = unsafe extern "thiscall" fn(*mut u8, u32, u32, *mut u8);
     type ConfirmFn = unsafe extern "thiscall" fn(*mut u8) -> u64;
     type MenuFn = unsafe extern "C" fn() -> i32;
     type EndFn = unsafe extern "thiscall" fn(*mut u8, u32, u32, u32);
-    type MenuStopFn = unsafe extern "C" fn();
+    pub(crate) type MenuStopFn = unsafe extern "C" fn();
 
-    fn f<T: Copy>(addr: u32) -> T {
+    pub(crate) fn f<T: Copy>(addr: u32) -> T {
         let va = grim_runtime::va(addr);
         // SAFETY: T is the fn pointer type of the routine at `addr` (stated next to each constant).
         unsafe { std::mem::transmute_copy(&va) }
     }
 
     /// A game GString on our stack.
-    struct GStr([u32; 8]);
+    pub(crate) struct GStr([u32; 8]);
 
     impl GStr {
-        fn new() -> GStr {
+        pub(crate) fn new() -> GStr {
             let mut g = GStr([0; 8]);
             // SAFETY: GString's constructor on our buffer (it uses 0x10 bytes).
             unsafe { f::<ThisFn>(GS_NEW)(g.ptr()) };
             g
         }
-        fn ptr(&mut self) -> *mut u8 {
+        pub(crate) fn ptr(&mut self) -> *mut u8 {
             self.0.as_mut_ptr() as *mut u8
         }
-        fn buffer(&self) -> *const u8 {
+        pub(crate) fn buffer(&self) -> *const u8 {
             self.0[1] as *const u8
         }
     }
@@ -130,7 +130,7 @@ mod imp {
     }
 
     /// The game's text (group, id) into `g`; false without a text manager.
-    fn text(g: &mut GStr, group: u32, id: u32) -> bool {
+    pub(crate) fn text(g: &mut GStr, group: u32, id: u32) -> bool {
         // SAFETY: the text manager pointer (a global) and its lookup into our GString.
         unsafe {
             let tm = *(grim_runtime::va(TEXT_MGR) as *const usize) as *mut u8;
@@ -220,12 +220,33 @@ mod imp {
             unsafe { f::<MenuStopFn>(MUSIC_STOP)() };
             return MENU_EXIT;
         }
+        if let Some(pick) = crate::load::menu_answer() {
+            grim_runtime::log(&format!("{ID}: main menu skipped: LOAD GAME"));
+            // SAFETY: as above.
+            unsafe { f::<MenuStopFn>(MUSIC_STOP)() };
+            return pick;
+        }
         // SAFETY: the trampoline runs the main menu.
         unsafe {
             let orig: MenuFn = std::mem::transmute(MENU_TRAMP.load(Ordering::Relaxed));
             orig()
         }
     }
+}
+
+/// The main menu hook, shared by `exit_to_desktop` (answers EXIT) and `menu_load_game` (answers LOAD GAME).
+#[cfg(target_arch = "x86")]
+pub fn hook_main_menu(ctx: &mut grim_runtime::ModCtx) -> Result<(), String> {
+    // SAFETY: cdecl, no arguments, the pick in EAX.
+    let t = unsafe {
+        ctx.hook(
+            MAIN_MENU,
+            &MAIN_MENU_PROLOGUE,
+            imp::menu_detour as *const () as usize,
+        )?
+    };
+    MENU_TRAMP.store(t, Ordering::Relaxed);
+    Ok(())
 }
 
 #[cfg(target_arch = "x86")]
@@ -239,15 +260,6 @@ pub fn hook(ctx: &mut grim_runtime::ModCtx) -> Result<(), String> {
         )?
     };
     CONFIRM_TRAMP.store(t, Ordering::Relaxed);
-    // SAFETY: cdecl, no arguments, the pick in EAX.
-    let t = unsafe {
-        ctx.hook(
-            MAIN_MENU,
-            &MAIN_MENU_PROLOGUE,
-            imp::menu_detour as *const () as usize,
-        )?
-    };
-    MENU_TRAMP.store(t, Ordering::Relaxed);
     // SAFETY: thiscall with three stack arguments, no result (`ret 0xC`).
     let t = unsafe {
         ctx.hook(
@@ -259,6 +271,11 @@ pub fn hook(ctx: &mut grim_runtime::ModCtx) -> Result<(), String> {
     END_TRAMP.store(t, Ordering::Relaxed);
     ctx.log("the exit question offers \"exit to desktop\"");
     Ok(())
+}
+
+#[cfg(not(target_arch = "x86"))]
+pub fn hook_main_menu(_: &mut grim_runtime::ModCtx) -> Result<(), String> {
+    Err("the game is 32-bit only".into())
 }
 
 #[cfg(not(target_arch = "x86"))]

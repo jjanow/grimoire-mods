@@ -16,6 +16,14 @@
 //! ends it (wake-up checks, "... AWAKE ...", the cell's after-rest event). A rest started with everyone restored
 //! runs as before, to pass time.
 //!
+//! **`fast_rest`** (PLAN 2.123, user s108: "All rests, near-instant"): the rest loop takes one clock step (one
+//! game minute) per >= 15 ms of real time, so a full rest of 1280 steps took ~22 s. With this on, the loop's step
+//! (at 0x5885AD: the deadline test and the step) calls [`rest_steps`] on every pass, which runs up to
+//! [`STEPS_PER_PASS`] steps exactly as the game's own (steps left - 1, +0x2E5 = 1, the clock 0x5A0E20, every
+//! 10th step the wandering-monster check 0x587F30) and stops the batch at the minute a step ends the rest (a timed
+//! event +0x2EA, an encounter, no steps left) and before a step once nobody lives or this mod's early end (above)
+//! says so. The pass then draws, reads the keys and runs the loop's own exit tests as before.
+//!
 //! The casting is AUTOHEAL's (0x58F500): the target's id into the caster's +0x39D, the spell and power into the
 //! last-spell fields +0x3CD / +0x3D1 (put back afterwards, for key-map's `cast_last_spell`), the normal cast
 //! 0x5B97D0 (magic, fizzle, the spell's text) and 0x5A1D70. Notes: docs/re/explore-screen.md "Resting", "FIX".
@@ -42,7 +50,12 @@ pub static MOD: ModDef = ModDef {
                # vitality and magic full, no condition left that a rest wears off (Disease, Curse, Petrification\n\
                # and Lycanthropy it can't), Spirit too on a safe haven. A rest started with everyone restored runs\n\
                # its full length, to pass time.\n\
-               rest_until_restored = true",
+               rest_until_restored = true\n\
+               # Rests (the moon, F2, key-map's R and FIX's own) pass many game minutes per frame instead of one\n\
+               # minute every 15 ms: a full rest of 21 h 20 min takes under a second instead of ~22 s. Every minute\n\
+               # still counts (healing, timed events, the wandering-monster check every 10 minutes); an encounter\n\
+               # or event stops the rest at the minute it happens, and a key or click ends it at once.\n\
+               fast_rest = true",
     init,
 };
 
@@ -76,6 +89,27 @@ const MOUSE_RIGHT_UP: i32 = 5;
 /// The rest loop's last exit test: `call 0x40846D` (the living count 0x5F6200, fastcall: party) at 0x5886BF.
 const REST_LIVING_CALL: u32 = 0x0058_86BF;
 const LIVING: u32 = 0x0040_846D;
+/// The rest loop's step: `mov edx,[ebp-0xc]; cmp edx,[ebp-8]; jb 0x5885F7` (no step before the 15 ms deadline),
+/// then `[ebp-0x14]` (steps left) - 1 and `mov byte [screen+0x2E5], 1`; the rest of the step runs to 0x5885F7.
+const REST_STEP: u32 = 0x0058_85AD;
+const REST_STEP_BYTES: [u8; 27] = [
+    0x8B, 0x55, 0xF4, 0x3B, 0x55, 0xF8, 0x72, 0x42, 0x8B, 0x45, 0xEC, 0x83, 0xE8, 0x01, 0x89, 0x45,
+    0xEC, 0x8B, 0x4D, 0xFC, 0xC6, 0x81, 0xE5, 0x02, 0x00, 0x00, 0x01,
+];
+/// Where the step ends (the pass's message pump, drawing and exit tests).
+const REST_PASS: u32 = 0x0058_85F7;
+/// The clock step (thiscall: screen; thunk of 0x5A0E20; runs when screen +0x2E5 is set) and the wandering-monster
+/// check (thiscall: screen, 1; thunk of 0x587F30; nonzero = an encounter).
+const CLOCK_STEP: u32 = 0x0040_501F;
+const WANDER: u32 = 0x0040_2090;
+/// The rest loop's "... RESTING ..." fade-in (up to 16 blend steps, as the message box's, docs/re/message-box.md):
+/// `add eax, 41` after the clock, the spin's deadline (spin at 0x588517). Fast rests make it 0, as quick-text's
+/// `instant_messages` does for the message box: the steps run back to back.
+const REST_FADE_WAIT: u32 = 0x0058_8511;
+const FADE_WAIT_OLD: [u8; 3] = [0x83, 0xC0, 0x29];
+const FADE_WAIT_NEW: [u8; 3] = [0x83, 0xC0, 0x00];
+const SCR_ADVANCE: usize = 0x2E5;
+const SCR_EVENT: usize = 0x2EA;
 /// The moon's rest (fastcall: screen): refuses in water or where sleeping is barred, else 0x5888D0(0, 0x80).
 const REST: u32 = 0x0058_9D60;
 /// Capability gate (thiscall: record, capability; `ret 4`; AL): AUTOHEAL's icon gate is 10.
@@ -99,10 +133,15 @@ const TEXT_PTR: u32 = 0x0060_E910;
 const T_NOBODY: u32 = 16;
 
 const ROUNDS: usize = 24;
+/// Fast rests: at most this many steps per pass of the rest loop, and no new step after this much real time in
+/// one pass, so the screen and the keys stay live.
+pub const STEPS_PER_PASS: u32 = 128;
+const PASS_BUDGET_MS: u64 = 8;
 const CASTS_PER_ROUND: usize = 200;
 
 static ON_RIGHT_CLICK: AtomicBool = AtomicBool::new(false);
 static ON_REST_STOP: AtomicBool = AtomicBool::new(false);
+static ON_FAST_REST: AtomicBool = AtomicBool::new(false);
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static RIGHT_DONE: AtomicBool = AtomicBool::new(false);
@@ -286,6 +325,11 @@ pub fn moon_runs_fix() -> bool {
     ACTIVE.load(Ordering::Relaxed) && ON_RIGHT_CLICK.load(Ordering::Relaxed)
 }
 
+/// For the info mod's REST PARTY text: rests pass many minutes per frame.
+pub fn fast_rests() -> bool {
+    ACTIVE.load(Ordering::Relaxed) && ON_FAST_REST.load(Ordering::Relaxed)
+}
+
 /// How a FIX ended.
 #[derive(Debug, PartialEq, Eq)]
 enum Outcome {
@@ -395,21 +439,24 @@ fn fix(screen: usize) {
     }
 }
 
-/// The rest loop's living count: 0 ends the rest.
+/// The game's living count (fastcall: party).
 #[cfg(target_arch = "x86")]
-unsafe extern "fastcall" fn rest_living(p: usize) -> i32 {
+fn living(p: usize) -> i32 {
     // SAFETY: the game's living count with its own argument.
-    let living = unsafe {
+    unsafe {
         std::mem::transmute::<usize, unsafe extern "fastcall" fn(usize) -> i32>(va(LIVING))(p)
-    };
-    if living <= 0 {
-        return living;
     }
+}
+
+/// Whether this mod ends the rest now (the party lives): 0 no, 1 everyone restored, 2 the casters' magic is back
+/// (FIX's rest). The first call of a rest records how it started ([`REST_STATE`]); nothing else changes.
+#[cfg(target_arch = "x86")]
+fn end_now() -> u8 {
     let fix = FIX_REST.load(Ordering::Relaxed);
     if !fix && !ON_REST_STOP.load(Ordering::Relaxed) {
-        return living;
+        return 0;
     }
-    let end = guard::call_or(
+    guard::call_or(
         ID,
         || {
             let party = game::snapshot(false);
@@ -422,20 +469,96 @@ unsafe extern "fastcall" fn rest_living(p: usize) -> i32 {
                 ));
             }
             if done && (fix || REST_STATE.load(Ordering::Relaxed) == 1) {
-                ENDED.store(1, Ordering::Relaxed);
-                grim_runtime::log(&format!("{ID}: everyone restored: the rest ends"));
-                return true;
+                1
+            } else if fix && plan::casters_ready(&party) {
+                2
+            } else {
+                0
             }
-            if fix && plan::casters_ready(&party) {
-                ENDED.store(2, Ordering::Relaxed);
-                grim_runtime::log(&format!("{ID}: the casters' magic is back: the rest ends"));
-                return true;
-            }
-            false
         },
-        || false,
-    );
-    if end { 0 } else { living }
+        || 0,
+    )
+}
+
+/// The rest loop's living count: 0 ends the rest.
+#[cfg(target_arch = "x86")]
+unsafe extern "fastcall" fn rest_living(p: usize) -> i32 {
+    let living = living(p);
+    if living <= 0 {
+        return living;
+    }
+    match end_now() {
+        0 => living,
+        why => {
+            ENDED.store(why, Ordering::Relaxed);
+            grim_runtime::log(&if why == 1 {
+                format!("{ID}: everyone restored: the rest ends")
+            } else {
+                format!("{ID}: the casters' magic is back: the rest ends")
+            });
+            0
+        }
+    }
+}
+
+/// Fast rests: the rest loop's step, on every pass (cdecl: screen, steps left `[ebp-0x14]`, the encounter result
+/// `[ebp-0x1c]`). Each step is the game's own; the batch stops after a step that ends the rest (timed event,
+/// encounter, no steps left) and before a step once nobody lives or [`end_now`] would end it, so the loop's exit
+/// tests see the same state at the same minute as without the mod.
+#[cfg(target_arch = "x86")]
+unsafe extern "C" fn rest_steps(screen: usize, left: *mut i32, encounter: *mut i32) {
+    let start = std::time::Instant::now();
+    // SAFETY: the rest loop's screen object and two of its locals, alive during this call.
+    unsafe {
+        for n in 0..STEPS_PER_PASS {
+            if n > 0 {
+                let event = ((screen + SCR_EVENT) as *const i32).read_unaligned() != 0;
+                if event || *encounter != 0 {
+                    grim_runtime::log(&format!(
+                        "{ID}: fast rest: {} with {} step(s) left",
+                        if event {
+                            "a timed event"
+                        } else {
+                            "an encounter"
+                        },
+                        *left
+                    ));
+                    return;
+                }
+                if start.elapsed().as_millis() as u64 >= PASS_BUDGET_MS {
+                    return;
+                }
+            }
+            if *left <= 0 || living(party()) <= 0 || end_now() != 0 {
+                return;
+            }
+            *left -= 1;
+            *((screen + SCR_ADVANCE) as *mut u8) = 1;
+            std::mem::transmute::<usize, unsafe extern "thiscall" fn(usize)>(va(CLOCK_STEP))(
+                screen,
+            );
+            if *left % 10 == 0 {
+                *encounter = std::mem::transmute::<
+                    usize,
+                    unsafe extern "thiscall" fn(usize, i32) -> i32,
+                >(va(WANDER))(screen, 1);
+            }
+        }
+    }
+}
+
+/// The 27 bytes at [`REST_STEP`] with fast rests: push the step's arguments, call `target`, jump to the pass.
+fn rest_step_bytes(at: usize, target: usize) -> [u8; 27] {
+    let mut b = [0x90u8; 27];
+    // lea eax,[ebp-0x1c]; push eax; lea eax,[ebp-0x14]; push eax; push dword [ebp-4]
+    b[..11].copy_from_slice(&[
+        0x8D, 0x45, 0xE4, 0x50, 0x8D, 0x45, 0xEC, 0x50, 0xFF, 0x75, 0xFC,
+    ]);
+    b[11..16].copy_from_slice(&call_bytes(at + 11, target));
+    // add esp, 12; jmp short REST_PASS
+    let jmp_end = REST_STEP as usize + 21;
+    b[16..21].copy_from_slice(&[0x83, 0xC4, 0x0C, 0xEB, (REST_PASS as usize - jmp_end) as u8]);
+    b
 }
 
 /// A fresh right release over the moon icon.
@@ -496,11 +619,20 @@ fn call_bytes(at: usize, target: usize) -> [u8; 5] {
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     ON_RIGHT_CLICK.store(ctx.bool("right_click_rest"), Ordering::Relaxed);
     ON_REST_STOP.store(ctx.bool("rest_until_restored"), Ordering::Relaxed);
+    ON_FAST_REST.store(ctx.bool("fast_rest"), Ordering::Relaxed);
     ctx.patch(
         REST_LIVING_CALL,
         &call_bytes(REST_LIVING_CALL as usize, LIVING as usize),
         &call_bytes(ctx.va(REST_LIVING_CALL), rest_living as *const () as usize),
     )?;
+    if ON_FAST_REST.load(Ordering::Relaxed) {
+        ctx.patch(
+            REST_STEP,
+            &REST_STEP_BYTES,
+            &rest_step_bytes(ctx.va(REST_STEP), rest_steps as *const () as usize),
+        )?;
+        ctx.patch(REST_FADE_WAIT, &FADE_WAIT_OLD, &FADE_WAIT_NEW)?;
+    }
     // SAFETY: a thiscall detour with the pass's own argument; the trampoline is stored before the game runs.
     unsafe {
         let t = ctx.hook(
@@ -512,7 +644,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     }
     ACTIVE.store(true, Ordering::Relaxed);
     ctx.log(&format!(
-        "on: FIX (key-map's fix key{}){}",
+        "on: FIX (key-map's fix key{}){}{}",
         if ON_RIGHT_CLICK.load(Ordering::Relaxed) {
             ", right-click on the moon"
         } else {
@@ -520,6 +652,11 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         },
         if ON_REST_STOP.load(Ordering::Relaxed) {
             "; a rest ends once everyone is restored"
+        } else {
+            ""
+        },
+        if ON_FAST_REST.load(Ordering::Relaxed) {
+            "; fast rests"
         } else {
             ""
         }
@@ -541,5 +678,26 @@ mod tests {
         let t: toml::Table = MOD.defaults.parse().unwrap();
         assert_eq!(t["right_click_rest"].as_bool(), Some(true));
         assert_eq!(t["rest_until_restored"].as_bool(), Some(true));
+        assert_eq!(t["fast_rest"].as_bool(), Some(true));
+    }
+
+    #[test]
+    fn rest_step_stub() {
+        let at = REST_STEP as usize;
+        let b = rest_step_bytes(at, 0x1000_0000);
+        assert_eq!(
+            &b[..11],
+            &[
+                0x8D, 0x45, 0xE4, 0x50, 0x8D, 0x45, 0xEC, 0x50, 0xFF, 0x75, 0xFC
+            ]
+        );
+        assert_eq!(b[11], 0xE8);
+        let rel = i32::from_le_bytes(b[12..16].try_into().unwrap());
+        assert_eq!((at as i64 + 16 + rel as i64) as usize, 0x1000_0000);
+        assert_eq!(&b[16..19], &[0x83, 0xC4, 0x0C]);
+        assert_eq!(b[19], 0xEB);
+        // The short jump lands on the pass, 0x5885F7.
+        assert_eq!(at + 21 + b[20] as usize, REST_PASS as usize);
+        assert!(b[21..].iter().all(|&x| x == 0x90));
     }
 }
