@@ -7,7 +7,8 @@
 //! buffer's size 0x6B6E1C × 0x6B6E28. A glyph is a one-bit bitmap drawn by 0x626F9C (cdecl: bits, bytes a row,
 //! rows), which clips and writes the current colour into the active virtual buffer.
 //!
-//! The hooks print a string themselves when it holds a byte outside ASCII (or always, `own_font = "all"`): the
+//! The hooks print a string themselves when it holds a byte outside ASCII, and by default every string in a game
+//! font of cell 10 or more once the language's text has such letters (`own_font`, [`own_font`]; item 2.118): the
 //! same cursor, justification, spacing, clipping, underline and colour escapes as the original, the letters from
 //! GDI. Width 0x623490 and height 0x6230F8 answer for such strings the same way, so the game's own layout (the
 //! message pane wraps by width) fits them. Each letter is rendered once per cell height (no anti-aliasing: the
@@ -16,12 +17,13 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 
 use grim_runtime::{ModCtx, guard};
 
 use crate::glyphs::{
-    Key, Piece, Tok, block_face, justify, needs_own_font, pieces, starts_rtl, tokens,
+    Key, OWN_ALL, OWN_LINE, OWN_NEEDED, Piece, Tok, block_face, justify, needs_own_font, ornaments,
+    own_font, pieces, starts_rtl, tokens,
 };
 
 // ---- addresses (build 4388404, preferred base 0x400000) ----
@@ -93,7 +95,8 @@ static VA_VB: AtomicUsize = AtomicUsize::new(0);
 static VA_PALETTE: AtomicUsize = AtomicUsize::new(0);
 static VA: [AtomicUsize; 18] = [const { AtomicUsize::new(0) }; 18];
 static TRACE: AtomicBool = AtomicBool::new(false);
-static ALL: AtomicBool = AtomicBool::new(false);
+/// `own_font`: [`OWN_LINE`], [`OWN_NEEDED`] or [`OWN_ALL`].
+static MODE: AtomicU8 = AtomicU8::new(OWN_NEEDED);
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 static FONT_NAME: Mutex<String> = Mutex::new(String::new());
 /// Letter size in percent of the game font's tallest glyph.
@@ -733,7 +736,19 @@ fn ours(s: *const u8, n: i32) -> Option<&'static [u8]> {
     if unsafe { rd32(V::Font) } == 0 {
         return None;
     }
-    (ALL.load(Ordering::Relaxed) || needs_own_font(b)).then_some(b)
+    // SAFETY: the selected font's data. Its cell is read on each call (a scan of 96 bytes; a cache would have to
+    // follow fonts the game loads into a freed handle).
+    let cell = unsafe { cell() };
+    // SAFETY: as above.
+    let orn = ornaments(cell, cell == 15 && unsafe { heavy() });
+    own_font(
+        MODE.load(Ordering::Relaxed),
+        cell,
+        orn,
+        crate::load::has_letters(),
+        b,
+    )
+    .then_some(b)
 }
 
 /// The colour value the print sets for escape colour `c` (as 0x622E1C converts it for the buffer's depth).
@@ -844,10 +859,7 @@ unsafe fn print_inner(s: *const u8, n: i32, f: PrintFn, clipped: bool) -> i32 {
     unsafe {
         if TRACE.load(Ordering::Relaxed) && !s.is_null() && n > 0 {
             let b = std::slice::from_raw_parts(s, n as usize);
-            grim_runtime::log(&format!(
-                "translation: trace print {clipped} {:02X?}",
-                &b[..b.len().min(24)]
-            ));
+            trace_print(b, clipped);
         }
         let Some(b) = ours(s, n) else {
             return f(s, n);
@@ -857,6 +869,25 @@ unsafe fn print_inner(s: *const u8, n: i32, f: PrintFn, clipped: bool) -> i32 {
             _ => f(s, n),
         }
     }
+}
+
+/// Trace (`GRIM_TRANSLATION_TRACE`): each game font with a string drawn in it, once per (font, string start).
+unsafe fn trace_print(b: &[u8], clipped: bool) {
+    static SEEN: Mutex<Vec<(i32, Vec<u8>)>> = Mutex::new(Vec::new());
+    // SAFETY: Fastgraph globals, read on the game thread that prints.
+    let (font, ty) = unsafe { (rd32(V::Font), rd32(V::FontType)) };
+    let head = b[..b.len().min(16)].to_vec();
+    let Ok(mut seen) = SEEN.lock() else { return };
+    if seen.len() > 4000 || seen.iter().any(|(f, h)| *f == font && *h == head) {
+        return;
+    }
+    seen.push((font, head));
+    // SAFETY: the selected font's data.
+    let (cell, heavy) = unsafe { (cell(), heavy()) };
+    grim_runtime::log(&format!(
+        "translation: trace font {font} type {ty:#x} cell {cell} heavy {heavy} clip {clipped} {:?}",
+        String::from_utf8_lossy(&b[..b.len().min(40)])
+    ));
 }
 
 unsafe extern "C" fn print_detour(s: *const u8, n: i32) -> i32 {
@@ -901,10 +932,34 @@ unsafe fn width_inner(s: *const u8, n: i32, f: PrintFn) -> i32 {
             })
         });
         match w {
-            Some(Some(w)) => w,
+            Some(Some(w)) => {
+                if TRACE.load(Ordering::Relaxed) {
+                    trace_width(b, w, f(s, n));
+                }
+                w
+            }
             _ => f(s, n),
         }
     }
+}
+
+/// Trace (`GRIM_TRANSLATION_TRACE`): lines our font measures wider than the game's, once per line start.
+fn trace_width(b: &[u8], ours: i32, game: i32) {
+    static SEEN: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+    if b.len() < 12 || ours <= game {
+        return;
+    }
+    let head = b[..b.len().min(24)].to_vec();
+    let Ok(mut seen) = SEEN.lock() else { return };
+    if seen.len() > 300 || seen.contains(&head) {
+        return;
+    }
+    seen.push(head);
+    grim_runtime::log(&format!(
+        "translation: trace width ours {ours} game {game} ({}%) {:?}",
+        ours * 100 / game.max(1),
+        String::from_utf8_lossy(&b[..b.len().min(60)])
+    ));
 }
 
 unsafe extern "C" fn height_detour(s: *const u8, n: i32) -> i32 {
@@ -1074,7 +1129,7 @@ unsafe fn picture_inner(s: *const u8, x: i32, y: i32, font: u32, mode: i32, f: P
 pub fn install(
     ctx: &mut ModCtx,
     font: String,
-    all: bool,
+    mode: u8,
     size: u32,
     bold: u8,
 ) -> Result<(), String> {
@@ -1085,7 +1140,7 @@ pub fn install(
     } else {
         font
     };
-    ALL.store(all, Ordering::Relaxed);
+    MODE.store(mode, Ordering::Relaxed);
     TRACE.store(
         std::env::var_os("GRIM_TRANSLATION_TRACE").is_some(),
         Ordering::Relaxed,
@@ -1149,10 +1204,10 @@ pub fn install(
             Ordering::Relaxed,
         );
     }
-    ctx.log(if all {
-        "every text drawn in our font"
-    } else {
-        "letters outside ASCII drawn in our font"
+    ctx.log(match mode {
+        OWN_ALL => "every text drawn in our font, but the tiny one's",
+        OWN_LINE => "lines with letters outside ASCII drawn in our font",
+        _ => "every text drawn in our font if the language has letters outside ASCII, but the tiny one's",
     });
     Ok(())
 }

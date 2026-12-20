@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.8.0 released** (casts at the combat speed, near-instant rests, LOAD GAME in the game menu) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.9.0 released** (one typeface per message box in translations) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -705,8 +705,10 @@ running.
   topics and the exe's own labels are replaced; messages are wrapped again to their boxes; translated topic words
   and password answers work beside the English ones (also typed without accents). Letters the game's fonts lack
   (accents, Cyrillic, Greek, Chinese, Japanese, Korean, Hebrew, Arabic ...) are drawn in a font of Windows or of the
-  Proton prefix (`font`, Georgia by default, with fallbacks for other scripts; `size`, `bold`), and
-  `own_font = "all"` draws every text in it for one look throughout. Typing letters outside Latin-1 under Proton
+  Proton prefix (`font`, Georgia by default, with fallbacks for other scripts; `size`, `bold`). Once a language
+  has such letters, all of its text is drawn in that font, so a message box or list never mixes two typefaces
+  (since v3.9.0); the tiny HPS/SPI/VIT/MAG labels and the fight box's ornaments keep the game's font.
+  `own_font = "all"` does the same in English, `"line"` only for lines that need it. Typing letters outside Latin-1 under Proton
   isn't possible. `grimoire-mods check-text FOLDER` checks a translation without starting the game.
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16
   frames with a 1-millisecond wait that Windows rounds up to its ~16 ms clock tick; Wine doesn't, so a turn was

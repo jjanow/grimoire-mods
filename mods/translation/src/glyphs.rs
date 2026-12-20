@@ -13,6 +13,52 @@ pub enum Tok {
     Colour(u8),
 }
 
+/// `own_font`: our font only for strings with letters the game's fonts lack (the look before 2.118).
+pub const OWN_LINE: u8 = 0;
+/// `own_font = "needed"`: every game font but the tiny one when the language has letters outside ASCII.
+pub const OWN_NEEDED: u8 = 1;
+/// `own_font = "all"`: every game font but the tiny one, whatever the language.
+pub const OWN_ALL: u8 = 2;
+/// Game fonts with a cell lower than this keep their own letters (the 5-pixel font of the portrait cards'
+/// HPS/SPI/VIT/MAG and the version line; the next smallest font is 14 pixels high).
+pub const TINY_CELL: i32 = 10;
+
+/// The bytes a game font draws as ornaments rather than as the ASCII sign, by its cell height and weight. The
+/// 14-pixel light font (the fight box's "[ V E R S U S ]" and "* REMAINING *") has figures for `[` `]` `*` and
+/// marks for `{` `|` `~`; the 15-pixel light list font marks for `{` `|`. The other fonts draw them as signs
+/// (`*` a plain star), so their lines with such bytes follow the rest of the box.
+pub fn ornaments(cell: i32, heavy: bool) -> &'static [u8] {
+    match (cell, heavy) {
+        (14, false) => b"*[]{}|~",
+        (15, false) => b"{|",
+        _ => b"",
+    }
+}
+
+/// Whether string `s`, printed in a game font of cell height `cell`, is drawn in our font. The choice goes by
+/// font rather than by line, so every line of a box (all printed in one game font) gets the same typeface; a
+/// string the game's font can't draw is always ours, and an otherwise plain one with one of the font's
+/// `ornaments` always the game's, so its ornaments stay.
+pub fn own_font(
+    mode: u8,
+    cell: i32,
+    ornaments: &[u8],
+    language_has_letters: bool,
+    s: &[u8],
+) -> bool {
+    if needs_own_font(s) {
+        return true;
+    }
+    if cell < TINY_CELL || s.iter().any(|b| ornaments.contains(b)) {
+        return false;
+    }
+    match mode {
+        OWN_ALL => true,
+        OWN_NEEDED => language_has_letters,
+        _ => false,
+    }
+}
+
 /// Whether `s` holds a byte the game's fonts can't draw (outside ASCII), escapes not counted.
 pub fn needs_own_font(s: &[u8]) -> bool {
     let mut i = 0;
@@ -193,6 +239,51 @@ pub fn justify(x: i32, y: i32, h: i8, v: i8, width: i32, tallest: i32, cell: i32
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn own_font_by_font() {
+        let accented = "D\u{e9}j\u{e0}".as_bytes();
+        for mode in [OWN_LINE, OWN_NEEDED, OWN_ALL] {
+            // Letters the game lacks: ours in every font, the tiny one too.
+            assert!(own_font(mode, 15, b"", false, accented));
+            assert!(own_font(mode, 5, b"", true, accented));
+            // The tiny font keeps the game's letters otherwise.
+            assert!(!own_font(mode, 5, b"", true, b"HPS"));
+        }
+        // "line": plain lines stay in the game's font, so one box can mix.
+        assert!(!own_font(OWN_LINE, 15, b"", true, b"plain"));
+        // "needed": a box's plain lines follow its accented ones when the language has such letters.
+        assert!(own_font(OWN_NEEDED, 15, b"", true, b"plain"));
+        assert!(!own_font(OWN_NEEDED, 15, b"", false, b"plain"));
+        // "all": every font but the tiny one.
+        assert!(own_font(OWN_ALL, 15, b"", false, b"plain"));
+        assert!(own_font(OWN_ALL, TINY_CELL, b"", false, b"plain"));
+        assert!(!own_font(OWN_ALL, TINY_CELL - 1, b"", false, b"plain"));
+        // A font's ornaments keep the game's font in a plain line, not in one with letters the game lacks.
+        let fight = ornaments(14, false);
+        assert!(!own_font(OWN_ALL, 14, fight, true, b"[ V E R S U S ]"));
+        assert!(!own_font(OWN_NEEDED, 14, fight, true, b"* REMAINING *"));
+        let restant = "* RESTANT \u{c9} *".as_bytes();
+        assert!(own_font(OWN_NEEDED, 14, fight, true, restant));
+        // In the message box's font `*` is a plain star: the line follows the box.
+        let message = ornaments(15, true);
+        assert!(own_font(
+            OWN_NEEDED,
+            15,
+            message,
+            true,
+            b"* YOU ARE AT THE FORGE *"
+        ));
+        assert!(!own_font(
+            OWN_NEEDED,
+            15,
+            ornaments(15, false),
+            true,
+            b"{ mark"
+        ));
+        // Escapes alone don't count as letters.
+        assert!(!own_font(OWN_LINE, 15, b"", true, &[0x7F, 0x85, b'a']));
+    }
 
     fn chars(t: &[Tok]) -> String {
         t.iter()

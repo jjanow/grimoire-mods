@@ -38,7 +38,7 @@ pub fn language_dir(language: &str) -> Result<PathBuf, String> {
 }
 
 #[cfg(target_arch = "x86")]
-pub use hook::{install, labels, page};
+pub use hook::{has_letters, install, labels, page};
 
 #[cfg(target_arch = "x86")]
 mod hook {
@@ -77,6 +77,13 @@ mod hook {
     /// The language's code page, once its text has been read.
     pub fn page() -> Option<&'static CodePage> {
         CATALOG.get().and_then(|c| c.page.as_ref())
+    }
+
+    /// Whether the language's text has letters outside ASCII (false until it has been read, and with no language).
+    pub fn has_letters() -> bool {
+        CATALOG
+            .get()
+            .is_some_and(|c| c.page.as_ref().is_none_or(|p| !p.is_empty()))
     }
 
     static LABELS: OnceLock<Labels> = OnceLock::new();

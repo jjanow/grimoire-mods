@@ -8,7 +8,8 @@
 //!   gap). docs/re/data-pack.md, "Translations".
 //! - **Letters** ([`draw`]): the game's FGF fonts hold the 96 ASCII glyphs only. The game draws all its text
 //!   through Fastgraph/Fonts (print 0x622E1C, clipped print 0x623504, width 0x623490, height 0x6230F8); for a
-//!   string with letters outside ASCII (or every string, `own_font = "all"`) the hooks draw it themselves: each
+//!   string with letters outside ASCII, and every string in the game's fonts but the tiny one when the language has
+//!   such letters (`own_font`: one typeface per box, 2.118), the hooks draw it themselves: each
 //!   letter rendered once by Windows' GDI in a font of the system (Georgia, with fallbacks for scripts it lacks),
 //!   as a one-colour bitmap at the game font's height, drawn with Fastgraph's own bitmap routine 0x626F9C at the
 //!   text cursor, in the current colour, clipped as the game clips. docs/re/text-drawing.md.
@@ -36,8 +37,9 @@ pub static MOD: ModDef = ModDef {
                size = 115\n\
                # Bold letters: \"auto\" (where the game's font is heavy), \"on\", \"off\".\n\
                bold = \"auto\"\n\
-               # Which text that font draws: \"needed\" (only lines with letters the game's fonts lack), \"all\"\n\
-               # (every text in the game, for one look throughout).\n\
+               # Which text that font draws: \"needed\" (all text, if the language has letters the game's fonts lack),\n\
+               # \"all\" (all text, in any language), \"line\" (only lines with such letters: one box can mix two\n\
+               # typefaces). The tiny HPS/SPI/VIT/MAG labels keep the game's font unless a line needs other letters.\n\
                own_font = \"needed\"",
     init,
 };
@@ -67,10 +69,15 @@ fn expect_bytes(ctx: &ModCtx, addr: u32, expect: &[u8]) -> Result<(), String> {
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
     let language = text_setting(ctx, "language");
     let font = text_setting(ctx, "font");
-    let all = match text_setting(ctx, "own_font").to_ascii_lowercase().as_str() {
-        "all" => true,
-        "needed" | "" => false,
-        other => return Err(format!("own_font = \"{other}\": use \"needed\" or \"all\"")),
+    let mode = match text_setting(ctx, "own_font").to_ascii_lowercase().as_str() {
+        "all" => glyphs::OWN_ALL,
+        "needed" | "" => glyphs::OWN_NEEDED,
+        "line" => glyphs::OWN_LINE,
+        other => {
+            return Err(format!(
+                "own_font = \"{other}\": use \"needed\", \"all\" or \"line\""
+            ));
+        }
     };
     let size = match ctx.int("size") {
         Some(n @ 50..=200) => n as u32,
@@ -87,7 +94,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
             ));
         }
     };
-    if language.is_empty() && !all {
+    if language.is_empty() && mode != glyphs::OWN_ALL {
         ctx.log("no language set: the game's English");
         return Ok(());
     }
@@ -97,7 +104,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         let d = load::language_dir(&language)?;
         Some(d)
     };
-    install(ctx, dir, font, all, size, bold)
+    install(ctx, dir, font, mode, size, bold)
 }
 
 #[cfg(target_arch = "x86")]
@@ -105,11 +112,11 @@ fn install(
     ctx: &mut ModCtx,
     dir: Option<std::path::PathBuf>,
     font: String,
-    all: bool,
+    mode: u8,
     size: u32,
     bold: u8,
 ) -> Result<(), String> {
-    draw::install(ctx, font, all, size, bold)?;
+    draw::install(ctx, font, mode, size, bold)?;
     if let Some(dir) = dir {
         load::install(ctx, dir)?;
     }
@@ -121,7 +128,7 @@ fn install(
     _: &mut ModCtx,
     _: Option<std::path::PathBuf>,
     _: String,
-    _: bool,
+    _: u8,
     _: u32,
     _: u8,
 ) -> Result<(), String> {
