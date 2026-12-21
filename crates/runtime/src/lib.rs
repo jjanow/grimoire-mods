@@ -329,7 +329,13 @@ impl ModCtx {
         // The exe may be loaded away from 0x400000 (Windows' address randomisation; Wine never moves it):
         // address fields the patch leaves alone keep their relocated value; changed ones are written as given.
         let img = self.image;
-        let bytes = pe::patched(expect, new, addr.wrapping_sub(pe::PREFERRED_BASE), &img.relocs, img.delta())
+        let bytes = pe::patched(
+            expect,
+            new,
+            addr.wrapping_sub(pe::PREFERRED_BASE),
+            &img.relocs,
+            img.delta(),
+        )
         .ok_or_else(|| format!("{addr:#x}: patch cuts through a relocated address"))?;
         self.write(at, &bytes)
     }

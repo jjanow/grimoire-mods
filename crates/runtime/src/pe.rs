@@ -293,7 +293,10 @@ pub(crate) mod tests {
         let r = [0x1001];
         let d = 0x2E_0000;
         // Left alone: the live value, not the preferred-base one.
-        assert_eq!(patched(&e, &e, 0x1000, &r, d).unwrap(), [0x68, 0x70, 0xAD, 0x95, 0x00]);
+        assert_eq!(
+            patched(&e, &e, 0x1000, &r, d).unwrap(),
+            [0x68, 0x70, 0xAD, 0x95, 0x00]
+        );
         // Changed to a live pointer (here one that happens to lie in the old exe range): written as given.
         let n = [0x68, 0x00, 0x10, 0x40, 0x00];
         assert_eq!(patched(&e, &n, 0x1000, &r, d).unwrap(), n);
