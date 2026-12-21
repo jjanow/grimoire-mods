@@ -101,6 +101,9 @@ Commands:
                               instruments (gm.dls) into the game's Wine prefix,
                               so the music plays (downloads the DirectX 2006
                               redistributable once, 54 MB)
+  play [--game PATH]          start the game the way its owner does: through Steam
+                              for a Steam copy, Heroic or Lutris for theirs,
+                              Grimoire.exe for a GOG copy on Windows
   status [--game PATH]        game build, install, launch option (or Wine DLL
                               override) and mods
   enable <mod>                turn a mod on
@@ -486,6 +489,41 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
         "err_game_running",
         "Grimoire is running. Quit the game first: files can't be changed while it runs.",
     ),
+    ("err_play_running", "Grimoire is already running."),
+    ("err_play_spawn", "couldn't start {}: {}"),
+    ("err_play_failed", "{} couldn't start the game ({})"),
+    (
+        "play_how_steam",
+        "Starts Grimoire through Steam, with your launch options.",
+    ),
+    ("play_how_exe", "Starts Grimoire.exe in the game folder."),
+    ("play_how_heroic", "Starts Grimoire through Heroic."),
+    ("play_how_lutris", "Starts Grimoire through Lutris."),
+    (
+        "play_unsupported",
+        "This copy can't be started from here: start Grimoire from the launcher or bottle it runs in.",
+    ),
+    ("play_starting", "Starting Grimoire…"),
+    (
+        "play_slow",
+        "Grimoire hasn't shown up yet. If nothing happens, look in Steam or the launcher for a message.",
+    ),
+    (
+        "play_warn_build",
+        "This game build isn't the supported one, so the game starts without the mods.",
+    ),
+    (
+        "play_warn_loader",
+        "The mod loader isn't installed in this game folder, so the game starts without the mods (see Setup).",
+    ),
+    (
+        "play_warn_launch",
+        "Steam's launch option for the mods isn't set, so the game starts without the mods (see Setup).",
+    ),
+    (
+        "play_warn_override",
+        "The bottle's DLL override for the mods isn't set, so the game starts without the mods (see Setup).",
+    ),
     ("err_vdf", "can't read Steam's config: {}"),
     (
         "err_launch_no_app",
@@ -537,6 +575,7 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     ("gui_theme_light", "Light"),
     ("gui_theme_system", "Match system"),
     ("gui_check_updates", "Check for updates"),
+    ("gui_play", "Play"),
     ("gui_update_available", "Update {} available: {}."),
     ("gui_update_part_self", "this app"),
     ("gui_update_part_runtime", "loader and mods"),

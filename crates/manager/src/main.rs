@@ -21,6 +21,7 @@ mod mods;
 mod music;
 mod pages;
 mod paths;
+mod play;
 mod process;
 mod report;
 mod status;

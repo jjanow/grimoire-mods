@@ -226,9 +226,10 @@ fn lutris_game_dirs(home: &Path) -> Vec<PathBuf> {
     ]
 }
 
-fn lutris_installs(dir: &Path, out: &mut Vec<GameInstall>) {
+/// Lutris' configs for Grimoire in `dir`: (config file, exe, prefix), by file name.
+fn lutris_configs(dir: &Path) -> Vec<(PathBuf, PathBuf, Option<PathBuf>)> {
     let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
+        return Vec::new();
     };
     let mut files: Vec<PathBuf> = rd
         .flatten()
@@ -236,21 +237,64 @@ fn lutris_installs(dir: &Path, out: &mut Vec<GameInstall>) {
         .filter(|p| p.extension().is_some_and(|x| x == "yml"))
         .collect();
     files.sort();
-    for f in files {
-        let Ok(text) = std::fs::read_to_string(&f) else {
-            continue;
+    files
+        .into_iter()
+        .filter_map(|f| {
+            let text = std::fs::read_to_string(&f).ok()?;
+            let (exe, prefix) = lutris_game(&text)?;
+            Some((f, exe, prefix))
+        })
+        .collect()
+}
+
+fn lutris_installs(dir: &Path, out: &mut Vec<GameInstall>) {
+    for (_, exe, prefix) in lutris_configs(dir) {
+        let source = if exe.parent().is_some_and(is_gog_dir) {
+            "GOG (Lutris)"
+        } else {
+            "Lutris"
         };
-        if let Some((exe, prefix)) = lutris_game(&text) {
-            let source = if exe.parent().is_some_and(is_gog_dir) {
-                "GOG (Lutris)"
-            } else {
-                "Lutris"
-            };
-            if let Some(dir) = exe.parent() {
-                push(out, dir.to_path_buf(), prefix, source.into());
-            }
+        if let Some(dir) = exe.parent() {
+            push(out, dir.to_path_buf(), prefix, source.into());
         }
     }
+}
+
+fn same_dir(a: &Path, b: &Path) -> bool {
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    canon(a) == canon(b)
+}
+
+/// Does Heroic list `game_dir` as its install of the game? (`home`: the home folder.)
+pub fn heroic_owns(home: &Path, game_dir: &Path) -> bool {
+    heroic_config_dirs(home).iter().any(|cfg| {
+        std::fs::read_to_string(cfg.join("gog_store/installed.json")).is_ok_and(|t| {
+            heroic_install_paths(&t)
+                .iter()
+                .any(|p| same_dir(p, game_dir))
+        })
+    })
+}
+
+/// The Lutris game id (slug) whose config runs the Grimoire.exe in `game_dir`, if any.
+pub fn lutris_slug_for(home: &Path, game_dir: &Path) -> Option<String> {
+    lutris_game_dirs(home).iter().find_map(|d| {
+        lutris_configs(d)
+            .into_iter()
+            .find(|(_, exe, _)| exe.parent().is_some_and(|p| same_dir(p, game_dir)))
+            .and_then(|(f, _, _)| lutris_slug(&f))
+    })
+}
+
+/// The game slug in a Lutris config file name: Lutris names it `<slug>-<unix time>.yml`
+/// (its `configpath`); the slug is what `lutris:rungame/<slug>` takes.
+pub fn lutris_slug(config: &Path) -> Option<String> {
+    let stem = config.file_stem()?.to_str()?;
+    let slug = match stem.rsplit_once('-') {
+        Some((slug, time)) if !time.is_empty() && time.bytes().all(|b| b.is_ascii_digit()) => slug,
+        _ => stem,
+    };
+    (!slug.is_empty()).then(|| slug.to_string())
 }
 
 /// The exe and prefix of a Lutris game config, if its exe is Grimoire.exe.
@@ -420,5 +464,29 @@ mod tests {
         let w = by(&wine_game);
         assert_eq!(w.source, "GOG (Wine)");
         assert!(w.steam_root.is_none());
+
+        // The launchers that own each copy (the manager's Play button).
+        assert!(heroic_owns(home, &heroic_game));
+        assert!(!heroic_owns(home, &lutris_game));
+        assert_eq!(
+            lutris_slug_for(home, &lutris_game).as_deref(),
+            Some("grimoire")
+        );
+        assert_eq!(lutris_slug_for(home, &heroic_game), None);
+    }
+
+    #[test]
+    fn lutris_slugs() {
+        let slug = |f: &str| lutris_slug(Path::new(f));
+        assert_eq!(
+            slug("/g/grimoire-1700000000.yml").as_deref(),
+            Some("grimoire")
+        );
+        assert_eq!(
+            slug("/g/grimoire-heralds-2-1700000000.yml").as_deref(),
+            Some("grimoire-heralds-2")
+        );
+        assert_eq!(slug("/g/grimoire.yml").as_deref(), Some("grimoire"));
+        assert_eq!(slug("/g/grimoire-x.yml").as_deref(), Some("grimoire-x"));
     }
 }

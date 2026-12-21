@@ -24,6 +24,7 @@ use crate::launch::{self, LaunchState};
 use crate::mods::{SettingInfo, SettingKind};
 use crate::music;
 use crate::paths::{self, GameInstall};
+use crate::play::{self, Route};
 use crate::status::{self, Build, ModStatus, Status};
 use crate::update::{self, Release};
 use crate::{process, report, tr};
@@ -360,6 +361,10 @@ pub struct App {
     num_edits: HashMap<(String, String), f64>,
     /// Long help texts shown whole, by (mod id, group).
     expanded: HashSet<(String, usize)>,
+    /// How Play starts the chosen copy (worked out when the copy is chosen).
+    play_route: Route,
+    /// A start in progress: when, how long to wait for the game, the launcher's failure.
+    starting: Option<(Instant, Duration, std::sync::mpsc::Receiver<String>)>,
 }
 
 impl App {
@@ -404,6 +409,8 @@ impl App {
             edits: HashMap::new(),
             num_edits: HashMap::new(),
             expanded: HashSet::new(),
+            play_route: Route::Unsupported,
+            starting: None,
         };
         app.refresh();
         // Something that keeps the mods from loading comes first.
@@ -416,6 +423,7 @@ impl App {
 
     fn refresh(&mut self) {
         self.status = self.game.as_ref().map(status::gather);
+        self.play_route = self.game.as_ref().map_or(Route::Unsupported, play::route);
         if let (Page::Mod(id), Some(st)) = (&self.page, &self.status)
             && !st.mods.iter().any(|m| &m.info.id == id)
         {
@@ -450,6 +458,49 @@ impl App {
         let procs = process::processes();
         self.game_running = procs.iter().any(process::is_game);
         self.steam_running = procs.iter().any(process::is_steam);
+        if self.game_running {
+            self.starting = None;
+        }
+    }
+
+    /// The Play button: starts the game through its owner ([`play`]), says when it will come
+    /// without the mods, and stays off until the game shows up or the launcher gives up.
+    fn do_play(&mut self) {
+        let Some(g) = &self.game else { return };
+        if process::game_running() {
+            self.set_msg(tr!("err_play_running"), true);
+            return;
+        }
+        let dir = g.dir.clone();
+        self.refresh();
+        let warning = self.status.as_ref().and_then(play::mods_warning);
+        match play::start(&self.play_route, &dir) {
+            Ok(started) => {
+                self.starting = Some((Instant::now(), self.play_route.patience(), started.failed));
+                match warning {
+                    Some(w) => self.set_msg(format!("{} {w}", tr!("play_starting")), true),
+                    None => self.set_msg(tr!("play_starting"), false),
+                }
+            }
+            Err(e) => self.set_msg(e, true),
+        }
+    }
+
+    /// Ends the start in progress when the launcher failed or the wait is over.
+    fn check_starting(&mut self) {
+        let Some((at, patience, rx)) = &self.starting else {
+            return;
+        };
+        if let Ok(e) = rx.try_recv() {
+            self.starting = None;
+            self.set_msg(e, true);
+        } else if at.elapsed() > *patience {
+            self.starting = None;
+            // A warning about the mods stays: it says why they would be missing.
+            if !self.msg.as_ref().is_some_and(|m| m.error) {
+                self.set_msg(tr!("play_slow"), false);
+            }
+        }
     }
 
     fn select_game(&mut self, g: GameInstall) {
@@ -756,6 +807,36 @@ impl App {
                     .clicked()
                 {
                     self.start_update_check(ui.ctx(), true);
+                }
+                if self.game.is_some() {
+                    let working = matches!(self.update_state(), UpdateState::Working);
+                    let why_not = if self.play_route == Route::Unsupported {
+                        Some(self.play_route.describe())
+                    } else if self.game_running {
+                        Some(tr!("err_play_running"))
+                    } else if self.starting.is_some() {
+                        Some(tr!("play_starting"))
+                    } else if working {
+                        Some(tr!("gui_updating"))
+                    } else {
+                        None
+                    };
+                    let resp = ui.add_enabled(
+                        why_not.is_none(),
+                        egui::Button::new(
+                            RichText::new(tr!("gui_play"))
+                                .strong()
+                                .color(Color32::WHITE),
+                        )
+                        .fill(ACCENT_DARK),
+                    );
+                    let resp = match why_not {
+                        Some(w) => resp.on_disabled_hover_text(w),
+                        None => resp.on_hover_text(self.play_route.describe()),
+                    };
+                    if resp.clicked() {
+                        self.do_play();
+                    }
                 }
             });
         });
@@ -2204,6 +2285,7 @@ fn apply_update(
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.check_processes();
+        self.check_starting();
         ui.ctx().request_repaint_after(Duration::from_secs(2));
         if let Some(m) = &self.msg
             && !m.error

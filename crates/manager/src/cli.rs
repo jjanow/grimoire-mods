@@ -13,7 +13,7 @@ use crate::music;
 use crate::pages;
 use crate::paths::{self, GameInstall};
 use crate::status;
-use crate::{process, report, tr, update};
+use crate::{play, process, report, tr, update};
 
 /// Commands with the options each accepts.
 pub const COMMANDS: &[(&str, &[&str])] = &[
@@ -29,6 +29,7 @@ pub const COMMANDS: &[(&str, &[&str])] = &[
         ],
     ),
     ("music", &["--game"]),
+    ("play", &["--game"]),
     ("status", &["--game"]),
     ("enable", &["--game"]),
     ("disable", &["--game"]),
@@ -175,6 +176,7 @@ pub fn run(a: Args) -> ExitCode {
         "install" => cmd_install(&a),
         "status" => cmd_status(&a),
         "music" => cmd_music(&a),
+        "play" => cmd_play(&a),
         "enable" | "disable" => cmd_enable(&a, a.cmd == "enable"),
         "config" => cmd_config(&a),
         "uninstall" => cmd_uninstall(&a),
@@ -195,6 +197,34 @@ pub fn run(a: Args) -> ExitCode {
     match res {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => err(e),
+    }
+}
+
+fn cmd_play(a: &Args) -> Result<(), String> {
+    let g = pick_game(a)?;
+    if process::game_running() {
+        return Err(tr!("err_play_running"));
+    }
+    let route = play::route(&g);
+    if route == play::Route::Unsupported {
+        return Err(tr!("play_unsupported"));
+    }
+    if let Some(w) = play::mods_warning(&status::gather(&g)) {
+        eprintln!("{w}");
+    }
+    let started = play::start(&route, &g.dir)?;
+    println!("{}", route.describe());
+    if route == play::Route::Exe {
+        // The game itself: nothing to wait for (its exit code is not a launcher's error).
+        return Ok(());
+    }
+    // A launcher that fails (no handler for the link) exits within moments.
+    match started
+        .failed
+        .recv_timeout(std::time::Duration::from_secs(5))
+    {
+        Ok(e) => Err(e),
+        Err(_) => Ok(()),
     }
 }
 

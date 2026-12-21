@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.9.0 released** (one typeface per message box in translations) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.10.0 released** (a Play button in the manager) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -768,7 +768,7 @@ The **manager** (`grimoire-mods`, for Windows x64, Linux x64 and macOS on Apple 
 this for you. It finds the game in your Steam libraries, GOG copies (GOG Galaxy and the GOG installer on Windows,
 Heroic and Lutris on Linux) and CrossOver, Whisky and Wineskin bottles, installs and
 uninstalls the loader (keeping your settings), switches mods and changes their settings, sets the Proton launch
-option (or the bottle's or launcher prefix's DLL override), and checks for a new release each time it starts. Mac support is untested:
+option (or the bottle's or launcher prefix's DLL override), checks for a new release each time it starts, and starts the game with its **Play** button (since v3.10.0; through Steam for a Steam copy, Heroic or Lutris for theirs, `Grimoire.exe` for a GOG copy on Windows; not for Wine bottles, which start from the bottle; also `grimoire-mods play`). Mac support is untested:
 nobody working on this has a Mac, so the Mac steps were checked with plain Wine on Linux only. Updates
 are verified against the release's `SHA256SUMS` before anything is replaced. Every action also works from the
 command line (`grimoire-mods --help`), for example `grimoire-mods update --check`. For translators (since v3.2.0),
