@@ -21,6 +21,8 @@ pub struct Skill {
     pub value: i32,
     /// Training points needed for +1 for this character's class (GPC.DBS), 0 = never trains.
     pub threshold: u8,
+    /// Points per +1 for casts, where the casting-skill mod trains a casting skill that isn't the class's own; else 0.
+    pub cast_threshold: u8,
 }
 
 impl Skill {
@@ -72,6 +74,8 @@ pub struct Snap {
     pub armour: [i32; 6],
     /// The class's casting skill (0x552750).
     pub casting_skill: u8,
+    /// Which skill casts a spell (the casting-skill mod; the class's without it).
+    pub casting_rule: grim_mod_casting_skill::Rule,
     /// Per `@EQUIP` location 1..10: the slot's armour (+0x2DB + 12·loc) and the item worn there (+0x2DD).
     pub slot_armour: [i32; 11],
     pub worn: Vec<Option<crate::items::Item>>,
@@ -110,6 +114,7 @@ impl Default for Snap {
             resist_parts: [[0; 4]; 17],
             armour: [0; 6],
             casting_skill: 0,
+            casting_rule: grim_mod_casting_skill::Rule::Class,
             slot_armour: [0; 11],
             worn: vec![None; 11],
             choice: 0,
@@ -119,6 +124,16 @@ impl Default for Snap {
 }
 
 impl Snap {
+    /// The skill a spell in these books is cast with (the casting-skill mod's rule; the class's without it).
+    pub fn cast_skill(&self, books: [u8; 5]) -> usize {
+        let value = |n: u8| {
+            let k = self.skills[usize::from(n).min(49)];
+            (k.flags & 3 != 0).then_some(k.value)
+        };
+        let n = grim_mod_casting_skill::pick(self.casting_rule, self.casting_skill, books, value);
+        usize::from(n).min(49)
+    }
+
     /// A level waits for the player to take it (game-fixes `levelup_on_demand` on, alive, in the party,
     /// experience at Next Level).
     pub fn level_due(&self) -> bool {
@@ -261,6 +276,7 @@ pub mod read {
                     } else {
                         0
                     },
+                    cast_threshold: 0,
                 };
             }
             for n in 1..17 {
@@ -304,6 +320,25 @@ pub mod read {
         s.armour[5] = i32::from(u8_at(rec + 0x3B));
         // SAFETY: as above; the class table lookup ignores ECX.
         s.casting_skill = unsafe { f::<Get1>(CASTING_SKILL)(rec, i32::from(s.class)) } as u8;
+        s.casting_rule = grim_mod_casting_skill::rule();
+        // SAFETY: as above.
+        let g = unsafe { f::<Ptr0>(GPC)(rec) };
+        if grim_mod_casting_skill::trains() && g != 0 && s.class < 16 {
+            // Not Necromancy (34): it lists no fizzle, so casting never trains it.
+            for n in [1u8, 43, 46] {
+                let k = &mut s.skills[usize::from(n)];
+                let Some(home) = grim_mod_casting_skill::home_class(n) else {
+                    continue;
+                };
+                if n == s.casting_skill || k.flags & 3 == 0 {
+                    continue;
+                }
+                let at = g + GPC_SKILLS + usize::from(n) * GPC_SKILL_SIZE + GPC_SKILL_THRESHOLD;
+                let home = i32::from(u8_at(at + usize::from(home)).min(30));
+                k.cast_threshold =
+                    grim_mod_casting_skill::cast_threshold(i32::from(k.threshold), home) as u8;
+            }
+        }
         for loc in 1..11 {
             s.slot_armour[loc] = i32::from(u8_at(rec + 0x2DB + 12 * loc) as i8);
             s.worn[loc] = item(rec + 0x2DD + 12 * loc);

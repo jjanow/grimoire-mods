@@ -489,6 +489,7 @@ mod all_topics {
                 flags: 1 | 3 << 2,
                 value: 7,
                 threshold: 9,
+                cast_threshold: 0,
             };
         }
         s.resist = [10; 17];

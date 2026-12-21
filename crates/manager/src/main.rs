@@ -38,6 +38,7 @@ fn detach_own_console() -> bool {
     unsafe extern "system" {
         fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
         fn FreeConsole() -> i32;
+        fn SetStdHandle(id: u32, handle: *mut core::ffi::c_void) -> i32;
     }
     let mut pids = [0u32; 2];
     // SAFETY: the buffer is valid for `count` entries.
@@ -45,6 +46,12 @@ fn detach_own_console() -> bool {
     if n == 1 {
         // SAFETY: plain Win32 call without arguments.
         unsafe { FreeConsole() };
+        // The std handles still name the closed console, and a program started with them fails ("The request is
+        // not supported", "The handle is invalid"): none instead.
+        for id in [-10i32, -11, -12] {
+            // SAFETY: plain Win32 call; NULL means no handle.
+            unsafe { SetStdHandle(id as u32, core::ptr::null_mut()) };
+        }
         true
     } else {
         false

@@ -474,6 +474,16 @@ x = 1
     }
 
     #[test]
+    fn casting_skill_offers_both_rules_and_is_off() {
+        let mods = crate::mods::builtin();
+        let m = crate::mods::find(&mods, "casting-skill").unwrap();
+        assert!(!m.enabled_default);
+        let c = &m.setting("mode").unwrap().choices;
+        let words: Vec<_> = c.iter().map(|c| c.value.as_str()).collect();
+        assert_eq!(words, ["higher", "strict"]);
+    }
+
+    #[test]
     fn lethal_tuning_settings_read_as_meant() {
         let m = lethal();
         let words = |k: &str| -> Vec<String> {

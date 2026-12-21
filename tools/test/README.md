@@ -378,3 +378,10 @@ console, so there are no saves to keep.
   - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`) and sign the
     session off (`logoff ID`, `query user` for the ID).
   - The loader log is `C:\grim-test\game\mods\loader.log` (`scp`).
+  - The manager's update and restart (s115, issue 6): start the manager by a double-click in explorer, not from a shell
+    or a scheduled task (its own console, closed at start, is what broke the restart). `GRIM_MODS_RELEASE_API` points it at
+    a local release JSON and `GRIM_MODS_FAKE_VERSION` makes it think it is older; set both as user environment variables
+    and sign in again. Afterwards remove them with `Remove-ItemProperty HKCU:\Environment NAME` and check they are gone.
+    Remove the test's manager folders and its `%APPDATA%\grimoire-mods` too, if the test made it.
+- Casting fights: the first BATTLE click after writing orders only refreshes the button, click again. Spells 1, 60, 148 and
+  182 (Pagan only) never fizzle; spell 121 (Unholy + Pagan) at power 5 fizzles often. Allow 14 rounds or more.

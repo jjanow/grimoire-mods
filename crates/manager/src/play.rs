@@ -221,15 +221,11 @@ pub fn start(route: &Route, game_dir: &Path) -> Result<Started, String> {
     let mut last_err = String::new();
     for c in &cmds {
         let mut command = Command::new(&c.program);
-        command
-            .args(&c.args)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
+        command.args(&c.args);
         if let Some(d) = &c.dir {
             command.current_dir(d);
         }
-        detach(&mut command);
+        background(&mut command);
         match command.spawn() {
             Ok(mut child) => {
                 let (tx, rx) = mpsc::channel();
@@ -251,8 +247,13 @@ pub fn start(route: &Route, game_dir: &Path) -> Result<Started, String> {
 }
 
 /// Keeps the started program out of the manager's terminal: its own process group on Unix (a
-/// Ctrl-C in the terminal doesn't reach Steam), no console window on Windows.
-fn detach(command: &mut Command) {
+/// Ctrl-C in the terminal doesn't reach Steam), no console window on Windows, and no std handles:
+/// the window has none to pass on once it has left its console, and inheriting them fails there.
+pub(crate) fn background(command: &mut Command) -> &mut Command {
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
@@ -264,6 +265,7 @@ fn detach(command: &mut Command) {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
+    command
 }
 
 #[cfg(test)]

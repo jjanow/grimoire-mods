@@ -94,6 +94,7 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_fast_combat::MOD,
     &grim_mod_game_fixes::MOD,
     &grim_mod_lethal_blow::MOD,
+    &grim_mod_casting_skill::MOD,
     &grim_mod_training::MOD,
     &grim_mod_split_stack::MOD,
     &grim_mod_inventory_switch::MOD,

@@ -29,7 +29,7 @@ What happens:
 - Skills stay. Skills already known keep their values. The new class's skills, up to the level the character had reached, become known, at 0.
 - Experience carries over: what was still owed for the old class's next level is added to the new class's first step.
 - Resistances stay as they were set at creation.
-- Spells stay known, and the SPELL window still lists them; they are now cast with the new class's casting skill, so a Cleric turned Wizard casts her holy spells with her Sorcery skill, not Litany. New spells come only from the new class's books.
+- Spells stay known, and the SPELL window still lists them; they are now cast with the new class's casting skill, so a Cleric turned Wizard casts her holy spells with her Sorcery skill, not Litany. New spells come only from the new class's books. The casting-skill mod (off by default) can let the old skill count again.
 All:. On the rig a Wizard turned Necromancer kept Energy Bolt and Identify in the SPELL window, the window named Necromancy as the casting skill for every school, and Identify went off ("ZOLTAN CASTS IDENTIFY", 4 points of Magic).
 [HINT]
 In the unmodded game, Destiny takes a beating from class changes, and level-ups can quietly reset it too.

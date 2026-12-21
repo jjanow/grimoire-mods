@@ -9,8 +9,8 @@
 //!
 //! The racial skill (skill slot 0: bytes +0x209..+0x20B, 4..24 at creation) never changes either: it is not on
 //! the skill sheet, and the training table (GPC.DBS, read by the learn routine 0x5F35E0) lists no training
-//! events and a threshold of 0 for it, so the learn calls a cast makes (0x5BA4D0: on a success, and less often
-//! on a fizzle) do nothing. A cast fizzles when a roll of 1..skill is below the spell's difficulty (SPELLDAT +10,
+//! events and a threshold of 0 for it, so the learn call a cast makes (0x5BA4D0: on a fizzle whose Wisdom roll
+//! passes; the one for a success is never reached) does nothing. A cast fizzles when a roll of 1..skill is below the spell's difficulty (SPELLDAT +10,
 //! low nibble) + power + Fizzle Field (0x5BA190), so at the maximum power a low-skill character fizzles every
 //! time (Quick Start's Galen, skill 5: Mind Flay at 7 on the rig), while at power 1 the attack can't beat a save.
 //!
@@ -20,8 +20,8 @@
 //! for that character's skill: the best expected effect, chance not to fizzle × chance to beat the save (against
 //! a reference resistance of 25) × power, up to the race's maximum and what the vitality pays (SPELLDAT +7
 //! × power, 0x5BA4D0). `racial_skill_training` lets the racial skill train as other skills do: the learn routine
-//! gets, for skill 0, 1 point on a fizzle and 2 on a success (the order of the casting skills' entries) and a
-//! level every 8 points.
+//! gets, for skill 0, 1 point on a fizzle and 2 on a success (the order of the casting skills' entries; the game
+//! never reports a success, so in play only fizzles count) and a level every 8 points.
 
 use super::{ID, RECORD_VA, game};
 use grim_runtime::{ModCtx, guard};

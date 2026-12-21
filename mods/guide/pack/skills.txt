@@ -10,12 +10,13 @@ Four ways:
 - Fountains and other one-off events that add dice to a skill, such as the Fountains of Wisdom in the Great Dominion (Astral Vision, Nature Lore, Meditation: 2d6, up to 20). These add to the base directly, so they work even for skills nothing else trains.
 The review screen's info text (with the info mod) shows each skill's training points and how many the next +1 needs.
 ## {training-by-use} Training by use
-How it works. Each event gives a fixed number of points to one skill. Every class has its own number of points per +1 for each skill; 0 means the class never trains it. A character's skill has to be known (on the sheet) to learn. A few events are gated: a failed climb, a missed blow or a fizzled spell teaches only if a roll of 1..Wisdom reaches a roll of 1..250, which is rare; a successful climb only if a roll of 1..Intelligence reaches a roll of 1..50, and a successful cast only if it reaches a roll of 1..100.
+How it works. Each event gives a fixed number of points to one skill. Every class has its own number of points per +1 for each skill; 0 means the class never trains it. A character's skill has to be known (on the sheet) to learn. A few events are gated: a failed climb, a missed blow or a fizzled spell teaches only if a roll of 1..Wisdom reaches a roll of 1..250 (about one time in five at Wisdom 100); a successful climb only if a roll of 1..Intelligence reaches a roll of 1..50. A spell that works teaches nothing: the game has a rule for it that is never reached.
 This table and the lists after it describe the game without the training mod. The mod is on by default; what it adds is in [[skills#with-the-training-mod|With the training mod]].
 |! Skill | Learns from (points per event) | Points per +1, by class | Taught points
 | Weapon skills (Axe&Scimitar, Bladesmanship, Hammer&Mace, Lash&Chain, Swordsmanship, Spear&Lance, Staff&Rod, Slings&Bolas, Archery, Throwing, Hand-to-Hand) | a kill with that skill (3); a miss (1, Wisdom gate) | 1 to 28; casters need far more than fighters (Bladesmanship: Warrior 9, Wizard 23) | 4 to 6 for Axe, Blades, Slings, Swords, Archery, Hand-to-Hand; none for the rest
 | Firearms | kills and misses, as above | 0 for every class: never | none
-| Sorcery, Litany, Alchemistry, Necromancy | each cast with it as the class's casting skill (2; Necromancy 1; Intelligence gate); a fizzle (1, Wisdom gate; not Necromancy) | 6 to 16 (Necromancer 10) | 3 to 4 for Sorcery and Alchemistry
+| Sorcery, Litany, Alchemistry | a fizzle when it is the class's casting skill (1, Wisdom gate); a spell that works teaches nothing | 6 to 16 | 3 to 4 for Sorcery and Alchemistry
+| Necromancy | nothing: casting never trains it | (Necromancer 10) | none
 | Incantation, Invocation, Music, Trickery | each use of a scroll, wand, instrument or trick toy in combat that doesn't fizzle (1); out of combat nothing | 2 to 8; Music 12 to 28 | 5 for Music, 6 for Trickery
 | Nature Lore | using a Nature Lore item (a plant or part) in combat (2) | 4 (Thaumaturge, Ranger, Sage); 0 for Bard and Assassin | none
 | Scribe | each spellbook copied (1) | 1 | none
@@ -69,7 +70,7 @@ Barter in shops. With barter_shops on, a trader's Barter makes buying cheaper an
 ### {training-tips} Training tips
 - Climbing. Climb the same easy cliff again and again: the way down from the Crescent Wilderness at (110, 26) to Waterport is difficulty 2 with a 1d6 fall, and so is the climb back up from (164, 27). Every climber whose own roll passes learns, even when someone else's failure drops the party. Each pass is a +1 if the Intelligence roll succeeds: about half the time at INT 50, three times in four at INT 100. Each success also makes that climb one step easier, which keeps the falls rare. A Talisman Of SpiderClimb (Spider Scale) adds to the roll and doesn't stop the learning.
 - Swimming. Step from the shore into deep water and back: each entry is +1 for every swimmer, at the price of some Vitality.
-- Casting and item skills. Cheap spells cast over and over train the casting skill (2 points a cast, fizzles 1; Necromancy 1 a cast); scrolls, wands and instruments train their skills only when used in a fight.
+- Casting and item skills. Only a fizzle can train the casting skill, so a cheap spell cast at a power that fizzles often teaches more than a safe one; a high Wisdom helps. Necromancy never trains by casting, so give it skill points. Scrolls, wands and instruments train their skills only when used in a fight.
 - Stealth. HIDE every round of an easy fight (it needs another party member standing).
 - Weapon skills. Let the character you want to train land the killing blows. With the training mod every hit helps too.
 ## {weapons-and-fighting} Weapons and fighting

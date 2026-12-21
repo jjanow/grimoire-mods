@@ -37,6 +37,7 @@ grim-mod-portraits.workspace = true
 grim-mod-translation.workspace = true
 grim-mod-side-panels.workspace = true
 grim-mod-lethal-blow.workspace = true
+grim-mod-casting-skill.workspace = true
 grim-mod-training.workspace = true
 grim-mod-key-map.workspace = true
 grim-mod-quick-text.workspace = true

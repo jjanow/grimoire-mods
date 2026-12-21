@@ -2,7 +2,7 @@
 //! Every panel starts with the value the game uses (0x5F0020: base + item bonus + temporary bonus, 0..200) and
 //! this character's training progress (GPC.DBS threshold for the class).
 
-use crate::snap::Snap;
+use crate::snap::{Skill, Snap};
 use crate::texts::pct;
 
 pub const SKILL_NAMES: [&str; 50] = [
@@ -71,13 +71,25 @@ fn header(n: usize, s: &Snap) -> String {
     } else {
         b += &format!("!{} (base; items and spells can add, max 200).\n", k.value);
     }
-    if k.threshold == 0 {
+    if k.threshold == 0 && k.cast_threshold > 0 && k.base < 100 {
+        b += &format!(
+            "Training: {} of {} points to the next +1, from casts only ({}).\n",
+            k.points(),
+            k.cast_threshold,
+            CATEGORY[usize::from(k.flags & 3)]
+        );
+    } else if k.threshold == 0 && k.cast_threshold == 0 {
         b += "Never trains by use for this class.\n";
     } else if k.base >= 100 {
         b += "Base 100: trained to the top.\n";
     } else {
+        let casts = if k.cast_threshold > 0 && k.cast_threshold != k.threshold {
+            format!("; {} when a cast trains it", k.cast_threshold)
+        } else {
+            String::new()
+        };
         b += &format!(
-            "Training: {} of {} points to the next +1 ({}).\n",
+            "Training: {} of {} points to the next +1{casts} ({}).\n",
             k.points(),
             k.threshold,
             CATEGORY[usize::from(k.flags & 3)]
@@ -99,6 +111,9 @@ fn body(n: usize, s: &Snap) -> String {
                 b += "!Your class's casting skill.\n";
             } else {
                 b += "Casting skill of other classes (Sorcery: Warrior, Wizard, Jester, Bard, Pirate, Sage; Litany: Cleric, Templar; Alchemistry: Thaumaturge, Ranger, Thief, Berserker, Metalsmith, Assassin; Necromancy: Necromancer).\n";
+            }
+            if s.casting_rule != grim_mod_casting_skill::Rule::Class {
+                b += &own_spells(n, s);
             }
             b += &format!(
                 "Fizzle: a spell fails when d{v} rolls below its level + power. A power 1 spell of level 3 works {} of the time.\n",
@@ -228,8 +243,9 @@ pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
             "Trains on each hit (1 point) and kill (3), rarely on a miss (1, WIS check).",
             "Trains on each kill (3 points), rarely on a miss (1, WIS check). Hits teach nothing.",
         ),
-        1 | 43 | 46 => "Trains when your class casts with it (2 points, INT check), rarely on a fizzle (1, WIS check).".into(),
-        34 => "Trains when your class casts with it (1 point, INT check).".into(),
+        // The cast's "it worked" branch (reason 0x19) is never reached, so only a fizzle trains (docs/re/skills.md).
+        1 | 43 | 46 => "Trains on a fizzle when your class casts with it (1 point, WIS check). A cast that works teaches nothing.".into(),
+        34 => "Casting never trains it: only skill points raise it.".into(),
         23 | 24 | 32 | 48 => "Trains on each use in combat that doesn't fizzle (1 point).".into(),
         2 => pick(
             "train_ancient_history",
@@ -338,11 +354,46 @@ pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
 
 /// What trains a casting skill the character's class does not cast with (its casts train its own skill): only a
 /// Wizard's Alchemistry has a number per +1 here, from the training mod.
-fn off_class_casting(n: usize, on: &dyn Fn(&str) -> bool) -> String {
-    if n == 1 && on("train_alchemistry_wizard") {
+fn off_class_casting(n: usize, k: &Skill, on: &dyn Fn(&str) -> bool) -> String {
+    let merges = n == 1 && on("train_alchemistry_wizard") && k.threshold > 0;
+    if k.cast_threshold > 0 {
+        let mut b = format!(
+            "Trains on a fizzled spell cast with it (1 point, Wisdom check); {} points per +1.",
+            k.cast_threshold
+        );
+        if merges {
+            b += " Also on each merge that uses it (3 points), and with a teacher.";
+        }
+        b
+    } else if n == 1 && on("train_alchemistry_wizard") {
         "Trains on each merge that uses it (3 points), and with a teacher.".into()
     } else {
         "Your class doesn't cast with it, so use never trains it.".into()
+    }
+}
+
+/// Which spells the casting-skill mod casts with this casting skill.
+fn own_spells(n: usize, s: &Snap) -> String {
+    use grim_mod_casting_skill::Rule;
+    let books = match n {
+        43 => "Sorcery and Sage",
+        46 => "Holy",
+        34 => "Unholy",
+        _ => "Pagan",
+    };
+    let when = match s.casting_rule {
+        Rule::Higher => " when it is higher than your class's casting skill",
+        _ => ", even when your class's casting skill is higher",
+    };
+    if s.casting_skill == n as u8 {
+        match s.casting_rule {
+            Rule::Higher => {
+                "Casts every spell, unless the skill of a book the spell is in is higher.\n".into()
+            }
+            _ => format!("Casts {books} spells, and spells whose own skill you don't know.\n"),
+        }
+    } else {
+        format!("If known, casts {books} spells{when}.\n")
     }
 }
 
@@ -361,11 +412,11 @@ pub fn describe(n: usize, s: &Snap) -> Option<(String, String)> {
     b += body(n, s).trim_end();
     // A class with 0 points per +1 never trains it, whatever happens (the header says so).
     let k = s.skills[n];
-    if k.threshold > 0 && k.base < 100 {
+    if (k.threshold > 0 || k.cast_threshold > 0) && k.base < 100 {
         let fix = crate::texts::fixes_on(&grim_mod_game_fixes::traps::ON);
         let t = match n {
             1 | 34 | 43 | 46 if s.casting_skill != n as u8 => {
-                off_class_casting(n, &grim_mod_training::on)
+                off_class_casting(n, &k, &grim_mod_training::on)
             }
             _ => training(n, &grim_mod_training::on, fix),
         };
@@ -391,11 +442,75 @@ mod tests {
                 assert!(t.ends_with('.'), "{name}: {t}");
             }
         }
-        assert!(off_class_casting(1, &|_| true).contains("merge"));
-        assert!(!off_class_casting(1, &|_| false).contains("merge"));
-        assert!(!off_class_casting(43, &|_| true).contains("merge"));
+        assert!(off_class_casting(1, &Skill::default(), &|_| true).contains("merge"));
+        assert!(!off_class_casting(1, &Skill::default(), &|_| false).contains("merge"));
+        assert!(!off_class_casting(43, &Skill::default(), &|_| true).contains("merge"));
         // The racial skill is hidden; game-fixes trains it.
         assert!(training(0, &|_| true, true).is_empty());
+    }
+
+    /// A Thaumaturge turned Wizard with the casting-skill mod: which books, the points and what trains.
+    #[test]
+    fn casting_skill_mod_shows_only_when_on() {
+        use crate::snap::Snap;
+        use grim_mod_casting_skill::Rule;
+        let k = |value| Skill {
+            base: value as u8,
+            value,
+            flags: 3 | 2 << 2,
+            ..Skill::default()
+        };
+        let mut s = Snap {
+            casting_skill: 43,
+            ..Snap::default()
+        };
+        s.skills[43] = Skill {
+            threshold: 6,
+            ..k(10)
+        };
+        s.skills[1] = k(80);
+        let pagan = [0, 0, 0, 3, 0];
+        assert_eq!(s.cast_skill(pagan), 43);
+        let (_, off) = describe(1, &s).unwrap();
+        assert!(
+            off.contains("Never trains by use") && !off.contains("Pagan"),
+            "{off}"
+        );
+        s.casting_rule = Rule::Higher;
+        s.skills[1].cast_threshold = 6;
+        assert_eq!(s.cast_skill(pagan), 1);
+        let (_, on) = describe(1, &s).unwrap();
+        assert!(
+            on.contains("of 6 points to the next +1, from casts only"),
+            "{on}"
+        );
+        assert!(on.contains("casts Pagan spells when it is higher"), "{on}");
+        assert!(
+            on.contains("Trains on a fizzled spell cast with it"),
+            "{on}"
+        );
+        assert!(!on.contains("Never trains"), "{on}");
+        // A class number of its own (the training mod's, for merges) shows next to the casts'.
+        s.skills[1].threshold = 28;
+        let (_, both) = describe(1, &s).unwrap();
+        assert!(
+            both.contains("of 28 points to the next +1; 6 when a cast trains it"),
+            "{both}"
+        );
+        // Necromancy casts Unholy spells, but casting never trains it.
+        s.skills[34] = k(80);
+        let (_, necro) = describe(34, &s).unwrap();
+        assert!(
+            necro.contains("Unholy") && necro.contains("Never trains by use"),
+            "{necro}"
+        );
+        assert!(!necro.contains("Trains on a fizzled"), "{necro}");
+        s.casting_rule = Rule::Strict;
+        let (_, strict) = describe(1, &s).unwrap();
+        assert!(
+            strict.contains("even when your class's casting skill is higher"),
+            "{strict}"
+        );
     }
 
     /// Every training rule changes its skill's line, and names a setting the mod has.

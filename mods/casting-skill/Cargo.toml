@@ -1,0 +1,13 @@
+[package]
+name = "grim-mod-casting-skill"
+description = "After a class change, cast a spell with the casting skill of the book it is in, not only the new class's"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

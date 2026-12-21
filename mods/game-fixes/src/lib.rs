@@ -222,7 +222,7 @@ pub static MOD: ModDef = ModDef {
                # up to the race's maximum and what the vitality pays.\n\
                racial_power = true\n\
                # The racial skill behind those powers never improved (the game has no training for it). true = it\n\
-               # trains when the power is used, as the casting skills do (a success counts double a fizzle).\n\
+               # trains when the power fizzles and a Wisdom roll passes, as the casting skills do.\n\
                racial_skill_training = true\n\
                # Conditions changed the wrong stats: Encumbrance halved CON instead of SPE and AGI, Fear cut MET,\n\
                # Berserk raised System resistance instead of STR and SPE, and Poison, Charm, Disease, Insanity or\n\

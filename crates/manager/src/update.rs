@@ -387,8 +387,7 @@ fn swap(new: &Path, target: &Path) -> Result<(), String> {
 
 /// Starts the freshly installed version. The caller should exit right after.
 pub fn relaunch(path: &Path) -> Result<(), String> {
-    std::process::Command::new(path)
-        .arg("gui")
+    crate::play::background(std::process::Command::new(path).arg("gui"))
         .spawn()
         .map(|_| ())
         .map_err(|e| tr!("err_update_restart", e))

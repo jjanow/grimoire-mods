@@ -461,11 +461,7 @@ fn after_spell_pass(win: usize) {
             ground: read::<u8>(win + spells::W_GROUND) != 0,
         };
         let snap = spell_caster(win).map(snap_of);
-        let caster = snap.as_ref().map(|s| spells::Caster {
-            snap: s,
-            skill: s.skills[usize::from(s.casting_skill).min(49)].value,
-            skill_name: skills::SKILL_NAMES[usize::from(s.casting_skill).min(49)],
-        });
+        let caster = |d: Option<&spells::Dat>| snap.as_ref().map(|s| spells::Caster::new(s, d));
         let chosen = win_now
             .spell
             .and_then(|id| spell_dat(id).map(|d| (spell_name(id), d)));
@@ -475,10 +471,23 @@ fn after_spell_pass(win: usize) {
                 let d = spell_dat(id)?;
                 let name = spell_name(id);
                 let (lines, fixed) = spell_lines(id);
-                spells::spell(id, &name, &d, &win_now, caster.as_ref(), &lines, fixed)
+                spells::spell(
+                    id,
+                    &name,
+                    &d,
+                    &win_now,
+                    caster(Some(&d)).as_ref(),
+                    &lines,
+                    fixed,
+                )
             }
-            spells::Spot::Die(p) => spells::die(p, chosen_ref, &win_now, caster.as_ref()),
-            spells::Spot::School(k) => spells::school(k, caster.as_ref()),
+            spells::Spot::Die(p) => spells::die(
+                p,
+                chosen_ref,
+                &win_now,
+                caster(chosen_ref.map(|c| c.1)).as_ref(),
+            ),
+            spells::Spot::School(k) => spells::school(k, caster(None).as_ref()),
             spells::Spot::Icon(k) => spells::icon(k, chosen.as_ref().map(|(_, d)| d), &win_now),
             spells::Spot::Ball => spells::ball(chosen_ref),
         })

@@ -164,6 +164,22 @@ pub struct Caster<'a> {
     pub snap: &'a Snap,
     pub skill: i32,
     pub skill_name: &'a str,
+    /// A fizzle can train that skill (never Necromancy, which lists no fizzle, nor one without points per +1).
+    pub fizzle_trains: bool,
+}
+
+impl<'a> Caster<'a> {
+    /// The caster with the skill `d` is cast with; without a spell, the class's casting skill.
+    pub fn new(snap: &'a Snap, d: Option<&Dat>) -> Self {
+        let k = snap.cast_skill(d.map_or([0; 5], |d| d.books));
+        Self {
+            snap,
+            skill: snap.skills[k].value,
+            skill_name: crate::skills::SKILL_NAMES[k],
+            fizzle_trains: k != 34
+                && snap.skills[k].threshold.max(snap.skills[k].cast_threshold) > 0,
+        }
+    }
 }
 
 /// What happens to a terrain spell cast in the wrong place (game-fixes `terrain_spells`).
@@ -265,8 +281,13 @@ pub fn spell(
     }
     if d.fizzle > 0 {
         b += &format!(
-            "Fizzles when d(skill) < {} + power (+ Fizzle Field). Points are spent first. A fizzle can train the skill (Wisdom check).\n",
-            d.fizzle
+            "Fizzles when d(skill) < {} + power (+ Fizzle Field). Points are spent first.{}\n",
+            d.fizzle,
+            if c.is_none_or(|c| c.fizzle_trains) {
+                " A fizzle can train the skill (Wisdom check)."
+            } else {
+                ""
+            }
         );
     }
     if d.save > 0 {
@@ -354,10 +375,17 @@ pub fn school(k: u8, c: Option<&Caster>) -> (String, String) {
         b += "Eliki is open only to characters with the Eliki flag.\n";
     }
     if let Some(c) = c {
-        b += &format!(
-            "!Every school is cast with {} ({}).\n",
-            c.skill_name, c.skill
-        );
+        use grim_mod_casting_skill::Rule;
+        let (name, skill) = (c.skill_name, c.skill);
+        b += &match c.snap.casting_rule {
+            Rule::Class => format!("!Every school is cast with {name} ({skill}).\n"),
+            Rule::Higher => format!(
+                "!A spell is cast with {name} ({skill}) or the skill of a book it is in, whichever is higher.\n"
+            ),
+            Rule::Strict => format!(
+                "!A spell is cast with the skill of a book it is in; with {name} ({skill}) when you know none.\n"
+            ),
+        };
     }
     b += "- The school chosen last is remembered per character.";
     (format!("{} SCHOOL", name.to_uppercase()), b)
@@ -497,6 +525,7 @@ mod tests {
             snap: &s,
             skill: 40,
             skill_name: "Sorcery",
+            fizzle_trains: true,
         };
         let w = Win {
             power: Some(3),

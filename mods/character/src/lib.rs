@@ -1132,12 +1132,6 @@ mod read {
         for (i, b) in set.iter_mut().enumerate() {
             *b = super::read(rec + sp::KNOWN_SET + i);
         }
-        let k = usize::from(s.casting_skill).min(49);
-        let caster = sp::Caster {
-            snap: s,
-            skill: s.skills[k].value,
-            skill_name: grim_mod_info::skills::SKILL_NAMES[k],
-        };
         let win = sp::Win {
             points: s.cond[4].cur,
             ..sp::Win::default()
@@ -1152,6 +1146,7 @@ mod read {
             };
             let name = grim_mod_info::spell_name(id);
             let (lines, fixed) = grim_mod_info::spell_lines(id);
+            let caster = sp::Caster::new(s, Some(&d));
             let (title, body) = sp::spell(id, &name, &d, &win, Some(&caster), &lines, fixed);
             let m = d.flags & 0x3F;
             v.push(Spell {

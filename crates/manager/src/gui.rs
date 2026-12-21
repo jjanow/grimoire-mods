@@ -97,7 +97,7 @@ fn open_in_file_manager(p: &std::path::Path) {
     let cmd = "explorer";
     #[cfg(not(windows))]
     let cmd = "xdg-open";
-    let _ = std::process::Command::new(cmd).arg(p).spawn();
+    let _ = crate::play::background(std::process::Command::new(cmd).arg(p)).spawn();
 }
 
 // --- look -----------------------------------------------------------------

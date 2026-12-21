@@ -159,8 +159,8 @@ and the system details for a bug report.
     characters made in the game were cast at power 1 for good, so the ones with a save almost never worked, while
     NPCs who join had full power. Now each cast uses the power that does the most for the character's racial
     skill (a high power fizzles at a low skill), up to the race's maximum and what the vitality pays
-    (`racial_power`), and the racial skill trains with use like the casting skills (`racial_skill_training`; the
-    game had no training for it). Since v1.9.0.
+    (`racial_power`), and the racial skill trains like the casting skills, on some fizzles
+    (`racial_skill_training`; the game had no training for it). Since v1.9.0.
   - Conditions changed the wrong stats: each condition's modifiers were stored by the condition's number
     instead of the stat's, so Encumbrance halved CON instead of slowing SPE and AGI, Fear cut MET, Berserk added
     +75 System resistance instead of raising STR and SPE, and Poison, Charm, Disease, Insanity and Paralysis
@@ -425,6 +425,16 @@ and the system details for a bug report.
   The info mod's Lethal Blow text shows the options in force. The skill itself trains slowly (one
   point per successful lethal blow, 6 to 12 points per +1 by class); most of its growth comes from the skill
   points you give it at level-ups.
+- **casting-skill** (**off** by default, since v3.13.0): which skill a spell is cast with. The game always uses the
+  casting skill of the character's present class, so a Cleric who becomes a Wizard casts the old holy spells with
+  Sorcery, and all the points in Litany are wasted. With this mod each spell can use the skill of its book: Litany for
+  holy spells, Necromancy for unholy, Alchemistry for pagan, Sorcery for sorcery and Sage spells; for a spell
+  in several books, the highest of them. `mode = "higher"` (default) takes the better of that and the class's own
+  casting skill, so nobody gets worse; `mode = "strict"` takes only the spell's own skill. The skill decides
+  fizzles, strength and the save against the spell. `train` (on): the game trains a casting skill now and then when a
+  spell fizzles, and with this that also works for a skill that isn't your present class's (not Necromancy, which the game
+  never trains by casting). Only your party's spells change; monsters, racial powers and spells from items stay as they
+  are. The spell window and the info mod show the skill in use.
 - **training** (on, since v2.8.0): skills the game never lets improve by use get a way to train. In the game a
   weapon hit teaches nothing (only kills and rare misses do), and Backstabbing, Iajitsu, Deflection, Shield,
   Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore,
