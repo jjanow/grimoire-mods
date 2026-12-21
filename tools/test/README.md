@@ -358,3 +358,23 @@ console, so there are no saves to keep.
   ends with no blow. Speed and Agility 1 on the guard lets blows past the dodge to the parry.
 - `training.combat_log=true training.debug_log=true` on `rigstart.sh` logs each event and the points it gave.
 - At COMBAT SPEED instant a round takes 10 to 30 ms: 1.5 s after BATTLE is enough, no need for `rigwin.sh`'s 10 s.
+
+## s114 additions (moved exe, native Windows)
+
+- `GRIM_REBASE=HEX rigstart.sh ...` rebases the copy's exe to that address (`rebase_exe.py EXE BASE`), so Wine
+  loads it away from 0x400000 as Windows may (issue 4: a patch wrote an unmoved address into the moved code). The
+  build check takes the copy back to 0x400000 before hashing; unset, the copy goes back to 0x400000.
+  `GRIM_REBASE=1000000` with every mod on is the check for any patch that touches an address field.
+- `win/`: drive the game on a Windows PC over SSH plus RDP. The PC needs OpenSSH (PowerShell shell), the game
+  copy in `C:\grim-test\game` (exe, BUNDLE-Z.RSF, game.cfg, fast.qst, `version.dll`, `mods\`) and an account that
+  may sign in by RDP. Here `xfreerdp3` (Debian/Ubuntu package `freerdp3-x11`) and `Xvfb`.
+  - `winrdp.sh N HOST USER` (password on stdin): Xvfb :N plus an RDP session at 1280x1024, sound off; prints the
+    PIDs. The game needs a signed-in desktop, which this gives without the PC's own screen.
+  - `winrun.sh SSH_HOST USER`: starts the game in that session (an interactive scheduled task) and prints its PID.
+  - `winclick.sh N GX GY`: a click at game coordinates (1024x768 game in the 1280x1024 session: x*1.25,
+    y*1.25+32), with small moves first (RDP drops a lone jump-and-click).
+  - `winshot.sh SSH_HOST USER OUT.png`: a screenshot taken inside the session (`winshot.ps1`); the RDP view on Xvfb
+    stops redrawing, so `import` of display N is not to be trusted.
+  - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`) and sign the
+    session off (`logoff ID`, `query user` for the ID).
+  - The loader log is `C:\grim-test\game\mods\loader.log` (`scp`).

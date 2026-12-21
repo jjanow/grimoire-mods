@@ -175,6 +175,69 @@ pub fn relocated(expect: &[u8], rva: u32, relocs: &[u32], delta: u32) -> Option<
     Some(out)
 }
 
+/// The bytes to write for a patch of `expect` by `new` at `rva` in an image the loader moved by `delta`.
+/// Bytes outside relocated fields are written as given. A relocated 32-bit field the patch leaves alone keeps its
+/// live (relocated) value, `delta` added as the loader did; a field it changes is written as given, so a new
+/// address there must already be live (`ctx.va`, a DLL pointer) and other bytes are plain instruction bytes. `None`
+/// if a relocated field straddles either end of the range.
+pub fn patched(expect: &[u8], new: &[u8], rva: u32, relocs: &[u32], delta: u32) -> Option<Vec<u8>> {
+    assert_eq!(expect.len(), new.len());
+    let mut out = new.to_vec();
+    let end = rva + new.len() as u32;
+    let first = relocs.partition_point(|&r| r + 4 <= rva);
+    for &r in relocs[first..].iter().take_while(|&&r| r < end) {
+        if r < rva || r + 4 > end {
+            return None;
+        }
+        let o = (r - rva) as usize;
+        let old = u32::from_le_bytes(expect[o..o + 4].try_into().unwrap());
+        let v = u32::from_le_bytes(new[o..o + 4].try_into().unwrap());
+        if v == old {
+            out[o..o + 4].copy_from_slice(&v.wrapping_add(delta).to_le_bytes());
+        }
+    }
+    Some(out)
+}
+
+/// File offset of `rva` in a PE file (headers, or a section's raw data).
+fn file_offset(file: &[u8], rva: u32) -> Option<usize> {
+    let pe = u32_at(file, 0x3C)? as usize;
+    let nsec = u16_at(file, pe + 6)? as usize;
+    let opt_size = u16_at(file, pe + 20)? as usize;
+    let size_hdr = u32_at(file, pe + 24 + 60)?;
+    if rva < size_hdr {
+        return Some(rva as usize);
+    }
+    let mut s = pe + 24 + opt_size;
+    for _ in 0..nsec {
+        let va = u32_at(file, s + 12)?;
+        let raw_size = u32_at(file, s + 16)?;
+        let raw = u32_at(file, s + 20)?;
+        if rva >= va && rva - va < raw_size {
+            return Some((raw + rva - va) as usize);
+        }
+        s += 40;
+    }
+    None
+}
+
+/// Rebases a PE file to `new_base` as a rebasing linker would: the optional header's ImageBase and every
+/// relocated 32-bit field move by the same amount (the checksum is left alone). The build check uses it to take a
+/// rebased copy of the supported exe (the rig's test of a moved exe, `tools/test/rebase_exe.py`) back to 0x400000.
+pub fn rebase_file(file: &mut [u8], new_base: u32) -> Result<(), &'static str> {
+    let h = parse(file)?;
+    let delta = new_base.wrapping_sub(h.image_base);
+    let img = map_file(file)?;
+    for r in relocs(&img, &h)? {
+        let o = file_offset(file, r).ok_or("relocated field outside the file")?;
+        let v = u32_at(file, o).ok_or("relocated field outside the file")?;
+        file[o..o + 4].copy_from_slice(&v.wrapping_add(delta).to_le_bytes());
+    }
+    let pe = u32_at(file, 0x3C).ok_or("truncated DOS header")? as usize;
+    file[pe + 24 + 28..pe + 24 + 32].copy_from_slice(&new_base.to_le_bytes());
+    Ok(())
+}
+
 /// Lays a PE file out as the loader would (headers, then each section's raw data at its RVA). For tests and
 /// tools; the runtime reads the mapped image instead.
 pub fn map_file(file: &[u8]) -> Result<Vec<u8>, &'static str> {
@@ -203,7 +266,7 @@ pub fn map_file(file: &[u8]) -> Result<Vec<u8>, &'static str> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -223,12 +286,47 @@ mod tests {
         assert_eq!(relocated(&[0x90], 0x1005, &r, 0x10000).unwrap(), [0x90]);
     }
 
+    #[test]
+    fn patched_keeps_and_moves_address_fields() {
+        // push 0x67AD70 at rva 0x1000, the field at 0x1001 relocated; image 0x2E6000 bytes; moved by 0x2E0000.
+        let e = [0x68, 0x70, 0xAD, 0x67, 0x00];
+        let r = [0x1001];
+        let d = 0x2E_0000;
+        // Left alone: the live value, not the preferred-base one.
+        assert_eq!(patched(&e, &e, 0x1000, &r, d).unwrap(), [0x68, 0x70, 0xAD, 0x95, 0x00]);
+        // Changed to a live pointer (here one that happens to lie in the old exe range): written as given.
+        let n = [0x68, 0x00, 0x10, 0x40, 0x00];
+        assert_eq!(patched(&e, &n, 0x1000, &r, d).unwrap(), n);
+        // Changed to plain instruction bytes: written as given.
+        let n = [0xEB, 0x23, 0x90, 0x90, 0x90];
+        assert_eq!(patched(&e, &n, 0x1000, &r, d).unwrap(), n);
+        // Not moved: as given.
+        assert_eq!(patched(&e, &n, 0x1000, &r, 0).unwrap(), n);
+        // Bytes outside fields are as given; a field cut in half is refused.
+        assert_eq!(patched(&[0x90], &[0xC3], 0x1005, &r, d).unwrap(), [0xC3]);
+        assert!(patched(&e[..3], &e[..3], 0x1000, &r, d).is_none());
+    }
+
     /// The real exe, when this machine has the game (skipped otherwise).
     pub(crate) fn game_file() -> Option<Vec<u8>> {
         let home = std::env::var_os("HOME")?;
         let p = std::path::Path::new(&home)
             .join(".local/share/Steam/steamapps/common/Grimoire_Heralds_of_the_Winged_Exemplar/Grimoire.exe");
         std::fs::read(p).ok()
+    }
+
+    #[test]
+    fn game_exe_rebases_and_back() {
+        let Some(f) = game_file() else { return };
+        let mut g = f.clone();
+        rebase_file(&mut g, 0x0100_0000).unwrap();
+        assert_ne!(g, f);
+        assert_eq!(parse(&g).unwrap().image_base, 0x0100_0000);
+        // The game's ")" at 0x67AD70, pushed at 0x4ECDC8, now reads at the new base.
+        let o = file_offset(&g, 0x4E_CDC9 - PREFERRED_BASE).unwrap();
+        assert_eq!(u32_at(&g, o), Some(0x67_AD70 + 0xC0_0000));
+        rebase_file(&mut g, PREFERRED_BASE).unwrap();
+        assert_eq!(g, f);
     }
 
     #[test]

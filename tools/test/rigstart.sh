@@ -15,6 +15,8 @@
 # default-config with the selftest mod on, plus the spot's settings and the mod.key=value arguments
 # (e.g. game-fixes.unlimited_bonus_rolls=true; text values quoted as TOML: 'lethal-blow.tuning_targets="foes"',
 # a bare word breaks the whole file and no mod loads); written to game/mods/grimoire-mods.toml at every start.
+# GRIM_REBASE: a hex load address for the copy's exe (e.g. 1000000), to test the mods with the exe moved as Windows
+# may move it (loader.log: "exe loaded at 0x1000000"); unset, the exe stays at 0x400000.
 # GRIM_SINK: the null sink (default grim_rig<N>, made if missing). GRIM_SECS: the game's lifetime (default 3600).
 #
 # Prints one line `RIG display=:N game=PID kwin=... xwl=... metacity=... sink=... spot=...`, also kept in
@@ -51,6 +53,9 @@ NG=$(pgrep -cx Grimoire.exe); MEMGB=$(awk '/^MemAvailable:/ {print int($2/104857
 [ "$NG" -ge "${GRIM_MAX_GAMES:-3}" ] && { say "$NG game(s) already running (cap ${GRIM_MAX_GAMES:-3}); wait for the other rig to stop"; exit 3; }
 [ "$MEMGB" -lt "${GRIM_MIN_MEM_GB:-6}" ] && { say "only ${MEMGB} GB available (floor ${GRIM_MIN_MEM_GB:-6}); not starting"; exit 3; }
 cp -- "$DLL" "$S/game/version.dll"
+# GRIM_REBASE=HEX: the copy's exe rebased there, so Wine loads it away from 0x400000 as Windows may (issue 4);
+# unset: back at 0x400000 (a no-op for a copy never rebased). After the running-game check, as for the DLL.
+python3 "$HERE/rebase_exe.py" "$S/game/Grimoire.exe" "${GRIM_REBASE:-400000}" >/dev/null || { say "rebase failed"; exit 1; }
 
 # Settings.
 # fast-combat's stop_on_danger waits for Enter, which would hang scripted fights: off unless an argument asks.

@@ -314,7 +314,9 @@ impl ModCtx {
         Ok(())
     }
 
-    /// Replaces `expect` at `addr` with `new` (same length). Refuses, changing nothing, if the bytes differ.
+    /// Replaces `expect` at `addr` with `new` (same length; `addr` and `expect` as at the preferred base
+    /// 0x400000). Refuses, changing nothing, if the bytes differ. A relocated address field `new` leaves as it was
+    /// keeps its live value; an address `new` puts anywhere must already be live (`ctx.va`) ([`pe::patched`]).
     pub fn patch(&mut self, addr: u32, expect: &[u8], new: &[u8]) -> Result<(), String> {
         if expect.len() != new.len() {
             return Err(format!(
@@ -324,7 +326,12 @@ impl ModCtx {
             ));
         }
         let at = self.verify(addr, expect)?;
-        self.write(at, new)
+        // The exe may be loaded away from 0x400000 (Windows' address randomisation; Wine never moves it):
+        // address fields the patch leaves alone keep their relocated value; changed ones are written as given.
+        let img = self.image;
+        let bytes = pe::patched(expect, new, addr.wrapping_sub(pe::PREFERRED_BASE), &img.relocs, img.delta())
+        .ok_or_else(|| format!("{addr:#x}: patch cuts through a relocated address"))?;
+        self.write(at, &bytes)
     }
 
     /// Hooks the function at `addr` (given at 0x400000): its first instructions become a jump to `detour`.

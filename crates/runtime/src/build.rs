@@ -38,9 +38,25 @@ pub fn check(timestamp: u32, size_of_image: u32, exe: &Path) -> Result<(), Strin
     }
     match sha256_file(exe) {
         Ok(h) if h == KNOWN_SHA256 => Ok(()),
+        Ok(_) if rebased_copy(exe) => Ok(()),
         Ok(h) => Err(format!("exe sha256 {h}, expected {KNOWN_SHA256}")),
         Err(e) => Err(format!("can't read {}: {e}", exe.display())),
     }
+}
+
+/// The supported exe rebased away from 0x400000 (the rig's stand-in for Windows' address randomisation, which Wine
+/// never does): its hash once taken back to 0x400000.
+fn rebased_copy(exe: &Path) -> bool {
+    let Ok(mut f) = std::fs::read(exe) else {
+        return false;
+    };
+    if crate::pe::parse(&f).map_or(true, |h| h.image_base == crate::pe::PREFERRED_BASE) {
+        return false;
+    }
+    if crate::pe::rebase_file(&mut f, crate::pe::PREFERRED_BASE).is_err() {
+        return false;
+    }
+    hex(&Sha256::digest(&f)) == KNOWN_SHA256
 }
 
 #[cfg(test)]
@@ -81,5 +97,27 @@ mod tests {
         if p.exists() {
             check(KNOWN_TIMESTAMP, KNOWN_SIZE_OF_IMAGE, &p).unwrap();
         }
+    }
+
+    #[test]
+    fn rebased_game_exe_passes() {
+        let Some(f) = crate::pe::tests::game_file() else {
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("grim-rebase-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("Grimoire.exe");
+        let mut g = f.clone();
+        crate::pe::rebase_file(&mut g, 0x0100_0000).unwrap();
+        std::fs::write(&p, &g).unwrap();
+        let ok = check(KNOWN_TIMESTAMP, KNOWN_SIZE_OF_IMAGE, &p);
+        // A rebased exe with one byte changed is refused.
+        g[0x1000] ^= 1;
+        std::fs::write(&p, &g).unwrap();
+        let bad = check(KNOWN_TIMESTAMP, KNOWN_SIZE_OF_IMAGE, &p);
+        let _ = std::fs::remove_file(&p);
+        let _ = std::fs::remove_dir(&dir);
+        ok.unwrap();
+        assert!(bad.unwrap_err().contains("sha256"));
     }
 }

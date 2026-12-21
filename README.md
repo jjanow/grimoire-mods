@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.12.0 released** (a tuning mode for Lethal Blow) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.12.1 released** (a fix for a crash on Windows with unlimited bonus rolls) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 

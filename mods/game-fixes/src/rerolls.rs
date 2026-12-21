@@ -39,8 +39,10 @@ const AGAIN_CMP_NEW: [u8; 4] = [0x83, 0x7D, 0x0C, 0x00];
 /// 0x4ECCF0: `push 0x67D9EC` ("/") at the start of the "/3" append (0x4ECDA3..0x4ECDC8) → `jmp short 0x4ECDC8`.
 const SLASH3: u32 = 0x004E_CDA3;
 const SLASH3_OLD: [u8; 5] = [0x68, 0xEC, 0xD9, 0x67, 0x00];
-const SLASH3_NEW: [u8; 5] = [0xEB, 0x23, 0xD9, 0x67, 0x00];
-/// The end of that append: `push 0x67AD70` (")").
+const SLASH3_NEW: [u8; 5] = [0xEB, 0x23, 0x90, 0x90, 0x90];
+/// The end of that append: `push 0x67AD70` (")"). Claimed with its own bytes so no other mod moves the jump's
+/// landing spot. Until 3.12.1 the claim wrote 0x67AD70 back unrelocated: on Windows, with the exe loaded away from
+/// 0x400000, the box then read ")" from unmapped memory and the game crashed on a roll (issue 4).
 const CLOSE: u32 = 0x004E_CDC8;
 const CLOSE_OLD: [u8; 5] = [0x68, 0x70, 0xAD, 0x67, 0x00];
 
