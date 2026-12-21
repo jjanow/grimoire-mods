@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.10.0 released** (a Play button in the manager) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.11.0 released** (a crash logger, and a Copy bug report button) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -42,7 +42,9 @@ A small proxy DLL (`version.dll`) dropped next to `Grimoire.exe`. It checks that
 patches anything, changes no game file on disk, and keeps its settings in `mods/grimoire-mods.toml` (one section
 per mod) and a log in `mods/loader.log` (the two runs before are kept as `loader.1.log` and `loader.2.log`, older
 ones deleted, at most 1 MB a run; since v1.10.0). A mod that fails to start is switched off and undone; the game keeps
-running.
+running. When the game crashes, the loader first writes what happened, where and inside which mod into that log
+(since v3.11.0); the manager's **Save bug report** and **Copy bug report** gather it with the mod list, the settings
+and the system details for a bug report.
 
 ## The mods
 

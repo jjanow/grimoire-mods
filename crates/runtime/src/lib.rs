@@ -21,6 +21,7 @@
 pub mod addr;
 pub mod build;
 pub mod config;
+pub mod crash;
 pub mod guard;
 pub mod mem;
 pub mod pace;
@@ -116,6 +117,31 @@ pub const LOG_NAMES: [&str; LOG_FILES] = ["loader.log", "loader.1.log", "loader.
 const LOG_FILES: usize = 3;
 /// The most one run writes; after that one line says so and the rest is dropped.
 pub const LOG_MAX_BYTES: u64 = 1 << 20;
+/// The end of [`LOG_MAX_BYTES`] kept for crash blocks ([`crash`]): ordinary lines stop before it.
+pub const CRASH_RESERVE: u64 = 16 << 10;
+
+/// Seconds since the loader started (the log's time stamps).
+pub fn elapsed() -> f64 {
+    T0.get_or_init(Instant::now).elapsed().as_secs_f64()
+}
+
+/// This run's log file, once the first line was written.
+pub fn log_path() -> Option<&'static std::path::Path> {
+    LOG_PATH.get()?.as_deref()
+}
+
+/// Appends a ready block (crash reports) to this run's log through `file`, an open handle: no allocation, and
+/// the lock is only tried (the crashing thread may hold it). It may use [`CRASH_RESERVE`], never more.
+pub fn log_raw(text: &[u8], file: Option<&std::fs::File>) {
+    let Some(mut f) = file else { return };
+    let guard = LOG_LOCK.try_lock().ok();
+    let written = guard.as_deref().copied().unwrap_or(0);
+    let room = LOG_MAX_BYTES.saturating_sub(written) as usize;
+    let _ = f.write_all(&text[..text.len().min(room)]);
+    if let Some(mut g) = guard {
+        *g += text.len().min(room) as u64;
+    }
+}
 
 /// `mods` next to the exe.
 pub fn mods_dir() -> Option<PathBuf> {
@@ -134,7 +160,7 @@ fn rotate_logs(dir: &std::path::Path) {
 /// Appends a line to `mods\loader.log`, stamped with seconds since the loader started. Best effort. The first
 /// line of a run rotates the earlier logs ([`LOG_NAMES`]); a run writes at most [`LOG_MAX_BYTES`].
 pub fn log(line: &str) {
-    let t = T0.get_or_init(Instant::now).elapsed().as_secs_f64();
+    let t = elapsed();
     let Some(path) = LOG_PATH.get_or_init(|| {
         let d = mods_dir()?;
         std::fs::create_dir_all(&d).ok()?;
@@ -144,11 +170,12 @@ pub fn log(line: &str) {
         return;
     };
     let mut written = LOG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    if *written >= LOG_MAX_BYTES {
+    let cap = LOG_MAX_BYTES - CRASH_RESERVE;
+    if *written >= cap {
         return;
     }
     let mut text = format!("[{t:8.3}] {line}\n");
-    let full = *written + text.len() as u64 >= LOG_MAX_BYTES;
+    let full = *written + text.len() as u64 >= cap;
     if full {
         text = format!(
             "[{t:8.3}] log limit of {LOG_MAX_BYTES} bytes reached; later lines of this run are dropped\n"
@@ -162,7 +189,7 @@ pub fn log(line: &str) {
         let _ = f.write_all(text.as_bytes());
     }
     *written = if full {
-        LOG_MAX_BYTES
+        cap
     } else {
         *written + text.len() as u64
     };
@@ -514,6 +541,7 @@ fn run(mods: &'static [&'static ModDef]) {
     }
     log("build check passed: Grimoire.exe 3.0.0.0-R, Steam build 4388404");
     let image: &'static Image = IMAGE.get_or_init(|| img);
+    crash::install(image);
 
     let Some(dir) = mods_dir() else {
         return log("can't find the game folder; no mods loaded");

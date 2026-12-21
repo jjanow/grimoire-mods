@@ -1095,9 +1095,19 @@ impl App {
                 section_title(ui, &tr!("gui_help_title"));
                 ui.label(RichText::new(tr!("gui_report_help")).weak());
                 ui.add_space(4.0);
-                if ui.button(tr!("gui_save_report")).clicked() {
-                    self.save_report();
-                }
+                ui.horizontal(|ui| {
+                    if ui.button(tr!("gui_save_report")).clicked() {
+                        self.save_report();
+                    }
+                    if ui.button(tr!("gui_copy_report")).clicked()
+                        && let Some(st) = &self.status
+                    {
+                        let text = report::build_report(st);
+                        let n = text.lines().count();
+                        ui.ctx().copy_text(text);
+                        self.set_msg(tr!("done_copy_report", n), false);
+                    }
+                });
             });
             ui.add_space(10.0);
             card(ui, |ui| {

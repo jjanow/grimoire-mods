@@ -633,9 +633,16 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
     ("gui_help_title", "Problems?"),
     (
         "gui_report_help",
-        "Save a report and attach it to an issue on GitHub. Your home folder name is left out.",
+        "After a crash or a problem, save a report or copy it and send it along with your bug report: it holds \
+         your mods and their settings, the game's own settings, your system and the logs of the last three runs \
+         (crashes included). Your home folder name is left out.",
     ),
     ("gui_save_report", "Save bug report…"),
+    ("gui_copy_report", "Copy bug report"),
+    (
+        "done_copy_report",
+        "Report copied ({} lines). Paste it into your bug report, or into a file if it is too long for a chat.",
+    ),
     ("gui_text_title", "Translate"),
     (
         "gui_text_help",

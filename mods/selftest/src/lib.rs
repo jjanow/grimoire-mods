@@ -32,6 +32,15 @@
 //!   count patched from 1 to −1, so every hand-over in the game has LEAVE while this is on), so LEAVE of a quest item (game-fixes `leave_follows_lock`, docs/re/critical-items.md) can be checked on a test party.
 //!   `leave_test_items = N` (s54, 1..20): party slots 0..N−1 go into that window (empty slots skipped), for
 //!   game-fixes `leave_all`: the hand-over's call of the window (0x571796) adds slots 1..N−1 to its list first.
+//! - `crash_test = "game" | "mod" | "panic" | "abort" | "other"` (1.10, for the crash logger; `"off"` by default): after
+//!   `crash_test_secs` seconds a crash is set off on purpose, from a thread of this mod ("abort": in the game's
+//!   next `Sleep` or screen blit, on its own thread). "game": the `jne`
+//!   at 0x609604 (the per-frame sound update) becomes `ud2`, an illegal instruction in Grimoire.exe's own code;
+//!   "mod": a read of address 0x10 inside this mod's guarded code (an access violation in version.dll); "panic": a
+//!   panic inside guarded code (logged, caught, this mod switched off, the game goes on); "abort": a panic
+//!   outside it (logged, then the process aborts); "other": a filter of this mod set through kernel32 at once,
+//!   as an overlay would, then the "game" crash (the logger's watcher moves it behind its own; the log shows
+//!   the chain's result).
 //! - `encounter_every_step = true` (s56, for rig checks): the random-encounter roll 0x587F30 skips its two tests,
 //!   the step counter (game +0xA3A2 against the area's steps, `jbe` at 0x5880A7) and the chance roll (`jg` at
 //!   0x5880DD), so every step in an area that has random encounters rolls one from the area's table (0x587D30).
@@ -62,7 +71,10 @@ pub static MOD: ModDef = ModDef {
                # Shift + left-click on an action icon: that character levels up (experience set to Next Level).\n\
                levelup_test = false\n\
                # Every step in an area with random encounters starts one (rig checks only).\n\
-               encounter_every_step = false",
+               encounter_every_step = false\n\
+               # Crash on purpose to test the crash logger: \"off\", \"game\", \"mod\", \"panic\" or \"abort\".\n\
+               crash_test = \"off\"\n\
+               crash_test_secs = 15",
     init,
 };
 
@@ -143,6 +155,9 @@ extern "system" fn set_dib_detour(
     bmi: usize,
     usage: u32,
 ) -> i32 {
+    if CRASH.load(Ordering::Relaxed) == 4 && CRASH.swap(0, Ordering::Relaxed) == 4 {
+        crash_now(4);
+    }
     // SAFETY: the original, stored before the import slot was swapped; same signature.
     let orig: SetDibFn = unsafe { std::mem::transmute(SET_DIB.orig.load(Ordering::Relaxed)) };
     let t = now_us();
@@ -203,7 +218,84 @@ fn blit_report(name: &str, b: &Blit, last: &mut (u32, u64), secs: u64) -> String
     )
 }
 
+/// 0 off, 1 game, 2 mod, 3 panic, 4 abort: the crash test armed for the next `Sleep` call.
+static CRASH: AtomicU32 = AtomicU32::new(0);
+
+fn crash_now(kind: u32) {
+    match kind {
+        1 => {
+            // ud2 over the per-frame sound update's jne: the game's own code faults when it gets there.
+            let at = grim_runtime::va(0x0060_9604);
+            // SAFETY: two code bytes of the exe, checked first.
+            if unsafe { std::slice::from_raw_parts(at as *const u8, 2) } == [0x75, 0x18] {
+                grim_runtime::log("selftest: crash_test game: ud2 at 0x609604");
+                // SAFETY: as above; the main thread is in Sleep, not in these bytes.
+                let _ = unsafe { grim_runtime::mem::write(at, &[0x0F, 0x0B]) };
+            } else {
+                grim_runtime::log(
+                    "selftest: crash_test game: unexpected bytes at 0x609604, not armed",
+                );
+            }
+        }
+        2 => {
+            grim_runtime::log("selftest: crash_test mod: reading address 0x10");
+            grim_runtime::guard::call(MOD.id, || {
+                // SAFETY: not safe at all: the point is the access violation.
+                unsafe { std::ptr::read_volatile(std::hint::black_box(0x10usize) as *const u32) }
+            });
+        }
+        3 => {
+            grim_runtime::guard::call(MOD.id, || panic!("selftest crash_test panic"));
+        }
+        4 => panic!("selftest crash_test abort"),
+        _ => {}
+    }
+}
+
+/// The filter that was in front when [`other_filter`] was set (the crash logger's).
+static OTHER_PREV: AtomicUsize = AtomicUsize::new(0);
+
+/// crash_test "other": a filter set straight through kernel32, as an overlay would, that chains to the one it
+/// replaced and logs what came back (the game's filter returns 1, "handled", when it ran).
+#[cfg(windows)]
+extern "system" fn other_filter(ptrs: *const std::ffi::c_void) -> i32 {
+    let prev = OTHER_PREV.load(Ordering::Relaxed);
+    grim_runtime::log("selftest: crash_test other: its filter called, chaining on");
+    let r = if prev == 0 {
+        0
+    } else {
+        // SAFETY: the filter SetUnhandledExceptionFilter returned.
+        unsafe {
+            std::mem::transmute::<usize, extern "system" fn(*const std::ffi::c_void) -> i32>(prev)(
+                ptrs,
+            )
+        }
+    };
+    grim_runtime::log(&format!(
+        "selftest: crash_test other: the chain behind it returned {r}"
+    ));
+    r
+}
+
+#[cfg(windows)]
+fn set_other_filter() {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn SetUnhandledExceptionFilter(f: usize) -> usize;
+    }
+    // SAFETY: `other_filter` has the filter signature.
+    let prev = unsafe { SetUnhandledExceptionFilter(other_filter as *const () as usize) };
+    OTHER_PREV.store(prev, Ordering::Relaxed);
+    grim_runtime::log("selftest: crash_test other: own filter set through kernel32");
+}
+#[cfg(not(windows))]
+fn set_other_filter() {}
+
 extern "system" fn sleep_detour(ms: u32) {
+    let kind = CRASH.load(Ordering::Relaxed);
+    if kind != 0 && CRASH.swap(0, Ordering::Relaxed) == kind {
+        crash_now(kind);
+    }
     if ms == 200 { &SLEEP_200 } else { &SLEEP_OTHER }.fetch_add(1, Ordering::Relaxed);
     SLEEP_MS.fetch_add(ms.into(), Ordering::Relaxed);
     // SAFETY: the original `Sleep`, stored before the import slot was swapped.
@@ -556,6 +648,33 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         ctx.patch(0x0058_80A7, &[0x76, 0x09], &[0x90, 0x90])?;
         ctx.patch(0x0058_80DD, &[0x7F, 0x18], &[0x90, 0x90])?;
         ctx.log("encounter every step (0x5880A7 jbe, 0x5880DD jg -> nop)");
+    }
+    let crash = match ctx.settings().get("crash_test").and_then(|v| v.as_str()) {
+        Some("game") => 1,
+        Some("mod") => 2,
+        Some("panic") => 3,
+        Some("abort") => 4,
+        Some("other") => 5,
+        _ => 0,
+    };
+    if crash != 0 {
+        let after = ctx.int("crash_test_secs").unwrap_or(15).clamp(1, 3600) as u64;
+        ctx.log(&format!("crash_test armed: kind {crash} in {after} s"));
+        std::thread::Builder::new()
+            .name("grim-crash-test".into())
+            .spawn(move || {
+                if crash == 5 {
+                    set_other_filter();
+                }
+                std::thread::sleep(Duration::from_secs(after));
+                // "abort" needs a panic outside the guard on the game's thread; the others go off here.
+                if crash == 4 {
+                    CRASH.store(crash, Ordering::Relaxed);
+                } else {
+                    crash_now(if crash == 5 { 1 } else { crash });
+                }
+            })
+            .map_err(|e| e.to_string())?;
     }
     let secs = ctx.int("report_secs").unwrap_or(120).clamp(10, 3600) as u64;
     let id = ctx.id();

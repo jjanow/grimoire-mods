@@ -229,5 +229,11 @@ which `[codes]` differ from the English, without starting the game; the loader l
 ## Reporting a problem
 
 `grimoire-mods report` (or **Save bug report** in the manager) writes one text file with the game build, the loader's
-state, your settings and the log, with your home folder name hidden. Attach it to an issue on
-[GitHub](https://github.com/jjanow/grimoire-mods/issues).
+state, your mods and their settings, the game's own settings, your system (Windows or Linux version, the Proton version
+for a Steam copy, processor and memory) and the logs of the last three runs, with your home folder name hidden.
+**Copy bug report** puts the same text on the clipboard, to paste into a forum post or a chat. Attach or paste it
+in an issue on [GitHub](https://github.com/jjanow/grimoire-mods/issues).
+
+Since v3.11.0 the loader writes a crash into `mods\loader.log` before the game closes: a `CRASH:` block (what went
+wrong, where, and which mod was running) or a `PANIC` line for an error inside a mod. The report picks these up
+from the last three runs, so send it even when the game just vanished.
