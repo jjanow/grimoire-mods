@@ -608,9 +608,11 @@ fn cmd_config(a: &Args) -> Result<(), String> {
     };
     if a.has("--reset") {
         refuse_if_running()?;
+        let before = on_states(&c, &m.id, key);
         c.reset(&m.id, key);
         c.save()?;
         println!("{}", tr!("done_reset", m.id, key));
+        report_turned_off(&c, &m.id, key, before);
         return Ok(());
     }
     let Some(value) = value else {
@@ -620,10 +622,29 @@ fn cmd_config(a: &Args) -> Result<(), String> {
     };
     let v = config::coerce(s, value)?;
     refuse_if_running()?;
+    let before = on_states(&c, &m.id, key);
     c.set(&m.id, key, v.clone())?;
     c.save()?;
     println!("{}", tr!("done_set", m.id, key, config::show_value(&v)));
+    report_turned_off(&c, &m.id, key, before);
     Ok(())
+}
+
+/// The user's values of the settings `key` can't be on with.
+fn on_states(c: &ConfigFile, id: &str, key: &str) -> Vec<(&'static str, bool)> {
+    config::excluded_by(id, key)
+        .into_iter()
+        .map(|k| (k, c.is_on(id, k)))
+        .collect()
+}
+
+/// Says which of those a change to `key` turned off.
+fn report_turned_off(c: &ConfigFile, id: &str, key: &str, before: Vec<(&'static str, bool)>) {
+    for (k, was) in before {
+        if was && !c.is_on(id, k) {
+            println!("{}", tr!("done_turned_off", k, key));
+        }
+    }
 }
 
 /// `pages-back [SAVE...]`: the character mod's page items into the saves' free slots (every save without names).

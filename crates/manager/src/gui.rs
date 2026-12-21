@@ -1565,6 +1565,13 @@ impl App {
                 );
                 ui.add_space(4.0);
             }
+            for (k, other) in cfg.clashes(&m.info) {
+                ui.label(
+                    RichText::new(tr!("gui_clash", pretty(k), pretty(other), pretty(k)))
+                        .color(WARN_AMBER),
+                );
+                ui.add_space(4.0);
+            }
             card(ui, |ui| {
                 for (gi, g) in groups.iter().enumerate() {
                     if gi > 0 {

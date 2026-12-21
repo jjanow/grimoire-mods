@@ -13,7 +13,8 @@
 # compat/ (its own prefix), tools -> this folder. The real install and prefix are only read.
 # GRIM_DLL: the version.dll to run (default: the repo's i686 release build). Settings: the manager's
 # default-config with the selftest mod on, plus the spot's settings and the mod.key=value arguments
-# (e.g. game-fixes.unlimited_bonus_rolls=true); written to game/mods/grimoire-mods.toml at every start.
+# (e.g. game-fixes.unlimited_bonus_rolls=true; text values quoted as TOML: 'lethal-blow.tuning_targets="foes"',
+# a bare word breaks the whole file and no mod loads); written to game/mods/grimoire-mods.toml at every start.
 # GRIM_SINK: the null sink (default grim_rig<N>, made if missing). GRIM_SECS: the game's lifetime (default 3600).
 #
 # Prints one line `RIG display=:N game=PID kwin=... xwl=... metacity=... sink=... spot=...`, also kept in

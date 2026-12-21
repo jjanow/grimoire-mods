@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.11.0 released** (a crash logger, and a Copy bug report button) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.12.0 released** (a tuning mode for Lethal Blow) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -401,7 +401,28 @@ and the system details for a bug report.
   the game does, and monsters' Lethal Blow against you is unchanged. `pre_hit_percent` (off): the roll and the
   save use the foe's hit point % from before the hit, so a foe at full health can't be killed by one blow.
   `once_per_round` (off): each attacker, yours or a monster, gets one Lethal Blow try per combat round, however
-  many hits land. The info mod's Lethal Blow text shows the options in force. The skill itself trains slowly (one
+  many hits land. `tuning` (off, since v3.12.0): one rule for both sides, set to your own taste, none of it tied to
+  DIFFICULTY LEVEL unless you ask. It can't be on with `difficulty_save`, `pre_hit_percent` or `once_per_round`:
+  the manager turns those off when you turn tuning on (and the loader ignores tuning, with a line in its log, if
+  a hand-edited file has both). Its settings, all at the game's own behaviour by default:
+  `tuning_targets` ("both", "foes" = only your Lethal Blow on monsters, "party" = only monsters' on you, judged by
+  who is hit); `tuning_skill_percent` (100; how much of the skill counts, 0 to 200); `tuning_health` ("after" or
+  "before" the hit; before = nothing at full health dies in one blow); `tuning_save_bonus` (0; a flat bonus to
+  the save against it); `tuning_max_chance` (100; the most a single hit may kill, in %); `tuning_tries_per_round`
+  (0 = no limit, else 1 to 10 tries per attacker per round); `tuning_difficulty_bonus` (0; the old bonus per
+  DIFFICULTY LEVEL above NOVICE) with `tuning_difficulty_side` ("foes", "party" or "both"). Kill chance per hit
+  against a foe with System 70:
+
+  | setting | Lethal Blow 50, foe at 30% | Lethal Blow 100, foe at 30% | Lethal Blow 100, foe at 80% |
+  |---|---|---|---|
+  | the game (all defaults) | 20% | 69% | 13% |
+  | skill 50% | 0% | 20% | 0% |
+  | save bonus +50 | 13% | 46% | 10% |
+  | save bonus +100 (= difficulty 25 at SUPERHERO) | 10% | 35% | 8% |
+  | max chance 10% | 10% | 10% | 10% |
+  | skill 50% and max chance 10% | 0% | 10% | 0% |
+
+  The info mod's Lethal Blow text shows the options in force. The skill itself trains slowly (one
   point per successful lethal blow, 6 to 12 points per +1 by class); most of its growth comes from the skill
   points you give it at level-ups.
 - **training** (on, since v2.8.0): skills the game never lets improve by use get a way to train. In the game a

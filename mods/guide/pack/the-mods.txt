@@ -18,12 +18,12 @@ Fixes
 | audio | monsters' idle grunts and calls play one at a time instead of piling up; music can play once instead of looping
 Balance
 |! Mod | What it does
-| lethal-blow | Lethal Blow, which kills outright, gets harder to land at each DIFFICULTY LEVEL above NOVICE; two more limits as options (judged on the foe's health before the hit, one try per round)
+| lethal-blow | Lethal Blow, which kills outright, gets harder to land at each DIFFICULTY LEVEL above NOVICE; two more limits as options (judged on the foe's health before the hit, one try per round); or a tuning mode (off) with one rule for foes, the party or both: how much of the skill counts, health before or after the hit, a flat save bonus, a cap on the kill chance per hit, tries per round, and the difficulty bonus only if you want it
 | training | skills the game never lets improve by use get a way to train (weapon hits, Backstabbing, Iajitsu, Deflection, Shield, Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore, Inspection, Astral Vision, Meditation, Barter); Barter works in shops (up to 10 % each way at 100); classes that could never train a skill they have train it slowly; each change its own setting, all on
 Screen and speed
 |! Mod | What it does
 | fit-screen | fills the monitor with the game's picture, sharp, without switching the screen mode; Alt-Tab works
-| side-panels | on a wide screen, panels in the black bars: the party's bars, the area map, the message history, help
+| side-panels | on a wide screen, panels in the black bars: the party's bars, the area map, the message history, help; a quick-use bar of the party's potions, scrolls and food (click one, then a character; right-click pins it to the front), on a 4:3 screen as a strip over the Grimoire title
 | skip-intro | cuts the splash screen's and loading screen's fixed waits
 | fast-load | a much shorter LOADING screen
 | quick-text | message boxes appear at once instead of fading in
@@ -39,6 +39,7 @@ Controls and screens
 | info | rest the pointer on almost anything for an explanation with the real numbers from the game's code
 | notebook | your own notes in the game (N); Ctrl+L writes where the party stands
 | portraits | use your own pictures as character portraits
+| character | the character screen (I); dropping something valuable (enchanted, unidentified, magical, a quest item, or worth 100 gold or more) asks first, and Ctrl+Z takes the last dropped item back, enchantments and all, while the party still stands on that square
 Each mod's settings and their defaults are explained in the manager app and in the settings file.
 ## {things-the-mods-leave-alone} Things the mods leave alone
 The mods never edit the game's own files; their changes live in memory while the game runs. Some fixes do put right values in your characters, which are then saved with your game as usual. Fixes that change how the game plays are settings you can switch off; the plain bug fixes are on unless you switch them off, and a few that only stop crashes or plain slips are always on. Matters of taste, such as unlimited bonus rolls at character creation, a longer Time Stop or every start's own things in one game (all_starts), are options that start off.

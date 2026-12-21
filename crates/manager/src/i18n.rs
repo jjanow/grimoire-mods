@@ -698,6 +698,11 @@ Native then Builtin (`install --set-launch-option` adds it for the game).
         "{} of {} settings match \u{201c}{}\u{201d}.",
     ),
     (
+        "gui_clash",
+        "{} and {} are both on, which can't be: the game ignores {}. Turn one of them off.",
+    ),
+    ("done_turned_off", "{} turned off: it can't be on with {}."),
+    (
         "gui_settings_apply",
         "Changes are saved at once and apply the next time the game starts.",
     ),

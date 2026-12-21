@@ -304,6 +304,9 @@ pub fn skill_text(n: usize, s: &Snap) -> String {
 /// Lethal Blow as it plays, with the lethal-blow mod's options in force.
 fn lethal_text(v: i32) -> String {
     use grim_mod_lethal_blow as lb;
+    if let Some(tu) = lb::tuning() {
+        return lethal_tuned(v, tu);
+    }
     let on = |f: &std::sync::atomic::AtomicBool| crate::texts::fixes_on(f);
     let pct = if on(&lb::PRE_HIT_ON) {
         "hitpoint % before the hit"
@@ -322,5 +325,66 @@ fn lethal_text(v: i32) -> String {
     if on(&lb::ONCE_ON) {
         t.push_str("\nOne try per round, however many hits land.");
     }
+    t
+}
+
+/// Lethal Blow with the lethal-blow mod's tuning mode in force: your blows on foes as tuned (or as the game has
+/// them when the tuning covers only the party), then a line on foes' blows on you.
+fn lethal_tuned(v: i32, tu: &grim_mod_lethal_blow::Tuning) -> String {
+    use grim_mod_lethal_blow::Side;
+    let mine = tu.targets.covers(false);
+    let l = if mine { tu.skill(v) } else { v };
+    let pct = if mine && tu.before {
+        "hitpoint % before the hit"
+    } else {
+        "hitpoint %"
+    };
+    let mut t = if l < 1 {
+        "With a LETHAL weapon: no lethal blows (the tuning counts none of your skill).".to_string()
+    } else {
+        format!(
+            "With a LETHAL weapon (or an Assassin or Jester bare-handed at 75+): after a hit, if d{l} beats the foe's {pct} it must make a System save or die outright."
+        )
+    };
+    if mine && l >= 1 {
+        if tu.skill_percent != 100 {
+            t.push_str(&format!(
+                "\nTuning counts {}% of your skill ({v}).",
+                tu.skill_percent
+            ));
+        }
+        if tu.save_bonus > 0 {
+            t.push_str(&format!("\nThe foe's save gets +{}.", tu.save_bonus));
+        }
+        if tu.difficulty_bonus > 0 && tu.difficulty_side.covers(false) {
+            t.push_str(&format!(
+                "\nEach DIFFICULTY LEVEL above NOVICE adds {} to the foe's save.",
+                tu.difficulty_bonus
+            ));
+        }
+        if tu.max_chance < 100 {
+            t.push_str(&format!(
+                "\nAt most a {}% kill chance per hit.",
+                tu.max_chance
+            ));
+        }
+        if tu.tries > 0 {
+            t.push_str(&format!(
+                "\n{} per round, however many hits land.",
+                if tu.tries == 1 {
+                    "One try".to_string()
+                } else {
+                    format!("{} tries", tu.tries)
+                }
+            ));
+        }
+    }
+    t.push_str(match tu.targets {
+        Side::Both => "\nFoes' lethal blows on you follow the same tuning.",
+        Side::Foes => "\nFoes' lethal blows on you are as the game has them.",
+        Side::Party => {
+            "\nThe tuning applies to foes' lethal blows on you; yours are as the game has them."
+        }
+    });
     t
 }
