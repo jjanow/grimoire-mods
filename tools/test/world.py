@@ -38,7 +38,7 @@ W = world(); npc = u32(W + 0x222)
 if cmd == 'npcs':
     for i in range(64):
         r = rd(npc + i * 0x94, 0x94)
-        if any(r): print(i, 'checkpoint', struct.unpack_from('<H', r, 0x58)[0], 'shop', r[0x88],
+        if any(r): print(i, 'checkpoint', r[0x58], 'shop', r[0x88],
                          'flags %08x' % struct.unpack_from('<I', r, 1)[0])
 elif cmd == 'stock':
     d = rd(u32(W + 0x22E) + int(sys.argv[3]) * 0x1F0 + 0xB0, 160)

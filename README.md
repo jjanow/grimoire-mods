@@ -787,7 +787,7 @@ and the system details for a bug report.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).
 
-How the game works inside (combat, characters, skills, spells, items, NPCs), for modders:
+How the game works inside (combat, characters, skills, spells, items, NPCs, the world map, the 3D view), for modders:
 [docs/re/README.md](docs/re/README.md).
 
 Changing difficulty mid-game: the game already has it. Open the game menu (the dice icon or F5), SETTINGS, and

@@ -1,0 +1,249 @@
+name	kind	value	address	meaning
+CASTER	c	0	-	target index (0 caster, 1 target)
+CASTEE	c	1	-	target index (0 caster, 1 target)
+TRUE	c	1	-	boolean
+FALSE	c	0	-	boolean
+MALE	c	1	-	sex
+FEMALE	c	2	-	sex
+HITPOINTS	c	1	-	condition
+SPIRIT	c	2	-	condition
+VITALITY	c	3	-	condition
+MAGIC	c	4	-	condition
+ENCUMBRANCE	c	5	-	condition
+BEHOLDEN	c	6	-	condition
+COMA	c	7	-	condition
+SLEEP	c	8	-	condition
+SILENCE	c	9	-	condition
+FEAR	c	10	-	condition
+CONFUSION	c	11	-	condition
+IRRITATION	c	12	-	condition
+BERSERK	c	13	-	condition
+NAUSEA	c	14	-	condition
+BLINDNESS	c	15	-	condition
+CURSED	c	16	-	condition
+POISON	c	17	-	condition
+CHARM	c	18	-	condition
+DISEASE	c	19	-	condition
+INSANITY	c	20	-	condition
+PETRIFIED	c	21	-	condition
+PARALYZED	c	22	-	condition
+BLINK	c	23	-	condition
+LYCANTHROPY	c	24	-	condition
+INVISIBILITY	c	25	-	condition
+PROTECTION	c	26	-	condition
+MORPHED	c	27	-	condition
+MAGICSHIELD	c	28	-	condition
+MISSILESHIELD	c	29	-	condition
+FIZZLEFIELD	c	30	-	condition
+IQ	c	1	-	attribute
+WISDOM	c	2	-	attribute
+WILL	c	3	-	attribute
+STRENGTH	c	4	-	attribute
+CONSTITUTION	c	5	-	attribute
+SPEED	c	6	-	attribute
+AGILITY	c	7	-	attribute
+FELLOWSHIP	c	8	-	attribute
+DEVOTION	c	9	-	attribute
+METABOLISM	c	10	-	attribute
+DESTINY	c	11	-	attribute
+POWER	v	-	0x6C3DC4	spell power (cast power, after the save gate may change it)
+EFFECTED	v	-	0x6C3DCC	starts 1; after a dry run: number of targets to affect (targeted spells)
+SPELLSKILL	v	-	0x6C3DC8	casting skill
+DIMINISH	v	-	0x6C3DE0	100 on a cast; a cloud's current percent on cloud rounds
+EXIT	v	-	0x6C3DF4	non-zero stops the script after this line
+BELIEVED	v	-	0x6C4684	illusion counter (not reset per target); SUMMON only if BELIEVED > DISBELIEVED
+DISBELIEVED	v	-	0x6C4688	illusion counter, see BELIEVED
+FREESLOT	f	1	0x5146D0	first free message slot from N (0..2; 0 if none free)
+CHOOSE	f	4	0x514720	CHOOSE(i,a,b,c): b if i=2, c if i=3, else a
+IF	f	3	0x514770	IF(c,a,b): a if c<>0 else b (all three evaluated)
+RACE	f	1	0x5147A0	race byte +0x2A of target
+SEX	f	1	0x5147C0	sex byte +0x2B of target (1 male, 2 female)
+TYPE	f	1	0x5147E0	class/monster type byte +0x2C of target
+SUBTYPE	f	1	0x514800	subtype byte +0x2D of target
+LEVEL	f	1	0x514820	level byte +0x2E of target
+LIFE	f	1	0x514840	life byte +0x2F of target (times raised + 1)
+MATKS	f	2	0x514860	MATKS(t,n): sets byte +0x36 (attack sets) = n; returns 0
+MTHAC	f	2	0x514880	MTHAC(t,n): sets magic to-hit byte +0x3D = n; returns 0
+MAC	f	2	0x5148A0	MAC(t,n): sets magic armour byte +0x3B = n; returns 0
+SETTEXT	f	4	0x5148C0	SETTEXT(slot,text,who,value): message slot 0..2 (3 = TXTDEAD, shown only if target died); text = @SPELLTEXT number
+ISTYPE	f	2	0x514900	ISTYPE(t,x): 1 if type byte +0x2C = x
+ISSUBTYPE	f	2	0x514920	ISSUBTYPE(t,x): 1 if subtype byte +0x2D = x
+NOT	f	1	0x514940	NOT(x): 1 if x=0 else 0
+SELECT	f	1	0x514950	SELECT(v): start a CASE block on value v
+CASE	f	1	0x514980	CASE(x): run following lines up to ENDCASE if x=v, else skip them
+ENDCASE	f	1	0x5149B0	ENDCASE(0): end of a CASE block (stop skipping)
+DICE	f	2	0x5149D0	DICE(n,s): n d s (sum of n rolls 1..s); 0 if n<1 or s<1
+MULTIDICE	f	3	0x514AA0	MULTIDICE(k,n,s): k times n d s = (k*n) d s; 0 unless all >0
+PERCENT	f	2	0x514BA0	PERCENT(a,b): a*b/100, truncated toward 0
+UNCURSE	f	2	0x514BF0	UNCURSE(t,n): Curse condition -14n; uncurses worn items of curse level 1..n
+ROTARMOR	f	2	0x514CE0	ROTARMOR(t,n): each worn armour/shield destroyed if random(1..14n) > its SAVE (def +0x1A); 1 if any
+ROTWEAPONS	f	2	0x514F30	ROTWEAPONS(t,n): each worn weapon/shield/missile destroyed if random(1..14n) > its SAVE; 1 if any
+RESIST	f	2	0x514BC0	RESIST(t,r): resistance r of target (0x5F0DC0, can exceed 100)
+SAVEVS	f	3	0x515170	SAVEVS(t,r,a): 1 if target saves: a<1, or resistance>=240, or random(1..resistance)>=a
+ISRACE	f	2	0x5151B0	ISRACE(t,x): 1 if race byte +0x2A = x
+ISCOMPONENT	f	2	0x5151D0	always 0
+IFTHEN	f	1	0x5151E0	IFTHEN(c): skip following lines until ELSEIF/ENDIF if c=0 (one level, no nesting)
+ELSEIF	f	1	0x515200	ELSEIF(0): toggles the IF skip flag (argument ignored)
+ENDIF	f	1	0x515220	ENDIF(0): clears the IF skip flag
+CLOUD	f	4	0x515240	CLOUD(rounds,rate,x,y): leaves the spell as a cloud on the group: recast each round for rounds (<=10), DIMINISH *= rate% per round (min 10); x,y unused
+PERSIST	f	2	0x515280	PERSIST(e,n): adds n ticks to the caster side's effect e (party-wide spells only; cap 1000)
+RAND	f	2	0x5152A0	RAND(a,n): a + random 0..n-1 (RAND(1,n) = 1..n); 0 if n=0
+ATTMAGIC	f	3	0x5152D0	ATTMAGIC(t,a,p): attribute a percent modifier = p (x p/100; moves 10 toward 100 per tick)
+RESMAGIC	f	3	0x5152F0	RESMAGIC(t,r,v): resistance r magic part = v (added to the value; 90% kept per tick)
+ADDCND	f	3	0x515310	ADDCND(t,c,n): condition c += n, clamped to its min..max; returns 0 done, 1 refused (immune/blocked), 2 Destiny saved
+ADDMAXCND	f	3	0x515340	ADDMAXCND(t,c,n): condition c maximum += n unless that reaches 999; returns 0 done, 1 refused
+CONDITION	f	2	0x515370	CONDITION(t,c): current value of condition c
+CLEARCND	f	2	0x5153A0	CLEARCND(t,c): sets condition c to 0 (HITPOINTS: kills)
+METARATE	f	3	0x5153D0	METARATE(t,c,v): condition slot byte +8 = v [?] meaning; unused by scripts
+ATTRIBUTE	f	2	0x5153F0	ATTRIBUTE(t,a): current attribute a (0x5F0280)
+EFX	f	3	0x515420	EFX(t,c,text): if text<>0 sets condition c message word +9 (the "can't act" text)
+REDUCE	f	2	0x515450	REDUCE(x,r): x - x*r/100, not below 0
+SAVREDUCT	f	4	0x515480	SAVREDUCT(d,r,a,f): CASTEE only; if it saves vs r at attack a: d - (d*f/100)*clamp(1,100,resist)/100 (negative -> 1); else d
+TRIM	f	3	0x515550	TRIM(x,lo,hi): clamp x to lo..hi
+MIN	f	2	0x515570	MIN(a,b)
+MAX	f	2	0x5155A0	MAX(a,b)
+TRUNCATE	f	2	0x5155D0	TRUNCATE(a,b): (a/b)*b, 0 if a or b is 0
+MULTICASE	f	4	0x5155F0	MULTICASE(x,y,z,w): CASE matching any of x,y,z (w ignored)
+CASEELSE	f	1	0x515630	CASEELSE(0): runs its block if no CASE matched yet
+SGN	f	1	0x515660	SGN(x): -1, 0 or 1
+ABS	f	1	0x5156A0	ABS(x)
+SUMMON	f	4	0x5156C0	SUMMON(kind,count,level,side): kind = type | subtype<<8; picks a summonable monster of level <= level; count of them on side
+ALLIED	f	1	0x5156F0	ALLIED(t): side of target (+0x18 bit 3: 0 or 1)
+FOE	f	1	0x515710	FOE(t): the other side (1 - ALLIED)
+ENHANCE	f	3	0x515740	ENHANCE(t,s,v): skill s temporary byte +0x20B = v (decays 10% per tick)
+BOOST	f	3	0x515760	BOOST(t,cat,v): temporary byte = v for every known skill 1..49 of category cat (1 martial, 2 physical, 3 mental)
+ATTADD	f	3	0x5157C0	ATTADD(t,a,n): base attribute a = clamp(0,100, base + n) (permanent)
+PACKBYTES	f	2	0x515820	PACKBYTES(a,b): (a & 0xFF) | (b >> 8) as coded (probably meant b << 8)
+LINKBEHOLDER	f	2	0x515840	LINKBEHOLDER(a,b): a +0x3B9 (held by) = id of b, if both ids are non-zero
+TEENAGE	f	1	0x515890	TEENAGE(t): age byte +0x28 = 18
+GEM	c	18	-	[?] unused
+WARRIOR	c	1	-	class (type byte)
+WIZARD	c	2	-	class (type byte)
+CLERIC	c	3	-	class (type byte)
+THAUMATURGE	c	4	-	class (type byte)
+NECROMANCER	c	5	-	class (type byte)
+RANGER	c	6	-	class (type byte)
+ROGUE	c	7	-	class (type byte)
+TEMPLAR	c	8	-	class (type byte)
+BERSERKER	c	9	-	class (type byte)
+JESTER	c	10	-	class (type byte)
+BARD	c	11	-	class (type byte)
+METALSMITH	c	12	-	class (type byte)
+PIRATE	c	13	-	class (type byte)
+ASSASSIN	c	14	-	class (type byte)
+SAGE	c	15	-	class (type byte)
+UNDEAD	c	16	-	monster type (type byte)
+ANIMAL	c	17	-	monster type (type byte)
+PLANT	c	18	-	monster type (type byte)
+INSECT	c	19	-	monster type (type byte)
+REPTILE	c	20	-	monster type (type byte)
+PARASITE	c	21	-	monster type (type byte)
+NONCORPOREAL	c	22	-	monster type (type byte)
+MYTHICAL	c	23	-	monster type (type byte)
+ELEMENTAL	c	24	-	monster type (type byte)
+DRAGON	c	25	-	monster type (type byte)
+GOLEM	c	26	-	monster type (type byte)
+ASTRAL	c	27	-	monster type (type byte)
+INFERNAL	c	28	-	monster type (type byte)
+NOSUBTYPE	c	0	-	subtype
+FIRECLASS	c	1	-	subtype
+WATERCLASS	c	2	-	subtype
+EARTHCLASS	c	3	-	subtype
+AIRCLASS	c	4	-	subtype
+METAL	c	5	-	subtype
+WOOD	c	6	-	subtype
+ARACHNID	c	7	-	subtype
+SERPENT	c	8	-	subtype
+GHOST	c	9	-	subtype
+WERE	c	10	-	subtype
+VAMPIRE	c	11	-	subtype
+GAZER	c	12	-	subtype
+MARINE	c	13	-	subtype
+ELECTRICAL	c	14	-	subtype
+DEMIGORGON	c	15	-	subtype
+AVIAN	c	16	-	subtype
+CRYSTAL	c	17	-	subtype
+ENCHANTED	c	18	-	subtype
+RADARSIGHT	c	19	-	subtype
+CARROLL	c	20	-	subtype
+ALIEN	c	21	-	subtype
+PSIONIC	c	22	-	subtype
+MAGIK	c	23	-	subtype
+ROBOT	c	24	-	subtype
+ICECLASS	c	25	-	subtype
+NORES	c	0	-	resistance
+SYSTEM	c	1	-	resistance
+SOUL	c	2	-	resistance
+SORCERY	c	3	-	resistance
+SONIC	c	4	-	resistance
+MENTAL	c	5	-	resistance
+MESMERIC	c	6	-	resistance
+LUMA	c	7	-	resistance
+TOXIN	c	8	-	resistance
+FIRE	c	9	-	resistance
+COLD	c	10	-	resistance
+AIR	c	11	-	resistance
+AQUA	c	12	-	resistance
+EARTH	c	13	-	resistance
+CAUSTIC	c	14	-	resistance
+GALVANIC	c	15	-	resistance
+PARALYSIS	c	16	-	resistance (16 = PARALYSIS)
+HUMAN	c	1	-	race
+DROW	c	2	-	race
+BARROWER	c	3	-	race
+WOLFIN	c	4	-	race
+FEYFOLK	c	5	-	race
+SAURIAN	c	6	-	race
+NAGA	c	7	-	race
+DRAKE	c	8	-	race
+RHATTU	c	9	-	race
+LEONAR	c	10	-	race
+AEORB	c	11	-	race
+DURENDRIL	c	12	-	race
+VAMPHYR	c	13	-	race
+GIANT	c	14	-	race
+NEGATIVE	c	-1	-	sign
+POSITIVE	c	1	-	sign
+ZERO	c	0	-	sign
+TXT1	c	0	-	message slot
+TXT2	c	1	-	message slot
+TXT3	c	2	-	message slot
+TXTDEAD	c	3	-	message slot
+DETECTSECRET	c	1	-	persistent effect (PERSIST)
+TRUESEEING	c	2	-	persistent effect (PERSIST)
+FEATHERFALL	c	4	-	persistent effect (PERSIST)
+DEFLECTION	c	12	-	persistent effect (PERSIST)
+DIRECTION	c	0	-	persistent effect (PERSIST)
+MIRRORMIRAGE	c	13	-	persistent effect (PERSIST)
+ENCHANTWEAPON	c	14	-	persistent effect (PERSIST)
+MYSTICSHIELD	c	15	-	persistent effect (PERSIST)
+ARMORPLATE	c	16	-	persistent effect (PERSIST)
+SONICBARRIER	c	8	-	persistent effect (PERSIST)
+IDENTIFY	c	10	-	persistent effect (PERSIST)
+IMPIDENTIFY	c	11	-	persistent effect (PERSIST)
+MAGICBELLS	c	18	-	persistent effect (PERSIST)
+WATERWALKING	c	6	-	persistent effect (PERSIST)
+FIREWALKING	c	5	-	persistent effect (PERSIST)
+LUCKANGEL	c	19	-	persistent effect (PERSIST)
+LIGHTING	c	3	-	persistent effect (PERSIST)
+TRAPGLUE	c	9	-	persistent effect (PERSIST)
+TIMESTOP	c	17	-	persistent effect (PERSIST)
+SPIDERSCALE	c	7	-	persistent effect (PERSIST)
+SCARAB	c	20	-	persistent effect (PERSIST)
+MAGICMOTH	c	21	-	persistent effect (PERSIST)
+QUARTER	c	25	-	percent fraction
+ONETHIRD	c	33	-	percent fraction
+HALF	c	50	-	percent fraction
+TWOTHIRDS	c	66	-	percent fraction
+THREEQUARTERS	c	75	-	percent fraction
+FULLSAVE	c	100	-	save attack value
+HALFSAVE	c	50	-	save attack value
+THIRDSAVE	c	33	-	save attack value
+QUARTERSAVE	c	25	-	save attack value
+DOUBLESAVE	c	-56	-	save attack value (byte 0xC8 read signed: -56)
+SLICE	c	14	-	power multiplier
+MARTIAL	c	1	-	skill category
+PHYSICAL	c	2	-	skill category
+MENTAL	c	3	-	skill category 3 - unreachable: the name lookup finds MENTAL = 5 (resistance) first
+SCRIBE	c	39	-	skill number
+BERSERKING	c	25	-	skill number
