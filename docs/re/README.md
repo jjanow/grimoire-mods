@@ -7,6 +7,7 @@ the current Steam build (Grimoire.exe 3.0.0.0, image base 0x400000); no other bu
 | --- | --- |
 | [character.md](character.md) | attributes, the review screen's values, character creation, level-up, training |
 | [combat.md](combat.md) | attacks, armour, resistances, conditions, the combat skills |
+| [data-pack.md](data-pack.md) | the data file BUNDLE-Z.RSF: layout, decoding, text entries, item definitions |
 | [items.md](items.md) | item records, identifying, stacks and merges, keys and locks, containers, power cells |
 | [npcs.md](npcs.md) | the NPC table, meetings, recruiting and dismissing |
 | [skills.md](skills.md) | the other skills, how skills train, crafts, shop prices, level-up points |
