@@ -378,6 +378,9 @@ console, so there are no saves to keep.
     y*1.25+32), with small moves first (RDP drops a lone jump-and-click).
   - `winshot.sh SSH_HOST USER OUT.png`: a screenshot taken inside the session (`winshot.ps1`); the RDP view on Xvfb
     stops redrawing, so `import` of display N is not to be trusted.
+  - `wincast.py PID BASE OUT [secs] [fight]`: Quick Start, then the party casts, exploring or in a fight, and OUT gets the casts
+    paid for and the skills. Copy it over and run it in the RDP session with `pythonw.exe` from an interactive scheduled
+    task (`New-ScheduledTaskPrincipal -LogonType Interactive`); over plain SSH its keys reach nothing.
   - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`) and sign the
     session off (`logoff ID`, `query user` for the ID).
   - The loader log is `C:\grim-test\game\mods\loader.log` (`scp`).
