@@ -2,11 +2,31 @@
 
 Map records live in the map object (`GLOBAL.MAP` in the data pack is that object as stored: 617 340 bytes = per
 cell heads at +0x62E5C, 180 × 180 words, then 0x3000 records of 12 bytes at +0x72B7C; the screen holds it at
-+0x4E9). Record layout: +0 kind, +1 `[?]` (1 only on the level-0 lock events below), +2 action (kind 9) or other
++0x4E9). Record layout: +0 kind, +1 for kinds 1..8 the value of a cell byte ("What a save keeps"; for other kinds the action's
+own argument, e.g. a sound), +2 action (kind 9) or other
 kind-specific bytes, word +3 and bytes +5, +6 the arguments, +7 tag (low 7 bits; bit 7 = one-shot, see below),
 word +8 previous record (negative: minus the cell index, the record is the cell's first), word +10 next record.
 Static scanner for the trapped locks and their events: `tools/test/locks.py` (live game, sudo); the same walk works
 on the data pack's `GLOBAL.MAP`.
+
+## What a save keeps, and the cells made from records
+
+Found by Paul (GitHub `gith-pb1981`); the code and the counts were checked here.
+
+- **A save stores changed records, not cells.** The writer 0x58D220 compares records 1..0x2FFF with the shipped map and writes, for each
+  that differs, its number (2 bytes) and then the 12 bytes, or a single 0 when its tag (+7 low 7 bits) is 0 (a removed record). The
+  reader 0x58DA30 puts them back and calls 0x5701B0.
+- **0x5701B0 rebuilds the map from the records:** it clears the cell heads, takes every record with a tag and a negative +8 as the first
+  of cell −(+8), walks that chain, and for each record of **kind 1..8 writes +1 into byte kind − 1 of the cell**: 1..4 the sides N E S W, 5 the
+  object, 6 the floor, 7 the ceiling, 8 the encounter zone. The action byte plays no part. So a lasting change to a cell needs a
+  record of that kind on it; the area (+8) and bytes +9..+0xB have none. Also called at 0x597B0F, 0x597C7A and 0x5D8F10 (after a
+  record was changed in play).
+- **The shipped map is not quite its own rebuild:** 2 684 writes, 1 625 of them from records with action 0, change 29 bytes in 28 cells, e.g.
+  the object of (89, 80) from 4 to 53. **A new game has the stored cells, a loaded one the rebuilt cells** (rig,
+  s121: (89, 80) +4 is 4 in a new game and 53 after a save and a load; (101, 62) +3 is 75, then 0). `tools/re/world2_map.py` and `tools/test/area_gaps.py` read the rebuilt cells.
+- **Example, Aquavia's archway:** record 308 at (74, 4), action 25 (set byte +5 of cell (+3, +4) to +6), names (73, 6), 6, 48; record 305 on (73, 6) is
+  kind 6 with +1 = 18 (water). In two of Paul's saves 305 holds 48 (a brown floor). That 308 is what changed it fits the bytes but
+  was not seen running `[?]`.
 
 ## Running events
 

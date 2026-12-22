@@ -11,7 +11,26 @@ cells of 12 bytes from map +0x3F9C: +0..+3 the N, E, S, W wall (an index into th
 +0x279C), +4 the object (maze-view.md), +5 the cell type (same table), +8 the area (checkpoint,
 `@CHKPOINTS`), +0xB the special (stairs/teleport; table entry 0x100 + special). (world.py's "map +0x3FA4 +
 12·cell, byte 0 = checkpoint" is the same +8 byte.) Type table flags (byte +0): bit 1 = the wall blocks
-(0x519700 checks the current cell's wall and the neighbour's opposite wall), bit 2 = door, bit 3 = water (floors), bit 4 `[?]`.
+(0x519700 checks the current cell's wall and the neighbour's opposite wall), bit 2 = door, bit 3 = water (floors), bit 4 a third floor class
+(below). The rest of a cell: +6 the ceiling (maze-view.md), +7 the random-encounter zone (0 = none; wiki-checks-followup.md), +9 the
+ambient sound (0 = none, else a 16-byte `AMBIENT.DBS` record, 0x58A927), +0xA the atmosphere (0x58AAC1: low 4 bits the `ATM` resource,
+high 4 bits a facing mask, 0x533A80 / 0x533A90).
+
+**The start of the file** is two bit sets of 4 050 bytes, a bit per cell (0x613B70). Both are read by 0x587F30, the roll for who the party meets:
+- +0x0000 (1 667 cells): the first time the party stands on the cell (game +0xA3A1 = 1), the wandering-monster roll 0x587D30 is made at once.
+- +0x0FD2 (1 433 cells): 0x5E4E10 may look for an NPC of this area to meet; without the bit it returns none.
+The map editor labels them E and N. An encounter or a meeting is allowed by the bit, not promised.
+
+**May the party pass (0x519700)?** Arguments: move (0 ahead, 1 left, 2 right, 3 back), facing, options. In this order:
+1. The target cell must be on the map.
+2. Options bit 1: the target's floor must be of class 1. 0x5199F0 gives the class: 0 no floor, 2 water (flag bit 3), else 3 (bit 4), else 1.
+3. Moving ahead only: an object (+4) in the party's **own** cell with flag bit 1 blocks.
+4. The target's side facing the party, then 5. the own cell's side: with options bit 2, a side whose definition has flag bit 3 and byte +6 = 0 answers "yes" at
+   once (so 4 can skip 5); otherwise flag bit 1 blocks.
+
+The fields +9, +0xA and the bit sets, and the full order above, are from Paul (GitHub `gith-pb1981`), who compared his version of 0x519700 with
+the original code over 131 840 cases without a difference. Checked here by reading the routines and counting in the shipped map; his run was
+not repeated.
 
 **Area table**: 8 bytes per area at map +0x1FA4: +0 high nibble the sky set (0x5856F0), low nibble `[?]`,
 +1 atmospherics (0x585250), +2 music (`@MIDI` index, 0x609A40), +3 low nibble the lighting, +6 word the view
@@ -24,7 +43,7 @@ borders. **Area 0 has no entry: its 8 bytes are the start of the file, "MAPGRIM\
 
 - 0x597D00: toward a cell of type 0 (no floor; 0x5199F0 returns 0) from a cell without a special the first
   step shows `@GENERAL` 53 "IT IS A LONG WAY TO THE BOTTOM." and is refused (flag bit 1 of the cell flags at
-  **(screen +0x4F1)); the second goes. Water (type flag bit 3): 52 "THE WATER IS DEEP AND YOU MAY DROWN.".
+  *(screen +0x4F1)); the second goes. Water (type flag bit 3): 52 "THE WATER IS DEEP AND YOU MAY DROWN.".
 - 0x58AEA0: 0x585020 (new x, y, cell +0xA37F, area +0xA387 read from the map), 0x585130 (visited bits),
   0x585310 (area change), 0x585820, 0x585B80, 0x586CB0 (special, then terrain), 0x587AC0.
 - 0x585310 runs when the area differs from the one set up last (+0xA377): sky set, atmospherics, view
@@ -50,15 +69,15 @@ exist) and music 0x50 ('P'; 42 songs). Rig, fix off:
   the broken-glass picture; seen on the rig). Beyond it (51, 80) is a pit of area 0. Rig (wall poked to 0xB7,
   WARP 51 81, two steps north): the same MIDI fatal error. The other action-25 records were checked: this is
   the only one that opens onto an area-0 cell (map events only; scene scripts not checked `[?]`).
-- Static scan of the map (`tools/test/area_gaps.py`: passable sides, both walls checked as 0x519700 does,
-  from a cell with a floor that is not a teleport onto a cell of area 0): the three places above and Mystic Forge of the Owl (15, 176) north onto a
+- Static scan of the map (`tools/test/area_gaps.py`: the cells as rebuilt from the records, passable sides, both walls checked as 0x519700 does,
+  from a cell with a floor that is not a teleport onto a cell of area 0): the three places above, Shelach (101, 62) (below) and Mystic Forge of the Owl (15, 176) north onto a
   pit at (15, 175) (not run). **Crash report 1** (a jump down at a place
-  the player calls "Sheela", with a piece of wall missing there): "Sheela" is most likely Shelach (Renfeeld speaks of "the master of Shelach"); Shelach's areas (77..80) have
-  pits only of their own area (no crash by the code above), so the spot meant is `[?]`. A candidate by shape:
-  Knossos rows 118 and 120 have the same pit three times; at x = 44 the pits have area 93, at x = 52 area 0
-  (the missing piece may be that area byte); the Skulheim pier (the
-  castle Renfeeld serves in) and the cells above are the only area-0 steps the map has, and the fix covers
-  any of them.
+  the player names much like Shelach, with a piece of wall missing there): most likely **Shelach, (101, 62) west onto the pit (100, 62)**. The
+  stored cell has a wall there (75); the rebuild from the records (scene-script.md, "What a save keeps") sets it to 0, and the pit behind it is
+  of area 0. The scan missed it until it read the rebuilt cells (s121). So
+  the way is open only after a rebuild (loading a save, or a record changed in play); a new game starts with the wall. Rig (s121, a loaded save, WARP 101 62, west; the first step only warns of the drop):
+  without the fix the MIDI fatal error (022.SPL), with it a normal fall to the death. That the player meant this spot is not certain. These are the only area-0 steps the map has (steps the events open later: only the
+  broken glass was found), and the fix covers any of them.
 
 **Fix (`missing_area_cells`, on):** a hook on 0x585020 (its three callers, through the thunk 0x4057C2: the step
 0x58AEA0, the teleport 0x58AF30 (its test 0x58AF00 always passes) and the drop/climb 0x586700; no area-0 test
@@ -67,7 +86,8 @@ the routine, and if the new cell's area byte is 0, writes that area into the liv
 +0xA377 if 1..255). Everything after (area change, area name, encounters, NPC checks) then sees a real area.
 Rig, fix on: Skulheim pier → drowning ("ETERNITY IN A WATERY GRAVE", Skulheim's name kept), Knossos pit and
 the broken glass → "YOU PLUNGED TO YOUR DEATH", back to the main menu; the loader log names each cell. The
-change stays in the map (saved games keep it) and touches only cells the party enters.
+change stays in the map in memory and touches only cells the party enters. A save does not keep it (it stores event
+records, not cells: scene-script.md, "What a save keeps"); the hook makes it again at the next step in.
 
 ## Leaving the Tabernacle of Music forwards (crash report 3, B20)
 
@@ -83,13 +103,13 @@ teleport and music run the same whichever way the party faces.
   (docs/findings/music-stall.md, s25), which the 2019–2022 Windows players did not have; whether native
   DirectMusic faults in its own download there is `[?]`. A separate finding for music-fix.
 - Music-fix off: one forward exit, no crash.
-- The developer (2021-08) blamed a changed "logic pointer" (the map records, `@POINTERS`) carried in saved
-  games, showing only where one of the variables had been changed. s44 did not reproduce it.
+- The developer (2021-08) put it down to a changed map record (`@POINTERS`) carried in saved games, which would show only
+  where such a record had been changed. s44 did not reproduce it.
 
 ### Found (s55): the view's cell walk runs out of its grid
 
 **Rig (s55, Quick Start, `WARP 18 132`, enter through (19, 132), turn west, step forwards; scratch copy, Proton
-Hotfix, null sink).** The user's 2.0.0 DLL: the game's handler ("A fatal crash has occurred!") in 3 of 4 forward
+Hotfix, null sink).** The 2.0.0 DLL: the game's handler ("A fatal crash has occurred!") in 3 of 4 forward
 exits taken within a few seconds of coming in from the Raven Wildes' rain, and once more of 1 with music-fix off;
 no crash in 1 forward exit taken after the last drops had fallen. All three dumps the same: an access violation at
 **0x53748C** reading below the view's picture buffer (base 0x3A10000, row −52..−61), stack 0x5373D0 ← 0x537800 ←
@@ -116,7 +136,7 @@ one (music-fix's old download, gone since 1.16.0).
   the grid, into the drop table (side −185 reaches slot 171) and whatever else lies between. Walking out backwards
   the party faces east, into the building, and the walk never sees the doorway; leaving after the rain has ended
   the marks land on dead drops and nothing shows. Under Windows the same marks damage the view object; whether the
-  read below the buffer faults there depends on what lies before it `[?]`; whether this is the "logic pointer" bug
+  read below the buffer faults there depends on what lies before it `[?]`; whether this is the bug
   the developer meant is `[?]`.
 
 **Fix (game-fixes, always on, `crashes::install_view_walk`):** a hook on 0x5386A0 returns at once when side is

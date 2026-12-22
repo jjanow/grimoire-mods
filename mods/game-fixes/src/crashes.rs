@@ -4,19 +4,20 @@
 //! into have area 0, and area 0 has no entry: its 8 bytes are the map file's "MAPGRIM\0" header. Entering such a
 //! cell, the area change 0x585310 takes atmospherics 0x41 and music 0x50 from those letters (8 atmospherics and
 //! 42 songs exist): an access violation in the atmospherics (rig s44, Skulheim pier) or "Failed To Load And Play
-//! MIDI" (rig s44, Tower of Knossos pit). The places found (static scan of `GLOBAL.MAP`, s44):
-//! - Skulheim, the pier (0, 62): north and south lie water cells of area 0 (the community's "jump off at
-//!   Sheela's location, one wall piece missing" `[?]` which spot the player meant);
+//! MIDI" (rig s44, Tower of Knossos pit). The places found (static scan of `GLOBAL.MAP`, s44, s121):
+//! - Skulheim, the pier (0, 62): north and south lie water cells of area 0;
 //! - Alien Barracks: when the bridge is lowered, the event at (51, 82) turns the north wall of (51, 81) from
 //!   a blocking picture (0xC9) into an open one (0xB7, the broken glass); beyond it (51, 80) is a pit of area 0;
 //! - Tower of Knossos (52, 119): pits of area 0 north and south; Mystic Forge of the Owl (15, 176): a pit of
-//!   area 0 to the north.
+//!   area 0 to the north;
+//! - Shelach (101, 62): once a save has been loaded, a pit of area 0 to the west (the wall there is gone after the
+//!   rebuild 0x5701B0; found and run s121; most likely the spot of a player's report).
 //!
 //! `missing_area_cells` (a crash, so on by default): after the game has moved the party onto a new cell
 //! (0x585020, which also runs for teleports), a cell with area 0 is given the area the party came from, in the
 //! live map, before anything reads it. The step then goes on as in any cell of that area: a pit is a fall
-//! ("YOU PLUNGED TO YOUR DEATH"), water is water. The change is kept in the map (and so in saved games); it
-//! touches only cells the party enters.
+//! ("YOU PLUNGED TO YOUR DEATH"), water is water. The change lasts until the map is
+//! loaded again (saves hold event records, not cells); it touches only cells the party enters.
 //!
 //! **Leaving the Tabernacle of Music forwards crashed the game** (B20; docs/re/crashes.md). The view's cell
 //! walk 0x5386A0 marks each cell it visits in a 25 × 14 grid at view +0x1017 + 25·depth + side, side −12..11,

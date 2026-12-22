@@ -41,7 +41,7 @@ every reference to the option and its block); rig s51 on a Quick Start party (sc
   reads the saved game object (0xEFB5 bytes from [0x6C34B0], which holds +0x8BE2) over it, so an unlocked type
   stays unlocked. It is the only "adaptive" part, and it runs under ALWAYS too; whether
   the designers meant ALWAYS to ignore unlocks is unknown `[?]`. How many quests call `UnlockItem` (players
-  report it "hardly works", 2017 and 2021) was not counted `[?]`.
+  report that it rarely works, 2017 and 2021) was not counted `[?]`.
 
 ## Where the game refuses a critical item
 

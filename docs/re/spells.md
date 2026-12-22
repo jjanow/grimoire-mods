@@ -1,7 +1,7 @@
 # Spells and racial powers that "never work" (s26, 2026-12-07)
 
 Community reports (research/community-issues.md section 3): the Aeorb's Mind Flay never takes effect
-("they always save vs mental", "fizzles"; GOG 2020, Steam 2020-11, 2021-08), Suffocation "never ever works"
+(every target saves, or it fizzles; 2020, 2021), Suffocation never works
 (2021-11), the Saurian racial power and the Vamphyr charm never work (2020-04), Time Stop, Recharge and Astral
 Travel do nothing (2017–2019), Trickery never procs (2026). Static trace of build 3.0.0.0-R plus the data pack, and one rig session (below).
 
@@ -19,7 +19,7 @@ Travel do nothing (2017–2019), Trickery never procs (2026). Static trace of bu
 | Trickery never procs | **by design** `[?]` | no code reads the Trickery skill by number; it can only come in through an item's skill field (the forum answer: Trickery toys bought from two vendors) | none |
 
 Found on the way (same class as Suffocate, fixed by the same option): Detect Invisible, Drain Cloud, Glory
-Trumpet, Power Nimbus (also a 2018 report: "does not seem to do anything"), Cosmic Gate and Holy Word (message
+Trumpet, Power Nimbus (also reported in 2018 as doing nothing), Cosmic Gate and Holy Word (message
 only), see below. s28: Revealer Mist, Shrill Sound, Magic Drain and Life Drain (below). Levitation
 (`PERSIST(LEVITATION,…)`, no such effect: the spell does nothing) is left alone: no spell group (classes, monsters),
 spellbook or item (RPGITEMS spell bytes +0x5B..+0x5F) gives spell 61, and SPELLTXT has "<No Description>" for it;
@@ -227,7 +227,7 @@ Both scripts hold only their title; the work is done by 0x5C10E0 (special spells
 - Recharge (88) → 0x5BEBC0(power): the item on the pointer (game object +0x28), or one picked through
   0x56C7C0 `[?]`; it must be identified and its definition must allow it (word +0 bits 0, 5, 14 clear, byte +9
   zero); charges += max(power, 1), capped at definition byte +0x66; message "GETS [num] CHARGES" (`@GENERAL` 153) or
-  "CANNOT BE RECHARGED" (152). The forum complaint "doesn't let me pick an item" fits: it
+  "CANNOT BE RECHARGED" (152). The complaint that it offers no choice of item fits: it
   takes the held item. Not a bug as far as traced.
 - Astral Travel (175) → 0x5BFE00(power): if 1..power > 1..5 the party is moved (0x5796C0(0x86, 0xB1, 1,
   facing)), else "NOTHING HAPPENS" (`@GENERAL` 8). Where 0x86/0xB1 lands `[?]` (not checked in game).

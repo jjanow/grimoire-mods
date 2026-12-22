@@ -1,7 +1,7 @@
 """Walk GLOBAL.MAP's event records (prints to stdout only).
 
 Layout: docs/re/scene-script.md and docs/re/crashes.md (cells of 12 bytes at +0x3F9C, area byte +8; per-cell head
-words at +0x62E5C; 0x3000 records of 12 bytes at +0x72B7C). Action names: LOGFLAGS.TXT order (action n = n-th @).
+words at +0x62E5C; 0x3000 records of 12 bytes at +0x72B7C). Cells are read as the game rebuilds them on a load. Action names: LOGFLAGS.TXT order (action n = n-th @).
 
 usage: world2_map.py GAME_DIR ev [ACTION|NAME ...]   records of kind 9 with those actions (all if none)
        world2_map.py GAME_DIR cell X Y              every record on one cell
@@ -26,10 +26,31 @@ CELLS, HEADS, RECS = 0x3F9C, 0x62E5C, 0x72B7C
 ACT_KINDS = {9, 11, 13, 16, 17, 20, 23}
 
 
+def rebuilt(m: bytes) -> bytes:
+    """The map after the game's 0x5701B0: heads and cell bytes +0..+7 made again from the records of kinds 1..8."""
+    o = bytearray(m)
+    o[HEADS:HEADS + 180 * 180 * 2] = bytes(180 * 180 * 2)
+    for i in range(1, 0x3000):
+        r = RECS + i * 12
+        prev = struct.unpack_from("<h", m, r + 8)[0]
+        if not m[r + 7] & 0x7F or prev >= 0:
+            continue
+        cell, n = -prev, i
+        struct.pack_into("<h", o, HEADS + cell * 2, i)
+        for _ in range(0x3000):
+            r = RECS + n * 12
+            if 1 <= m[r] <= 8:
+                o[CELLS + cell * 12 + m[r] - 1] = m[r + 1]
+            n = struct.unpack_from("<h", m, r + 10)[0]
+            if n <= 0:
+                break
+    return bytes(o)
+
+
 class World:
     def __init__(self, game: Path):
         self.p = Pack(game)
-        self.m = self.p.entry(self.p.find("GLOBAL.MAP"))
+        self.m = rebuilt(self.p.entry(self.p.find("GLOBAL.MAP")))
         s, g = self.p.texts("MASTER.TXT")
         self.master = s
         self.groups = {s[a]: (a, n) for a, n in g}

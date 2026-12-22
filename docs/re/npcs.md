@@ -75,7 +75,7 @@ is away until the tick (bits 26 + not dormant) or a map 76 brings it back.
   and given those eight values by 0x5DC4D0), sets the known-spell set (+0x35D) only from the type's own list
   (0x5B9740, entries of kind 5..13), resets experience to its level's threshold (+0x404 = 0x550600(level − 1)),
   and gives the live record's items (+0x150, 20 × 8 bytes). So everything else the NPC gained in the party is
-  lost: the player report "her spellbook was reset". Rig s66 (fix off): Kroondergraf with spell 40 (+0x362 bit
+  lost: a player reported an emptied spellbook. Rig s66 (fix off): Kroondergraf with spell 40 (+0x362 bit
   0), skill 20 at 55 (flags 1), attribute 3 at 77 and 300,000 experience poked in, dismissed and recruited again:
   spell gone, skill 0/0, attribute 96 (the type's roll), experience 264,756. Fixed by game-fixes
   `npc_keeps_learning` (below).
@@ -92,8 +92,7 @@ is away until the tick (bits 26 + not dormant) or a map 76 brings it back.
   the slot). The dismissal turns the first free tomb (cell action 0xA1, found by 0x57A620 scanning every cell)
   into 0xA2 with the slot + 1 in the record's word +3; the pick-up's caller (0x583713) turns it back into 0xA1.
   Quick Start's map has exactly 8 tombs, at cells (19..21, 0..2), the bull tombs of the Shrine of the Raptor (rig s66; the developer
-  said in 2019: "retrieve a character you have dismissed by going back to the Raptor Shrine and looking into the
-  bull tombs"). With all 8 roster slots or tombs taken the dismissal stores nothing (no else branch), so a ninth
+  confirmed in 2019 that a dismissed character is fetched back there). With all 8 roster slots or tombs taken the dismissal stores nothing (no else branch), so a ninth
   created character dismissed at once would be lost; tombs and slots are freed together, so it takes 9 dismissed
   characters waiting at once (not fixed: the game's own limit, not reached in play). A dismissed character's
   items, worn ones included, are dropped as a pile (TAKE ALL ITEMS); an NPC's too. A party of one can't dismiss
@@ -133,7 +132,7 @@ is away until the tick (bits 26 + not dormant) or a map 76 brings it back.
 | **Kroondergraf 51** | 0x0300009F | repeatable 89 at (94, 147) (tag 69, queued by the cell's step-on record) | **lost for good**: dormant without bit 8 or 26, and he is the only NPC with a repeatable 89 and no 76 to re-enable him (every shopkeeper has a 76 next to the 89). His script trains skills and expects return visits |
 | Little Rosy 2 | 0x06008247 | spot cells (not dormant) | behaviour 9 once she roams (bit 5, set at her first meeting by bit 9): walks between the Crowl Supply Store (+0x59 = 11) and the Village (home 6), one area per period (1500 turns). The store has no spot cells, so while she is there (half the time) she can't be met; she does walk out again (rig s44). Not lost for good |
 | Black Pierre 32 | 0x0A032485 | three one-shot 89s ((122, 46) tag 33, the trapped door (122, 47), (124, 47) tag 49) | a repeatable 76 at (121, 46) but no repeatable 89: met at most those times |
-| Prophetess 26 | 0x02000085 | one one-shot 89 | met once (the report "vanishes after the first meeting") |
+| Prophetess 26 | 0x02000085 | one one-shot 89 | met once (reported as gone after the first meeting) |
 | Boondoggle 33 | 0x02000085 | 76 (119, 58) + 89 (118, 58) on the Intrepid (repeatable, tag 33) | **couldn't join**: bit 1 clear, so RECRUIT said "NO ROOM IN PARTY FOR ADMIRAL BOONDOGGLE" (`@GENERAL` 0x6A, the −4 refusal) though his script's `OnRecruit` has join lines ("Providence be praised! I'm saved!! Let's get out of here!", label 18; 46 the second time). Fixed: game-fixes `boondoggle_joins` (s45). Dismissed: home H.M.S. Intrepid (48), met again by the same 76 + 89 |
 | Nefarge 23 | 0x0A0404C5 | 76 (21, 25) + 89 (29, 24) in the Smuggler's Hideout (repeatable, tag 33) | couldn't join: bit 1 clear, no `OnRecruit`; his text sends you to Pierre's crew tests. Joinable since s45 (user's decision after the stat comparison, game-fixes `nefarge_joins`). Dismissed: home Smuggler's Hideout (42), dormant and away until the 76, met again at the 89 (rig s45) |
 

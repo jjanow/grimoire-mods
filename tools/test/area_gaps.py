@@ -5,7 +5,7 @@ Reads GLOBAL.MAP from the data pack (tools/re/rsf.py; prints to stdout only, no 
 of 12 bytes from map +0x3F9C (+0..+3 N, E, S, W walls, +5 type, +8 area, +0xB special); type table 12 bytes
 from +0x279C (byte 0 bit 1 = a blocking wall; specials are entries 0x100 + n, bits 2..4 = teleport kinds).
 Lists, from every cell with an area and a floor that is not a teleport, each side the party can pass (both
-walls checked as 0x519700 does) onto a cell of area 0; then the map events (kind 9, action 25: set cell byte
+walls checked as 0x519700 does; a blocking object in the own cell, which stops only a step ahead, is noted) onto a cell of area 0; then the map events (kind 9, action 25: set cell byte
 +5 - 1 of cell (+3, +4) to +6, read from the records) that open a wall onto such a cell. Run with `python3 -I`.
 """
 import struct
@@ -14,9 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "re"))
 import rsf  # noqa: E402
+from world2_map import rebuilt  # noqa: E402
 
 p = rsf.Pack(Path(sys.argv[1]))
-m = p.entry(p.find("GLOBAL.MAP"))
+m = rebuilt(p.entry(p.find("GLOBAL.MAP")))
 B, TT, HEAD, REC = 0x3F9C, 0x279C, 0x62E5C, 0x72B7C
 D = [(0, -1), (1, 0), (0, 1), (-1, 0)]
 
@@ -53,7 +54,8 @@ for y in range(180):
         for d in range(4):
             X, Y = x + D[d][0], y + D[d][1]
             if 0 <= X < 180 and 0 <= Y < 180 and cell(X, Y)[8] == 0 and passable(x, y, d):
-                print(f"step ({x}, {y}) area {c[8]} {'NESW'[d]} -> ({X}, {Y}) type {cell(X, Y)[5]}")
+                print(f"step ({x}, {y}) area {c[8]} {'NESW'[d]} -> ({X}, {Y}) type {cell(X, Y)[5]}"
+                      + (" (object blocks a step ahead)" if blocks(c[4]) else ""))
 for y in range(180):
     for x in range(180):
         i = struct.unpack_from("<h", m, HEAD + (y * 180 + x) * 2)[0]

@@ -321,7 +321,7 @@ NAC, BAC, CAC, MAC. There is **no DAC** in this build (no such string in the exe
 | MAC | +0x3B | magic | spell keyword `MAC(target, n)` (0x5148A0) stores the low byte of n, no clamp; every upkeep pass (0x5F3080) keeps 90 % of it |
 
 **Byte overflow (B17, s55).** TAC itself cannot wrap: 0x5F0870 sums the five signed bytes as ints and clamps.
-The forum reports (2017-12..2018-03: "IAC above 127 goes negative, TAC 000") were about IAC; the best real gear
+The forum reports (2017-12..2018-03: IAC turns negative above 127, TAC shows 0) were about IAC; the best real gear
 per slot (`RPGITEMS.DBS` +0x25 by location: NecroHelm 26, Golden Gauntlets 18, Golden Armor 56, Mithril Greaves
 32, Seven Leagues 20, Stone Fists 20, Diamond Luna 64, Acme Service 18, Havoc Seed 25) sums to 279 before forge
 levels, and the current build stores 125 (clamped per step, above). Two parts still wrapped in this build:

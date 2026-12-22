@@ -503,8 +503,7 @@ Tried for the B8 shop check before selftest's `shop_npc` (s19, above) existed; n
   (Muon cell, 99), 132 (Quark, Neutrino, Positron and two Muon cells, **1 each**), 134 (the four kinds twice, min
   99 max 60..10: min ≥ max, so always 99), 146 (two Phased Plasma Rifles with **one cell of each kind**).
 - So a cell from tables 132, 142 (one Positron cell) or 146 is 99 charges / quantity 1: before `ammo_stacks` it
-  read "99" and the first shot removed it (the 2018–2019 reports: "a whole stack of 99 in the first shot", "laser
-  guns deplete all 100 charges"). With `ammo_stacks` alone it shows no number and is one shot. The tables' counts
+  read "99" and the first shot removed it (the 2018–2019 reports of a whole stack gone with the first shot). With `ammo_stacks` alone it shows no number and is one shot. The tables' counts
   for cells are only 1 or 99 (s45 scan).
 - Whether a cell was meant to hold 99 shots: the definition (bit 6 "used up when its charges run out",
   charges 99..99) and table 146 (a rifle with one cell per kind) point that way; the item texts don't say

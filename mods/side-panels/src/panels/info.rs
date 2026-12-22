@@ -1,5 +1,5 @@
 //! The info panel: the info mod's description of what is under the pointer while it shows one; otherwise the
-//! Quest Notes entries for the area the party stands in (docs/re/side-panels-data.md §5), titled with the
+//! Quest Notes entries for the area the party stands in (docs/re/side-panels-data.md section 5), titled with the
 //! area's name. Word-wrapped; the mouse wheel scrolls a text longer than the panel.
 //!
 //! Data paths:
@@ -26,7 +26,7 @@ const ACCENT: u32 = 0x8A_2410;
 const NOTE: u32 = 0x5A_4430;
 const DIM: u32 = 0x7A_6048;
 
-// Party block fields (side-panels-data.md §5).
+// Party block fields (side-panels-data.md section 5).
 const JOURNAL: usize = 0x21E0;
 const JOURNAL_LEN: usize = 2000;
 const AREA: usize = 0xA387;

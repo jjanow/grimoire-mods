@@ -1,5 +1,5 @@
 //! The message log ("log", title MESSAGES): every line the game writes to its message pane, kept longer than the
-//! pane's own six blocks (docs/re/side-panels-data.md §3, docs/re/side-panels.md).
+//! pane's own six blocks (docs/re/side-panels-data.md section 3, docs/re/side-panels.md).
 //!
 //! - **Game thread:** a detour on 0x6114C0 (the pane's "add a line": thiscall M; text, a, b, subst, c) copies each
 //!   line of the main pane (`M == [S+0x4FD]`) into [`RING`]. A line with `[..]` fields (`subst` set) is taken

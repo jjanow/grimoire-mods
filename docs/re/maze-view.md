@@ -108,8 +108,19 @@ the floor line, or hangs from the ceiling line when +4 is set.
 - A DMI picture is stored by columns: column c starts at the dword at entry +9 + 4·c (0x490240). For screen column i of a wall w
   pixels wide, c = picture width × i / w: linear on the screen, with no perspective correction inside one wall.
 - The scale down a column is 16.16 fixed point, picture height × 65536 / screen height.
-- Each picture has four margins of one byte in a table at view +0x11EB, 8 bytes per picture: how far it reaches past the wall's
-  edges (above and below for walls). 0x5396E0 uses the same table for an object's size and offset. Where the table is filled was not traced `[?]`.
+- **Margins:** a table at view +0x11EB, 256 records of 8 bytes, one per picture number. It is `PANOFFS.DAT` (type 4 `DAT`, entry 1, 2 048
+  bytes), copied in whole by the view's set-up (0x535F9E..0x535FB9). Found by Paul (GitHub `gith-pb1981`), checked here in the exe and
+  the pack. In the unit of the picture's own pixels:
+
+  | Bytes | Front wall (0x53A120, 0x53A400) | Side wall (0x53A6E0, 0x53AB30) | Object (0x5396E0), all signed |
+  | --- | --- | --- | --- |
+  | +0, +1 | rows of the picture above and below the wall's edges: the wall covers picture height − (+0) − (+1) | one end's pair | added to the picture's width, height |
+  | +2, +3 | not read | the other end's pair | shift right, shift up or down (added to the base line's row) |
+  | +4..+7 | not read | not read | not read |
+
+  The two side-wall routines read the pairs in opposite order, so one record serves both sides. +4..+7 are non-zero in about 18 records
+  (PAN037 has 0xB6 at +7); no instruction in the exe reads them at a fixed offset, so they look like leftovers `[?]`. An object's four
+  values are scaled by the cell's size on screen over view +0x116C.
 - The buffer is 540 bytes a row, bottom row first: screen row y is at (449 − y) × 540.
 
 ## Light
