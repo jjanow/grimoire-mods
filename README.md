@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.12.1 released** (a fix for a crash on Windows with unlimited bonus rolls) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.14.0 released** (training that can slow down as skills rise, and steadier Ninjitsu and Iron Hands training) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -439,13 +439,19 @@ and the system details for a bug report.
   weapon hit teaches nothing (only kills and rare misses do), and Backstabbing, Iajitsu, Deflection, Shield,
   Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore,
   Inspection, Astral Vision, Meditation and Barter never train from use. Each change is its own setting:
-  weapon hits (1 point), backstabs, parries (for Shield: while shielding yourself or another), dodges and saved retreats, thrown and shot kills, fist bonuses,
+  weapon hits (1 point), backstabs, parries (for Shield: while shielding yourself or another), dodges and saved retreats, thrown and shot kills, fist hits (Ninjitsu
+  and Iron Hands, one hit in four),
   workshop crafts, identifying with a helper skill, resisted spells (Astral Vision), Meditation's saves and
   long rests, and trades (Barter). `barter_shops`: buying is up to 10 % cheaper and selling up to 10 % better
   at Barter 100 (items a shop restocks keep their prices, so no endless loop). Classes that have a skill but
   could never train it (Berserking for Jester, Pirate, Assassin; Lethal Blow for Thief; Nature Lore for Bard,
   Assassin; Alchemistry for Wizard, through merges) train it slowly. Every event, its points and the points per
   +1 by class are in the guide's Skills page.
+  `scale_training` (on, since v3.14.0) can make a +1 cost more training as the skill rises, for all training by use,
+  the game's own included (not lessons or level-up points): cost = `scale_base_percent` × (1 + (`scale_top` − 1) ×
+  (skill / 100) ^ `scale_curve`). The defaults (100, 1, 1) are the game's own pace. `scale_top = 5`: 3 times the
+  training at 50, nearly 5 times just below 100. `scale_skills`: "all", "combat" or "unarmed". The info mod's skill
+  texts show the cost when it isn't 1.
 - **audio** (on, since v1.6.0): idle sounds of monsters (grunts, calls) played every 2 to 5 seconds for each of
   them, so a group piled them on top of each other. Now one plays at a time, with 6 to 15 seconds
   between two (`idle_gap_min_secs`, `idle_gap_max_secs`; both 0 = the game's own timing; `idle_sounds = false`

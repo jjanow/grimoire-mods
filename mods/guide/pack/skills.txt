@@ -50,7 +50,7 @@ The training mod (on by default, see [[the-mods|The mods]]) gives every skill ab
 | Shield | each blow you parry while on SHIELD, for yourself or for another (1) | 6; Wizard, Thaumaturge, Necromancer, Sage 12 | train_shield
 | Evasion | a dodged blow (1, one time in three); a blow it saves you from while retreating (3) | 8 | train_evasion
 | Accuracy | each kill with THROW or SHOOT (3) | Ranger 6, Metalsmith 4, as in the game; 0 for the rest | train_accuracy
-| Ninjitsu, Iron Hands | each fist hit its extra damage lands on (1) | Jester, Assassin 4; the rest 8 | train_ninjitsu, train_iron_hands
+| Ninjitsu, Iron Hands | each fist hit (1, one time in four, whatever the skill) | Jester, Assassin 4; the rest 8 | train_ninjitsu, train_iron_hands
 | Mephistics | each POISON craft, and each merge that uses it (2) | 2, as in the game; 0 for the classes without it | train_mephistics
 | Metallurgy | each FORGE craft (2); each piece of armour it helps identify (1) | Metalsmith, Sage 3; the rest 6 | train_metallurgy
 | Ancient History | each item it helps identify (1) | Sage 2, as in the game; 0 for the rest | train_ancient_history
@@ -65,6 +65,7 @@ The training mod (on by default, see [[the-mods|The mods]]) gives every skill ab
 | Alchemistry, for a Wizard | each merge that uses it (3) | Wizard 28 | train_alchemistry_wizard
 An item counts for a helper skill only when it is one that skill helps with, and the character identifies it by skill, not by a shop's IDENTIFY.
 How fast it goes. In easy fights a fighter lands about three hits and one or two kills, so a weapon skill goes up by 1 every one or two fights.
+Slowing it down. The mod can make a +1 cost more training the higher the skill is, for all training by use, the game's own included. As shipped the numbers change nothing. The cost of a +1 is scale_base_percent × (1 + (scale_top − 1) × (skill / 100) ^ scale_curve), with the trained base as the skill. With scale_top 5, a +1 takes 3 times the training at 50 and nearly 5 times just below 100; with scale_curve 2 as well, 2 times at 50. scale_base_percent sets the pace at every level (200 = half speed), and scale_skills limits it to "combat" or "unarmed" skills. Lessons and level-up points stay as they are.
 Lessons. With the mod, a lesson in Deflection or Iajitsu (7 points), Meditation, Firearms or Evasion (4) and Astral Vision (2) counts for a character who already has the skill. Lessons in Ninjitsu (7), Iron Hands (3) and Metallurgy (2) are worth less than in the game, where a Jester, Assassin, Metalsmith or Sage needs only 1 point per +1: they give one +1 or part of one.
 Barter in shops. With barter_shops on, a trader's Barter makes buying cheaper and selling pay more, 1 % for every 10 points, up to 10 % each way at 100. Chiang's Soothing Stone cost 152 gold instead of 168 at Barter 100. The one who opens the shop or makes the sale is the trader. Items a shop offers again at every visit keep their usual prices.
 ### {training-tips} Training tips

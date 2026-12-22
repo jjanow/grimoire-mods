@@ -254,12 +254,12 @@ pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
         ),
         3 => pick(
             "train_ninjitsu",
-            "Trains each time its extra fist damage lands (1 point), and with a teacher.",
+            "Trains on fist hits (1 point, one time in four), and with a teacher.",
             TEACHER,
         ),
         40 => pick(
             "train_iron_hands",
-            "Trains each time its extra fist damage lands (1 point), and with a teacher.",
+            "Trains on fist hits (1 point, one time in four), and with a teacher.",
             TEACHER,
         ),
         4 => "Trains on each Spell Tome scribed (4 points) and on a failure that ends in madness (3).".into(),
@@ -352,6 +352,15 @@ pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
     }
 }
 
+/// The training mod's cost formula at this skill, when it changes the pace here.
+fn cost_line(s: &grim_mod_training::scale::Scale, n: u8, base: i32) -> String {
+    let c = s.cost(base);
+    if !s.covers(n) || (c - 1.0).abs() < 0.005 {
+        return String::new();
+    }
+    format!("\nTraining cost at this level: x{c:.2} (lessons unchanged).")
+}
+
 /// What trains a casting skill the character's class does not cast with (its casts train its own skill): only a
 /// Wizard's Alchemistry has a number per +1 here, from the training mod.
 fn off_class_casting(n: usize, k: &Skill, on: &dyn Fn(&str) -> bool) -> String {
@@ -422,6 +431,10 @@ pub fn describe(n: usize, s: &Snap) -> Option<(String, String)> {
         };
         if !t.is_empty() {
             b += &format!("\n{t}");
+            // Not for a skill only a teacher or points can raise.
+            if let Some(c) = grim_mod_training::scale_shown().filter(|_| t.starts_with("Trains")) {
+                b += &cost_line(c, n as u8, k.base.into());
+            }
         }
     }
     Some((
@@ -511,6 +524,20 @@ mod tests {
             strict.contains("even when your class's casting skill is higher"),
             "{strict}"
         );
+    }
+
+    #[test]
+    fn cost_line_shows_only_a_changed_pace() {
+        use grim_mod_training::scale::{Scale, Scope};
+        let s = Scale {
+            top: 5,
+            scope: Scope::Combat,
+            ..Scale::DEFAULT
+        };
+        assert!(cost_line(&s, 40, 50).contains("x3.00"));
+        assert!(cost_line(&s, 40, 0).is_empty());
+        assert!(cost_line(&s, 28, 50).is_empty());
+        assert!(cost_line(&Scale::DEFAULT, 40, 50).is_empty());
     }
 
     /// Every training rule changes its skill's line, and names a setting the mod has.

@@ -235,6 +235,25 @@ fn who(ch: usize) -> String {
     }
 }
 
+/// `points` after the training cost formula at the skill's trained base.
+#[cfg(target_arch = "x86")]
+fn scaled(ch: usize, skill: i32, reason: i32, points: i32) -> i32 {
+    let Some(s) = crate::scale_in_force() else {
+        return points;
+    };
+    grim_runtime::guard::call_or(
+        ID,
+        || match u8::try_from(skill) {
+            Ok(sk) if ch != 0 && (1..50).contains(&sk) => {
+                let base = i32::from(rd8(ch + SKILL_BASE + 4 * usize::from(sk)) as i8);
+                s.points(points, sk, reason, base, roll)
+            }
+            _ => points,
+        },
+        || points,
+    )
+}
+
 /// The learn routine's reason lookup (replaces its call at 0x5F36A0). `obj` is the scratch object the routine
 /// passes in ECX, `ch` the character from its frame.
 #[cfg(target_arch = "x86")]
@@ -264,7 +283,8 @@ extern "C" fn lookup(obj: usize, ch: usize, skill: i32, reason: i32) -> i32 {
         },
         || ASK_GAME,
     );
-    let points = if ours == ASK_GAME { game() } else { ours };
+    let given = if ours == ASK_GAME { game() } else { ours };
+    let points = scaled(ch, skill, reason, given);
     if ours != ASK_GAME && ANSWERED.fetch_add(1, Ordering::Relaxed) < 5 {
         grim_runtime::log(&format!(
             "{ID}: skill {skill} reason {reason}: {points} (rule)"
@@ -545,7 +565,7 @@ pub fn install(ctx: &mut grim_runtime::ModCtx) -> Result<(), String> {
     PARTY_VA.store(ctx.va(PARTY_PTR), Ordering::Relaxed);
     let n_rules = active.len();
     let n_rows = overlay.len();
-    if !active.is_empty() {
+    if !active.is_empty() || crate::scale_in_force().is_some() {
         if !holds(ctx, LEARN_THIS, &LEARN_THIS_OLD) {
             return Err(format!(
                 "{LEARN_THIS:#x}: the learn routine's frame is not as expected"

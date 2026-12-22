@@ -484,6 +484,22 @@ x = 1
     }
 
     #[test]
+    fn training_scale_settings_read_as_meant() {
+        let mods = crate::mods::builtin();
+        let m = crate::mods::find(&mods, "training").unwrap();
+        let c = &m.setting("scale_skills").unwrap().choices;
+        let words: Vec<_> = c.iter().map(|c| c.value.as_str()).collect();
+        assert_eq!(words, ["all", "combat", "unarmed"]);
+        for (k, r) in [
+            ("scale_base_percent", (25, 1000)),
+            ("scale_top", (1, 20)),
+            ("scale_curve", (1, 4)),
+        ] {
+            assert_eq!(m.setting(k).unwrap().range, Some(r), "{k}");
+        }
+    }
+
+    #[test]
     fn lethal_tuning_settings_read_as_meant() {
         let m = lethal();
         let words = |k: &str| -> Vec<String> {

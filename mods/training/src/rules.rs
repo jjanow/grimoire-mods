@@ -74,8 +74,8 @@ pub const R_TUTORED: u8 = 34;
 pub const R_PARRY_TRY: u8 = 40;
 /// A thrown or shot attack killed its target.
 pub const R_RANGED_KILL: u8 = 41;
-/// Ninjitsu's or Iron Hands' extra damage landed on a fist hit.
-pub const R_FIST_BONUS: u8 = 42;
+/// A fist hit dealt damage (Ninjitsu, Iron Hands), whether or not their extra damage landed.
+pub const R_FIST_HIT: u8 = 42;
 /// Evasion kept a retreating character from being struck.
 pub const R_RETREAT_SAVE: u8 = 43;
 /// The character resisted a hostile spell (any save type).
@@ -143,8 +143,16 @@ pub const RULES: &[Rule] = &[
     // NPC21 (Drak Serat) sells an Evasion lesson, but Evasion's list lacks Tutored By NPC: the paid lesson did nothing.
     rule("train_evasion", EVASION, R_TUTORED, 4, Gate::None),
     rule("train_accuracy", ACCURACY, R_RANGED_KILL, 3, Gate::None),
-    rule("train_ninjitsu", NINJITSU, R_FIST_BONUS, 1, Gate::None),
-    rule("train_iron_hands", IRON_HANDS, R_FIST_BONUS, 1, Gate::None),
+    // A flat chance per fist hit (2.129): before s116 a point came whenever the extra damage landed, which happens
+    // more often the higher the skill, so both ran away from about 30 on.
+    rule("train_ninjitsu", NINJITSU, R_FIST_HIT, 1, Gate::OneIn(4)),
+    rule(
+        "train_iron_hands",
+        IRON_HANDS,
+        R_FIST_HIT,
+        1,
+        Gate::OneIn(4),
+    ),
     rule("train_mephistics", MEPHISTICS, R_CRAFT, 2, Gate::None),
     rule("train_metallurgy", METALLURGY, R_CRAFT, 2, Gate::None),
     rule("train_metallurgy", METALLURGY, R_ID_HELP, 1, Gate::None),

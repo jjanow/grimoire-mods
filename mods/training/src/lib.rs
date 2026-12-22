@@ -8,6 +8,7 @@ use grim_runtime::{ModCtx, ModDef};
 mod combat;
 mod core;
 pub mod rules;
+pub mod scale;
 mod trade;
 
 pub const ID: &str = "training";
@@ -33,8 +34,8 @@ pub static MOD: ModDef = ModDef {
                train_evasion = true\n\
                # Accuracy never trained. true = 3 points for each kill with a thrown or shot attack.\n\
                train_accuracy = true\n\
-               # Ninjitsu and Iron Hands trained only with a teacher. true = 1 point each time their extra fist\n\
-               # damage lands.\n\
+               # Ninjitsu and Iron Hands trained only with a teacher. true = each fist hit gives 1 point one time\n\
+               # in four, whatever the skill.\n\
                train_ninjitsu = true\n\
                train_iron_hands = true\n\
                # Firearms could not train (0 for every class). true = it trains as Archery does.\n\
@@ -67,7 +68,22 @@ pub static MOD: ModDef = ModDef {
                train_berserking_classes = true\n\
                train_lethal_blow_thief = true\n\
                train_nature_lore_classes = true\n\
-               train_alchemistry_wizard = true",
+               train_alchemistry_wizard = true\n\
+               # How much training a +1 takes as a skill rises, for all training by use, the game's own included\n\
+               # (lessons and level-up points are not changed). With the numbers below at their defaults it is the\n\
+               # game's own pace; raise scale_top to slow down high skills. Cost of a +1 = scale_base_percent x\n\
+               # (1 + (scale_top - 1) x (skill / 100) ^ scale_curve). false = the numbers below do nothing.\n\
+               scale_training = true\n\
+               # The pace at every skill level, in %: 200 = twice the training for each +1, 50 = half. (25 to 1000)\n\
+               scale_base_percent = 100\n\
+               # How many times more training a +1 takes near 100 than at 0. 1 = the same all the way, as the game;\n\
+               # 5 = with scale_curve 1, 3 times as much at 50 and 5 times near 100. (1 to 20)\n\
+               scale_top = 1\n\
+               # How the cost climbs: 1 = steadily, 2 or more = cheap early and steep late. (1 to 4)\n\
+               scale_curve = 1\n\
+               # Which skills it covers: \"all\", \"combat\" (weapon and other fighting skills) or \"unarmed\"\n\
+               # (Hand-to-Hand, Ninjitsu, Iron Hands).\n\
+               scale_skills = \"all\"",
     init,
 };
 
@@ -79,7 +95,34 @@ pub fn on(setting: &str) -> bool {
     IN_FORCE.get().is_some_and(|v| v.contains(&setting))
 }
 
+/// The training cost formula, when it is on and changes anything.
+static SCALE: std::sync::OnceLock<scale::Scale> = std::sync::OnceLock::new();
+
+pub fn scale_in_force() -> Option<&'static scale::Scale> {
+    SCALE.get()
+}
+
+/// The formula for the info mod's texts: only once the whole mod has loaded.
+pub fn scale_shown() -> Option<&'static scale::Scale> {
+    IN_FORCE.get().and_then(|_| SCALE.get())
+}
+
 fn init(ctx: &mut ModCtx) -> Result<(), String> {
+    if ctx.bool("scale_training") {
+        let s = scale::Scale::read(ctx.settings())?;
+        if s.neutral() {
+            ctx.log("training cost: 1 at every skill (the game's pace)");
+        } else {
+            ctx.log(&format!(
+                "training cost: {}% x (1 + {} x (skill / 100) ^ {}), {:?} skills",
+                s.base_percent,
+                s.top - 1,
+                s.curve,
+                s.scope
+            ));
+            let _ = SCALE.set(s);
+        }
+    }
     rules::LEARN_VA.store(ctx.va(rules::LEARN), std::sync::atomic::Ordering::Relaxed);
     core::install(ctx)?;
     combat::install(ctx)?;
@@ -104,6 +147,9 @@ mod tests {
         for k in rules::SETTINGS {
             assert_eq!(t[*k].as_bool(), Some(true), "{k}");
         }
-        assert_eq!(t.len(), rules::SETTINGS.len());
+        assert_eq!(t["scale_training"].as_bool(), Some(true));
+        assert_eq!(t.len(), rules::SETTINGS.len() + 5);
+        // As shipped the formula changes nothing (user s116: the defaults mirror the game).
+        assert!(scale::Scale::read(&t).unwrap().neutral());
     }
 }

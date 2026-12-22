@@ -1,5 +1,5 @@
 //! Skill training events in combat (item 2.77, combat lane): parries (Deflection, Shield, Iajitsu's try), dodges
-//! and saved retreats (Evasion), thrown or shot kills (Accuracy), fist bonuses (Ninjitsu, Iron Hands). Each event
+//! and saved retreats (Evasion), thrown or shot kills (Accuracy), fist hits (Ninjitsu, Iron Hands). Each event
 //! calls `crate::rules::learn` with its `R_*` reason; the rules and settings live in rules.rs. Sites and the
 //! attack routine's frame: docs/re/combat.md, "Training events (2.77)".
 //!
@@ -11,8 +11,8 @@
 //!   [ebp-0xCC] and a real defence roll (the two rolls [ebp-0xDC], [ebp-0xE0] are 0 when T can't dodge and the
 //!   flat 10 is used).
 //! - deflected: the parry sound `call 0x402FEA` at 0x5D1490 (cdecl), first thing of the Deflected block.
-//! - fist bonus: the Ninjitsu and Iron Hands `call 0x404B88` (0x569D50, thiscall, `ret 0xC`) at 0x5D1920 and
-//!   0x5D1952 in the Hand-to-Hand branch; the stub makes the call and looks at the extra damage it returned.
+//! - fist hit: the Ninjitsu and Iron Hands `call 0x404B88` (0x569D50, thiscall, `ret 0xC`) at 0x5D1920 and
+//!   0x5D1952 in the Hand-to-Hand branch, reached by every fist hit that deals damage.
 //! - ranged kill: the Slayed Monster `call 0x4073BA` (learn, thiscall, `ret 8`) at 0x5D1FEB.
 //! - retreat save: the Evasion roll `call 0x403CD8` (0x5F1260, thiscall, `ret 0xC`) at 0x5C4B0A.
 //!
@@ -88,8 +88,8 @@ pub enum Event {
     Dodged,
     RetreatSave,
     RangedKill,
-    NinjitsuBonus,
-    IronHandsBonus,
+    NinjitsuHit,
+    IronHandsHit,
 }
 
 impl Event {
@@ -101,8 +101,8 @@ impl Event {
         Event::Dodged,
         Event::RetreatSave,
         Event::RangedKill,
-        Event::NinjitsuBonus,
-        Event::IronHandsBonus,
+        Event::NinjitsuHit,
+        Event::IronHandsHit,
     ];
 
     pub fn name(self) -> &'static str {
@@ -113,8 +113,8 @@ impl Event {
             Event::Dodged => "dodged (Evasion)",
             Event::RetreatSave => "retreat saved (Evasion)",
             Event::RangedKill => "ranged kill (Accuracy)",
-            Event::NinjitsuBonus => "fist bonus (Ninjitsu)",
-            Event::IronHandsBonus => "fist bonus (Iron Hands)",
+            Event::NinjitsuHit => "fist hit (Ninjitsu)",
+            Event::IronHandsHit => "fist hit (Iron Hands)",
         }
     }
 }
@@ -339,18 +339,18 @@ mod imp {
         )
     }
 
-    extern "C" fn on_fist(frame: usize, sk: u32, added: i32) {
+    extern "C" fn on_fist(frame: usize, sk: u32) {
         guard::call_or(
             ID,
             || {
                 let a = rd(frame + 8) as usize;
-                if added > 0 && party(a) {
+                if party(a) {
                     let ev = if sk == u32::from(NINJITSU) {
-                        Event::NinjitsuBonus
+                        Event::NinjitsuHit
                     } else {
-                        Event::IronHandsBonus
+                        Event::IronHandsHit
                     };
-                    event(ev, a, sk as u8, rules::R_FIST_BONUS);
+                    event(ev, a, sk as u8, rules::R_FIST_HIT);
                 }
             },
             || (),
@@ -417,7 +417,7 @@ mod imp {
     sound_stub!(deflect_stub, on_deflected);
 
     /// Replaces a bonus-dice `call` (thiscall: ECX scratch object; chance, tries, sides; `ret 0xC`): the game's
-    /// dice, then the check with the damage they added; EAX as the game's call left it.
+    /// dice, then the training event (every fist hit, whatever the dice added); EAX as the game's call left it.
     macro_rules! fist_stub {
         ($name:ident, $sk:expr) => {
             #[unsafe(naked)]
@@ -428,11 +428,10 @@ mod imp {
                     "push dword ptr [esp + 12]",
                     "call dword ptr [{d}]",
                     "push eax",
-                    "push eax",
                     "push {sk}",
                     "push ebp",
                     "call {f}",
-                    "add esp, 12",
+                    "add esp, 8",
                     "pop eax",
                     "ret 12",
                     d = sym BONUS_VA,
@@ -538,7 +537,7 @@ mod imp {
                 &NINJITSU_BONUS_OLD,
                 ninjitsu_stub as *const () as usize,
             )?;
-            ctx.log("combat: Ninjitsu's extra fist damage trains it");
+            ctx.log("combat: fist hits train Ninjitsu");
         }
         if iron_hands {
             call_to(
@@ -547,7 +546,7 @@ mod imp {
                 &IRON_HANDS_BONUS_OLD,
                 iron_hands_stub as *const () as usize,
             )?;
-            ctx.log("combat: Iron Hands' extra fist damage trains it");
+            ctx.log("combat: fist hits train Iron Hands");
         }
         Ok(())
     }
