@@ -243,9 +243,17 @@ pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
             "Trains on each hit (1 point) and kill (3), rarely on a miss (1, WIS check).",
             "Trains on each kill (3 points), rarely on a miss (1, WIS check). Hits teach nothing.",
         ),
-        // The cast's "it worked" branch (reason 0x19) is never reached, so only a fizzle trains (docs/re/skills.md).
-        1 | 43 | 46 => "Trains on a fizzle when your class casts with it (1 point, WIS check). A cast that works teaches nothing.".into(),
-        34 => "Casting never trains it: only skill points raise it.".into(),
+        // The game never reaches its "it worked" branch (reason 0x19); the training mod does (docs/re/skills.md).
+        1 | 43 | 46 => pick(
+            cast_setting(n),
+            "When your class casts with it: trains on a cast that works (2 points, INT check) or fizzles (1, WIS check).",
+            "Trains on a fizzle when your class casts with it (1 point, WIS check). A cast that works teaches nothing.",
+        ),
+        34 => pick(
+            cast_setting(n),
+            "Trains on a cast that works when your class casts with it (1 point, INT check). A fizzle teaches nothing.",
+            "Casting never trains it: only skill points raise it.",
+        ),
         23 | 24 | 32 | 48 => "Trains on each use in combat that doesn't fizzle (1 point).".into(),
         2 => pick(
             "train_ancient_history",
@@ -352,6 +360,17 @@ pub fn training(n: usize, on: &dyn Fn(&str) -> bool, disarm: bool) -> String {
     }
 }
 
+/// The training mod's setting for a cast that works with casting skill `n`.
+pub fn cast_setting(n: usize) -> &'static str {
+    match n {
+        1 => "train_alchemistry",
+        34 => "train_necromancy",
+        43 => "train_sorcery",
+        46 => "train_litany",
+        _ => "",
+    }
+}
+
 /// The training mod's cost formula at this skill, when it changes the pace here.
 fn cost_line(s: &grim_mod_training::scale::Scale, n: u8, base: i32) -> String {
     let c = s.cost(base);
@@ -366,10 +385,14 @@ fn cost_line(s: &grim_mod_training::scale::Scale, n: u8, base: i32) -> String {
 fn off_class_casting(n: usize, k: &Skill, on: &dyn Fn(&str) -> bool) -> String {
     let merges = n == 1 && on("train_alchemistry_wizard") && k.threshold > 0;
     if k.cast_threshold > 0 {
-        let mut b = format!(
-            "Trains on a fizzled spell cast with it (1 point, Wisdom check); {} points per +1.",
-            k.cast_threshold
-        );
+        let how = match (n, on(cast_setting(n))) {
+            (34, _) => "a spell cast with it that works (1 point, INT check)",
+            (_, true) => {
+                "a spell cast with it that works (2 points, INT check) or fizzles (1, WIS check)"
+            }
+            _ => "a fizzled spell cast with it (1 point, WIS check)",
+        };
+        let mut b = format!("Trains on {how}; {} points per +1.", k.cast_threshold);
         if merges {
             b += " Also on each merge that uses it (3 points), and with a teacher.";
         }
@@ -518,6 +541,18 @@ mod tests {
             "{necro}"
         );
         assert!(!necro.contains("Trains on a fizzled"), "{necro}");
+        // With the training mod's switch for the skill, a cast that works trains too; each switch is its own.
+        s.skills[34].cast_threshold = 10;
+        let on = |x: &str| x == "train_necromancy";
+        let t = off_class_casting(34, &s.skills[34], &on);
+        assert!(
+            t.contains("that works (1 point") && t.contains("10 points per +1"),
+            "{t}"
+        );
+        assert!(!off_class_casting(1, &s.skills[1], &on).contains("that works"));
+        assert!(
+            off_class_casting(1, &s.skills[1], &|x| x == "train_alchemistry").contains("works (2")
+        );
         s.casting_rule = Rule::Strict;
         let (_, strict) = describe(1, &s).unwrap();
         assert!(

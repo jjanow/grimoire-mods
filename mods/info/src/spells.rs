@@ -166,18 +166,21 @@ pub struct Caster<'a> {
     pub skill_name: &'a str,
     /// A fizzle can train that skill (never Necromancy, which lists no fizzle, nor one without points per +1).
     pub fizzle_trains: bool,
+    /// A cast that works can too (the training mod's switch for that skill).
+    pub cast_trains: bool,
 }
 
 impl<'a> Caster<'a> {
     /// The caster with the skill `d` is cast with; without a spell, the class's casting skill.
     pub fn new(snap: &'a Snap, d: Option<&Dat>) -> Self {
         let k = snap.cast_skill(d.map_or([0; 5], |d| d.books));
+        let trains = snap.skills[k].threshold.max(snap.skills[k].cast_threshold) > 0;
         Self {
             snap,
             skill: snap.skills[k].value,
             skill_name: crate::skills::SKILL_NAMES[k],
-            fizzle_trains: k != 34
-                && snap.skills[k].threshold.max(snap.skills[k].cast_threshold) > 0,
+            fizzle_trains: k != 34 && trains,
+            cast_trains: trains && grim_mod_training::on(crate::skills::cast_setting(k)),
         }
     }
 }
@@ -289,6 +292,9 @@ pub fn spell(
                 ""
             }
         );
+    }
+    if c.is_some_and(|c| c.cast_trains) {
+        b += "A cast that works can train the skill (Intelligence check).\n";
     }
     if d.save > 0 {
         let res = crate::explore::RESIST_NAMES
@@ -526,6 +532,7 @@ mod tests {
             skill: 40,
             skill_name: "Sorcery",
             fizzle_trains: true,
+            cast_trains: true,
         };
         let w = Win {
             power: Some(3),
@@ -536,6 +543,7 @@ mod tests {
         let (t, b) = spell(1, "Energy Bolt", &d, &w, Some(&c), &["x".into()], false);
         assert_eq!(t, "ENERGY BOLT");
         assert!(b.contains("Never fizzles"), "{b}");
+        assert!(b.contains("A cast that works can train"), "{b}");
         assert!(b.contains("Galvanic"), "{b}");
         let (_, b) = die(3, Some(("Energy Bolt", &d)), &w, Some(&c));
         assert!(b.contains("12 spell points"), "{b}");

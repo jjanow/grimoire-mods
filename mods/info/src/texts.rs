@@ -112,10 +112,24 @@ fn attr(i: usize, s: &Snap) -> Option<(String, String)> {
     match i {
         0 => {
             b += &format!(
-                "Learning from success: after many successes (a cast, a climb) a skill only trains if a d{v} roll beats d100: {} for {}.\n",
-                pct(chance_ge(v, 100)),
+                "Learning from success: a climb that works trains only if d{v} reaches d50: {} for {}.\n",
+                pct(chance_ge(v, 50)),
                 s.name
             );
+            if [
+                "train_sorcery",
+                "train_litany",
+                "train_alchemistry",
+                "train_necromancy",
+            ]
+            .into_iter()
+            .any(grim_mod_training::on)
+            {
+                b += &format!(
+                    "A cast that works trains only if d{v} reaches d100: {}.\n",
+                    pct(chance_ge(v, 100))
+                );
+            }
             b += &format!(
                 "Level-up: Mental skill points +INT/10 when INT is 25 or more{}.\n",
                 if v >= 25 {

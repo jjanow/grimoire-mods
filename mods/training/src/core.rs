@@ -30,7 +30,8 @@ const FLAGS: usize = 0x18;
 /// Skill n: base at +0x209 + 4n, flag byte (category bits 0..1, counter bits 2..6) at +0x20C + 4n.
 const SKILL_BASE: usize = 0x209;
 const SKILL_FLAGS: usize = 0x20C;
-/// Attribute 2 = Wisdom (`@ATTRIBUTES` order).
+/// Attributes 1 and 2 = Intelligence and Wisdom (`@ATTRIBUTES` order).
+const INT: i32 = 1;
 const WIS: i32 = 2;
 /// GPC.DBS: skill records from +0x13A0, 0x78 bytes each; points per +1 by class at +0x18.
 const GPC_SKILLS: usize = 0x13A0;
@@ -124,22 +125,22 @@ pub fn find_rule(active: &[Rule], skill: u8, reason: u8) -> Option<&Rule> {
     })
 }
 
-/// Whether `gate` lets the points through. `wisdom` gives the character's current Wisdom, `roll(n)` a random
+/// Whether `gate` lets the points through. `attr(i)` gives the character's current attribute i, `roll(n)` a random
 /// 1..n (0 for n < 1, as the game's 0x496450). Wisdom(n) passes when a roll of 1..Wisdom reaches a roll of 1..n
-/// (the attribute check 0x5F1260 with that threshold).
+/// (the attribute check 0x5F1260 with that threshold), Intelligence(n) likewise.
 pub fn gate_passes(
     gate: Gate,
-    wisdom: impl FnOnce() -> i32,
+    attr: impl FnOnce(i32) -> i32,
     mut roll: impl FnMut(i32) -> i32,
 ) -> bool {
-    match gate {
-        Gate::None => true,
-        Gate::OneIn(n) => roll(i32::from(n)) == 1,
-        Gate::Wisdom(n) => {
-            let threshold = roll(i32::from(n));
-            threshold < 1 || roll(wisdom()) >= threshold
-        }
-    }
+    let (which, n) = match gate {
+        Gate::None => return true,
+        Gate::OneIn(n) => return roll(i32::from(n)) == 1,
+        Gate::Wisdom(n) => (WIS, n),
+        Gate::Intelligence(n) => (INT, n),
+    };
+    let threshold = roll(i32::from(n));
+    threshold < 1 || roll(attr(which)) >= threshold
 }
 
 /// What the overlay does with one threshold row as found.
@@ -211,12 +212,12 @@ fn roll(n: i32) -> i32 {
 }
 
 #[cfg(target_arch = "x86")]
-fn wisdom(ch: usize) -> i32 {
+fn attribute(ch: usize, which: i32) -> i32 {
     type AttrFn = unsafe extern "thiscall" fn(usize, i32, i32) -> i32;
     // SAFETY: 0x5F0280 is thiscall on a character record, `ret 8`.
     unsafe {
         let f: AttrFn = std::mem::transmute(ATTRIBUTE_VA.load(Ordering::Relaxed));
-        f(ch, WIS, 0)
+        f(ch, which, 0)
     }
 }
 
@@ -275,7 +276,7 @@ extern "C" fn lookup(obj: usize, ch: usize, skill: i32, reason: i32) -> i32 {
             let Some(rule) = ACTIVE.get().and_then(|a| find_rule(a, s, r)) else {
                 return ASK_GAME;
             };
-            if gate_passes(rule.gate, || wisdom(ch), roll) {
+            if gate_passes(rule.gate, |a| attribute(ch, a), roll) {
                 i32::from(rule.points)
             } else {
                 -1
@@ -523,7 +524,7 @@ mod stubs {
 }
 
 #[cfg(target_arch = "x86")]
-fn call_to(
+pub(crate) fn call_to(
     ctx: &mut grim_runtime::ModCtx,
     at: u32,
     old: &[u8; 5],
@@ -661,39 +662,49 @@ mod tests {
 
     #[test]
     fn gates_with_injected_rolls() {
-        assert!(gate_passes(Gate::None, || 0, |_| panic!("no roll")));
+        assert!(gate_passes(Gate::None, |_| 0, |_| panic!("no roll")));
         assert!(gate_passes(
             Gate::OneIn(3),
-            || 0,
+            |_| 0,
             |n| {
                 assert_eq!(n, 3);
                 1
             }
         ));
-        assert!(!gate_passes(Gate::OneIn(3), || 0, |_| 2));
+        assert!(!gate_passes(Gate::OneIn(3), |_| 0, |_| 2));
         // Wisdom(100): threshold roll first, then 1..Wisdom.
         let mut rolls = vec![40, 30].into_iter();
         assert!(!gate_passes(
             Gate::Wisdom(100),
-            || 50,
+            |_| 50,
             |_| rolls.next().unwrap()
         ));
         let mut rolls = vec![40, 40].into_iter();
         assert!(gate_passes(
             Gate::Wisdom(100),
-            || 50,
+            |_| 50,
             |_| rolls.next().unwrap()
         ));
         let mut seen = vec![];
         gate_passes(
             Gate::Wisdom(100),
-            || 17,
+            |a| {
+                assert_eq!(a, WIS);
+                17
+            },
             |n| {
                 seen.push(n);
                 5
             },
         );
         assert_eq!(seen, [100, 17]);
+        // Intelligence(100): the same check on the other attribute.
+        let int = |a| {
+            assert_eq!(a, INT);
+            60
+        };
+        assert!(gate_passes(Gate::Intelligence(100), int, |n| n.min(55)));
+        assert!(!gate_passes(Gate::Intelligence(100), int, |n| n));
     }
 
     #[test]

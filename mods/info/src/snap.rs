@@ -324,8 +324,9 @@ pub mod read {
         // SAFETY: as above.
         let g = unsafe { f::<Ptr0>(GPC)(rec) };
         if grim_mod_casting_skill::trains() && g != 0 && s.class < 16 {
-            // Not Necromancy (34): it lists no fizzle, so casting never trains it.
-            for n in [1u8, 43, 46] {
+            // Necromancy (34) lists no fizzle: only the training mod's cast that works trains it.
+            let necro = grim_mod_training::on(crate::skills::cast_setting(34)).then_some(34u8);
+            for n in [1u8, 43, 46].into_iter().chain(necro) {
                 let k = &mut s.skills[usize::from(n)];
                 let Some(home) = grim_mod_casting_skill::home_class(n) else {
                     continue;

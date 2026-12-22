@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.14.0 released** (training that can slow down as skills rise, and steadier Ninjitsu and Iron Hands training) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.15.0 released** (spells that work train the casting skill, Necromancy too) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -432,8 +432,8 @@ and the system details for a bug report.
   in several books, the highest of them. `mode = "higher"` (default) takes the better of that and the class's own
   casting skill, so nobody gets worse; `mode = "strict"` takes only the spell's own skill. The skill decides
   fizzles, strength and the save against the spell. `train` (on): the game trains a casting skill now and then when a
-  spell fizzles, and with this that also works for a skill that isn't your present class's (not Necromancy, which the game
-  never trains by casting). Only your party's spells change; monsters, racial powers and spells from items stay as they
+  spell fizzles, and with this that also works for a skill that isn't your present class's (Necromancy only
+  through the training mod, on a spell that works). Only your party's spells change; monsters, racial powers and spells from items stay as they
   are. The spell window and the info mod show the skill in use.
 - **training** (on, since v2.8.0): skills the game never lets improve by use get a way to train. In the game a
   weapon hit teaches nothing (only kills and rare misses do), and Backstabbing, Iajitsu, Deflection, Shield,
@@ -445,7 +445,10 @@ and the system details for a bug report.
   long rests, and trades (Barter). `barter_shops`: buying is up to 10 % cheaper and selling up to 10 % better
   at Barter 100 (items a shop restocks keep their prices, so no endless loop). Classes that have a skill but
   could never train it (Berserking for Jester, Pirate, Assassin; Lethal Blow for Thief; Nature Lore for Bard,
-  Assassin; Alchemistry for Wizard, through merges) train it slowly. Every event, its points and the points per
+  Assassin; Alchemistry for Wizard, through merges) train it slowly. A spell that works trains the casting skill
+  (since v3.15.0; in the game only a fizzle does, and nothing trains Necromancy): 2 points for Sorcery, Litany and
+  Alchemistry, 1 for Necromancy, if a roll of 1..Intelligence reaches 1..100. One switch each: `train_sorcery`,
+  `train_litany`, `train_alchemistry`, `train_necromancy`. Every event, its points and the points per
   +1 by class are in the guide's Skills page.
   `scale_training` (on, since v3.14.0) can make a +1 cost more training as the skill rises, for all training by use,
   the game's own included (not lessons or level-up points): cost = `scale_base_percent` × (1 + (`scale_top` − 1) ×

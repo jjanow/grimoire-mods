@@ -47,10 +47,13 @@ pub const BERSERKING: u8 = 25;
 pub const LETHAL_BLOW: u8 = 27;
 pub const MEPHISTICS: u8 = 30;
 pub const MEDITATION: u8 = 31;
+pub const NECROMANCY: u8 = 34;
 pub const ACCURACY: u8 = 35;
 pub const FIREARMS: u8 = 38;
 pub const IRON_HANDS: u8 = 40;
 pub const SHIELD: u8 = 41;
+pub const SORCERY: u8 = 43;
+pub const LITANY: u8 = 46;
 pub const METALLURGY: u8 = 49;
 /// Weapon skills: Archery, Axe&Scimitar, Slings&Bolas, Bladesmanship, Hammer&Mace, Lash&Chain, Swordsmanship,
 /// Spear&Lance, Firearms, Hand-to-Hand, Staff&Rod, Throwing.
@@ -64,6 +67,8 @@ pub const R_HYPNOSIS: u8 = 21;
 pub const R_PSI: u8 = 22;
 pub const R_SHATTERED: u8 = 23;
 pub const R_DEFLECTED: u8 = 24;
+/// Cast: in the casting skills' own lists, but the game never gets to send it (cast.rs does).
+pub const R_CAST: u8 = 25;
 pub const R_DODGED: u8 = 32;
 pub const R_BACKSTABBED: u8 = 30;
 pub const R_HIT: u8 = 33;
@@ -100,6 +105,8 @@ pub enum Gate {
     OneIn(u16),
     /// A roll of 1..Wisdom reaches a roll of 1..`n`.
     Wisdom(u16),
+    /// A roll of 1..Intelligence reaches a roll of 1..`n`.
+    Intelligence(u16),
 }
 
 /// One training rule: when `setting` is on, `learn(skill, reason)` gives `points` after `gate`.
@@ -188,6 +195,23 @@ pub const RULES: &[Rule] = &[
         Gate::Wisdom(100),
     ),
     rule("train_barter", BARTER, R_TRADE, 1, Gate::None),
+    // A cast that works (2.128): the points of the skills' own lists and the gate of the game's unreachable branch.
+    rule("train_sorcery", SORCERY, R_CAST, 2, Gate::Intelligence(100)),
+    rule("train_litany", LITANY, R_CAST, 2, Gate::Intelligence(100)),
+    rule(
+        "train_alchemistry",
+        ALCHEMISTRY,
+        R_CAST,
+        2,
+        Gate::Intelligence(100),
+    ),
+    rule(
+        "train_necromancy",
+        NECROMANCY,
+        R_CAST,
+        1,
+        Gate::Intelligence(100),
+    ),
 ];
 
 /// Per-class numbers per +1 (index = class 1..15; 0 unused) written into GPC.DBS when the setting is on.
@@ -435,6 +459,10 @@ pub const SETTINGS: &[&str] = &[
     "train_lethal_blow_thief",
     "train_nature_lore_classes",
     "train_alchemistry_wizard",
+    "train_sorcery",
+    "train_litany",
+    "train_alchemistry",
+    "train_necromancy",
 ];
 
 /// The learn routine's address in this process (set by `init`).

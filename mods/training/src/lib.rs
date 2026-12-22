@@ -5,6 +5,7 @@
 
 use grim_runtime::{ModCtx, ModDef};
 
+mod cast;
 mod combat;
 mod core;
 pub mod rules;
@@ -15,7 +16,7 @@ pub const ID: &str = "training";
 
 pub static MOD: ModDef = ModDef {
     id: "training",
-    about: "Skill training: skills the game never lets improve by use (weapon hits, Backstabbing, Iajitsu, Deflection, Shield, Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore, Inspection, Astral Vision, Meditation, Barter) get a way to train, Barter works in shops, and classes that have a skill but could never train it train it slowly. Each change can be turned off on its own.",
+    about: "Skill training: skills the game never lets improve by use (weapon hits, Backstabbing, Iajitsu, Deflection, Shield, Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore, Inspection, Astral Vision, Meditation, Barter) get a way to train, a spell that works trains the casting skill, Barter works in shops, and classes that have a skill but could never train it train it slowly. Each change can be turned off on its own.",
     enabled: true,
     defaults: "# Many skills never improved by use: the game sends events no skill listens for, or the class's\n\
                # number per +1 is 0. Each line below is its own switch.\n\
@@ -69,6 +70,14 @@ pub static MOD: ModDef = ModDef {
                train_lethal_blow_thief = true\n\
                train_nature_lore_classes = true\n\
                train_alchemistry_wizard = true\n\
+               # A spell that works taught the casting skill nothing, only a fizzle did (Necromancy: not even\n\
+               # that). true = a cast that works gives Sorcery, Litany or Alchemistry 2 points and Necromancy 1,\n\
+               # when a roll of 1..Intelligence reaches a roll of 1..100: the game's own rule, which it never\n\
+               # gets to. Casts in and out of combat count; fizzles teach as before.\n\
+               train_sorcery = true\n\
+               train_litany = true\n\
+               train_alchemistry = true\n\
+               train_necromancy = true\n\
                # How much training a +1 takes as a skill rises, for all training by use, the game's own included\n\
                # (lessons and level-up points are not changed). With the numbers below at their defaults it is the\n\
                # game's own pace; raise scale_top to slow down high skills. Cost of a +1 = scale_base_percent x\n\
@@ -127,6 +136,7 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
     core::install(ctx)?;
     combat::install(ctx)?;
     trade::install(ctx)?;
+    cast::install(ctx)?;
     let _ = IN_FORCE.set(
         rules::SETTINGS
             .iter()

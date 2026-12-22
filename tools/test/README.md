@@ -82,6 +82,9 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   types (`typebit ID`) and play mode (`mode`, 2 = combat).
 - `fight.sh LABEL` (`GRIM_PID` picks the game when several run; `orders.sh` doesn't answer the target list an encounter with two groups opens, e.g. two groups of hummingbirds: BATTLE then stays disabled and the round never starts, s22) — walk (Up, Left) until a random encounter, give every character its first attack
   (`orders.sh`), then click BATTLE and time each round (`round.py`) until the fight ends. Needs sudo for `mem.py`.
+- `casttrain.py PID DISPLAY LOADER_LOG [key=value...]` (sudo) — casts one spell over and over, exploring or in a fight, and
+  counts how often the casting skill trains. Keys: secs, int, base, spell, power, classes, skills, base2, points, rounds
+  (rounds = fight mode, needs `GRIM_TEST_DIR`).
 - `kt.sh KEY...` (sudo for `world.py`) — for each key: the party's position and facing, a held press, the
   position after; the key-map check (s20, `docs/re/key-map.md`).
 - `world.py PID CMD` (sudo, read-only) — NPC records, a shop NPC's live stock, the cells of an area and the

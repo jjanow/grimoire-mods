@@ -19,7 +19,8 @@
 //! the same routine; also this mod's choice, as the game doesn't store the old class. GPC.DBS isn't written (the
 //! training mod overlays it). While the number was 0 up to 30 points can have piled up, so one cast raises by 1 at most.
 //! In the shipped game only a fizzle (0x1A) gets here: the branch for a cast that worked (0x19) is never reached, and
-//! Necromancy lists only that one, so casting never trains it, for a Necromancer either.
+//! Necromancy lists only that one, so casting never trains it, for a Necromancer either. The training mod sends 0x19
+//! (its cast.rs; one setting per casting skill), with the skill picked here.
 //!
 //! Party members only: monsters, scripts, items and racial powers don't pass here or keep the game's answer.
 
@@ -40,7 +41,8 @@ pub static MOD: ModDef = ModDef {
                # \"strict\": only the spell's own skill, even when your class's is better; the best of them for a\n\
                # spell in several books, and your class's when you know none of them.\n\
                mode = \"higher\"\n\
-               # The game trains a casting skill only now and then, when a spell cast with it fizzles (never Necromancy).\n\
+               # The game trains a casting skill only now and then, when a spell cast with it fizzles (never\n\
+               # Necromancy); the training mod adds casts that work, Necromancy's too.\n\
                # true = that also works for a skill that isn't your class's own, at the rate of the class it\n\
                # belongs to. false = the game's own rule: only if your class can train that skill anyway.\n\
                train = true",
