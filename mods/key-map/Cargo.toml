@@ -11,5 +11,8 @@ grim-runtime.workspace = true
 grim-mod-fix.workspace = true
 png = "0.18"
 
+[target.'cfg(target_arch = "x86")'.dependencies]
+grim-mod-buffs.workspace = true
+
 [dev-dependencies]
 toml = "0.8"

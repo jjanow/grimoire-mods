@@ -14,6 +14,7 @@ the current Steam build (Grimoire.exe 3.0.0.0, image base 0x400000); no other bu
 | [spells.md](spells.md) | how a cast works, saves, racial powers, broken spells |
 | [spell-scripts.md](spell-scripts.md) | the spell-script language, keyword by keyword, and the script bugs |
 | [spell-script-keywords.tsv](spell-script-keywords.tsv) | the 248 names of the spell-script language, as a table |
+| [party-buffs.md](party-buffs.md) | party effects (Armorplate and the like): values, ticks, costs, icons; what wears off on a character |
 | [starting-locations.md](starting-locations.md) | the five starts and their items |
 | [maze-view.md](maze-view.md) | the 3D view: how the map's walls, doors and objects are picked and drawn |
 | [panel-art.md](panel-art.md) | window borders, the DMI picture format (PAN files), the map icons |

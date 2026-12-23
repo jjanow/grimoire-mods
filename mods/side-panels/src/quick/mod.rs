@@ -223,7 +223,7 @@ pub fn in_fight() -> bool {
 // ---- the picture's share of the mouse (window thread) ----
 
 /// Client pixel to game pixel (None outside the picture).
-fn to_game(x: i32, y: i32) -> Option<(i32, i32)> {
+pub fn to_game(x: i32, y: i32) -> Option<(i32, i32)> {
     let l = grim_mod_fit_screen::current()?;
     if l.dw <= 0 || l.dh <= 0 || x < l.dx || y < l.dy || x >= l.dx + l.dw || y >= l.dy + l.dh {
         return None;

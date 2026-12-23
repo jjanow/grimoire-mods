@@ -39,7 +39,7 @@ struct State {
 /// the same in Quick Start's meadow and in the Tabernacle of Music, at 1680x1050).
 const TITLE_HASH: u64 = 0x6545_e3ec_da9f_16a1;
 
-fn band_hash(b: &[u8]) -> u64 {
+pub fn band_hash(b: &[u8]) -> u64 {
     b.iter().fold(0xcbf2_9ce4_8422_2325u64, |a, &v| {
         (a ^ u64::from(v)).wrapping_mul(0x100_0000_01b3)
     })
@@ -233,11 +233,10 @@ fn counts(snap: &super::Snap, scroll: usize, img: &mut [u8], map: &mut impl FnMu
     }
 }
 
-fn render(pal: &[[u8; 3]], key: u64, scroll: usize, hover: Option<usize>) -> Vec<u8> {
-    let snap = super::snapshot();
-    let c = draw(&snap, scroll, hover);
+/// 32-bit colour to the frame's nearest palette index (each colour looked up once).
+pub fn nearest(pal: &[[u8; 3]]) -> impl FnMut(u32) -> u8 + '_ {
     let mut cache = std::collections::HashMap::<u32, u8>::new();
-    let mut map = |v: u32| -> u8 {
+    move |v: u32| -> u8 {
         *cache.entry(v).or_insert_with(|| {
             let (r, g, b) = (
                 (v >> 16 & 255) as i32,
@@ -256,7 +255,13 @@ fn render(pal: &[[u8; 3]], key: u64, scroll: usize, hover: Option<usize>) -> Vec
                 })
                 .map_or(0, |(i, _)| i as u8)
         })
-    };
+    }
+}
+
+fn render(pal: &[[u8; 3]], key: u64, scroll: usize, hover: Option<usize>) -> Vec<u8> {
+    let snap = super::snapshot();
+    let c = draw(&snap, scroll, hover);
+    let mut map = nearest(pal);
     let mut img: Vec<u8> = c.px.iter().map(|&v| map(v)).collect();
     let [_, _, sw, _] = STRIP;
     let x0 = model::strip_cells_x() - STRIP[0];
@@ -287,7 +292,8 @@ fn render(pal: &[[u8; 3]], key: u64, scroll: usize, hover: Option<usize>) -> Vec
     img
 }
 
-fn read_dib(bmi: usize, usage: u32) -> Option<(usize, usize, Vec<[u8; 3]>)> {
+/// Width, height and colours of the frame `SetDIBitsToDevice` is given, None when it is not the game's.
+pub fn read_dib(bmi: usize, usage: u32) -> Option<(usize, usize, Vec<[u8; 3]>)> {
     if bmi == 0 || usage != 0 {
         return None;
     }

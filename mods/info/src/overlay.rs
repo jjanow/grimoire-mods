@@ -77,8 +77,40 @@ pub fn shown() -> Option<Panel> {
         .map(|sh| sh.panel.clone())
 }
 
+/// While this lies ahead, [`show`] and [`hide`] do nothing: something drawn over the game's own controls (a badge on
+/// a portrait) has the pointer and shows its text through [`show_over`].
+static HELD: Mutex<Option<Instant>> = Mutex::new(None);
+
+fn held() -> bool {
+    HELD.lock()
+        .is_ok_and(|h| h.is_some_and(|t| t > Instant::now()))
+}
+
+/// [`show`] for a thing that lies over the game's own controls: the text of what is under it stays away.
+pub fn show_over(p: Panel, ms: u64) {
+    if let Ok(mut h) = HELD.lock() {
+        *h = Some(Instant::now() + std::time::Duration::from_millis(ms));
+    }
+    put(p, ms);
+}
+
+/// Ends [`show_over`].
+pub fn hide_over() {
+    if let Ok(mut h) = HELD.lock()
+        && h.take().is_some()
+    {
+        take();
+    }
+}
+
 /// Show `p` for the next `ms` milliseconds (the caller renews it each frame while it applies).
 pub fn show(p: Panel, ms: u64) {
+    if !held() {
+        put(p, ms);
+    }
+}
+
+fn put(p: Panel, ms: u64) {
     let until = Instant::now() + std::time::Duration::from_millis(ms);
     if let Ok(mut s) = SHOWN.lock() {
         if s.as_ref().map(|x| &x.panel) != Some(&p) {
@@ -90,6 +122,12 @@ pub fn show(p: Panel, ms: u64) {
 }
 
 pub fn hide() {
+    if !held() {
+        take();
+    }
+}
+
+fn take() {
     if let Ok(mut s) = SHOWN.lock()
         && s.take().is_some()
     {

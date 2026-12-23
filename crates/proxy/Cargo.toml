@@ -30,6 +30,7 @@ grim-mod-escape-back.workspace = true
 grim-mod-inventory-switch.workspace = true
 grim-mod-quick-equip.workspace = true
 grim-mod-fix.workspace = true
+grim-mod-buffs.workspace = true
 grim-mod-notebook.workspace = true
 grim-mod-guide.workspace = true
 grim-mod-character.workspace = true

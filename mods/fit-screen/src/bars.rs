@@ -38,6 +38,44 @@ pub struct BarHooks {
 
 static HOOKS: OnceLock<&'static BarHooks> = OnceLock::new();
 
+/// A mod with buttons of its own drawn into the picture (buffs). It hears every pointer move over the window (the
+/// game keeps them too, so the game's own pointer stays) and takes the presses, releases and wheel turns that begin
+/// where `owns` says so; the game gets none of those. Window thread, client pixels.
+pub struct PictureHook {
+    pub owns: fn(i32, i32) -> bool,
+    pub mouse: fn(u32, usize, i32, i32),
+}
+
+static PICTURE: OnceLock<&'static PictureHook> = OnceLock::new();
+/// A press that began on the picture hook's place is still held.
+static PICTURE_HELD: AtomicBool = AtomicBool::new(false);
+
+/// Registers the picture hook (once; later calls are ignored). Call it from the mod's `init`.
+pub fn set_picture_hook(h: &'static PictureHook) {
+    let _ = PICTURE.set(h);
+}
+
+/// Whether the picture hook takes this message.
+fn picture_takes(h: &PictureHook, msg: u32, wp: usize, x: i32, y: i32) -> bool {
+    if msg == 0x200 {
+        (h.mouse)(msg, wp, x, y);
+        // A release outside the window never came: no button is down any more, the game gets its pointer back.
+        return PICTURE_HELD.load(Ordering::Relaxed)
+            && (wp & 0x13 != 0 || {
+                PICTURE_HELD.store(false, Ordering::Relaxed);
+                false
+            });
+    }
+    let held = PICTURE_HELD.load(Ordering::Relaxed);
+    if !held && (HELD.load(Ordering::Relaxed) != 0 || !(h.owns)(x, y)) {
+        return false;
+    }
+    // Buttons still down after this message (MK_LBUTTON, MK_RBUTTON, MK_MBUTTON).
+    PICTURE_HELD.store(wp & 0x13 != 0, Ordering::Relaxed);
+    (h.mouse)(msg, wp, x, y);
+    true
+}
+
 /// A screen that takes the bars for a while (the character screen, PLAN 2.84): while it is set it gets every
 /// mouse message of the window (picture and bars, client pixels; the game gets none), the bar painter's `tick`
 /// is not called, and the system arrow shows over the bars only. `mouse` runs on the window thread.
@@ -98,7 +136,7 @@ fn clear_sides() {
 
 /// The window procedure routes mouse messages through [`mouse`] (a bar painter or an overlay is there).
 pub(crate) fn routing() -> bool {
-    hooks().is_some() || claimed()
+    hooks().is_some() || claimed() || PICTURE.get().is_some()
 }
 pub(crate) static ACTIVE: AtomicBool = AtomicBool::new(false);
 pub(crate) static GENERATION: AtomicU32 = AtomicU32::new(0);
@@ -302,6 +340,11 @@ pub(crate) fn mouse(hwnd: isize, msg: u32, wp: usize, lp: isize) -> Route {
         (o.mouse)(msg, wp, x, y);
         return Route::Painter;
     }
+    if let Some(p) = PICTURE.get()
+        && picture_takes(p, msg, wp, x, y)
+    {
+        return Route::Painter;
+    }
     let Some(h) = hooks() else {
         return Route::Game;
     };
@@ -411,6 +454,23 @@ mod sys {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn picture_hook_takes_presses_that_begin_on_it() {
+        use super::*;
+        fn owns(x: i32, _: i32) -> bool {
+            x < 10
+        }
+        fn mouse(_: u32, _: usize, _: i32, _: i32) {}
+        let h = PictureHook { owns, mouse };
+        // A move is the game's too.
+        assert!(!picture_takes(&h, 0x200, 0, 5, 5));
+        // Pressed on it: kept until released, also outside.
+        assert!(picture_takes(&h, 0x201, 1, 5, 5));
+        assert!(picture_takes(&h, 0x200, 1, 50, 5));
+        assert!(picture_takes(&h, 0x202, 0, 50, 5));
+        assert!(!picture_takes(&h, 0x201, 1, 50, 5));
+    }
+
     use super::*;
 
     #[test]

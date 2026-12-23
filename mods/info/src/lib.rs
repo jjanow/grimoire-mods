@@ -19,6 +19,7 @@ pub mod script;
 pub mod skills;
 pub mod snap;
 pub mod spells;
+pub mod temp;
 pub mod texts;
 
 use grim_runtime::{ModCtx, ModDef};

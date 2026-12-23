@@ -1204,6 +1204,7 @@ mod read {
                 worn,
                 two_handed: two,
                 tac: s.armour[0],
+                plate: s.armorplate(),
                 load_pct: pct(s.load, s.max_load),
             });
         }

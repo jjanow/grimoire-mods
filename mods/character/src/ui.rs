@@ -410,6 +410,8 @@ pub struct Row {
     /// The Prime item is two-handed (the Alter cell says so).
     pub two_handed: bool,
     pub tac: i32,
+    /// The party's Armorplate, on top of TAC.
+    pub plate: i32,
     pub load_pct: i32,
 }
 
@@ -1759,9 +1761,14 @@ fn equipment(
         c.text_c(
             bx + bw / 2,
             ay + 18,
-            &m.snap.armour[i].to_string(),
+            &tac_text(i, m.snap.armour[i], m.snap.armorplate()),
             Font::Bold,
-            TEXT,
+            // Temporary: conditions (CAC), Bless (MAC), and Armorplate on top of TAC.
+            if (i >= 4 && m.snap.armour[i] != 0) || (i == 0 && m.snap.armorplate() > 0) {
+                BLUE
+            } else {
+                TEXT
+            },
         );
         hits.tip(bx, ay, bw, 40, Tip::Armour(i as u8));
     }
@@ -2332,19 +2339,29 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     let w3 = x + w - x3;
     panel(c, x3, y, w3, h);
     heading(c, x3 + 12, y + 10, "ATTRIBUTES");
-    c.text_r(x3 + w3 - 64, y + 12, "base", Font::Small, DIM);
+    c.text_r(x3 + w3 - 168, y + 12, "base", Font::Small, DIM);
+    c.text_r(x3 + w3 - 116, y + 12, "items", Font::Small, DIM);
+    c.text_r(x3 + w3 - 64, y + 12, "temp", Font::Small, DIM);
     c.text_r(x3 + w3 - 12, y + 12, "now", Font::Small, DIM);
     let mut ay = y + 40;
     for i in 0..11 {
         let (b, n) = (i32::from(sn.attr_base[i]), sn.attr_cur[i]);
         c.text(x3 + 12, ay, Names::get(&m.names.attrs, i), Font::Body, TEXT);
-        c.text_r(x3 + w3 - 64, ay, &b.to_string(), Font::Body, TEXT);
-        let col = if n < b {
-            ORANGE
-        } else if n > b {
-            BLUE
-        } else {
-            TEXT
+        c.text_r(x3 + w3 - 168, ay, &b.to_string(), Font::Body, TEXT);
+        let item = sn.attr_parts[i][0];
+        if item != 0 {
+            c.text_r(x3 + w3 - 116, ay, &format!("{item:+}"), Font::Body, TEXT);
+        }
+        let temp = grim_mod_info::temp::attr_temp(i, sn);
+        if temp != 0 {
+            let col = if temp < 0 { ORANGE } else { BLUE };
+            c.text_r(x3 + w3 - 64, ay, &format!("{temp:+}"), Font::Body, col);
+        }
+        // Coloured only while something temporary is in it.
+        let col = match temp {
+            0 => TEXT,
+            1.. => BLUE,
+            _ => ORANGE,
         };
         c.text_r(x3 + w3 - 12, ay, &n.to_string(), Font::Bold, col);
         c.rect(x3 + 12, ay + 20, w3 - 24, 1, [0x3a, 0x30, 0x24]);
@@ -2361,10 +2378,19 @@ fn stats(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
     c.text(
         x3 + 12,
         ay + 22,
-        "Now: with items, spells and conditions.",
+        "Temp: spells and conditions; it wears off.",
         Font::Small,
         DIM,
     );
+}
+
+/// An armour value; TAC (0) with the party's Armorplate, which the game counts on top of it: "37+84".
+fn tac_text(i: usize, v: i32, plate: i32) -> String {
+    if i == 0 && plate > 0 {
+        format!("{v}+{plate}")
+    } else {
+        v.to_string()
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2384,8 +2410,9 @@ fn skills(
     panel(c, x, y, lw, h);
     heading(c, x + 12, y + 10, "SKILLS");
     let cols = [
-        (x + lw - 250, "base"),
-        (x + lw - 190, "items"),
+        (x + lw - 286, "base"),
+        (x + lw - 234, "items"),
+        (x + lw - 182, "temp"),
         (x + lw - 130, "value"),
     ];
     for (cx, l) in cols {
@@ -2408,9 +2435,13 @@ fn skills(
         c.text(x + 12, ry, Names::get(&m.names.skills, i), font, TEXT);
         c.text_r(cols[0].0, ry, &k.base.to_string(), font, TEXT);
         if k.item > 0 {
-            c.text_r(cols[1].0, ry, &format!("+{}", k.item), font, BLUE);
+            c.text_r(cols[1].0, ry, &format!("+{}", k.item), font, TEXT);
         }
-        c.text_r(cols[2].0, ry, &k.value.to_string(), Font::Bold, BRIGHT);
+        if k.other != 0 {
+            let col = if k.other < 0 { ORANGE } else { BLUE };
+            c.text_r(cols[2].0, ry, &format!("{:+}", k.other), font, col);
+        }
+        c.text_r(cols[3].0, ry, &k.value.to_string(), Font::Bold, BRIGHT);
         if k.threshold > 0 {
             c.gauge(
                 x + lw - 112,
@@ -2442,7 +2473,7 @@ fn skills(
     let parts = [
         ("base", k.base.to_string()),
         ("items", format!("+{}", k.item)),
-        ("other", format!("{:+}", k.other)),
+        ("temp", format!("{:+}", k.other)),
         ("value", k.value.to_string()),
     ];
     let bw = (w2 - 28 - 18) / 4;
@@ -2729,11 +2760,39 @@ fn conditions(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w:
         };
         hits.tip(cx, cy, cw, 30, tip);
     }
+    // The spells running on the whole party: the game shows them only as icons.
+    let ey = y + 38 + 10 * 34 + 8;
+    c.rect(x + 12, ey, lw - 24, 1, LINE);
+    heading(c, x + 12, ey + 8, "PARTY EFFECTS");
+    c.text_r(
+        x + lw - 12,
+        ey + 10,
+        "temporary, whole party: what is left",
+        Font::Small,
+        DIM,
+    );
+    let running = grim_mod_info::temp::running(sn);
+    if running.is_empty() {
+        c.text(x + 12, ey + 36, "None running.", Font::Small, DIM);
+    }
+    // 22 effects fit in 3 columns of 8 rows.
+    let step = ((y + h - 6 - (ey + 34)) / 8).min(24);
+    for (i, (n, v)) in running.iter().enumerate() {
+        let i = i as i32;
+        let cx = x + 12 + (i % 3) * (cw + 4);
+        let cy = ey + 34 + (i / 3) * step;
+        c.boxed(cx, cy, cw, step - 2, BLUE_BG, BLUE);
+        let ty = cy + (step - 2 - c.line_h(Font::Small)) / 2;
+        let name = grim_mod_info::temp::EFFECTS[*n].name;
+        c.text(cx + 8, ty, name, Font::Small, BRIGHT);
+        c.text_r(cx + cw - 8, ty, &v.to_string(), Font::Small, BRIGHT);
+        hits.tip(cx, cy, cw, step - 2, Tip::Effect(*n as u8));
+    }
     let x2 = x + lw + 12;
     let w2 = x + w - x2;
     panel(c, x2, y, w2, h);
     heading(c, x2 + 12, y + 10, "RESISTANCES");
-    c.text_r(x2 + w2 - 12, y + 12, "raised by", Font::Small, DIM);
+    c.text_r(x2 + w2 - 12, y + 12, "temp, raised by", Font::Small, DIM);
     let mut ry = y + 38;
     for n in 1..=16usize {
         let v = sn.resist[n];
@@ -2744,7 +2803,12 @@ fn conditions(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w:
             Font::Body,
             TEXT,
         );
-        c.text_r(x2 + 132, ry, &v.to_string(), Font::Bold, BRIGHT);
+        let col = match grim_mod_info::temp::resist_temp(n, sn) {
+            0 => BRIGHT,
+            1 => BLUE,
+            _ => ORANGE,
+        };
+        c.text_r(x2 + 132, ry, &v.to_string(), Font::Bold, col);
         c.gauge(x2 + 142, ry + 6, w2 - 290, 7, v * 100 / 240, BLUE);
         let by = match n {
             4..=6 => "x Meditation",
@@ -2752,7 +2816,20 @@ fn conditions(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w:
             8 => "x Mephistics",
             _ => "",
         };
-        c.text_r(x2 + w2 - 12, ry, by, Font::Small, DIM);
+        // A temporary part takes the skill's place here; the hover help has both.
+        let [_, _, magic, pc] = sn.resist_parts[n];
+        let mut note = String::new();
+        if pc != 0 && pc != 100 {
+            note += &format!(" x{pc}%");
+        }
+        if magic != 0 {
+            note += &format!(" +{magic}");
+        }
+        if note.is_empty() {
+            c.text_r(x2 + w2 - 12, ry, by, Font::Small, DIM);
+        } else {
+            c.text_r(x2 + w2 - 12, ry, &format!("temp{note}"), Font::Small, col);
+        }
         hits.tip(x2 + 8, ry - 7, w2 - 16, 30, Tip::Resist(n as u8));
         ry += 32;
     }
@@ -2810,9 +2887,9 @@ fn party(c: &mut dyn Canvas, m: &Model, hits: &mut Hits, x: i32, y: i32, w: i32,
         c.text(
             x + w - 12 - tail + 8,
             ry + 4,
-            &row.tac.to_string(),
+            &tac_text(0, row.tac, row.plate),
             Font::Body,
-            TEXT,
+            if row.plate > 0 { BLUE } else { TEXT },
         );
         c.text(
             x + w - 12 - 50,
@@ -3264,6 +3341,38 @@ mod tests {
     fn hits_for(m: &Model, s: &State) -> Hits {
         let mut c = Rec::default();
         paint(&mut c, m, s)
+    }
+
+    #[test]
+    fn temporary_values_stand_apart() {
+        let mut m = model();
+        m.snap.effects = [5; 22];
+        m.snap.effects[16] = 84;
+        m.snap.armour[0] = 37;
+        m.snap.attr_base[3] = 40;
+        m.snap.attr_parts[3] = [0, 150, 0];
+        m.snap.attr_cur[3] = 60;
+        m.snap.resist_parts[9] = [20, 0, 28, 0];
+        let shown = |tab, want: &str| {
+            let mut c = Rec::default();
+            let s = State {
+                tab,
+                ..State::default()
+            };
+            let h = paint(&mut c, &m, &s);
+            assert!(c.texts.iter().any(|t| t.2 == want), "{tab:?}: {want}");
+            h
+        };
+        shown(Tab::Equipment, "37+84");
+        shown(Tab::Stats, "+20");
+        shown(Tab::Conditions, "temp +28");
+        // All 22 at once: each has its help and stays inside the panel.
+        let h = shown(Tab::Conditions, "Armorplate");
+        for n in 0..22 {
+            let r = h.1.iter().find(|r| r.4 == Tip::Effect(n)).expect("tip");
+            assert!(r.3 >= 14 && r.1 + r.3 <= BODY_Y + BODY_H, "{n}: {r:?}");
+            assert_eq!(h.tip_at(r.0 + r.2 / 2, r.1 + r.3 / 2), Some(Tip::Effect(n)));
+        }
     }
 
     #[test]

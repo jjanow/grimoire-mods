@@ -4,8 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.15.0 released** (spells that work train the casting skill, Necromancy too) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the twenty-eight mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v3.16.0 released** (party buffs in one click, countdowns on everything temporary) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the thirty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## Screenshots
@@ -119,6 +119,7 @@ and the system details for a bug report.
   enough spell points the spell window opens on that spell, so you can pick a lower power; with no last spell
   yet it opens as SPELL does (`cast_last_spell`, `""` = off).
   **F** runs the fix mod's FIX (since v3.0.0; `fix`, `""` = off).
+  **V** and **T** are the buffs mod's BATTLE and TRAVEL (since v3.16.0; `buff_battle`, `buff_travel`, `""` = off).
   **Pause** (or Scroll Lock) saves a screenshot (since v2.0.0): the game's picture at its own 1024x768, as on
   screen (info panels and the notebook page included, without the scaling), as a PNG in the `screenshots` folder
   next to `Grimoire.exe`, named by date and time. It works on every screen. In a text box (the console, the
@@ -511,6 +512,9 @@ and the system details for a bug report.
     effects (spells, magic, enchantment, bonuses); rings, adornments and the rest show the numbers alone. For a
     two-handed weapon the shield (or other Alter item) going into the pack is counted in, and the panel says so.
     Unidentified items compare with nothing.
+  - Temporary values stand apart from lasting ones (since v3.16.0), with where they come from: attributes, skills,
+    resistances, armour and to-hit say what is permanent, what worn items add and what a spell or condition adds for now.
+    TAC and its odds count the party's Armorplate, which the game's own figure leaves out.
   The panel is drawn over the picture as it goes to the screen, so it changes nothing in the game itself.
 - **party-orders** (on, since v1.11.0): the whole party's combat orders on one screen. On the
   combat orders screen, press P (`key`) or right-click BATTLE (`right_click_battle`) to open PARTY ORDERS, drawn
@@ -593,6 +597,23 @@ and the system details for a bug report.
   a wandering-monster check every 10 minutes), an encounter stops the rest at the minute it happens, and Escape,
   Space, Enter or a click still end it. Settings: `right_click_rest`,
   `rest_until_restored`, `fast_rest`.
+- **buffs** (on, since v3.16.0): the party's long-lasting spells in one click, and a countdown on everything
+  temporary. Two buttons sit on the bar with the area's name under the view while you explore: **BATTLE** (key **V**: Armorplate, Magic Screen,
+  Enchanted Blade, Deflection Screen, Mirror Mirage) and **TRAVEL** (key **T**: Create Light, Feather Fall, Magic
+  Bells). A click casts only the spells on the list that are below the target (60), the lowest first, each by the
+  member with the most magic to spare; everyone keeps 30 % of their full magic. Click again and nothing more is
+  cast until something runs low; click while it casts to stop it. A button is lit while something on its list is low and can be cast. The casts cost
+  what they always cost and play at fast-combat's COMBAT SPEED.
+  Right-click a button to choose its spells (Sonic Shield and Spiderscale are there too), the target and the
+  reserve; it shows who knows what and what is running now, and saves your choice.
+  **Countdown on the game's icons**, exploring and in fights: each party spell's icon in the view carries its
+  number, which is both its strength and its time left (1 less with each step, attack, round and cast); orange at 10 or
+  less. Rest the pointer on the icon for what the spell does, what is left and which spells cast it.
+  **Badges on the portraits**: each character's conditions and temporary bonuses, a short code and about how many steps
+  are left (an infinity sign when it never wears off by itself, such as Curse or Disease); red harms, green helps, and the pointer
+  brings up the details. With more than four, the last one says how many more there are.
+  Settings: `battle`, `travel`, `battle_target`, `travel_target`, `reserve`, `buttons`, `party_badges`,
+  `portrait_badges`. The buttons need fit-screen; the keys work without it.
 - **character** (on, since v3.0.0): a character screen of its own, on tabs, drawn in the game's own look (its
   stone, frames, buttons, fonts and bar colours, read from your copy of the game; nothing is shipped). It opens
   wherever the game opens a character: **I** while exploring and a character's hand slot or EQUIP (also
@@ -654,11 +675,11 @@ and the system details for a bug report.
   in one go, by the game's own test (no rolls are involved: a failed item stays failed until the skill grows),
   with one summary line. The frames now use the game's own gold chain border and the equipment screen's dragons
   (since v3.2.0), in the window style chosen in your game.
-  **STATS** (the review screen's record, vitals and points to spend, each attribute's base and current value),
-  **SKILLS** (base, item bonus, value and training progress, and info's text on what the skill does and how it
+  **STATS** (the review screen's record, vitals and points to spend, each attribute's base, item, temporary and current value),
+  **SKILLS** (base, item bonus, temporary bonus, value and training progress, and info's text on what the skill does and how it
   trains), **SPELLS** (the known spells by school, where each can be cast and its cost per power, and info's
   text: fizzle and save numbers for this caster, what the spell's script does), **CONDITIONS** (all thirty,
-  active ones lit with their strength, and the sixteen resistances), **PARTY** (everyone's worn gear in one
+  active ones lit with their strength, the spells running on the whole party, and the sixteen resistances), **PARTY** (everyone's worn gear in one
   table; a click opens that character), **WORKSHOP** (FORGE, SHARPEN, POISON, ENCHANT and MERGE by the game's
   own rules: what the game offers where the party stands, at a forge, hearth, shrine or alchemy bench, MERGE
   anywhere, each to a character who knows the craft, with the skill and value it needs and why a craft is shut;
@@ -675,7 +696,7 @@ and the system details for a bug report.
   Point at a stat or bar on the EQUIPMENT, STATS and CONDITIONS tabs or on a party card (armour values, hit
   points, spirit, vitality, magic, load, the record, the points to spend, each attribute, each condition and
   each resistance) to see what it is and what it does, with this character's numbers: TAC as NAC + BAC + CAC +
-  IAC + MAC, IAC by worn piece, CAC by condition, how each bar comes back and what 0 does, a resistance as its
+  IAC + MAC (and the party's Armorplate on top, shown as "14+84", since v3.16.0), IAC by worn piece, CAC by condition, how each bar comes back and what 0 does, a resistance as its
   base, items, condition percent, magic part and skill (Meditation, Astral Vision, Mephistics), what it is
   used against and what raises it, a condition's effect and how it wears off. It shows in the right bar, or on the bottom line on a 4:3 screen.
   While an item is held or pointed at (since v3.2.0), the LOAD line shows the load after the move and the

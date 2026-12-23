@@ -31,6 +31,24 @@ The total armour (TAC on the review screen) adds up five parts:
 | IAC | worn items, each piece's armour plus its forging
 | MAC | spells; it fades by a tenth with each passing moment of game time
 The piece of armour struck adds its value once more against that blow. In the unmodded game blows on the party nearly always strike the lower body armour, so helmets, sleeves and boots only count in the total; with the game-fixes mod every piece can be struck.
+The party spell Armorplate comes on top of TAC, but TAC on the review screen leaves it out: see [[combat#party-spells|Party spells]].
+## {party-spells} Party spells
+Some spells protect or help the whole party for a while, each with an icon in the view. Such a spell has one number, which is both its strength and the time it has left. Casts add up, up to 1000, whoever casts them. The number drops by 1 with every step or turn, every attack (yours or a monster's), every round and every spell cast.
+|! Spell | Adds per power | Magic per power | What the number does
+| Armorplate | 14 | 4 | added to everyone's armour against every blow
+| Magic Screen | 14 | 10 | stops magic spells whose attack rolls below it; each one stopped lowers it
+| Enchanted Blade | 14 | 14 | added to everyone's attack roll and to the chance of extra swings; any weapon then hits foes only magic can hit
+| Deflection Screen | 14 | 16 | turns away non-magic missiles that roll below it, and missile spells; each one stopped lowers it
+| Mirror Mirage | 14 | 24 | added to every resistance but Sonic against spells
+| Sonic Shield | 14 | 12 | added to Sonic resistance against spells
+| Create Light | 28 | 2 | light while exploring
+| Feather Fall | 28 | 12 | helps the save against a fall and cuts its damage by that many percent
+| Magic Bells | 28 | 3 | named for an alarm; what the number does is not known [?]
+| Spiderscale | 28 | 10 | added to everyone's score when the party climbs
+None of these ten can fizzle or backfire, and the casting skill makes no difference to what they add.
+How Armorplate works. At power 5 it adds 70: a character with TAC 14 then meets a blow as if it were 84, and one step or attack later as 83. Like all armour it stops whole blows and never lowers damage.
+The buffs mod casts these for you with one click: BATTLE (V) and TRAVEL (T), on the bar under the view while exploring. A right-click on a button chooses its spells.
+Reading the badges. With the buffs mod each effect icon in the view carries its number, orange from 10 down. Small badges on a portrait show what is temporary on that character: a short code (PSN is Poison, STR a spell on Strength, RES resistances), then about how many steps, rounds or minutes of rest are left. Red harms, green helps. An infinity sign means it never wears off by itself, as with Curse, Disease, Petrification and Lycanthropy. Rest the pointer on an icon or a badge to read more.
 ## {resistances-and-saves} Resistances and saves
 Sixteen resistances guard against spells and effects. To land, an effect needs its attack to beat a roll of 1..(resistance + the spell's bonus); a resistance of 240 or more always saves. Many damage spells also cut their damage by the resistance as a percentage. A spell's attack is power × 30 × the caster's skill / 100.
 |! Resistance | Guards against (examples)

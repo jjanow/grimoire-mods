@@ -131,6 +131,16 @@ impl Pointer {
         let o = dy as usize * self.w + dx as usize;
         o < self.op.len() && self.op[o] != 0
     }
+
+    /// In the pointer's box or up to `m` pixels around it: for telling what lies under it, where the picture's own
+    /// edge must not count either.
+    pub fn near(&self, gx: i32, gy: i32, m: i32) -> bool {
+        let h = self.op.len().checked_div(self.w).unwrap_or(0) as i32;
+        gx >= self.x - m
+            && gy >= self.y - m
+            && gx < self.x + self.w as i32 + m
+            && gy < self.y + h + m
+    }
 }
 
 #[cfg(test)]

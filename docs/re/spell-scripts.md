@@ -284,16 +284,17 @@ SOUL (2) is the resistance listed as "Death" among the save types in combat.md.
 
 ## Persistent effects: who reads them
 
+The table, the ticks, what the common party spells add and cost, and the icons are in [party-buffs.md](party-buffs.md).
 Readers of 0x5BD9E0(effect, side) with a constant id (what each does is traced only where noted; the rest `[?]`):
 
 | Effect | Read by | Known use |
 |---|---|---|
-| 0 DIRECTION, 1 DETECTSECRET, 18 MAGICBELLS | no constant-id reader found | `[?]` (the icon pass 0x59B160 reads every effect by index) |
+| 0 DIRECTION, 1 DETECTSECRET, 18 MAGICBELLS | no constant-id reader found | `[?]` (the icon pass 0x59B160 reads every effect by index, only to show or hide its icon; party-buffs.md) |
 | 2 TRUESEEING | 0x574A80, 0x5754C0, 0x58A070, 0x5C4B30 and others | `[?]` |
 | 3 LIGHTING | 0x585310 | `[?]` (exploring view) |
-| 4 FEATHERFALL | 0x585EC0, 0x586400 | `[?]` (moves; Carpet of Levitation casts Feather Fall) |
+| 4 FEATHERFALL | 0x585EC0, 0x586400 | a fall (0x586400): added to the save's bonus, and cuts the damage by its value in percent (rig-queue-static.md); 0x585EC0 `[?]` (moves; Carpet of Levitation casts Feather Fall) |
 | 5 FIREWALKING, 6 WATERWALKING | 0x586CB0 (6 also 0x597D00) | `[?]` terrain; set, not added |
-| 7 SPIDERSCALE | 0x578820 | `[?]` |
+| 7 SPIDERSCALE | 0x578820 | climbing: added to every member's score, which must reach 6 × the climb's difficulty (0x495460; wiki-checks-followup.md, "Climbing") |
 | 8 SONICBARRIER, 13 MIRRORMIRAGE | save gate 0x5BB750 | added to the save bonus (Sonic / other types; spells.md) |
 | 9 TRAPGLUE | 0x5754C0, 0x591FA0 | lock screen luck value `[?]` (character.md) |
 | 10 IDENTIFY, 11 IMPIDENTIFY, 21 MAGICMOTH | 0x58F710, 0x5CB520, 0x5754C0 … | identify and monster names (skills.md, Assaying, Mythology); set, not added |

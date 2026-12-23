@@ -65,9 +65,15 @@ fn header(n: usize, s: &Snap) -> String {
     let mut b = String::new();
     if k.item != 0 || k.other != 0 {
         b += &format!(
-            "!{} = base {} + items {} + other {} (max 200).\n",
+            "!{} = permanent base {}, worn items {:+}, temporary {:+} (max 200).\n",
             k.value, k.base, k.item, k.other
         );
+        if k.other != 0 {
+            b += &format!(
+                "!The temporary part is from {}; 10% of it is lost each time game time passes.\n",
+                crate::temp::skill_spells(n, k.flags & 3)
+            );
+        }
     } else {
         b += &format!("!{} (base; items and spells can add, max 200).\n", k.value);
     }

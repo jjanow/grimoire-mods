@@ -56,6 +56,13 @@ pub fn resist(n: usize, s: &Snap) -> Option<(String, String)> {
             pct(crate::combat::save_fail(v, 0, 50))
         );
     }
+    b += &format!(
+        "!{}.\n",
+        crate::temp::resist_line(n, &|k| crate::skills::SKILL_NAMES[k].to_string(), s)
+    );
+    if let Some((name, x)) = crate::temp::resist_effect(n, s) {
+        b += &format!("!Temporary: {name} adds {x} on top against spells (whole party).\n");
+    }
     b += "Save: the effect lands when d(resistance + its bonus) rolls below its attack (spells: power x 30 x caster skill / 100).\n";
     b += "Many damage spells also cut the damage by the resistance in percent (all of that part at 100).\n";
     b += &format!("Used against: {}\n", RESIST_USE[n]);
@@ -180,12 +187,21 @@ pub fn condition_row(row: usize, s: &Snap) -> Option<(String, String)> {
 
 pub fn armour(i: usize, s: &Snap) -> Option<(String, String)> {
     let v = *s.armour.get(i)?;
-    let tac = s.armour[0];
+    // What a blow meets: Armorplate counts on top of TAC, past its limit of 125.
+    let tac = s.armour[0] + s.armorplate();
+    let plate = if s.armorplate() > 0 {
+        format!(
+            "!Temporary: Armorplate {} on top (whole party): {tac} against blows.\n",
+            s.armorplate()
+        )
+    } else {
+        String::new()
+    };
     let (title, text) = match i {
         0 => (
             "TAC: TOTAL ARMOUR",
             format!(
-                "!{v} = NAC + BAC + CAC + IAC + MAC (-125..125).\nArmour never lowers damage: it stops whole hits. A blow that isn't dodged or parried is stopped when d(attacker's strike) rolls below d(TAC + the armour of the piece struck against that kind of attack).\nStrike = STR x Vitality/100 + d(weapon skill).\n!Against strike 60: {} stopped; strike 100: {}.",
+                "!{v} = NAC + BAC + CAC + IAC + MAC (-125..125).\nArmour never lowers damage: it stops whole hits. A blow that isn't dodged or parried is stopped when d(attacker's strike) rolls below d(TAC + the armour of the piece struck against that kind of attack).\nStrike = STR x Vitality/100 + d(weapon skill).\nThe party's Armorplate counts on top of TAC; casts add up, and it drops by 1 with each attack, round or step.\n{plate}!Against strike 60: {} stopped; strike 100: {}.",
                 pct(below(60, tac)),
                 pct(below(100, tac))
             ),
@@ -211,12 +227,14 @@ pub fn armour(i: usize, s: &Snap) -> Option<(String, String)> {
         4 => (
             "CAC: CONDITION ARMOUR",
             format!(
-                "!{v}: from current conditions (Curse +50, Paralysis +125, Petrification +175). Counts in TAC."
+                "!{v}: temporary, from current conditions (Curse +50, Paralysis +125, Petrification +175). Counts in TAC."
             ),
         ),
         5 => (
             "MAC: MAGIC ARMOUR",
-            format!("!{v}: from spells. It fades: 10% is lost each time game time passes."),
+            format!(
+                "!{v}: temporary, from Bless. It fades: 10% is lost each time game time passes.\nArmorplate is not in here: it counts on top of TAC."
+            ),
         ),
         _ => return None,
     };

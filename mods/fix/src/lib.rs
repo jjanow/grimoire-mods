@@ -162,12 +162,14 @@ fn party() -> usize {
     unsafe { *(va(PARTY_PTR) as *const usize) }
 }
 
-fn record(i: usize) -> usize {
+/// Party record `i` (0..8).
+pub fn record(i: usize) -> usize {
     party() + i * RECORD_SIZE
 }
 
+/// The game's own calls, also for the buffs mod (its casts go the same way).
 #[cfg(target_arch = "x86")]
-mod game {
+pub mod game {
     use super::*;
 
     type GateFn = unsafe extern "thiscall" fn(usize, u32) -> u32;
@@ -193,6 +195,12 @@ mod game {
         }
         // SAFETY: a 16-byte SPELLDAT record.
         i32::from(unsafe { *p.add(SPELLDAT_COST) })
+    }
+
+    /// The game's own gate for casting while exploring (alive, awake, not silenced, ...).
+    pub fn can_cast(rec: usize) -> bool {
+        // SAFETY: the game's capability test on a party record.
+        unsafe { f::<GateFn>(GATE)(rec, CAP_AUTOHEAL) & 0xFF != 0 }
     }
 
     /// The party as FIX sees it; `gate`: ask the cast gate (not during a rest, where everyone sleeps).
@@ -230,7 +238,7 @@ mod game {
                                 == 1
                         })
                         .collect();
-                    m.can_cast = gate && f::<GateFn>(GATE)(rec, CAP_AUTOHEAL) & 0xFF != 0;
+                    m.can_cast = gate && can_cast(rec);
                     m
                 }
             })

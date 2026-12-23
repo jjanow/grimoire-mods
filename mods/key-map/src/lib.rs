@@ -20,6 +20,7 @@
 //! `cast_last_spell` (B): casts a character's last spell again, exploring and in combat (`cast_last.rs`).
 //!
 //! `fix` (F): the fix mod's FIX, exploring only (healers cure and heal, rest until their magic is back, repeat).
+//! `buff_battle` (V) and `buff_travel` (T): the buffs mod's BATTLE and TRAVEL buttons, exploring only.
 //!
 //! `screenshot` (Pause, Scroll Lock): saves the game's picture as a PNG in `screenshots`, on every screen
 //! (`screenshot.rs`).
@@ -103,6 +104,10 @@ pub static MOD: ModDef = ModDef {
                # FIX (the fix mod): every member who can cast cures and heals the party until no more can be cast,\n\
                # the party rests until the casters' magic is back, and again until everyone is restored. Exploring.\n\
                fix = \"F\"\n\
+               # The buffs mod's two buttons: the party casts what is running low on the BATTLE list (Armorplate,\n\
+               # Magic Screen, ...) or on the TRAVEL list (light, Feather Fall, ...). Exploring.\n\
+               buff_battle = \"V\"\n\
+               buff_travel = \"T\"\n\
                # Saves the game's picture (1024x768, as on screen without the scaling) as a PNG in the folder\n\
                # screenshots next to the game's exe, named by date and time. On every screen, the notebook too. A\n\
                # key a text box uses (letters, digits, arrows, ...) types while a text box has the focus; Pause and\n\
@@ -299,12 +304,27 @@ const ACTIONS: &[Action] = &[
         game_keys: &[],
         icon: ICON_FIX,
     },
+    Action {
+        name: "buff_battle",
+        byte: 0,
+        game_keys: &[],
+        icon: ICON_BUFF_BATTLE,
+    },
+    Action {
+        name: "buff_travel",
+        byte: 0,
+        game_keys: &[],
+        icon: ICON_BUFF_TRAVEL,
+    },
 ];
 
 /// `icon` of `cast_last_spell`: SPELL with the last spell (not an action id; those are 1..16).
 const ICON_CAST_LAST: u8 = 0x80;
 /// `icon` of `fix`: the fix mod's FIX.
 const ICON_FIX: u8 = 0x81;
+/// `icon` of `buff_battle` and `buff_travel`: the buffs mod's lists 0 and 1.
+const ICON_BUFF_BATTLE: u8 = 0x82;
+const ICON_BUFF_TRAVEL: u8 = 0x83;
 
 /// Key names and their virtual keys. Escape, Enter, Tab and Backspace are left out: the game's windows use them
 /// everywhere (escape-back too), and Tab carries event codes. F10 is a menu key in Windows (`WM_SYSKEYDOWN`), which
@@ -683,6 +703,8 @@ mod detours {
             guard::call_or(ID, || cast_last::game::run(game), || ());
         } else if id == ICON_FIX {
             grim_mod_fix::run(game as usize);
+        } else if matches!(id, ICON_BUFF_BATTLE | ICON_BUFF_TRAVEL) {
+            grim_mod_buffs::run(game as usize, usize::from(id - ICON_BUFF_BATTLE));
         } else if id != 0 && unsafe { *game.add(EXPLORE_READY) } == 1 {
             guard::call_or(ID, || icon_action(game, id), || ());
         }
@@ -1027,7 +1049,22 @@ mod tests {
         assert_eq!(map[b'H' as usize], action("action_autoheal"));
         // Unbound by default.
         let icons: Vec<u8> = ACTIONS.iter().map(|a| a.icon).filter(|&i| i != 0).collect();
-        assert_eq!(icons, [4, 6, 5, 7, 11, 10, 9, ICON_CAST_LAST, ICON_FIX]);
+        assert_eq!(
+            icons,
+            [
+                4,
+                6,
+                5,
+                7,
+                11,
+                10,
+                9,
+                ICON_CAST_LAST,
+                ICON_FIX,
+                ICON_BUFF_BATTLE,
+                ICON_BUFF_TRAVEL
+            ]
+        );
         assert_eq!(map[b'F' as usize], action("fix"));
         let party = [true, true, false, true, false, false, false, false];
         assert_eq!(icon_key_character(party, Some(3)), Some(3));

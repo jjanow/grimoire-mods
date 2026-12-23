@@ -106,8 +106,9 @@ fn attr(i: usize, s: &Snap) -> Option<(String, String)> {
     let cur = s.attr(i);
     let mut b = String::new();
     if cur != base {
-        b += &format!("!{name} now {cur} (base {base}: items, spells or conditions change it).\n");
+        b += &format!("!{name} now {cur} (base {base}).\n");
     }
+    b += &crate::temp::attr_lines(i, s);
     let v = cur;
     match i {
         0 => {

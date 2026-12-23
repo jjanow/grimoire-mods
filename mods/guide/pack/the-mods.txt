@@ -31,12 +31,13 @@ Screen and speed
 | fast-combat | one combat speed from the game's own pace to instant (SETTINGS, COMBAT SPEED); misses go by quicker than kills; Shift held plays a round out at once; the fight stops when a character falls
 Controls and screens
 |! Mod | What it does
-| key-map | choose your own keys while exploring; adds keys for the map, journal, rest, inventory, sliding, a screenshot key (Pause) and a cast-last-spell key (B)
+| key-map | choose your own keys while exploring; adds keys for the map, journal, rest, inventory, sliding, a screenshot key (Pause), a cast-last-spell key (B) and the buffs mod's two buttons (V and T)
 | escape-back | Escape closes pop-up lists and the equipment screen, and opens the game menu while exploring
 | action-icon | the mouse wheel steps through a character's actions; keys for Autoheal, Look, Use and Pick Lock
 | party-orders | the whole party's combat orders in one window (P), with presets and saved plans
 | inventory-switch | Tab switches between a character's equipment screen and the inventory workshop
 | split-stack | Shift-click a stack to pick up half of it (item bar, workshop, character screen; the character screen also has a SPLIT button)
+| buffs | keeps the party's long-lasting spells up in one click: BATTLE (V) and TRAVEL (T) on the bar under the view while exploring, right-click to choose the spells; shows what is left of each on its icon in the view, and each character's own conditions and temporary bonuses as badges on the portrait
 | info | rest the pointer on almost anything for an explanation with the real numbers from the game's code
 | notebook | your own notes in the game (N); Ctrl+L writes where the party stands
 | portraits | use your own pictures as character portraits

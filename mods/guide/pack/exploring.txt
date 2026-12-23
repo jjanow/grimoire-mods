@@ -18,7 +18,7 @@ The game's own keys, as its help screen (F1) shows them:
 | F7, F8 | quick mark, quick walk
 | F9 | settings
 | backquote | the console
-With the key-map mod you can choose your own keys for all of these, and it adds Q and E to slide, M for the map, J for the journal, R to rest and I for the inventory. See [[the-mods|The Grimoire mods]].
+With the key-map mod you can choose your own keys for all of these, and it adds Q and E to slide, M for the map, J for the journal, R to rest and I for the inventory. V and T cast the buffs mod's BATTLE and TRAVEL spells (see [[combat#party-spells|Combat]]). See [[the-mods|The Grimoire mods]].
 ## {the-exploring-screen} The exploring screen
 Under the 3D view sit the icons for resting (the moon), the map, the quest notes, the game menu (the dice) and the inventory workshop (the backpack), and the party's gold. Clicking the gold opens a table of everyone's combat orders.
 The item bar below the view shows nine of the party's hundred shared item cells; its arrows scroll it. The square button at its right end is the floor of the cell you stand on: click it empty-handed to pick up the top item lying there, or holding an item to drop it.

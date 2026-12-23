@@ -1,0 +1,20 @@
+[package]
+name = "grim-mod-buffs"
+description = "One-click party buffs, and badges with a countdown for everything temporary on the party and its members"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+grim-runtime.workspace = true
+grim-art.workspace = true
+grim-mod-fit-screen.workspace = true
+grim-mod-quick-equip.workspace = true
+grim-mod-info.workspace = true
+grim-mod-character.workspace = true
+grim-mod-side-panels.workspace = true
+grim-mod-fix.workspace = true
+
+[dev-dependencies]
+toml = "0.8"

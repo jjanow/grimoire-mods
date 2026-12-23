@@ -72,6 +72,14 @@ pub struct Snap {
     pub resist_parts: [[i32; 4]; 17],
     /// Armour values TAC, IAC, NAC, BAC, CAC, MAC as the review screen shows them.
     pub armour: [i32; 6],
+    /// The 22 party effects running on the character's side (`temp::EFFECTS`), none of them in the values above.
+    pub effects: [i32; 22],
+    /// Attribute parts, index 0 = INT (record +0x198, +0x196, +0x197 + 4n, 0x5F0280): worn items, a spell's percent,
+    /// a condition's percent (0 = none).
+    pub attr_parts: [[i32; 3]; 11],
+    /// The to-hit bonus (0x5F07B0, 0..40) and its magic part (+0x3D).
+    pub to_hit: i32,
+    pub hit_magic: i32,
     /// The class's casting skill (0x552750).
     pub casting_skill: u8,
     /// Which skill casts a spell (the casting-skill mod; the class's without it).
@@ -113,6 +121,10 @@ impl Default for Snap {
             resist: [0; 17],
             resist_parts: [[0; 4]; 17],
             armour: [0; 6],
+            effects: [0; 22],
+            attr_parts: [[0; 3]; 11],
+            to_hit: 0,
+            hit_magic: 0,
             casting_skill: 0,
             casting_rule: grim_mod_casting_skill::Rule::Class,
             slot_armour: [0; 11],
@@ -139,6 +151,11 @@ impl Snap {
     pub fn level_due(&self) -> bool {
         grim_mod_game_fixes::levelup::LEVELUP_ON_DEMAND.load(std::sync::atomic::Ordering::Relaxed)
             && grim_mod_game_fixes::levelup::is_due(self.flags, self.exp, self.next)
+    }
+
+    /// The party's Armorplate: it counts on top of TAC in the penetration roll.
+    pub fn armorplate(&self) -> i32 {
+        self.effects[crate::temp::ARMORPLATE].max(0)
     }
 
     pub fn attr(&self, i: usize) -> i32 {
@@ -175,6 +192,11 @@ pub mod read {
     const GPC_SKILL_THRESHOLD: usize = 0x18;
     const PARTY_TOTAL_KILLS: usize = 0xA38D;
     const TAC: u32 = 0x005F_0870;
+    /// The combat (and exploring) screen object; + 0x20A + 4 x side points at the side's 22 party effects, 8 bytes
+    /// each, the value first (the game's reader is 0x5BD9E0).
+    const COMBAT_PTR: u32 = 0x006C_36B8;
+    const EFFECTS: usize = 0x20A;
+    const TO_HIT: u32 = 0x005F_07B0;
     /// The class's casting skill (thiscall, ECX ignored; class; `ret 4`).
     const CASTING_SKILL: u32 = 0x0055_2750;
     /// GString construct / destroy (thiscall).
@@ -238,6 +260,12 @@ pub mod read {
             for i in 0..11 {
                 s.attr_base[i] = u8_at(rec + 0x195 + 4 * (i + 1));
                 s.attr_cur[i] = ac(rec, i as i32 + 1, 0);
+                let a = rec + 0x195 + 4 * (i + 1);
+                s.attr_parts[i] = [
+                    i32::from(u8_at(a + 3) as i8),
+                    i32::from(u8_at(a + 1)),
+                    i32::from(u8_at(a + 2)),
+                ];
             }
             for n in 1..31 {
                 let slot = rec + 0x40 + 0xB * n;
@@ -312,7 +340,19 @@ pub mod read {
         // SAFETY: as above.
         unsafe {
             s.armour[0] = f::<Get0>(TAC)(rec);
+            s.to_hit = f::<Get0>(TO_HIT)(rec);
         }
+        let combat = u32_at(grim_runtime::va(COMBAT_PTR)) as usize;
+        if combat != 0 {
+            let side = (s.flags >> 3 & 1) as usize;
+            let table = u32_at(combat + EFFECTS + 4 * side) as usize;
+            if table != 0 {
+                for n in 0..s.effects.len() {
+                    s.effects[n] = u32_at(table + 8 * n) as i32;
+                }
+            }
+        }
+        s.hit_magic = i32::from(u8_at(rec + 0x3D) as i8);
         s.armour[1] = i32::from(u8_at(rec + 0x3A) as i8);
         s.armour[2] = i32::from(u8_at(rec + 0x37) as i8);
         s.armour[3] = i32::from(u8_at(rec + 0x38) as i8);

@@ -29,6 +29,8 @@ pub enum Tip {
     Resist(u8),
     /// Condition 5..30 (the `@CONDITIONS` order) on the Conditions tab; 1..4 use `Vital`.
     Cond(u8),
+    /// Party effect 0..21 (`grim_mod_info::temp::EFFECTS`) on the Conditions tab.
+    Effect(u8),
     /// A button under the item grid: 0 AUTO-STACK, 1 SORT, 2 SPLIT (PLAN 2.114).
     Grid(u8),
 }
@@ -123,7 +125,15 @@ pub fn text(tip: Tip, m: &Model, s: &Snap) -> Help {
                     pre += &format!("!{v} = {}\n", parts(v, &p, 125));
                     [
                         format!("Total armour {v} = {}.", parts(v, &p, 125)),
-                        "It stops whole hits, never lowers damage: a blow gets through when the attacker's strike beats TAC plus the struck piece's armour.".into(),
+                        if s.armorplate() > 0 {
+                            format!(
+                                "Temporary: Armorplate adds {} on top, {} against blows. It stops whole hits, never lowers damage.",
+                                s.armorplate(),
+                                v + s.armorplate()
+                            )
+                        } else {
+                            "It stops whole hits, never lowers damage: a blow gets through when the attacker's strike beats TAC plus the struck piece's armour.".into()
+                        },
                     ]
                 }
                 1 => {
@@ -170,13 +180,13 @@ pub fn text(tip: Tip, m: &Model, s: &Snap) -> Help {
                     pre += &format!("!Now: {line}\n");
                     [
                         format!(
-                            "Condition armour {v}: from Curse, Paralysis and Petrification. Counts in TAC."
+                            "Condition armour {v}: temporary, from Curse, Paralysis and Petrification. Counts in TAC."
                         ),
                         format!("Now: {line}."),
                     ]
                 }
                 _ => [
-                    format!("Magic armour {v}: from spells. Counts in TAC."),
+                    format!("Magic armour {v}: temporary, from Bless. Counts in TAC."),
                     "It fades: 10% is lost each time game time passes.".into(),
                 ],
             };
@@ -295,8 +305,17 @@ pub fn text(tip: Tip, m: &Model, s: &Snap) -> Help {
         Tip::Resist(n) => {
             let n = usize::from(n.clamp(1, 16));
             let (t, b) = texts::describe(Topic::Resist(n as u8 - 1), s).unwrap_or_default();
-            let line = resist_parts(n, m, s);
-            pre += &format!("!{line}\n");
+            // The breakdown is in info's text; here it also makes the bottom line.
+            let line = grim_mod_info::temp::resist_line(
+                n,
+                &|k| {
+                    m.names
+                        .skills
+                        .get(k)
+                        .map_or("skill".into(), |x| x.to_string())
+                },
+                s,
+            );
             // 4:3: the first line sits beside the title (short room), the breakdown gets the full second line.
             let used = b
                 .lines()
@@ -304,6 +323,11 @@ pub fn text(tip: Tip, m: &Model, s: &Snap) -> Help {
                 .unwrap_or_default();
             short = [format!("Saves against {used}"), line];
             (t, format!("{b}\n{}", resist_sources()))
+        }
+        Tip::Effect(n) => {
+            let (t, b) = grim_mod_info::temp::effect(usize::from(n), s).unwrap_or_default();
+            short = lines(&b);
+            (t, b)
         }
         Tip::Cond(n) => {
             let n = usize::from(n.clamp(5, 30));
@@ -357,47 +381,6 @@ fn resist_sources() -> String {
         b += "- Conditions multiply it by a percent, as coded on the wrong resistance (Berserk halves Earth, Fear cuts Cold to 75 %) and add magic parts (Berserk: System +75); game-fixes condition_modifiers puts them right.";
     }
     b
-}
-
-/// "33 = base 20 + items 5, x 50 % (conditions), + magic 10, + 50 % (Meditation)": resistance `n`'s parts as 0x5F0DC0 adds them.
-fn resist_parts(n: usize, m: &Model, s: &Snap) -> String {
-    let v = s.resist[n];
-    let [base, item, magic, pc] = s.resist_parts.get(n).copied().unwrap_or_default();
-    let mut l = format!("{v} = base {base}");
-    if item != 0 {
-        l += &format!(" {} items {}", if item < 0 { "-" } else { "+" }, item.abs());
-    }
-    let mut calc = base + item;
-    if pc != 0 {
-        l += &format!(", x {pc} % (conditions)");
-        calc = calc * pc / 100;
-    }
-    if magic != 0 {
-        l += &format!(", + magic {magic}");
-        calc += magic;
-    }
-    let skill = match n {
-        4..=6 => Some(31usize),
-        7 => Some(7),
-        8 => Some(30),
-        _ => None,
-    };
-    if let Some(k) = skill {
-        let sv = s.skills.get(k).map_or(0, |x| x.value);
-        if sv != 0 {
-            let name = m.names.skills.get(k).map_or("skill", |x| x.as_str());
-            l += &format!(", + {sv} % ({name})");
-            calc += calc * sv / 100;
-        }
-    }
-    if s.flags >> 12 & 1 != 0 {
-        l += ", halved (Vamphyr weakness)";
-        calc >>= 1;
-    }
-    if calc != v {
-        l += &format!(" (other: {})", v - calc);
-    }
-    l
 }
 
 /// Help for the conditions without a review-screen row (combat.md "Conditions", s104): Beholden, Blink,
@@ -513,6 +496,19 @@ mod tests {
             "{}",
             h.body
         );
+        assert!(!h.body.contains("on top: "), "{}", h.body);
+        // Armorplate: on top of the shown total, in the text and in the odds (rand(60) < rand(121)).
+        s.effects[16] = 84;
+        let h = text(Tip::Armour(0), &m, &s);
+        assert!(h.body.starts_with("!37 = "), "{}", h.body);
+        assert!(
+            h.body
+                .contains("!Temporary: Armorplate 84 on top (whole party): 121 against blows.\n!Against strike 60: 75%"),
+            "{}",
+            h.body
+        );
+        assert!(h.short[1].starts_with("Temporary: Armorplate adds 84 on top, 121"));
+        s.effects[16] = 0;
         let h = text(Tip::Armour(1), &m, &s);
         assert!(h.title.starts_with("IAC"), "{}", h.title);
         assert!(
@@ -547,6 +543,7 @@ mod tests {
         tips.extend((0..11).map(Tip::Attr));
         tips.extend((1..17).map(Tip::Resist));
         tips.extend((5..31).map(Tip::Cond));
+        tips.extend((0..22).map(Tip::Effect));
         tips.extend((0..3).map(Tip::Grid));
         for l in [
             "Race",
@@ -588,22 +585,24 @@ mod tests {
         s.resist[4] = 33;
         let h = text(Tip::Resist(4), &m, &s);
         assert!(
-            h.body.starts_with(
-                "!33 = base 20 + items 5, x 50 % (conditions), + magic 10, + 50 % (Meditation)\n"
-            ),
+            h.body.contains(
+                "!33 = base 20 + items 5, x 50% (temporary: conditions), + 10 (temporary: "
+            ) && h.body.contains("), + 50% (Meditation).\n"),
             "{}",
             h.body
         );
         s.flags |= 1 << 12;
         s.resist[4] = 16;
-        assert!(text(Tip::Resist(4), &m, &s).short[1].ends_with("halved (Vamphyr weakness)"));
+        assert!(
+            text(Tip::Resist(4), &m, &s).short[1].ends_with("halved (temporary: Vamphyr weakness)")
+        );
         s.flags = 0;
         // Items below the base and the 200 skill cap: the game's int arithmetic, truncated toward 0.
         s.resist_parts[4] = [3, -8, 0, 0];
         s.skills[31].value = 200;
         s.resist[4] = -15;
         let l = &text(Tip::Resist(4), &m, &s).short[1];
-        assert_eq!(l, "-15 = base 3 - items 8, + 200 % (Meditation)");
+        assert_eq!(l, "-15 = base 3 - items 8, + 200% (Meditation)");
         s.resist[4] = 40;
         assert!(text(Tip::Resist(4), &m, &s).short[1].ends_with("(other: 55)"));
     }

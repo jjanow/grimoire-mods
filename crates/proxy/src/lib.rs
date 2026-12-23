@@ -120,6 +120,9 @@ static MODS: &[&grim_runtime::ModDef] = &[
     &grim_mod_info::MOD,
     // After fit-screen: it draws in fit-screen's bars beside the picture.
     &grim_mod_side_panels::MOD,
+    // After side-panels: its look at the frame (is the exploring screen uncovered?) must come before the quick bar's
+    // strip is on it, and its badges lie under the info text.
+    &grim_mod_buffs::MOD,
     // Last but selftest: it replaces whole spin loops; anything an earlier mod changed there is left alone.
     &grim_mod_cpu_trim::MOD,
     &grim_mod_selftest::MOD,

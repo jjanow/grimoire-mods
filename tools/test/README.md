@@ -381,6 +381,8 @@ console, so there are no saves to keep.
   - `wincast.py PID BASE OUT [secs] [fight]`: Quick Start, then the party casts, exploring or in a fight, and OUT gets the casts
     paid for and the skills. Copy it over and run it in the RDP session with `pythonw.exe` from an interactive scheduled
     task (`New-ScheduledTaskPrincipal -LogonType Interactive`); over plain SSH its keys reach nothing.
+  - `winbuff.py PID BASE OUT`: the buffs mod (V, T, both buttons, the pointer on an icon); OUT gets the party effects after
+    each step. Run it like `wincast.py`. It works by window messages, so it needs no focus.
   - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`) and sign the
     session off (`logoff ID`, `query user` for the ID).
   - The loader log is `C:\grim-test\game\mods\loader.log` (`scp`).
