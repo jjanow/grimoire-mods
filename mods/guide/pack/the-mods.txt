@@ -37,7 +37,7 @@ Controls and screens
 | party-orders | the whole party's combat orders in one window (P), with presets and saved plans
 | inventory-switch | Tab switches between a character's equipment screen and the inventory workshop
 | split-stack | Shift-click a stack to pick up half of it (item bar, workshop, character screen; the character screen also has a SPLIT button)
-| buffs | keeps the party's long-lasting spells up in one click: BATTLE (V) and TRAVEL (T) on the bar under the view while exploring, right-click to choose the spells; shows what is left of each on its icon in the view, and each character's own conditions and temporary bonuses as badges on the portrait
+| buffs | keeps the party's long-lasting spells up in one click: BATTLE (V) and TRAVEL (T) on the bar under the view while exploring, right-click to choose the spells; puts the icons of the running ones side by side at the top left of the view with what is left of each, and each character's own conditions and temporary bonuses as badges on the portrait
 | info | rest the pointer on almost anything for an explanation with the real numbers from the game's code
 | notebook | your own notes in the game (N); Ctrl+L writes where the party stands
 | portraits | use your own pictures as character portraits

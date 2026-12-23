@@ -69,7 +69,8 @@ that value, so two spells that write the same place can't be told apart.
 ## The icons in the view
 
 - The pass 0x59B160 shows and hides the effect icons, through the object at screen +0x4F9, and then the tick 0x5BDBB0 runs. A
-  value written straight into the table therefore shows no icon until the next tick.
+  value written straight into the table therefore shows no icon until the next tick. A loaded save is the same: the icons of the
+  session before stay until the first step or turn (s123).
 - Icon table 0x6B5AD8, 0x2E bytes an icon: id +0, shown +4 (byte), visible or animating +5 (byte), x +6, y +0xA, frame
   count +0xE; the rest `[?]`.
 - Positions are relative to the icon window, whose corner is at (242, 10) on the 1024 × 768 picture. The icons are 48 pixels wide and
@@ -89,7 +90,13 @@ that value, so two spells that write the same place can't be told apart.
 | 9 Trap Glue | 346, 380 | 20 Scarab of Ra | 246, 72 |
 | 10 Identify | 446, 380 | 21 Magic Moth | 196, 380 |
 
+- The icon layer's draw 0x6169A0 (thiscall, one argument, `ret 4`) copies each icon with shown = 1 to its x, y, read from the table
+  every time. 0x616BD0 steps the animations. Nothing else reads the places, so writing new ones before the draw moves an icon at once.
+
 ## How the mod uses it
+
+- **Icons side by side** (`icons.rs`, setting `gather_icons`): before 0x6169A0 draws, the shown icons get new places in the table,
+  from (46, 22) in steps of 50, nine to a row, battle spells first. Each icon then has its own place, 8 to 11 too.
 
 - **Which cast comes next** (`mods/buffs/src/plan.rs`): of the listed spells below the target, the lowest first. The power is what
   brings it to the target plus one point for each spell on the list (the later casts take those off again), 7 at most. The caster

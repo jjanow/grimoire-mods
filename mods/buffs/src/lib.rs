@@ -9,8 +9,8 @@
 //! what they always cost and play at fast-combat's speed (`casts`). A button is lit while something on its list is
 //! low and the party can cast it. A right click on it opens its set-up in the view.
 //!
-//! **Party badges** along the top of the view: each running party effect with its value, which is also its time
-//! left (0x5BDBB0 takes 1 off each step, attack and round).
+//! **Party badges**: the game's icon of each running party effect with its value, which is also its time left
+//! (0x5BDBB0 takes 1 off each step, attack and round), all side by side at the top left of the view ([`icons`]).
 //! **Portrait badges** ([`badges`]): each character's conditions and fading spell bonuses with the steps left,
 //! played forward from the game's rules; an infinity sign for what never wears off.
 //!
@@ -20,6 +20,7 @@
 #![cfg_attr(not(target_arch = "x86"), allow(dead_code, unused_imports))]
 
 pub mod badges;
+mod icons;
 pub mod plan;
 mod view;
 
@@ -49,7 +50,10 @@ pub static MOD: ModDef = ModDef {
                reserve = 30\n\
                # The two buttons, beside the area's name under the view (the keys work without them).\n\
                buttons = true\n\
-               # Badges at the top of the view: the running party spells with what is left of them.\n\
+               # The game's icons of the running party spells side by side at the top left of the view, exploring and\n\
+               # fighting. false: where the game puts them, along the top and the bottom of the view.\n\
+               gather_icons = true\n\
+               # A number on each of those icons: what is left of the spell.\n\
                party_badges = true\n\
                # Badges on the portraits: each character's conditions and temporary bonuses with the steps left.\n\
                portrait_badges = true",
@@ -406,6 +410,9 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
         )?;
         game::LOOP_TRAMP.store(t, Ordering::Relaxed);
     }
+    if ctx.bool("gather_icons") {
+        icons::install(ctx)?;
+    }
     view::install(ctx, buttons, party, portraits)?;
     ACTIVE.store(true, Ordering::Relaxed);
     ctx.log(&format!(
@@ -436,7 +443,7 @@ mod tests {
         assert_eq!(r[0].list, 0b1_1111);
         assert_eq!(r[1].list, 0b1_1100_0000);
         assert_eq!((r[0].target, r[1].target, r[0].reserve), (60, 60, 30));
-        for k in ["buttons", "party_badges", "portrait_badges"] {
+        for k in ["buttons", "gather_icons", "party_badges", "portrait_badges"] {
             assert_eq!(t[k].as_bool(), Some(true));
         }
     }

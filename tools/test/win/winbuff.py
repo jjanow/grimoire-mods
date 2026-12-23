@@ -86,7 +86,7 @@ def main(say):
     key(ord("T")); time.sleep(3); say("T", eff())
     for x in (275, 742):
         click(x, 472); time.sleep(2); say("click", x, eff())
-    move(612, 56)
+    move(312, 56)
 
 
 with open(out, "w") as f:

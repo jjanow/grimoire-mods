@@ -18,6 +18,7 @@ use grim_mod_info::overlay;
 use grim_mod_side_panels::quick::strip::{band_hash, nearest, read_dib};
 
 use crate::badges::Badge;
+use crate::icons;
 use crate::plan::{self, SPELLS};
 
 type Rect = [i32; 4];
@@ -36,33 +37,6 @@ const EDGES: [(Rect, u64); 2] = [
 
 const BUTTONS: [Rect; 2] = [[249, 465, 58, 16], [713, 465, 58, 16]];
 const BUTTON_TEXT: [&str; 2] = ["BATTLE", "TRAVEL"];
-/// The game's icon of each party effect (0x6B5AD8, 0x2E bytes each: id, shown +4, x +6, y +0xA, ...), by effect id,
-/// in the window at [`ICON_WINDOW`]; the icons are about [`ICON`] pixels wide and high. 8 and 9, and 10 and 11, share
-/// a place.
-const ICONS: [(i32, i32); 22] = [
-    (246, 22),
-    (46, 22),
-    (96, 22),
-    (396, 380),
-    (146, 22),
-    (96, 380),
-    (46, 380),
-    (146, 380),
-    (346, 380),
-    (346, 380),
-    (446, 380),
-    (446, 380),
-    (446, 22),
-    (196, 22),
-    (296, 22),
-    (396, 22),
-    (346, 22),
-    (246, 330),
-    (296, 380),
-    (246, 380),
-    (246, 72),
-    (196, 380),
-];
 const ICON_WINDOW: (i32, i32) = (242, 10);
 const ICON: i32 = 48;
 const CHIP_H: i32 = 13;
@@ -100,6 +74,8 @@ static SHOWN: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
 #[derive(Clone, PartialEq, Default)]
 struct Data {
     effects: Vec<(usize, i32)>,
+    /// Where each effect's icon is drawn (relative to [`ICON_WINDOW`]).
+    places: icons::Places,
     /// Per screen panel.
     portraits: [Vec<Badge>; 8],
     /// Exploring: the buttons work; each lit or not.
@@ -198,10 +174,10 @@ fn party_chip(v: i32) -> Canvas {
     c
 }
 
-/// The icon of effect `n` on the screen, and where its number (width `w`) goes; `up` when the effect it shares the
-/// place with runs too.
-fn icon_places(n: usize, w: i32, up: bool) -> (Rect, (i32, i32)) {
-    let (x, y) = (ICON_WINDOW.0 + ICONS[n].0, ICON_WINDOW.1 + ICONS[n].1);
+/// An icon drawn at `at` in the icon window: its place on the screen, and where its number (width `w`) goes; `up`
+/// when the effect it shares the place with runs too.
+fn icon_places(at: (i32, i32), w: i32, up: bool) -> (Rect, (i32, i32)) {
+    let (x, y) = (ICON_WINDOW.0 + at.0, ICON_WINDOW.1 + at.1);
     let ny = y + ICON - CHIP_H + 2 - if up { CHIP_H } else { 0 };
     ([x, y, ICON, ICON], (x + (ICON - w) / 2, ny))
 }
@@ -382,13 +358,15 @@ fn scene(d: &Data, setup: u8, hover: Option<usize>, pal: &[[u8; 3]]) -> Vec<Piec
         };
         for &(n, v) in &d.effects {
             let c = party_chip(v);
-            let up = matches!(n, 8 | 10) && snap.effects[n + 1] > 0;
-            let (icon, (x, y)) = icon_places(n, c.w, up);
+            // The game puts 8 and 9, and 10 and 11, in one place; gathered, each has its own.
+            let shares = |m: usize| snap.effects[m] > 0 && d.places[m] == d.places[n];
+            let up = matches!(n, 8 | 10) && shares(n + 1);
+            let (icon, (x, y)) = icon_places(d.places[n], c.w, up);
             let mut p = piece(c, x, y, None, grim_mod_info::temp::effect(n, &snap));
             // With both, the upper half of the icon is the raised one's.
             p.hot = match (n, up) {
                 (_, true) => [icon[0], icon[1], ICON, ICON - CHIP_H + 2],
-                (9 | 11, _) if snap.effects[n - 1] > 0 => p.at,
+                (9 | 11, _) if shares(n - 1) => p.at,
                 _ => icon,
             };
             out.push(p);
@@ -460,7 +438,12 @@ fn read_data() -> Data {
         return d;
     }
     let e = game::effects();
-    d.effects = (0..22).filter(|&n| e[n] > 0).map(|n| (n, e[n])).collect();
+    d.places = icons::places();
+    // Gathered, an icon the game doesn't show yet has no place in the row.
+    d.effects = (0..22)
+        .filter(|&n| e[n] > 0 && icons::placed(n))
+        .map(|n| (n, e[n]))
+        .collect();
     if PORTRAITS_ON.load(Ordering::Relaxed) {
         for (i, list) in d.portraits.iter_mut().enumerate() {
             // SAFETY: the screen's eight panel pointers and each panel's record pointer.
@@ -587,7 +570,9 @@ fn compose(
             return None;
         }
     }
-    if st.read.is_none_or(|t| t.elapsed().as_millis() >= 150) {
+    // At once when the icons moved: a number stays on its icon.
+    let moved = icons::take_moved();
+    if moved || st.read.is_none_or(|t| t.elapsed().as_millis() >= 150) {
         st.read = Some(Instant::now());
         let d = read_data();
         if d != st.data {
@@ -820,18 +805,24 @@ mod tests {
 
     #[test]
     fn numbers_stay_in_the_view() {
-        for (n, at) in ICONS.iter().enumerate() {
-            let (icon, (x, y)) = icon_places(n, 35, false);
+        let own = icons::OWN;
+        for at in own.into_iter().chain(icons::pack(&[true; 22])) {
+            let (icon, (x, y)) = icon_places(at, 35, false);
             assert!(
                 x >= 258 && x + 35 <= 770 && y >= 26 && y + CHIP_H <= 445,
-                "{n}"
+                "{at:?}"
             );
             assert!(inside(icon, x, y));
-            let shared: Vec<_> = (0..22).filter(|&m| ICONS[m] == *at).collect();
-            assert!(shared.len() == 1 || shared == [8, 9] || shared == [10, 11]);
         }
-        let (_, (_, y)) = icon_places(8, 20, true);
-        assert_eq!(y + CHIP_H, icon_places(9, 20, false).1.1);
+        for (n, at) in own.iter().enumerate() {
+            let shared: Vec<_> = (0..22).filter(|&m| own[m] == *at).collect();
+            assert!(
+                shared.len() == 1 || shared == [8, 9] || shared == [10, 11],
+                "{n}"
+            );
+        }
+        let (_, (_, y)) = icon_places(own[8], 20, true);
+        assert_eq!(y + CHIP_H, icon_places(own[9], 20, false).1.1);
     }
 
     #[test]

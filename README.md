@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.16.0 released** (party buffs in one click, countdowns on everything temporary) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.17.0 released** (the icons of running party spells side by side) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -606,13 +606,16 @@ and the system details for a bug report.
   what they always cost and play at fast-combat's COMBAT SPEED.
   Right-click a button to choose its spells (Sonic Shield and Spiderscale are there too), the target and the
   reserve; it shows who knows what and what is running now, and saves your choice.
+  **Icons side by side** (since v3.17.0), exploring and in fights: the game gives each party spell's icon a fixed place along
+  the top or the bottom of the view, so a few running spells stand scattered. They now stand in one row at the top
+  left, battle spells first, and close up when one runs out (`gather_icons = false` puts them back).
   **Countdown on the game's icons**, exploring and in fights: each party spell's icon in the view carries its
   number, which is both its strength and its time left (1 less with each step, attack, round and cast); orange at 10 or
   less. Rest the pointer on the icon for what the spell does, what is left and which spells cast it.
   **Badges on the portraits**: each character's conditions and temporary bonuses, a short code and about how many steps
   are left (an infinity sign when it never wears off by itself, such as Curse or Disease); red harms, green helps, and the pointer
   brings up the details. With more than four, the last one says how many more there are.
-  Settings: `battle`, `travel`, `battle_target`, `travel_target`, `reserve`, `buttons`, `party_badges`,
+  Settings: `battle`, `travel`, `battle_target`, `travel_target`, `reserve`, `buttons`, `gather_icons`, `party_badges`,
   `portrait_badges`. The buttons need fit-screen; the keys work without it.
 - **character** (on, since v3.0.0): a character screen of its own, on tabs, drawn in the game's own look (its
   stone, frames, buttons, fonts and bar colours, read from your copy of the game; nothing is shipped). It opens

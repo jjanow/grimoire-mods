@@ -168,8 +168,8 @@ item test recipe: `docs/re/items.md`; combat: `docs/re/combat-timing.md`.
   race, class, CON; finds METABOL.DBS in the game's memory (by two known cells) and recomputes 0x496F60's
   delays with 45- and 44-byte rows; prints per member whether the live delays match either. The `metabol_rows`
   check (s42): Quick Start on the old and new DLL, then a save made on the old one loaded on the new one.
-- Saving and loading on the rig (fit-screen): Escape, SAVE & RESUME (game 512,340), a slot (230,170), type a
-  comment, OK (305,407): `game/001.SVG`. QUIT W/O SAVE (512,424), then "YES, ABANDON GAME & RETURN TO MENU"
+- Saving and loading on the rig (fit-screen): Escape, SAVE & RESUME (game 512,318; s123, the menu has a LOAD GAME row at 512,402 since s108), a slot (230,170), type a
+  comment, OK (305,407): `game/001.SVG`. QUIT W/O SAVE (512,443), then "YES, ABANDON GAME & RETURN TO MENU"
   (512,341; s66: the dialog has four rows, YES at 512,362 hits nothing), LOAD GAME (97,476), click the slot twice
   (the first click lands while the screen opens).
 
