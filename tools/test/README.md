@@ -383,8 +383,9 @@ console, so there are no saves to keep.
     task (`New-ScheduledTaskPrincipal -LogonType Interactive`); over plain SSH its keys reach nothing.
   - `winbuff.py PID BASE OUT`: the buffs mod (V, T, both buttons, the pointer on an icon); OUT gets the party effects after
     each step. Run it like `wincast.py`. It works by window messages, so it needs no focus.
-  - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`) and sign the
-    session off (`logoff ID`, `query user` for the ID).
+  - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`), then sign the
+    session off (`logoff ID`, `query user` for the ID). If the user was signed in before you connected, RDP took over
+    their session: use `tsdiscon ID` instead, so their programs stay open.
   - The loader log is `C:\grim-test\game\mods\loader.log` (`scp`).
   - The manager's update and restart (s115, issue 6): start the manager by a double-click in explorer, not from a shell
     or a scheduled task (its own console, closed at start, is what broke the restart). `GRIM_MODS_RELEASE_API` points it at
