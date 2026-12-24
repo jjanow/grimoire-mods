@@ -22,8 +22,8 @@ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use grim_runtime::{ModCtx, guard};
 
 use crate::glyphs::{
-    Key, OWN_ALL, OWN_LINE, OWN_NEEDED, Piece, Tok, block_face, justify, needs_own_font, ornaments,
-    own_font, pieces, starts_rtl, tokens,
+    Key, OWN_ALL, OWN_LINE, OWN_NEEDED, Piece, TINY_CELL, Tok, block_face, fit_box, justify,
+    needs_own_font, ornaments, own_font, pieces, starts_rtl, tokens,
 };
 
 // ---- addresses (build 4388404, preferred base 0x400000) ----
@@ -61,6 +61,22 @@ const SET_COLOUR_OLD: [u8; 6] = [0x55, 0x8B, 0xEC, 0x8B, 0x45, 0x08];
 /// Filled rectangle 0x627C28 (cdecl: left, right, top, bottom), the print's underline.
 const RECT: u32 = 0x0062_7C28;
 const RECT_OLD: [u8; 7] = [0x55, 0x8B, 0xEC, 0x53, 0x8B, 0x45, 0x08];
+/// FTopicBox (topicbox.cpp): set text 0x6145C0 (thiscall: box; stack: the text; `ret 4`), which wraps it to the
+/// box's width into the line list, and draw 0x6147B0 (thiscall: box), which prints the lines unwrapped.
+const BOX_TEXT: u32 = 0x0061_45C0;
+const BOX_DRAW: u32 = 0x0061_47B0;
+const BOX_OLD: [u8; 5] = [0x55, 0x8B, 0xEC, 0x6A, 0xFF];
+/// The spell window's description box (0x60B2C4), the one we size: width, height and font (0, the tiny one).
+const SPELL_BOX: [i32; 3] = [0xE0, 0xC8, 0];
+/// Box fields: width, height, font, number of wrapped lines, space between lines, inner margin.
+const BOX_WIDTH: usize = 0x24;
+const BOX_FONT: usize = 0xB5;
+const BOX_HEIGHT: usize = 0x28;
+const BOX_LINES: usize = 0x9D;
+const BOX_LEADING: usize = 0xBD;
+const BOX_MARGIN: usize = 0xD1;
+/// The space between lines in a box we sized.
+const FIT_LEADING: i32 = 1;
 
 const CUR_X: u32 = 0x006B_6E18;
 const CUR_Y: u32 = 0x006B_6E24;
@@ -101,6 +117,15 @@ static STATE: Mutex<Option<State>> = Mutex::new(None);
 static FONT_NAME: Mutex<String> = Mutex::new(String::new());
 /// Letter size in percent of the game font's tallest glyph.
 static SIZE: AtomicUsize = AtomicUsize::new(100);
+/// The letter height for the tiny game font while a text box we fitted ([`box_text_detour`]) is wrapped or drawn;
+/// 0: none.
+static BOX_H: AtomicUsize = AtomicUsize::new(0);
+/// Set when a string in the tiny font holds letters it lacks.
+static TINY_FOREIGN: AtomicBool = AtomicBool::new(false);
+static ORIG_BOX_TEXT: AtomicUsize = AtomicUsize::new(0);
+static ORIG_BOX_DRAW: AtomicUsize = AtomicUsize::new(0);
+/// The text boxes whose letters we sized.
+static BOXES: Mutex<Vec<Fitted>> = Mutex::new(Vec::new());
 /// Bold: 0 off, 1 on, 2 as heavy as the game's font.
 static BOLD: AtomicUsize = AtomicUsize::new(2);
 
@@ -633,8 +658,9 @@ impl State {
     /// The style for the selected game font.
     fn style(&mut self) -> Style {
         // SAFETY: Fastgraph's globals of the selected font.
-        let (cell, handle) = unsafe { (cell(), rd32(V::Font)) };
-        let h = (cell * SIZE.load(Ordering::Relaxed) as i32 + 50) / 100;
+        let (cell, handle, fitted) = unsafe { (cell(), rd32(V::Font), box_height(game_cell())) };
+        // A fitted box's height already counts `size`.
+        let h = fitted.unwrap_or((cell * SIZE.load(Ordering::Relaxed) as i32 + 50) / 100);
         let bold = match BOLD.load(Ordering::Relaxed) {
             0 => false,
             1 => true,
@@ -673,8 +699,21 @@ pub fn measure(s: &str) -> u32 {
     .unwrap_or_else(|| grim_text::wrap::columns(s) * 8)
 }
 
-/// The selected font's tallest glyph: the height our letters are rendered at.
+/// The letter height for a game font of cell `cell` in the text box being wrapped or drawn, if we sized it.
+fn box_height(cell: i32) -> Option<i32> {
+    let h = BOX_H.load(Ordering::Relaxed) as i32;
+    (h > 0 && cell < TINY_CELL).then_some(h)
+}
+
+/// The cell our letters stand in: the selected font's, or the one chosen for the box ([`box_height`]).
 unsafe fn cell() -> i32 {
+    // SAFETY: as `game_cell`.
+    let c = unsafe { game_cell() };
+    box_height(c).unwrap_or(c)
+}
+
+/// The selected font's tallest glyph: the height our letters are rendered at.
+unsafe fn game_cell() -> i32 {
     // SAFETY: the selected font's data, as the print reads it.
     unsafe {
         let data = rd32(V::FontData) as usize;
@@ -738,7 +777,15 @@ fn ours(s: *const u8, n: i32) -> Option<&'static [u8]> {
     }
     // SAFETY: the selected font's data. Its cell is read on each call (a scan of 96 bytes; a cache would have to
     // follow fonts the game loads into a freed handle).
-    let cell = unsafe { cell() };
+    let cell = unsafe { game_cell() };
+    if cell < TINY_CELL {
+        if needs_own_font(b) {
+            TINY_FOREIGN.store(true, Ordering::Relaxed);
+        }
+        if box_height(cell).is_some() {
+            return Some(b);
+        }
+    }
     // SAFETY: as above.
     let orn = ornaments(cell, cell == 15 && unsafe { heavy() });
     own_font(
@@ -960,6 +1007,97 @@ fn trace_width(b: &[u8], ours: i32, game: i32) {
         ours * 100 / game.max(1),
         String::from_utf8_lossy(&b[..b.len().min(60)])
     ));
+}
+
+/// A text box whose letters we sized: its address, how many lines it held then, and the letter height.
+#[derive(Clone, Copy)]
+struct Fitted {
+    this: usize,
+    lines: i32,
+    h: i32,
+}
+
+type BoxTextFn = unsafe extern "thiscall" fn(usize, usize) -> u64;
+type BoxDrawFn = unsafe extern "thiscall" fn(usize) -> u64;
+
+unsafe fn field(this: usize, off: usize) -> i32 {
+    // SAFETY: a dword of the caller's live box (the class packs its fields).
+    unsafe { ((this + off) as *const i32).read_unaligned() }
+}
+
+/// The spell window's description, printed in the tiny game font: at 5 pixels our letters can't be read, so the
+/// text is wrapped again at the largest letter height that fits the box. By `own_font`'s rule, every description
+/// once the language has letters the game's fonts lack, so one spell isn't tiny and the next large; with "line"
+/// only a text that holds such letters. Any other box goes to the original.
+unsafe extern "thiscall" fn box_text_detour(this: usize, text: usize) -> u64 {
+    // SAFETY: the original's own arguments. It empties the line list first, so it can be called again.
+    unsafe {
+        let f: BoxTextFn = std::mem::transmute(ORIG_BOX_TEXT.load(Ordering::Relaxed));
+        TINY_FOREIGN.store(false, Ordering::Relaxed);
+        let mut r = f(this, text);
+        if [BOX_WIDTH, BOX_HEIGHT, BOX_FONT].map(|o| field(this, o)) != SPELL_BOX {
+            return r;
+        }
+        let ours = TINY_FOREIGN.load(Ordering::Relaxed)
+            || (MODE.load(Ordering::Relaxed) != OWN_LINE && crate::load::has_letters());
+        let mut fitted = None;
+        if ours {
+            // The draw takes 2 pixels and the margin off each side.
+            let room = field(this, BOX_HEIGHT) - 2 * (2 + field(this, BOX_MARGIN).max(0));
+            let h = fit_box(
+                room,
+                FIT_LEADING,
+                SIZE.load(Ordering::Relaxed) as i32,
+                |h| {
+                    BOX_H.store(h as usize, Ordering::Relaxed);
+                    r = f(this, text);
+                    field(this, BOX_LINES)
+                },
+            );
+            BOX_H.store(0, Ordering::Relaxed);
+            fitted = Some(Fitted {
+                this,
+                lines: field(this, BOX_LINES),
+                h,
+            });
+        }
+        if let Ok(mut b) = BOXES.lock() {
+            b.retain(|x| x.this != this);
+            // Closed boxes are never reported; far fewer than this are open at once.
+            if b.len() >= 32 {
+                b.remove(0);
+            }
+            b.extend(fitted);
+        }
+        r
+    }
+}
+
+unsafe extern "thiscall" fn box_draw_detour(this: usize) -> u64 {
+    // SAFETY: the original's own argument; the leading is put back after the draw.
+    unsafe {
+        let f: BoxDrawFn = std::mem::transmute(ORIG_BOX_DRAW.load(Ordering::Relaxed));
+        // Another size or number of lines: a new box at an old one's address, or lines set some other way.
+        if [BOX_WIDTH, BOX_HEIGHT, BOX_FONT].map(|o| field(this, o)) != SPELL_BOX {
+            return f(this);
+        }
+        let fitted = BOXES.lock().ok().and_then(|b| {
+            b.iter()
+                .find(|x| x.this == this && x.lines == field(this, BOX_LINES))
+                .copied()
+        });
+        let Some(x) = fitted else {
+            return f(this);
+        };
+        let leading = (this + BOX_LEADING) as *mut i32;
+        let old = leading.read_unaligned();
+        leading.write_unaligned(FIT_LEADING);
+        BOX_H.store(x.h as usize, Ordering::Relaxed);
+        let r = f(this);
+        BOX_H.store(0, Ordering::Relaxed);
+        leading.write_unaligned(old);
+        r
+    }
 }
 
 unsafe extern "C" fn height_detour(s: *const u8, n: i32) -> i32 {
@@ -1201,6 +1339,14 @@ pub fn install(
         );
         ORIG_HEIGHT.store(
             ctx.hook(HEIGHT, &MEASURE_OLD, height_detour as *const () as usize)?,
+            Ordering::Relaxed,
+        );
+        ORIG_BOX_TEXT.store(
+            ctx.hook(BOX_TEXT, &BOX_OLD, box_text_detour as *const () as usize)?,
+            Ordering::Relaxed,
+        );
+        ORIG_BOX_DRAW.store(
+            ctx.hook(BOX_DRAW, &BOX_OLD, box_draw_detour as *const () as usize)?,
             Ordering::Relaxed,
         );
     }

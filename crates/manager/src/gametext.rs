@@ -834,6 +834,11 @@ fuzzy by your PO editor counts as its English. \\n inside a msgstr starts a new 
 breaks. A message may get more lines than the English: the box shows six a
 page and pages on.
 
+Spell descriptions (SPELLTXT.TXT.po) are one string each: the game wraps them
+to their box, and \\n starts a new line. Their letters are made as large as the
+box allows, so a shorter text is easier to read. The game shows a
+hyphen there as a space.
+
 Using a translation
 -------------------
 1. Put the translated .po files in a folder named for the language in the

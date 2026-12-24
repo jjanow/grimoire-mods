@@ -57,6 +57,11 @@ pub fn is_messages(entry: &str) -> bool {
     ) || entry.starts_with("NPC")
 }
 
+/// Tables whose strings the game wraps itself, a `\n` starting a new line (the spell window's description box).
+pub fn is_wrapped_by_game(entry: &str) -> bool {
+    entry == "SPELLTXT.TXT"
+}
+
 /// `*GAMETEXT`, `*ENDTEXT`: the files' start and end labels.
 pub fn is_end_label(s: &str) -> bool {
     s.len() > 1 && s.starts_with('*') && s[1..].bytes().all(|b| b.is_ascii_uppercase())

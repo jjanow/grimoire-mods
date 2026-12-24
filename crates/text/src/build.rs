@@ -1,6 +1,7 @@
 //! An entry with a translation applied.
 //!
-//! - **Tables** (MASTER, SPELLTXT, the `.LST` pages ...): each translated string replaces the English at its index.
+//! - **Tables** (MASTER, SPELLTXT, the `.LST` pages ...): each translated string replaces the English at its index,
+//!   a `\n` in it as a space, but in SPELLTXT, whose box starts a new line there.
 //! - **Messages** (GAMETEXT, ID, SUPERID, RACEDESC, RACEENCY, the NPC files; [`rules::is_messages`]): a group (one
 //!   message: its label, then one string per line of the box) counts as translated once any of its lines that
 //!   isn't a sure do-not-translate has a msgstr. Then its lines are rebuilt from the translation: layout codes
@@ -19,7 +20,7 @@ use std::collections::HashMap;
 
 use crate::entry::{Entry, latin1};
 use crate::mlb::Mlb;
-use crate::rules::{codes, is_markup, is_messages, keep_english, no_translate};
+use crate::rules::{codes, is_markup, is_messages, is_wrapped_by_game, keep_english, no_translate};
 use crate::wrap;
 
 /// What applying a translation did, and what looks wrong in it.
@@ -121,6 +122,33 @@ fn items_of(t: &str) -> Vec<Line> {
             }
         })
         .collect()
+}
+
+/// `t`'s line breaks as the game's own wrap (0x619D20) takes them: it cuts a text at spaces, `-` and `\n`, and a
+/// `\n` puts the word before it on a new line, so each break goes behind the first word of the line it starts. A
+/// first word with a `-` would be cut there: an empty word in front of it takes the break (the line then starts
+/// with a space). Empty lines are left out.
+fn game_breaks(t: &str) -> String {
+    let mut out = String::with_capacity(t.len() + 8);
+    for part in t.split('\n').map(str::trim).filter(|p| !p.is_empty()) {
+        if out.is_empty() {
+            out.push_str(part);
+            continue;
+        }
+        if !out.ends_with('\n') {
+            out.push(' ');
+        }
+        let (word, rest) = part.split_once(' ').unwrap_or((part, ""));
+        if word.contains('-') {
+            out.push('\n');
+            out.push_str(part);
+        } else {
+            out.push_str(word);
+            out.push('\n');
+            out.push_str(rest.trim_start());
+        }
+    }
+    out
 }
 
 /// `english`'s comma-separated words with `translated`'s added (each also without its accents, so it can be
@@ -266,7 +294,12 @@ pub fn apply(
             if keep_english(why(i)) {
                 continue;
             }
-            let t = clean(t).replace('\n', " ");
+            let t = clean(t);
+            let t = if is_wrapped_by_game(name) {
+                game_breaks(&t)
+            } else {
+                t.replace('\n', " ")
+            };
             if sorted_codes(&t) != sorted_codes(&latin1(&e.strings[i])) {
                 rep.codes_differ.push(i);
             }
@@ -564,6 +597,18 @@ mod tests {
         assert_eq!(r.unknown, [99]);
         assert_eq!(r.translated, 2);
         assert_eq!(o.longest as usize, "Кинжал".len());
+    }
+
+    #[test]
+    fn spell_descriptions_keep_line_breaks() {
+        let e = entry(&["@SPELLTEXT", "Heals. Success varies."], &[(0, 2)]);
+        let t = tr(&[(1, "Leczy.\nSkuteczność różna.")]);
+        let (o, _) = apply("SPELLTXT.TXT", &e, &t, &wrap::columns);
+        assert_eq!(o.strings[1], "Leczy. Skuteczność\nróżna.".as_bytes());
+        assert_eq!(game_breaks("a b\n\nc\nd e\n"), "a b c\nd\ne");
+        assert_eq!(game_breaks("a\nx-y z"), "a \nx-y z");
+        let (o, _) = apply("MASTER.TXT", &e, &t, &wrap::columns);
+        assert_eq!(o.strings[1], "Leczy. Skuteczność różna.".as_bytes());
     }
 
     #[test]

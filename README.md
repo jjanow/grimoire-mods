@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.17.0 released** (the icons of running party spells side by side) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.17.1 released** (spell descriptions in a translation can be read; 3.17.0: the icons of running party spells side by side) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -774,6 +774,7 @@ and the system details for a bug report.
   Proton prefix (`font`, Georgia by default, with fallbacks for other scripts; `size`, `bold`). Once a language
   has such letters, all of its text is drawn in that font, so a message box or list never mixes two typefaces
   (since v3.9.0); the tiny HPS/SPI/VIT/MAG labels and the fight box's ornaments keep the game's font.
+  A spell's description, tiny in the game, gets the largest letters that fit its box (since v3.17.1).
   `own_font = "all"` does the same in English, `"line"` only for lines that need it. Typing letters outside Latin-1 under Proton
   isn't possible. `grimoire-mods check-text FOLDER` checks a translation without starting the game.
 - **smooth-turn** (on): turns and side-steps animate again under Proton. The game times each of their 16

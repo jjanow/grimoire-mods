@@ -1452,14 +1452,14 @@ dependencies = [
 
 [[package]]
 name = "grim-art"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-manager"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "cab",
  "dirs",
@@ -1481,7 +1481,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-action-icon"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1489,7 +1489,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-audio"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1497,7 +1497,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-buffs"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-art",
  "grim-mod-character",
@@ -1512,7 +1512,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-casting-skill"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1520,7 +1520,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-character"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-art",
  "grim-mod-fit-screen",
@@ -1536,7 +1536,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-cpu-trim"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1544,7 +1544,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-escape-back"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1552,14 +1552,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fast-blit"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-fast-combat"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1567,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fast-load"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1575,7 +1575,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fit-screen"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1583,7 +1583,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-fix"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1591,7 +1591,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-game-fixes"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1599,7 +1599,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-guide"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1607,7 +1607,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-info"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-mod-casting-skill",
  "grim-mod-fix",
@@ -1620,7 +1620,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-inventory-switch"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1628,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-key-map"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-mod-buffs",
  "grim-mod-fix",
@@ -1639,7 +1639,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-lethal-blow"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1647,14 +1647,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-music-fix"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-notebook"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1662,7 +1662,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-party-orders"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1670,7 +1670,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-portraits"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "png",
@@ -1679,7 +1679,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-quick-equip"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-mod-game-fixes",
  "grim-runtime",
@@ -1688,7 +1688,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-quick-text"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1696,14 +1696,14 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-selftest"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
 ]
 
 [[package]]
 name = "grim-mod-side-panels"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-art",
  "grim-mod-character",
@@ -1718,7 +1718,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-skip-intro"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1726,7 +1726,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-smooth-turn"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1734,7 +1734,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-split-stack"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-mod-game-fixes",
  "grim-runtime",
@@ -1743,7 +1743,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-training"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "toml",
@@ -1751,7 +1751,7 @@ dependencies = [
 
 [[package]]
 name = "grim-mod-translation"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-runtime",
  "grim-text",
@@ -1760,7 +1760,7 @@ dependencies = [
 
 [[package]]
 name = "grim-proxy"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "grim-mod-action-icon",
  "grim-mod-audio",
@@ -1799,7 +1799,7 @@ dependencies = [
 
 [[package]]
 name = "grim-runtime"
-version = "3.17.0"
+version = "3.17.1"
 dependencies = [
  "iced-x86",
  "sha2",
@@ -1808,7 +1808,7 @@ dependencies = [
 
 [[package]]
 name = "grim-text"
-version = "3.17.0"
+version = "3.17.1"
 
 [[package]]
 name = "guillotiere"

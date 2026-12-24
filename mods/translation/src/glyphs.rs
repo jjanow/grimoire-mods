@@ -23,6 +23,22 @@ pub const OWN_ALL: u8 = 2;
 /// HPS/SPI/VIT/MAG and the version line; the next smallest font is 14 pixels high).
 pub const TINY_CELL: i32 = 10;
 
+/// The largest letter height at which a text fills no more than `room` pixels, `lines_at(h)` being its number of
+/// wrapped lines at height `h` and `gap` the space between lines: from the game's 14-pixel font's (times `size`
+/// percent) down to 8, which is taken even if the text is too long for it. The last call of `lines_at` is for the
+/// height returned.
+pub fn fit_box(room: i32, gap: i32, size: i32, mut lines_at: impl FnMut(i32) -> i32) -> i32 {
+    const MIN: i32 = 8;
+    let mut h = (14 * size / 100).max(MIN);
+    loop {
+        // The first line's baseline is a line below the top; under the last one, room for its descenders.
+        if lines_at(h) * (h + gap) + h / 4 <= room || h == MIN {
+            return h;
+        }
+        h -= 1;
+    }
+}
+
 /// The bytes a game font draws as ornaments rather than as the ASCII sign, by its cell height and weight. The
 /// 14-pixel light font (the fight box's "[ V E R S U S ]" and "* REMAINING *") has figures for `[` `]` `*` and
 /// marks for `{` `|` `~`; the 15-pixel light list font marks for `{` `|`. The other fonts draw them as signs
@@ -380,6 +396,24 @@ mod tests {
         // CJK: the first East Asian face with the most.
         assert_eq!(block_face(&[0, 0, 0, 0, 0, 0, 128, 83, 128, 128], &cjk), 6);
         assert_eq!(block_face(&[0; 10], &cjk), 0);
+    }
+
+    #[test]
+    fn box_letters_fit() {
+        // A text of `px` pixels at height 10, in a box 220 wide and 196 high.
+        let fit = |px: i32| {
+            let mut last = 0;
+            let h = fit_box(196, 1, 115, |h| {
+                last = h;
+                (px * h / 10 + 219) / 220
+            });
+            assert_eq!(h, last);
+            h
+        };
+        assert_eq!(fit(600), 16);
+        let long = fit(3000);
+        assert!((9..14).contains(&long), "{long}");
+        assert_eq!(fit(90_000), 8);
     }
 
     #[test]

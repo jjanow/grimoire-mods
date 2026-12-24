@@ -62,6 +62,17 @@ escapes: Hebrew and Arabic came out ordered and joined on the rig (Wine's usp10)
 piece. Rig: accented Latin (French, German, Polish, Czech, Romanian, Danish), Cyrillic, Greek, Japanese, Chinese,
 Korean, Hebrew and Arabic in the Quick Start message box; the area name; the level-up screen; the side panels.
 
+**Text boxes in the tiny font (s124).** FTopicBox (topicbox.cpp, constructor 0x614080: parent, x, y, w, h, font, colour,
+leading; 17 callers) keeps width +0x24, height +0x28, the list of wrapped lines +0x99 (count +0x9D), font +0xB5, colour +0xB9,
+leading +0xBD, margin +0xD1. Set text 0x6145C0 (thiscall, `ret 4`) empties the list and wraps the text into it through 0x619D20
+at width − 2 × margin − 4; draw 0x6147B0 prints each line at the height of "W" plus the leading, the first baseline one line below
+the top. 0x614430 and 0x6144F0 take ready lines. The wrap turns `[new]` and a literal `\r` into a newline, cuts at space, `-` and newline,
+and a newline puts the word **before** it on a new line. The spell window's description (0x60B2C4) uses font 0, the 5-pixel one,
+leading 4, and its text comes upper-cased from 0x60EA00. The mod hooks both routines and, for that box only (224 × 200, font 0), wraps the text again at the
+largest height that fits (14 px × `size`, down to 8) and draws it at that height with leading 1, once the language has letters the
+game's fonts lack (`own_font = "line"`: only a text that holds some). Some of the other callers compute their font `[?]`. `\n` in
+SPELLTXT is moved behind the next word (`grim_text::build`).
+
 ## Picture fonts (gkernel 0x4E2220)
 
 A second text routine, 0x4E2220 (cdecl: string, x, y, font, mode), draws titles, buttons and lists in letters cut
