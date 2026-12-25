@@ -1,6 +1,8 @@
 """winbuff.py PID BASE_HEX OUT -- the buffs mod on native Windows. Runs inside the RDP session like wincast.py, from
 the main menu: Quick Start, members 1 and 3 learn the listed spells and get magic, then V and T, a click on each button
-(nothing left to cast) and the pointer on an icon. OUT gets the party effects after each step."""
+(nothing left to cast) and the pointer on an icon. OUT gets the party effects after each step.
+`winbuff.py PID BASE_HEX OUT fix` checks FIX instead (2.138): one healer, everyone at a quarter of hitpoints and vitality,
+then F; OUT gets hitpoints, vitality, magic and Sleep before and after, once nothing has changed for 3 s. Rounds and rests are in loader.log."""
 import ctypes as C, struct, sys, time
 from ctypes import wintypes as W
 
@@ -89,10 +91,41 @@ def main(say):
     move(312, 56)
 
 
+def fix(say):
+    """One healer (Cure Light Wounds 27, Sound Mind 93) and a tired, hurt party: F must end awake and restored."""
+    click(96, 356); time.sleep(8)
+    for _ in range(8):
+        key(13); time.sleep(0.3)
+    time.sleep(1)
+    P = ptr(0x6C34B0 - 0x400000 + base)
+    rec = lambda i: P + i * 0x43C
+    alive = [i for i in range(8) if struct.unpack("<I", rd(rec(i) + 0x18, 4))[0] & 3 == 3]
+    cond = lambda i, n: struct.unpack("<hxxh", rd(rec(i) + 0x40 + 0xB * n, 6))
+    state = lambda: [(i, *(cond(i, n) for n in (1, 3, 4, 8))) for i in alive]
+    for i in alive:
+        for s in HEAL:
+            a = rec(i) + 0x35D + (s >> 3)
+            b = rd(a, 1)[0] & ~(1 << (s & 7))
+            wr(a, bytes([b | (1 << (s & 7)) * (i == alive[0] and s in (27, 93))]))
+        for n in (1, 3):
+            wr(rec(i) + 0x40 + 0xB * n, struct.pack("<h", max(1, cond(i, n)[1] // 4)))
+    a = rec(alive[0]) + 0x40 + 0xB * 4
+    wr(a, struct.pack("<h", 40)); wr(a + 4, struct.pack("<h", 40))
+    wr(0x6C34D0 - 0x400000 + base, struct.pack("<i", 0)); wr(P + 0xA3A2, bytes(1))  # wandering monsters: rarest, the counter afresh
+    say("before (hp, vitality, magic, sleep)", state())
+    key(ord("F")); t0 = seen = time.time(); last = state()
+    while time.time() - t0 < 45 and time.time() - seen < 3:
+        time.sleep(0.05); now = state()
+        if now != last:
+            last, seen = now, time.time()
+    say(f"after {seen - t0:.1f} s", last)
+
+
+HEAL = (93, 124, 28, 82, 24, 26, 27, 25, 8)
 with open(out, "w") as f:
     def say(*a):
         print(*a, file=f, flush=True)
     try:
-        main(say); say("done")
+        (fix if "fix" in sys.argv[4:] else main)(say); say("done")
     except Exception as e:
         say("error", repr(e))
