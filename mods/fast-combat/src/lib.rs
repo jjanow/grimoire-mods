@@ -58,6 +58,8 @@
 //!   the cast line's and the effect's message pauses, the visual's animation wait and its screen shake follow the
 //!   speed (none at INSTANT or with the hold key down); the lines still go to the log panel. A fight or meeting
 //!   keeps its own pacing (play modes 2, 3, 4: the same routines run there for combat casts and items).
+//! - **Spell flash:** Blinding Flash and Solar Flare dissolve the 3D view to a colour and back (0x5BC250) on the clock
+//!   alone; it follows the speed as the shake does (left out at INSTANT or with the hold key down).
 //! - `skip_spell_animations` skips the visual of a cast (0x5BC530: the effect's sprite and its flight; its sound
 //!   and screen shake stay). This also applies to spells cast outside combat.
 
@@ -145,6 +147,14 @@ const TICK: u32 = 0x005A_1D70;
 const INTRO_WAIT: u32 = 0x0058_BBB0;
 /// Screen shake (thiscall, step count or -1 for 6..10; `ret 4`).
 const SHAKE: u32 = 0x0057_8440;
+/// A spell's colour flash (thiscall, the colour; `ret 4`; Blinding Flash and others with visual flag 3, through
+/// 0x5BC210): fills the 3D view with the colour, dissolves to it and back to the scene (0x58B9C0, at most 32 steps
+/// of 41 ms each time), on the clock alone, without the redraw tick.
+const FLASH: u32 = 0x005B_C250;
+/// `push ebp; mov ebp,esp; push ecx; mov dword [ebp-4],0xCCCCCCCC`.
+const FLASH_PROLOGUE: [u8; 11] = [
+    0x55, 0x8B, 0xEC, 0x51, 0xC7, 0x45, 0xFC, 0xCC, 0xCC, 0xCC, 0xCC,
+];
 /// The message pane's "add a line" (thiscall; text, a, b, subst, c; `ret 0x14`). side-panels hooks it too.
 const LINE: u32 = 0x0061_14C0;
 /// Lays a text out and adds it to a pane (thiscall; text, 3, 1, 0, 0xD as the game's own calls; `ret 0x14`).
@@ -418,6 +428,9 @@ static N_INTROS: AtomicU32 = AtomicU32::new(0);
 /// Traps logged so far (at most 20 a run).
 static N_TRAPS: AtomicU32 = AtomicU32::new(0);
 static SHAKE_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static FLASH_TRAMP: AtomicUsize = AtomicUsize::new(0);
+/// Spell flashes logged so far (at most 5 a run).
+static N_FLASHES: AtomicU32 = AtomicU32::new(0);
 static LINE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static KEY_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static CONFIG_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -452,7 +465,7 @@ static IN_CAST: AtomicU32 = AtomicU32::new(0);
 static IN_ROUND: AtomicU32 = AtomicU32::new(0);
 /// Inside an animation wait the mod steps.
 static IN_ANIM: AtomicU32 = AtomicU32::new(0);
-/// Inside a screen shake run at the speed: its percent (0 = none).
+/// Inside a screen shake or a spell's flash run at the speed: its percent (0 = none).
 static SHAKE_PCT: AtomicU32 = AtomicU32::new(0);
 /// Inside a round's held message pause (the hold key may end it).
 static IN_HELD_PAUSE: AtomicU32 = AtomicU32::new(0);
@@ -1306,35 +1319,67 @@ unsafe extern "thiscall" fn tick_detour(this: usize) {
     unsafe { std::mem::transmute::<usize, F>(TICK_TRAMP.load(Ordering::Relaxed))(this) }
 }
 
-/// Screen shake: left out in an instant round or trap; elsewhere in a fight or a trap on a clock at the speed.
+/// The percent a screen shake or a spell's flash runs at: `None` (left out) in an instant round, trap or cast, the
+/// speed elsewhere in a fight, the game's own pace otherwise.
+fn effect_pct() -> Option<u32> {
+    if in_trap() || IN_ROUND.load(Ordering::Relaxed) != 0 {
+        match round_pct() {
+            0 => None,
+            p => Some(p),
+        }
+    } else if !in_combat() {
+        Some(100)
+    } else {
+        Some(outside_pct())
+    }
+}
+
+/// Runs a shake or flash routine (thiscall, one argument) with the clock at `pct`.
 #[cfg(target_arch = "x86")]
-unsafe extern "thiscall" fn shake_detour(this: usize, steps: i32) -> u64 {
-    type F = unsafe extern "thiscall" fn(usize, i32) -> u64;
-    let pct = guard::call_or(
-        ID,
-        || {
-            if in_trap() || IN_ROUND.load(Ordering::Relaxed) != 0 {
-                match round_pct() {
-                    0 => None,
-                    p => Some(p),
-                }
-            } else if !in_combat() {
-                Some(100)
-            } else {
-                Some(outside_pct())
-            }
-        },
-        || Some(100),
-    );
-    let Some(pct) = pct else { return 0 };
+unsafe fn effect_call(tramp: &AtomicUsize, this: usize, arg: u32, pct: u32) -> u64 {
+    type F = unsafe extern "thiscall" fn(usize, u32) -> u64;
     if pct != 100 {
         SHAKE_PCT.store(pct, Ordering::Relaxed);
     }
-    // SAFETY: the trampoline runs the original shake.
-    let r = unsafe {
-        std::mem::transmute::<usize, F>(SHAKE_TRAMP.load(Ordering::Relaxed))(this, steps)
-    };
+    // SAFETY: the trampoline runs the original routine with its own argument.
+    let r = unsafe { std::mem::transmute::<usize, F>(tramp.load(Ordering::Relaxed))(this, arg) };
     SHAKE_PCT.store(0, Ordering::Relaxed);
+    r
+}
+
+/// Screen shake: left out in an instant round or trap; elsewhere in a fight or a trap on a clock at the speed.
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn shake_detour(this: usize, steps: u32) -> u64 {
+    match guard::call_or(ID, effect_pct, || Some(100)) {
+        // SAFETY: same convention as the hooked routine.
+        Some(pct) => unsafe { effect_call(&SHAKE_TRAMP, this, steps, pct) },
+        None => 0,
+    }
+}
+
+/// A spell's colour flash: as the screen shake. Leaving it out changes nothing else: it only draws, and the next
+/// redraw shows the scene.
+#[cfg(target_arch = "x86")]
+unsafe extern "thiscall" fn flash_detour(this: usize, colour: u32) -> u64 {
+    let t = std::time::Instant::now();
+    let pct = guard::call_or(ID, effect_pct, || Some(100));
+    let r = match pct {
+        // SAFETY: same convention as the hooked routine.
+        Some(p) => unsafe { effect_call(&FLASH_TRAMP, this, colour, p) },
+        None => 0,
+    };
+    if N_FLASHES.fetch_add(1, Ordering::Relaxed) < 5 {
+        guard::call(ID, || {
+            grim_runtime::log(&format!(
+                "{ID}: spell flash {} (speed {})",
+                match pct {
+                    Some(_) => format!("played out in {} ms", t.elapsed().as_millis()),
+                    None => "left out".into(),
+                },
+                speed().name
+            ));
+        });
+    }
     r
 }
 
@@ -1679,6 +1724,8 @@ fn init(ctx: &mut ModCtx) -> Result<(), String> {
             }
             let t = ctx.hook(SHAKE, &SEH_PROLOGUE, shake_detour as *const () as usize)?;
             SHAKE_TRAMP.store(t, Ordering::Relaxed);
+            let t = ctx.hook(FLASH, &FLASH_PROLOGUE, flash_detour as *const () as usize)?;
+            FLASH_TRAMP.store(t, Ordering::Relaxed);
             let t = ctx.hook(LINE, &SEH_PROLOGUE, line_detour as *const () as usize)?;
             LINE_TRAMP.store(t, Ordering::Relaxed);
             let t = ctx.hook(

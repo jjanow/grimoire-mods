@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.17.2 released** (FIX no longer loops in and out of sleep; 3.17.1: spell descriptions in a translation can be read) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.17.3 released** (Blinding Flash and Solar Flare follow the combat speed; 3.17.2: FIX no longer loops in and out of sleep) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
@@ -808,7 +808,8 @@ and the system details for a bug report.
   `fast_rewards` (on): after a won fight, VICTORY, the experience, the gold and the "new spell" and "level up"
   notices come at the combat speed (no pauses at INSTANT: about 0.4 s instead of 3 to 5 s); the item window still
   waits for you. `skip_spell_animations` (off by default) leaves out the animation of a spell being cast; its sound
-  and effect stay. Settings from earlier versions (`instant`, `speed_percent`, `message_pause_ms`) are turned into the
+  and effect stay. The colour flash of Blinding Flash (glowmoths) and Solar Flare follows the speed since v3.17.3: left
+  out at INSTANT or with the hold key down. Settings from earlier versions (`instant`, `speed_percent`, `message_pause_ms`) are turned into the
   nearest `speed` the first time the game starts with this version.
 
 Every game bug these mods fix, with the setting and the release: [docs/bugs-fixed.md](docs/bugs-fixed.md).

@@ -3,7 +3,7 @@
 Wizard, Cleric, Thaumaturge, Necromancer, Intelligence 60, skill 50) casts Direction by key B in turn. BASE is the
 "exe loaded at" address of loader.log. Writes the casts paid for to OUT; the learn events are in loader.log
 (training.debug_log=true). With `fight` (needs selftest.encounter_every_step=true) the party walks into an encounter
-instead and everyone casts spell 121 at group 1 round after round until SECS are over."""
+instead and everyone casts spell 121 (or N with `spell=N`, e.g. 12 Blinding Flash, 2.139) at group 1 round after round until SECS are over."""
 import ctypes as C, struct, sys, time
 from ctypes import wintypes as W
 
@@ -15,7 +15,8 @@ k.ReadProcessMemory.argtypes = [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.
 k.WriteProcessMemory.argtypes = k.ReadProcessMemory.argtypes
 h = k.OpenProcess(0x438, False, pid)
 FIGHT = "fight" in sys.argv[5:]
-SIZE, OWN, SPELL = 0x43C, {2: 43, 3: 46, 4: 1, 5: 34}, 121 if FIGHT else 133
+CHOSEN = next((int(a[6:]) for a in sys.argv[5:] if a.startswith("spell=")), None)
+SIZE, OWN, SPELL = 0x43C, {2: 43, 3: 46, 4: 1, 5: 34}, CHOSEN or (121 if FIGHT else 133)
 
 
 def rd(a, n):

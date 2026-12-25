@@ -271,3 +271,23 @@ each tick sleeps 62 ms × 100 / speed of real time, then steps the clock 63 ms; 
 pace off). Meetings call the original. Rig :77: 874 ms at NORMAL (the user's own log had 853..884 ms gaps there),
 2..131 ms at INSTANT over seven fights (the length differs per encounter `[?]`, perhaps the monsters' starting distance; not traced); burst screenshots at INSTANT show the worms growing as before.
 The first three per run are logged (`encounter opening animation N ms`).
+
+## The colour flash of Blinding Flash and Solar Flare (s127, 2.139)
+
+- **What it is.** The spell visual 0x5BC530 looks its spell up in SPELANIM.DBS (5-byte rows: sound, flags, graphic, two colour or side
+  letters; the row is the spell record's byte +0xB). Flag bit 3 (`case 3`) calls 0x5BC210 → **0x5BC250** (thiscall, the colour, `ret 4`,
+  prologue `55 8B EC 51 C7 45 FC CC CC CC CC`): fills the view with the colour, dissolves to it, draws the scene and dissolves back. The
+  dissolve 0x58B9C0 is at most 32 steps of 41 ms, each a spin on the clock 0x60D770, so two take up to 2.6 s. Neither the
+  animation wait nor the redraw tick is involved, so the mod's stepping never reached it. Only row 28 has the flag: Blinding Flash (12)
+  and Solar Flare (134). Glowmoths cast the first. The other caller of 0x5BC210 is the move routine 0x57C620 (0x583113); exploring,
+  it keeps the game's pace, unless a trap or cast outside a fight is running, whose rule then applies to it too.
+- **The mod** hooks 0x5BC250 with the shake's rule (`effect_pct`): left out in an instant round, trap or cast and with the hold key down;
+  otherwise the clock runs at the speed inside it. `skip_spell_animations` doesn't cover it (it skips the sprite only).
+- **Other clock waits a round can reach** (call graph from 0x5CCDF0 over direct calls): message pause, animation wait, tick and shake are
+  covered; the rest belong to text pages, teleports and new encounters, not to an attack or an ordinary cast.
+- **Rig (s127), monsters forced to cast spell 12 by `sround.sh`:** 3.17.2 at INSTANT, six worms: a round of 6696 ms (103 ms the round without
+  a cast). New at INSTANT, one flower: 47, 39 and 41 ms, one flash left out in each, the view intact. New at FASTEST, six worms: 343 to
+  367 ms a flash.
+- **Rig, real glowmoths choosing their own spells** (recipe in 2.139), three at INSTANT with `skip_spell_animations` on: 3.17.2 rounds of 2334,
+  1223 and 1162 ms; new 87, 117 and 77 ms, a flash left out in the first and third. New at NORMAL 1088 and 1107 ms a flash, at FAST 724 ms.
+- **Windows 11 (u1, exe at 0xA0000):** the party casting Blinding Flash in a real fight, 39 casts in five rounds of 50 to 174 ms, flashes left out.

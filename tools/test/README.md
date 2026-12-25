@@ -378,7 +378,7 @@ console, so there are no saves to keep.
     y*1.25+32), with small moves first (RDP drops a lone jump-and-click).
   - `winshot.sh SSH_HOST USER OUT.png`: a screenshot taken inside the session (`winshot.ps1`); the RDP view on Xvfb
     stops redrawing, so `import` of display N is not to be trusted.
-  - `wincast.py PID BASE OUT [secs] [fight]`: Quick Start, then the party casts, exploring or in a fight, and OUT gets the casts
+  - `wincast.py PID BASE OUT [secs] [fight] [spell=N]`: Quick Start, then the party casts, exploring or in a fight, and OUT gets the casts
     paid for and the skills. Copy it over and run it in the RDP session with `pythonw.exe` from an interactive scheduled
     task (`New-ScheduledTaskPrincipal -LogonType Interactive`); over plain SSH its keys reach nothing.
   - `winbuff.py PID BASE OUT`: the buffs mod (V, T, both buttons, the pointer on an icon); OUT gets the party effects after
