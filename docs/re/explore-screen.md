@@ -135,6 +135,11 @@ gets it.
   0x588370 / 0x5F6B00, the CON gain 0x5F68E0, "... AWAKE ...", the after-rest cell event). The other three
   0x5F6200 calls after the loop are left alone. `rest_until_restored`: the state at the first test of a rest
   decides: someone to restore → it ends once all are; all restored → it runs as before.
+- **Sleep after a short rest (2.138, s125):** the rest raised Sleep to its maximum (100), so after a rest of a few
+  minutes the waking save is against about 100 − Vitality %: always made at full Vitality, mostly failed by a tired
+  party. A rest the mod ends therefore sets the living members' Sleep (+0x98) to 0 before the wake checks, as
+  0x5F2FF0 does on a save. FIX's rest ends for the casters only if they weren't ready at its start, or a healer
+  slept before it.
 - **Casting as AUTOHEAL does (0x58F500):** target id (record dword 0) → caster +0x39D, spell → +0x3CD, power →
   +0x3D1, then 0x5B97D0 (thiscall: screen, caster record; magic, fizzle, the spell's text), 0x5A1D70 (thiscall:
   screen), +0x39D = 0. AUTOHEAL's choice 0x58F260: spells 1..199 with SPELLDAT +0xC bit 6 (0x5B4250) that the

@@ -588,7 +588,8 @@ and the system details for a bug report.
   covers the need, until no more can be cast; no magic is kept back and no potion or other item is ever used.
   Then the party rests, only until the casters' magic is full again, and it starts over until everyone is
   restored. It stops when the rest is interrupted (a key, a click, a wandering monster, a timed event) or the
-  party can't rest there, and says what it did ("FIX: 7 SPELLS CAST, 3 RESTS. ALL RESTORED."). Miracle and
+  party can't rest there, and says what it did ("FIX: 7 SPELLS CAST, 3 RESTS. ALL RESTORED."). A rest that ends
+  because the casters are ready or everyone is restored wakes the whole party. Miracle and
   Resurrection are left to you. Also, a rest started with someone hurt now ends once everyone is restored
   (hitpoints, vitality and magic full, no condition left that a rest wears off; Spirit too on a safe haven);
   a rest started with everyone restored still runs its full length, to pass time. And every rest (the moon,

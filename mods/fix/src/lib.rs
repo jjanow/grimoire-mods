@@ -8,7 +8,13 @@
 //! with no magic kept back and never an item. Then the party rests (the moon's own rest 0x589D60: its refusals,
 //! encounters and timed events) only until the casters' magic is full again or everyone is restored, and that
 //! repeats. It stops when everyone is restored, when the rest is interrupted (a key, a click, an encounter, a
-//! timed event) or refused, or after 24 rounds.
+//! timed event) or refused, or after 24 rounds. The rest only stops for the casters if they weren't ready when it
+//! began (a round that ended with their magic full had nothing they could cast, so another round wouldn't either),
+//! or if a healer was asleep: ending the rest wakes them.
+//!
+//! **Waking up** (PLAN 2.138): a rest fills everyone's Sleep to its maximum, and after a short one most fail the
+//! wake-up save. A rest this mod ends clears that Sleep first ([`game::wake`]), so the healers can cast and no
+//! Sound Mind is spent on it.
 //!
 //! **`rest_until_restored`**: a rest that starts with someone hurt ends once every living member is restored
 //! ([`plan::restored`]): the rest loop 0x5883A0 asks the living count 0x5F6200 at the end of every pass (the call
@@ -33,6 +39,7 @@
 pub mod plan;
 
 use grim_runtime::{ModCtx, ModDef, guard};
+use plan::RestStart;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 
 pub const ID: &str = "fix";
@@ -147,8 +154,11 @@ static EXPLORE_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static RIGHT_DONE: AtomicBool = AtomicBool::new(false);
 /// FIX's rest is running (its own stop rule).
 static FIX_REST: AtomicBool = AtomicBool::new(false);
-/// The rest of this pass: 0 none seen yet, 1 started with someone to restore, 2 started restored.
+/// The rest of this pass: 0 none seen yet, 1 started with someone to restore, 2 started restored, 3 started with
+/// someone to restore and the casters ready (they couldn't help: only "everyone restored" ends it).
 static REST_STATE: AtomicU8 = AtomicU8::new(0);
+/// A healer slept when FIX's rest was asked for (the rest itself puts everyone to sleep).
+static HEALER_ASLEEP: AtomicBool = AtomicBool::new(false);
 /// Why the mod ended the rest: 0 it didn't, 1 restored, 2 casters ready.
 static ENDED: AtomicU8 = AtomicU8::new(0);
 static RUNNING: AtomicBool = AtomicBool::new(false);
@@ -274,6 +284,20 @@ pub mod game {
     pub fn rest(screen: usize) {
         // SAFETY: the moon's own rest, from the exploring pass as its click calls it.
         unsafe { f::<RestFn>(REST)(screen) }
+    }
+
+    /// Clears the living members' Sleep, as the game's wake-up check 0x5F2FF0 does when its save succeeds; the
+    /// check that follows the rest then finds them awake and refreshes them.
+    pub fn wake() {
+        for i in 0..8 {
+            let rec = record(i);
+            // SAFETY: a party record's flags and its Sleep value (+0x98).
+            unsafe {
+                if *((rec + REC_FLAGS) as *const u32) & 3 == 3 {
+                    *((rec + REC_CONDS + COND_SIZE * plan::SLEEP) as *mut i16) = 0;
+                }
+            }
+        }
     }
 
     pub fn panels(screen: usize) {
@@ -408,6 +432,10 @@ fn fix(screen: usize) {
         }
         ENDED.store(0, Ordering::Relaxed);
         REST_STATE.store(0, Ordering::Relaxed);
+        HEALER_ASLEEP.store(
+            plan::healer_asleep(&game::snapshot(false)),
+            Ordering::Relaxed,
+        );
         FIX_REST.store(true, Ordering::Relaxed);
         game::rest(screen);
         FIX_REST.store(false, Ordering::Relaxed);
@@ -469,20 +497,27 @@ fn end_now() -> u8 {
         || {
             let party = game::snapshot(false);
             let done = plan::restored(&party, game::spirit_counts());
-            if REST_STATE.load(Ordering::Relaxed) == 0 {
-                REST_STATE.store(if done { 2 } else { 1 }, Ordering::Relaxed);
-                grim_runtime::log(&format!(
-                    "{ID}: rest started{}",
-                    if done { " with everyone restored" } else { "" }
-                ));
-            }
-            if done && (fix || REST_STATE.load(Ordering::Relaxed) == 1) {
-                1
-            } else if fix && plan::casters_ready(&party) {
-                2
-            } else {
-                0
-            }
+            let ready = fix && !done && plan::casters_ready(&party, &game::cost);
+            let start = match REST_STATE.load(Ordering::Relaxed) {
+                1 => RestStart::Hurt,
+                2 => RestStart::Restored,
+                3 => RestStart::CastersStuck,
+                _ => {
+                    let start =
+                        plan::rest_start(done, ready, HEALER_ASLEEP.load(Ordering::Relaxed));
+                    let (state, how) = match start {
+                        RestStart::Hurt => (1, ""),
+                        RestStart::Restored => (2, " with everyone restored"),
+                        RestStart::CastersStuck => {
+                            (3, ", the casters can't help: until everyone is restored")
+                        }
+                    };
+                    REST_STATE.store(state, Ordering::Relaxed);
+                    grim_runtime::log(&format!("{ID}: rest started{how}"));
+                    start
+                }
+            };
+            plan::rest_end(start, fix, done, ready)
         },
         || 0,
     )
@@ -499,6 +534,7 @@ unsafe extern "fastcall" fn rest_living(p: usize) -> i32 {
         0 => living,
         why => {
             ENDED.store(why, Ordering::Relaxed);
+            game::wake();
             grim_runtime::log(&if why == 1 {
                 format!("{ID}: everyone restored: the rest ends")
             } else {

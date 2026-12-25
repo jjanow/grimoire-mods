@@ -300,29 +300,79 @@ pub fn restored(party: &[Member], spirit_counts: bool) -> bool {
     })
 }
 
-/// What one spell kind is still needed for (anyone alive with that need).
+/// Conditions that keep a healer from casting after the rest (the AUTOHEAL gate) and that a rest wears off. Sleep
+/// is not here: the mod wakes the party when it ends a rest. (Silence blocks with game-fixes' silence fix; without
+/// it a silenced healer just rests until it has worn off.)
+const BLOCKS_CASTING: [usize; 4] = [UNCONSCIOUS, PARALYZED, BERSERK, SILENCE];
+
+/// What one spell kind is still needed for (anyone alive with that need). Sleep is no need: everyone sleeps
+/// during a rest.
 fn needed(party: &[Member], kind: Kind) -> bool {
     party.iter().filter(|m| m.alive).any(|m| match kind {
         Kind::Hitpoints => m.deficit(HITPOINTS) > 0,
         Kind::Vitality => m.deficit(VITALITY) > 0,
-        Kind::Cure(cs) => cs.iter().any(|&c| m.cur(c) > 0),
+        Kind::Cure(cs) => cs.iter().any(|&c| c != SLEEP && m.cur(c) > 0),
     })
 }
 
 /// During FIX's rest: the casters are back for another round. True when at least one living member knows a FIX
-/// spell that is still needed, and every such member's magic is full (asleep or not: everyone sleeps while
-/// resting).
-pub fn casters_ready(party: &[Member]) -> bool {
+/// spell that is still needed and could pay for it, and every such member's magic is full with nothing left that
+/// keeps them from casting (asleep or not: everyone sleeps while resting). A petrified healer isn't waited for.
+pub fn casters_ready(party: &[Member], cost: &dyn Fn(u8) -> i32) -> bool {
     let useful: Vec<&Member> = party
         .iter()
         .filter(|m| {
             m.alive
-                && SPELLS
-                    .iter()
-                    .any(|s| m.knows.contains(&s.id) && needed(party, s.kind))
+                && m.cur(PETRIFIED) <= 0
+                && SPELLS.iter().any(|s| {
+                    m.knows.contains(&s.id)
+                        && needed(party, s.kind)
+                        && (1..=m.cond[MAGIC].1).contains(&cost(s.id))
+                })
         })
         .collect();
-    !useful.is_empty() && useful.iter().all(|m| m.deficit(MAGIC) == 0)
+    !useful.is_empty()
+        && useful
+            .iter()
+            .all(|m| m.deficit(MAGIC) == 0 && BLOCKS_CASTING.iter().all(|&n| m.cur(n) <= 0))
+}
+
+/// How a rest began.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RestStart {
+    /// Someone to restore.
+    Hurt,
+    /// Everyone restored: a rest to pass time.
+    Restored,
+    /// Someone to restore and the casters ready, though they had just found nothing to cast: another round
+    /// wouldn't help, so only "everyone restored" ends the rest.
+    CastersStuck,
+}
+
+/// Whether a healer sleeps before a rest: ending the rest wakes them, so "casters ready" may end it at once.
+pub fn healer_asleep(party: &[Member]) -> bool {
+    party
+        .iter()
+        .any(|m| m.alive && m.cur(SLEEP) > 0 && !m.knows.is_empty())
+}
+
+pub fn rest_start(done: bool, ready: bool, healer_asleep: bool) -> RestStart {
+    match (done, ready && !healer_asleep) {
+        (true, _) => RestStart::Restored,
+        (_, true) => RestStart::CastersStuck,
+        _ => RestStart::Hurt,
+    }
+}
+
+/// Why the mod ends a rest now: 0 it doesn't, 1 everyone restored, 2 the casters are ready (FIX's rest only).
+pub fn rest_end(start: RestStart, fix: bool, done: bool, ready: bool) -> u8 {
+    if done && (fix || start != RestStart::Restored) {
+        1
+    } else if fix && !done && ready && start == RestStart::Hurt {
+        2
+    } else {
+        0
+    }
 }
 
 #[cfg(test)]
@@ -465,11 +515,71 @@ mod tests {
         // Casters ready: b hurt, a (the healer) full.
         let mut b = b;
         b.cond[HITPOINTS] = (5, 10);
-        assert!(casters_ready(&[a.clone(), b.clone()]));
+        assert!(casters_ready(&[a.clone(), b.clone()], &cost));
         a.cond[MAGIC] = (30, 40);
-        assert!(!casters_ready(&[a.clone(), b.clone()]));
+        assert!(!casters_ready(&[a.clone(), b.clone()], &cost));
         // Nobody knows a spell for the need: never "ready" (the rest runs to restored).
         a.knows = vec![82];
-        assert!(!casters_ready(&[a, b]));
+        assert!(!casters_ready(&[a, b], &cost));
+    }
+
+    #[test]
+    fn the_rests_own_sleep_is_no_need() {
+        // Everyone healed and asleep, the Sound Mind caster's magic full, another's not: no reason to stop.
+        let mut a = member((10, 10), (40, 40), &[93]);
+        let mut b = member((10, 10), (10, 40), &[]);
+        a.cond[SLEEP] = (100, 100);
+        b.cond[SLEEP] = (100, 100);
+        assert!(!casters_ready(&[a.clone(), b.clone()], &cost));
+        b.cond[FEAR] = (10, 100);
+        assert!(casters_ready(&[a, b], &cost));
+    }
+
+    #[test]
+    fn when_a_rest_ends() {
+        use RestStart::*;
+        // Casters ready from the start: they had nothing to cast, only "restored" ends it.
+        let s = rest_start(false, true, false);
+        assert_eq!(s, CastersStuck);
+        assert_eq!(rest_end(s, true, false, true), 0);
+        assert_eq!(rest_end(s, true, true, false), 1);
+        // ... unless a healer was asleep: the rest ends at once and wakes them.
+        let s = rest_start(false, true, true);
+        assert_eq!(s, Hurt);
+        assert_eq!(rest_end(s, true, false, true), 2);
+        // Magic to recover first: ends once it is back; a plain rest only once everyone is restored.
+        let s = rest_start(false, false, false);
+        assert_eq!(rest_end(s, true, false, false), 0);
+        assert_eq!(rest_end(s, true, false, true), 2);
+        assert_eq!(rest_end(s, false, false, true), 0);
+        assert_eq!(rest_end(s, false, true, false), 1);
+        // A plain rest begun with everyone restored passes time.
+        let s = rest_start(true, false, false);
+        assert_eq!(rest_end(s, false, true, false), 0);
+
+        let mut a = member((10, 10), (40, 40), &[27]);
+        assert!(!healer_asleep(&[a.clone()]));
+        a.cond[SLEEP] = (30, 100);
+        assert!(healer_asleep(&[a.clone()]));
+        a.knows.clear();
+        assert!(!healer_asleep(&[a]));
+    }
+
+    #[test]
+    fn a_healer_who_could_not_cast_is_not_ready() {
+        let mut a = member((10, 10), (40, 40), &[27]);
+        let b = member((5, 10), (0, 0), &[]);
+        for n in BLOCKS_CASTING {
+            a.cond[n] = (20, 100);
+            assert!(!casters_ready(&[a.clone(), b.clone()], &cost));
+            a.cond[n] = (0, 100);
+        }
+        a.cond[PETRIFIED] = (20, 100);
+        assert!(!casters_ready(&[a.clone(), b.clone()], &cost));
+        a.cond[PETRIFIED] = (0, 100);
+        assert!(casters_ready(&[a.clone(), b.clone()], &cost));
+        // One magic at most never pays for Cure Light Wounds (2).
+        a.cond[MAGIC] = (1, 1);
+        assert!(!casters_ready(&[a, b], &cost));
     }
 }
