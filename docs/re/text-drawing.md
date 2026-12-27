@@ -113,11 +113,17 @@ so an eviction during the allocation can't free it), a translated copy (built on
 buffer from 0x565910, and the English buffer is freed with 0x62B460; +0xE stays. Tables (MASTER, SPELLTXT, the
 `.LST` pages ...) by index; a message (GAMETEXT, ID, SUPERID, RACEDESC, RACEENCY, the NPC files) is rebuilt: layout
 codes stay, an empty msgstr in a translated message is left out, a paragraph that fits the entry's widest English
-line (measured in our letters at 16 px) is kept as written, else joined and wrapped to 95 % of it; a message with
+line (measured in our letters at 16 px; ID.TXT leaves out a few stray ones, below) is kept as written, else joined and wrapped to 95 % of it; a message with
 more lines than the English moves to the end of the string table (label and lines; the group points there), so
 every English index stays valid. Rig: the Quick Start message, replaced by a longer one, came out re-wrapped into
 six-line pages; a pseudo-language of the whole export (every string about 40 % longer, accented, with Cyrillic and
 CJK) played through Quick Start, character creation, a shop, a fight, a level-up, the Tabernacle and a meeting.
+
+**The item text window (LOOK, s128).** 0x5903D0 joins the item's ID.TXT lines and opens the window 0x5068F0 (0x5070A0 builds it: 540 × 450, the
+parchment picture 496 × 314, about 475 wide between its torn edges). Font 9, lines centred and printed as they are, never wrapped; 0x61A260 cuts them into pages of
+250 / font height lines or at a `[pag]`, with arrows below. In our letters that font comes out about 1.45 times as wide as the 16-pixel measure: a line measured
+281 is drawn 412 wide. ID.TXT's widest lines measure 477 (item 588), 459 (796), 390 (760), 315 and 281 (166), then 260 (99 % are at most 246, in a
+stand-in measure with Georgia at 14 px); the first three run off the parchment in English too. `stray_lines` in `grim_text::build` leaves the widest one in 500 out of the entry's width.
 
 **One byte a letter.** The game counts bytes as letters (three-letter abbreviations `Left(3)` 0x4FBBC0, fixed
 fields, list widths of picture text = length × advance) and filters typed words with `isalpha` (0x49BBC0). A

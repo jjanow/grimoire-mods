@@ -7,7 +7,7 @@
 //!   isn't a sure do-not-translate has a msgstr. Then its lines are rebuilt from the translation: layout codes
 //!   (`[pag]` ...) stay where they are and split paragraphs, an empty msgstr is left out (the message gets fewer
 //!   lines) and also splits paragraphs, a `\n` inside a msgstr starts a new line. A paragraph whose lines all fit
-//!   the entry's width (its widest English line, as `measure` measures) is kept as written; otherwise its lines
+//!   the entry's width (its widest English line, as `measure` measures; a few stray ones in ID.TXT don't count) is kept as written; otherwise its lines
 //!   are joined and wrapped again to 95 % of that width (the measure is not the box's own font).
 //! - A message with fewer lines than the English keeps its place (the group's count shrinks, the unused strings
 //!   become empty); one with more lines moves to the end of the string table (label and lines) and its group
@@ -226,19 +226,27 @@ pub fn fold(s: &str) -> String {
     o
 }
 
-/// The entry's width for messages: its widest line that a translation may replace.
+/// Of an entry with `lines` lines, how many of the widest say nothing about its box. ID.TXT (item descriptions, 3 184
+/// lines) has a few far wider than the rest: three run off the parchment in English too (items 588, 796 and 760),
+/// two reach its torn edge (item 166). One in 500 leaves those out; the next is as wide as in the other entries.
+fn stray_lines(name: &str, lines: usize) -> usize {
+    if name == "ID.TXT" { lines / 500 } else { 0 }
+}
+
+/// The entry's width for messages: its widest line that a translation may replace, but for the [`stray_lines`].
 pub fn message_width(name: &str, e: &Entry, measure: &dyn Fn(&str) -> u32) -> u32 {
     let gof = e.group_of();
-    let mut w = 0;
+    let mut w = Vec::new();
     for (i, s) in e.strings.iter().enumerate() {
         let Some((_, first)) = gof[i] else { continue };
         let s = latin1(s);
         let label = latin1(&e.strings[first]);
         if no_translate(name, Some(&label), i == first, &s).is_none() {
-            w = w.max(measure(&s));
+            w.push(measure(&s));
         }
     }
-    w
+    w.sort_unstable_by(|a, b| b.cmp(a));
+    w.get(stray_lines(name, w.len())).copied().unwrap_or(0)
 }
 
 /// Applies `tr` (string index → msgstr; empty strings may be left out) to entry `name`. `measure` gives a line's
@@ -551,6 +559,30 @@ mod tests {
         assert_eq!(r.rewrapped, 0);
         assert_eq!(text(&o, 1), ["Kurz", "[pag]", "Zweite", "Seite"]);
         assert_eq!(r.moved, 1);
+    }
+
+    #[test]
+    fn stray_wide_item_lines_do_not_set_the_width() {
+        // 1 000 lines of 30 letters and one of 76, as item 796 has.
+        let (usual, stray) = ("x".repeat(30), "y".repeat(76));
+        let mut strings = vec!["@00001", stray.as_str(), "@00002"];
+        strings.extend(std::iter::repeat_n(usual.as_str(), 1000));
+        let e = entry(&strings, &[(0, 2), (2, 1001)]);
+        assert_eq!(message_width("ID.TXT", &e, &wrap::columns), 30);
+        assert_eq!(message_width("GAMETEXT.TXT", &e, &wrap::columns), 76);
+        let t = tr(&[(
+            3,
+            "Tu spoczywam, biedna dusza, na tyle nierozumna, by wejść",
+        )]);
+        let (o, r) = apply("ID.TXT", &e, &t, &wrap::columns);
+        assert_eq!(r.rewrapped, 1);
+        assert_eq!(
+            text(&o, 1),
+            [
+                "Tu spoczywam, biedna dusza,",
+                "na tyle nierozumna, by wejść"
+            ]
+        );
     }
 
     #[test]

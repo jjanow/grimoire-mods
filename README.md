@@ -4,7 +4,7 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.17.3 released** (Blinding Flash and Solar Flare follow the combat speed; 3.17.2: FIX no longer loops in and out of sleep) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+Status: **v3.17.4 released** (item texts in a translation stay on the parchment; 3.17.3: Blinding Flash and Solar Flare follow the combat speed) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
