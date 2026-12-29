@@ -4,8 +4,8 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
-Status: **v3.17.4 released** (item texts in a translation stay on the parchment; 3.17.3: Blinding Flash and Solar Flare follow the combat speed) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
-manager app and the thirty mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
+Status: **v3.18.0 released** (two optional mods: Astral Vision sees what is hidden, and the seven unused monsters appear) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
+manager app and the thirty-two mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
 
 ## Screenshots
@@ -436,6 +436,29 @@ and the system details for a bug report.
   spell fizzles, and with this that also works for a skill that isn't your present class's (Necromancy only
   through the training mod, on a spell that works). Only your party's spells change; monsters, racial powers and spells from items stay as they
   are. The spell window and the info mod show the skill in use.
+- **astral-vision** (**off** by default, since v3.18.0): in the game the Astral Vision skill only raises Luma resistance. With this mod
+  it also sees what is hidden. `unseen_foes` (on): in a fight, a party member's skill is the chance in percent to see
+  through a foe's Invisibility or Blink and strike it, so 100 always does; if that fails, the game's own roll follows.
+  Foes that hide are not covered, as with True Seeing. `illusory_walls` (on): illusory walls turn see-through, as under
+  True Seeing. Each of the game's 117 has its own fixed difficulty from 1 to 100, and the best Astral Vision among the
+  members who can look must reach it, so 100 shows them all. Nothing in the map or the save changes. The info mod's
+  text for the skill says what is on.
+- **lost-monsters** (**off** by default, since v3.18.0): seven monsters are finished in the game's files, with artwork,
+  but never appear. With this mod they turn up as wandering monsters in places that suit them by theme and level. The places
+  are this mod's choice, not the game's. `chance` (10): how many in 100 wandering encounters in those areas are with the unused
+  monster instead of the usual ones, so there are no more fights than before. Each has its own switch:
+
+  | Monster | Levels | Where |
+  | --- | --- | --- |
+  | Behemoth, a boulder-throwing giant (`behemoth`) | 8 to 12 | Blackspike Mountains, Summit and Crag |
+  | Crusher Brothers, a pair of giants (`crusher_brothers`) | 8 to 12 | Dominion Crevasse and Caverns |
+  | Evilspeak, a skull with a Death Gaze (`evilspeak`) | 7 to 9 | Necropolix, Vault of Terror |
+  | Magic Statue (`magic_statue`) | 6 to 8 | Temple of Hathor-Sogg, Megalith Spire |
+  | Megalon, a giant robot (`megalon`) | 12 to 16 | N-Space Grid, Singularity, River of Time |
+  | Moonbeast, a lycanthrope (`moonbeast`) | 10 to 12 | Moon Abyss, Haunted Wastes |
+  | Mythcreant, a sorcerer whose staff can kill outright (`mythcreant`) | 12 to 16 | Pillars of the Owl, Pendulum Hall |
+
+  Evilspeak, the Magic Statue and the Mythcreant can be hurt only by magic weapons. Saves are not changed.
 - **training** (on, since v2.8.0): skills the game never lets improve by use get a way to train. In the game a
   weapon hit teaches nothing (only kills and rare misses do), and Backstabbing, Iajitsu, Deflection, Shield,
   Evasion, Accuracy, Ninjitsu, Iron Hands, Firearms, Mephistics, Metallurgy, Ancient History, Nature Lore,

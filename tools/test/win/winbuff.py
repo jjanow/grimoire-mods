@@ -122,10 +122,11 @@ def fix(say):
 
 
 HEAL = (93, 124, 28, 82, 24, 26, 27, 25, 8)
-with open(out, "w") as f:
-    def say(*a):
-        print(*a, file=f, flush=True)
-    try:
-        (fix if "fix" in sys.argv[4:] else main)(say); say("done")
-    except Exception as e:
-        say("error", repr(e))
+if __name__ == "__main__":
+    with open(out, "w") as f:
+        def say(*a):
+            print(*a, file=f, flush=True)
+        try:
+            (fix if "fix" in sys.argv[4:] else main)(say); say("done")
+        except Exception as e:
+            say("error", repr(e))

@@ -130,6 +130,17 @@ values from 0x20 up into a flickering pattern (seven of them, tables at 0x6B5350
 way the scale runs, and the shading tables it selects, were not traced `[?]`. In the shipped map 587 cells have a special with
 bit 7 and no destination: level 15 on 417, 4 on 86, 27 on 43, 33 on 24, 32 on 12, 22 on 5.
 
+## Illusory walls
+
+- A side whose definition has flag bit 6 (0x40): definition 38, on 117 sides of the shipped map (110 has the flag too, on no side).
+- The view's +0x11A4 makes them see-through ("Rippled" above). Its only writer besides the set-up is 0x5B43B0, called at 0x59B563 at the
+  end of the effect icons' pass 0x59B160 with "True Seeing is running". Its only readers are 0x539BFC (near side) and
+  0x539C33 (far side) in 0x539AA0.
+- 0x58A070 lays the clickable spots of the cell and of the side ahead. A side needs its own map record for one; of the illusory
+  walls only (67, 29) north has it. Under True Seeing (0x58A358) that spot is left out.
+- The Tomb of Saint George has none: its sides are walls, doors and gates.
+- Seen on the rig (s129) at (67, 29) north, (13, 59) east and (3, 51) west.
+
 ## Not traced
 
 - The floor and ceiling drawing itself (0x53B0D0) and the sides of pits (0x538C50).

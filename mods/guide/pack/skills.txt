@@ -126,5 +126,5 @@ Locks and traps: [[exploring#locks-and-traps|Exploring]].
 | Barter | does not change shop prices in the game (with the training mod, up to 10 % each way); lowers a few NPCs' prices for services (training, brewing, forging)
 | Mephistics | raises Toxin resistance; the POISON craft needs 8; the skill of thirteen poison recipes
 | Meditation | raises Sonic, Mental and Mesmeric resistance; guards against Spell Tome madness
-| Astral Vision | raises Luma resistance
+| Astral Vision | raises Luma resistance; with the astral-vision mod (off by default) it also sees through Invisibility, Blink and illusory walls
 Meditation, Astral Vision and Mephistics add their value in percent to the resistance: 100 doubles it. None of the three improves by use without the training mod (see [[skills#training-by-use|Training by use]]). The crafts: [[crafting|Crafting]].

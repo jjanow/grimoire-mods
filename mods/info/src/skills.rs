@@ -174,8 +174,10 @@ fn body(n: usize, s: &Snap) -> String {
         31 => format!(
             "!Sonic, Mental and Mesmeric resistance x(1 + {v}/100).\nGuards against Spell Tome madness."
         ),
-        7 => format!(
-            "!Luma resistance x(1 + {v}/100).\nNo other use found in the code (map events may test it)."
+        7 => astral(
+            v,
+            grim_mod_astral_vision::foes_on(),
+            grim_mod_astral_vision::walls_on(),
         ),
         30 => format!(
             "!Toxin resistance x(1 + {v}/100).\nPOISON craft: needs 8; poison level {} (7 x skill / 100, 1..7). Skill for poison merges.",
@@ -232,6 +234,27 @@ fn body(n: usize, s: &Snap) -> String {
         0 => "The hidden racial skill used by the racial power (Special). It never shows on the sheet.\n- game-fixes racial_power and racial_skill_training change how it works.".to_string(),
         _ => crate::combat::skill_text(n, s),
     }
+}
+
+/// Astral Vision, with what the astral-vision mod adds.
+fn astral(v: i32, foes: bool, walls: bool) -> String {
+    let mut b = format!("!Luma resistance x(1 + {v}/100).");
+    if foes {
+        b += &format!(
+            "\nSees through a foe's Invisibility or Blink {}% of the time; if not, the usual check follows.",
+            v.clamp(0, 100)
+        );
+    }
+    if walls {
+        b += &format!(
+            "\nIllusory walls of difficulty up to {} turn see-through (1 to 100, fixed for each wall; the party's best counts).",
+            v.clamp(0, 100)
+        );
+    }
+    if !foes && !walls {
+        b += "\nNo other use found in the code (map events may test it).";
+    }
+    b
 }
 
 /// What trains the skill by use, with the points each event gives (guide/content/skills.md "Training by use";
@@ -475,6 +498,14 @@ pub fn describe(n: usize, s: &Snap) -> Option<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn astral_vision_names_only_what_is_on() {
+        assert!(astral(40, false, false).contains("No other use"));
+        let t = astral(40, true, false);
+        assert!(t.contains("Blink 40%") && !t.contains("wall") && !t.contains("No other use"));
+        assert!(astral(130, false, true).contains("up to 100"));
+    }
 
     #[test]
     fn every_skill_says_what_trains_it() {

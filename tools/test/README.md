@@ -384,6 +384,7 @@ console, so there are no saves to keep.
   - `winbuff.py PID BASE OUT`: the buffs mod (V, T, both buttons, the pointer on an icon); OUT gets the party effects after
     each step. Run it like `wincast.py`. It works by window messages, so it needs no focus.
     With `fix` as a fourth argument it checks FIX instead (a hurt, tired party with one healer, wandering monsters at their rarest).
+  - `winhidden.py PID BASE OUT [fight]`: the astral-vision and lost-monsters mods (an illusory wall, Megalon, strikes at an invisible foe).
   - `winrdp-stop.sh N XVFB_PID XFREERDP_PID`. Stop the game first (`ssh HOST taskkill /PID P`), then sign the
     session off (`logoff ID`, `query user` for the ID). If the user was signed in before you connected, RDP took over
     their session: use `tsdiscon ID` instead, so their programs stay open.

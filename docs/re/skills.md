@@ -292,6 +292,15 @@ strength and the training. The spell's books play no part. Monsters come through
   Astral Vision: nothing else found. No code reads 7, 30 or 31 by number other than these (direct-offset check of
   +0x225, +0x281, +0x285 found nothing).
 
+### The astral-vision mod (2.141, off by default)
+- **Foes:** the attribute check called at 0x5C4C68 in the visibility test 0x5C4B30 (combat.md, attack step 2; loop round at
+  [ebp−8]: 0 Invisibility, 1 Blink, 2 hiding). For a party member in rounds 0 and 1, random(1..100) ≤ Astral Vision sees
+  through it; else the game's check runs. The answer follows the jump at 0x5C4C72 (`je` as shipped, `jne` with
+  game-fixes `concealment`).
+- **Walls:** maze-view.md "Illusory walls". Difficulty = a fixed scramble of the wall's place, 1..100; of the 117 walls 10, 21,
+  34, 49, 66, 72, 80, 95, 112 and 117 are seen through at skill 10, 20 .. 100.
+- 0x5F0020 gives 0 for a skill the character doesn't know (+0x20C + 4n, bits 0..1), whatever the value.
+
 ### Barter (19)
 - **No shop price uses it.** Buying (shop menu 0x572710) costs definition value +0x1E × NPC mark-up byte +0x92
   (100 if 0) / 100 × quantity; selling (0x5E1300) pays value × (1 + (mark-up + the shop's class bonus,

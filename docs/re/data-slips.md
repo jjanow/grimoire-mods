@@ -59,6 +59,9 @@ Mythcreant (`@MONSTERS` numbering as map ENCOUNTER uses it).
   actually calls it is not traced `[?]`.
 - **Verdict: leave; unfinished content.** Six are never met, and adding them to the world would be new content,
   not a fix. The guide's bestiary says so (X3).
+- **The lost-monsters mod (2.142, off by default)** hooks the wandering roll 0x587D30 (called only at 0x588020 and 0x5880EF) and
+  swaps a rolled group for the area's unused monster. Areas (`@CHKPOINTS`): 50 in 99, 100, 101; 74 in 96, 97; 93 in 33, 158; 138 in
+  126, 60; 142 in 117, 118, 119; 148 in 109, 110; 155 in 115, 114. All seven have their pictures and fight (rig s129).
 
 ## Summary
 
@@ -67,4 +70,4 @@ Mythcreant (`@MONSTERS` numbering as map ENCOUNTER uses it).
 | (a) Moravia VI ENERGIZING! fountain | misleading slip: **fixed** (s70, `fountains.rs`) | record 5321 byte +6: 0x0B → 0x03 (BAD WATERS!), guarded by the shipped bytes |
 | (b) Vault REFRESHING! (HP only) | leave | none |
 | (c) Weapon Rot | leave (monster spell) | none |
-| (d) seven unmet monsters | leave (unfinished) | none |
+| (d) seven unmet monsters | leave (unfinished) | none; an optional mod places them |
