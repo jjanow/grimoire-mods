@@ -4,6 +4,9 @@ A mod loader and mods for **Grimoire: Heralds of the Winged Exemplar** (Golden E
 Windows and for Linux (Proton), and for Macs running the Windows game in a Wine wrapper (CrossOver, Whisky,
 Wineskin; untested on a real Mac).
 
+**Questions, ideas, or just retro RPG talk?** Join the Discord server
+[Disassemble Your Party](https://discord.gg/EWZm3q2znf).
+
 Status: **v3.18.0 released** (two optional mods: Astral Vision sees what is hidden, and the seven unused monsters appear) ([Releases](https://github.com/jjanow/grimoire-mods/releases)): the loader, the
 manager app and the thirty-two mods below, tested under Proton on Linux. More fixes are planned (see the end of the mod
 list).
